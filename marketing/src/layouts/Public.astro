@@ -91,7 +91,7 @@ const revealSticky = isHome || props.heroReveal === true;
         tagline={props.tagline}
         trimmed={props.trimmedChrome !== undefined}
       />
-      <main class="pub-main" id="main-content" data-agc-read={props.reading === true ? '' : undefined}>
+      <main class:list={['pub-main', { 'pub-main--reading': props.reading === true }]} id="main-content" data-agc-read={props.reading === true ? '' : undefined}>
         <slot />
       </main>
       <Footer
@@ -129,5 +129,12 @@ const revealSticky = isHome || props.heroReveal === true;
   }
   .pub-skip-link:focus-visible {
     transform: translateY(0);
+  }
+  /* A reading page on a phone starts right under the sticky bar, which keeps its own room in the flow: the main
+     area's top padding there was an empty band above the breadcrumb, pushing the text and the way to a story down. */
+  @media (max-width: 640px) {
+    .pub-main.pub-main--reading {
+      padding-top: 0.5rem;
+    }
   }
 </style>
