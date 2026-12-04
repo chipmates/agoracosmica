@@ -17,7 +17,7 @@ export const storyPicks = {
   // Dickinson: 1 Observation, 2 Nature, 3 Solitude, 4 Emotional Truth, 5 Images, 6 Slant, 7 Doubt, 8 Edge of Knowing, 9 Dualities, 10 Death, 12 Possibility
   'dickinson:chariot': { n: 10, hook: 'The room after her father died', why: 'The poem rides calmly beside Death; story 10 is her first step into her father\'s room after his death, where she has "written death a hundred ways".' },
   'dickinson:hope': { n: 3, hook: 'Counted among the girls “without hope”', why: 'The poem says hope never asked her for a crumb; in story 3, at Mount Holyoke, she stays seated and is counted among the ones "without hope".' },
-  'dickinson:nobody': { n: 8, hook: 'Hundreds of poems no one has seen', why: 'The poem turns down being somebody; story 8 is the night she first sends her hidden poems to a stranger.' },
+  'dickinson:nobody': { n: 8, hook: 'Hundreds of poems, and a letter to a stranger', why: 'The poem turns down being somebody; story 8 is the night she first sends her hidden poems to a stranger.' },
   'dickinson:dying': { n: 1, hook: 'A girl who cannot look away from a bee', why: 'The poem ends on a fly at the window; story 1 is a child who cannot look away from a bee beating against the glass.' },
   'dickinson:wildnights': { n: 6, hook: 'An evening by the fire with Sue', why: 'The poem is her most open longing; story 6 is an evening with Sue, the person she sent the most poems to, when feeling passes between them unsaid.' },
   'dickinson:alabaster': { n: 7, hook: 'A Sunday at home while the family prays', why: 'The poem doubts the calm promise of resurrection; story 7 is a Sunday she stays home from church and asks what resurrection is.' },
@@ -48,7 +48,7 @@ export const storyPicks = {
 
   // Pages that hold many texts: the story that fits the page as a whole
   'page:sonnets': { n: 12, hook: 'His last years, and what will outlive him', why: 'The sonnets fight time with verse; story 12 is his last years, asking what will outlast him.' },
-  'page:dickinson': { n: 8, hook: 'Hundreds of poems no one has seen', why: 'The page is her poems; story 8 is the night she first shows them to anyone.' },
+  'page:dickinson': { n: 8, hook: 'Hundreds of poems, and a letter to a stranger', why: 'The page is her poems; story 8 is the night she first shows them to anyone.' },
   'page:blake': { n: 5, hook: 'Writing the Songs under an apple tree', why: 'Most poems on the page are from the Songs; story 5 is the garden where he writes them.' },
   'page:meditations': { n: 10, hook: 'A watchtower on the Danube, and his notes', why: 'The Meditations are notes he kept for himself; story 10 is a night on a Danube watchtower where he decides what to write in them.' },
 };

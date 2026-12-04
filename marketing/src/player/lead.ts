@@ -22,10 +22,10 @@ function leadQueue(scope: Element): StoryQueue | null {
   return queue;
 }
 
-/** Whether this figure's story is in the player, the dock up. */
-function inPlayer(queue: StoryQueue): boolean {
+/** Whether this lead's own story (figure and number) is in the player, the dock up. */
+function inPlayer(queue: StoryQueue, n: number): boolean {
   const state = getState();
-  return sameQueue(state.queue, queue) && state.current !== null && !state.dismissed;
+  return sameQueue(state.queue, queue) && state.current === n && !state.dismissed;
 }
 
 function setText(el: Element | null | undefined, text: string): void {
@@ -43,7 +43,7 @@ function sync(): void {
     const whatEl = scope.querySelector<HTMLElement>('[data-lead-what]');
     if (doEl && doEl.dataset.idle === undefined) doEl.dataset.idle = doEl.textContent ?? '';
     if (whatEl && whatEl.dataset.idle === undefined) whatEl.dataset.idle = whatEl.textContent ?? '';
-    const on = inPlayer(queue);
+    const on = inPlayer(queue, Number(btn.dataset.storyN));
     const card = on ? state.endCard : null;
     const mode = !on || card ? 'idle' : state.status === 'playing' ? 'playing' : state.status === 'loading' ? 'loading' : 'paused';
     btn.dataset.state = mode;
@@ -71,7 +71,7 @@ function onClick(e: MouseEvent): void {
   const n = Number(btn.dataset.storyN);
   if (!queue || !queue.entries.some(entry => entry.n === n)) return;
   e.preventDefault();
-  if (inPlayer(queue)) {
+  if (inPlayer(queue, n)) {
     if (getState().endCard) listenNow();
     else togglePlay();
     return;
