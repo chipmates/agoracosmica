@@ -35,7 +35,7 @@ const queue = buildStoryQueue(figureId, slug, name, lang);
 const queueJson = JSON.stringify(queue).replace(/</g, '\\u003c');
 const entry = queue.entries.find(e => e.n === pick.n) ?? queue.entries.find(e => e.n > 0);
 const n = entry?.n ?? 1;
-const buttonLabel = lang === 'de' ? 'Geschichten hören' : `Hear ${isShe(figureId) ? 'her' : 'his'} life in stories`;
+const buttonLabel = lang === 'de' ? 'Geschichten hören' : `Hear ${isShe(figureId) ? 'her' : 'his'} wisdom in stories`;
 const minutes = entry?.minutes ? P.minutes(entry.minutes) : '';
 const what = [`${P.storyN(n)}, ${entry?.title ?? ''}`, minutes].filter(Boolean).join(LIST_SEP);
 const alt = portraitAlt(name, lang);
