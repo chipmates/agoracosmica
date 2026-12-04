@@ -1,12 +1,12 @@
 ---
-// The story door under a poem: the figure's introduction and story 1 begin
-// here, on the poem's own page. The plate and the dock are the figure page's
+// The story door under a poem: the story picked for the page (its lead's, under
+// the title) begins here, else the figure's introduction and story 1. The plate and the dock are the figure page's
 // player; the queue sits under its own attribute, so the consent card keeps
 // the poem's moment on this page.
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { numberWord } from '../../lib/figureWorld';
 import { publicUrl } from '../../lib/urls';
-import { VOICE_DESC_ID, playerStrings } from '../../player/strings';
+import { LIST_SEP, VOICE_DESC_ID, playerStrings } from '../../player/strings';
 import LabelItems from './LabelItems.astro';
 import { storyLabel } from '../../player/label';
 import { buildStoryQueue } from '../../player/queue';
@@ -19,9 +19,11 @@ interface Props {
   lang: PlayerLang;
   /** Whether the page around the door shows an AI portrait: its label names the images only then. */
   portraits: boolean;
+  /** The story the plate begins with: the page's pick. Without it the introduction, then story 1. */
+  start?: number;
 }
 
-const { figureId, slug, lang, portraits } = Astro.props;
+const { figureId, slug, lang, portraits, start } = Astro.props;
 const P = playerStrings(lang);
 const name = getFigureById(figureId, lang)?.name ?? '';
 const queue = buildStoryQueue(figureId, slug, name, lang);
@@ -30,7 +32,11 @@ const intro = queue.entries.find(e => e.n === 0);
 const first = queue.entries.find(e => e.n === 1);
 const storyCount = queue.entries.filter(e => e.n > 0).length;
 const countWord = numberWord(storyCount, lang);
-const idleWhat = intro?.minutes && first ? P.beginSubWith(intro.minutes, first.title) : first?.title ?? '';
+const picked = start !== undefined ? queue.entries.find(e => e.n === start) : undefined;
+const startN = picked?.n ?? (intro ? 0 : 1);
+const idleWhat = picked
+  ? [`${P.storyN(picked.n)}, ${picked.title}`, picked.minutes ? P.minutes(picked.minutes) : ''].filter(Boolean).join(LIST_SEP)
+  : intro?.minutes && first ? P.beginSubWith(intro.minutes, first.title) : first?.title ?? '';
 const label = storyLabel(lang, portraits);
 // The poem pages are English only: the German player is the German figure page, named in its own language.
 const germanWay = lang === 'en' ? { href: publicUrl('de', `/figures/${slug}/`), text: 'Die Geschichten auf Deutsch' } : null;
@@ -51,7 +57,8 @@ const germanWay = lang === 'en' ? { href: publicUrl('de', `/figures/${slug}/`), 
       type="button"
       class="sp-plate story-play story-play--hero"
       data-story-play
-      data-story-n={intro ? 0 : 1}
+      data-story-n={startN}
+      data-story-start={picked ? picked.n : undefined}
       data-story-hero-plate
       data-idle-what={idleWhat}
       data-door="poem_plate"
@@ -76,11 +83,11 @@ const germanWay = lang === 'en' ? { href: publicUrl('de', `/figures/${slug}/`), 
       </span>
     </button>
     <p class="sp-startover" data-story-startover hidden>
-      <button type="button" class="sp-textlink" data-story-play data-story-n={intro ? 0 : 1} data-story-from="0" data-door="poem_start_over" aria-describedby={VOICE_DESC_ID}>{P.startOver}</button>
+      <button type="button" class="sp-textlink" data-story-play data-story-n={startN} data-story-from="0" data-door="poem_start_over" aria-describedby={VOICE_DESC_ID}>{P.startOver}</button>
     </p>
   </div>
   <p class="sp-hero__links">
-    <button type="button" class="sp-textlink" data-story-read={intro ? 0 : 1} data-door="poem_read">
+    <button type="button" class="sp-textlink" data-story-read={startN} data-door="poem_read">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.6C9.7 5 6.6 4.7 3.5 5.6v12.8c3.1-.9 6.2-.6 8.5 1M12 6.6c2.3-1.6 5.4-1.9 8.5-1v12.8c-3.1-.9-6.2-.6-8.5 1M12 6.6v12.8" /></svg>
       <span>{P.readInstead}</span>
     </button>

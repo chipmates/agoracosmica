@@ -59,8 +59,14 @@ function view(state: PlayerState, queue: StoryQueue): View {
 
 // ---- the plate --------------------------------------------------------------
 
+/** The story a plate begins with when nothing is kept: its own start (a reading page's pick), else the queue's first. */
+function plateStart(plate: HTMLElement, queue: StoryQueue): number | undefined {
+  const n = Number(plate.dataset.storyStart);
+  return plate.dataset.storyStart && queue.entries.some(e => e.n === n) ? n : undefined;
+}
+
 /** What the plate does now: the item it plays and from where, or a toggle. */
-function plateAction(state: PlayerState, queue: StoryQueue): { kind: 'toggle' } | { kind: 'next' } | { kind: 'play'; n: number; from: number } {
+function plateAction(state: PlayerState, queue: StoryQueue, start?: number): { kind: 'toggle' } | { kind: 'next' } | { kind: 'play'; n: number; from: number } {
   const v = view(state, queue);
   if (v.onPage && state.endCard) return { kind: 'next' };
   if (v.onPage) return { kind: 'toggle' };
@@ -68,7 +74,7 @@ function plateAction(state: PlayerState, queue: StoryQueue): { kind: 'toggle' } 
   if (point && point.figureId === queue.figureId && point.lang === queue.lang) return { kind: 'play', n: point.n, from: point.t };
   const next = nextUnheard(state, queue);
   if (next !== null) return { kind: 'play', n: next, from: 0 };
-  return { kind: 'play', n: queue.entries[0]?.n ?? 1, from: 0 };
+  return { kind: 'play', n: start ?? queue.entries[0]?.n ?? 1, from: 0 };
 }
 
 /** After some were heard and none is half-way: the first story not yet heard. */
@@ -84,7 +90,8 @@ function syncPlate(state: PlayerState, queue: StoryQueue): void {
     const doEl = plate.querySelector('[data-story-hero-do]');
     const whatEl = plate.querySelector('[data-story-hero-what]');
     const intro = queue.entries.find(e => e.n === 0);
-    const action = plateAction(state, queue);
+    const start = plateStart(plate, queue);
+    const action = plateAction(state, queue, start);
     let doText: string;
     let whatText: string;
     let offer = false;
@@ -120,7 +127,7 @@ function syncPlate(state: PlayerState, queue: StoryQueue): void {
     } else {
       doText = s.begin;
       whatText = plate.dataset.idleWhat ?? (intro?.minutes ? s.beginSub(intro.minutes) : queue.entries[0]?.title ?? '');
-      plate.dataset.storyN = String(queue.entries[0]?.n ?? 0);
+      plate.dataset.storyN = String(start ?? queue.entries[0]?.n ?? 0);
     }
     plate.dataset.state = mode;
     plate.dataset.offer = offer ? 'resume' : '';
@@ -430,7 +437,7 @@ function onClick(e: MouseEvent): void {
   if (plate) {
     e.preventDefault();
     const dockWasUp = state.current !== null && !state.dismissed;
-    const action = plateAction(state, queue);
+    const action = plateAction(state, queue, plateStart(plate, queue));
     const pausing = action.kind === 'toggle' && (state.status === 'playing' || state.status === 'loading');
     if (action.kind === 'next') {
       listenNow();

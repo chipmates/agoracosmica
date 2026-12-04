@@ -16,6 +16,8 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BackLink from '../../../components/BackLink.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import StoryDoor from '../../../components/player/StoryDoor.astro';
+import StoryLead from '../../../components/player/StoryLead.astro';
+import { storyPick } from '../../../data/poems/storyPicks.mjs';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
 import PlayerDock from '../../../components/player/PlayerDock.astro';
 import { isStoryCompanionPath } from '../../../player/pages';
@@ -164,6 +166,8 @@ const schemas = [
 ];
 // A companion page of a story player figure: the dock keeps playing here.
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
+// The story the first screen plays in place, and the door under the first poem begins with.
+const pick = storyPick('page:dickinson');
 ---
 <Public
   title="Emily Dickinson's poems, in her own hand"
@@ -208,6 +212,8 @@ const storyDock = isStoryCompanionPath(Astro.url.pathname);
         <p class="ed-hero__eyebrow">In her own words</p>
         <h1 class="ed-hero__title">Emily Dickinson's poems</h1>
         <p class="ed-hero__dates">1830-1886 · Amherst, Massachusetts</p>
+        {/* the daguerreotype stands beside it, so the lead shows no AI portrait */}
+        {storyDock && pick && <StoryLead figureId="dickinson" slug="emily-dickinson" lang={lang} pick={pick} portrait={false} />}
         <p class="ed-hero__lead">
           She wrote nearly eighteen hundred poems and published almost none.
           Here are {POEM_COUNT_WORD} of the best known, grouped by what they
@@ -305,7 +311,7 @@ const storyDock = isStoryCompanionPath(Astro.url.pathname);
               </details>
               {/* The door sits under the first poem: a reader who came for a
                   poem meets one before the offer of her stories. */}
-              {ti === 0 && i === 0 && <StoryDoor figureId="dickinson" slug="emily-dickinson" lang={lang} portraits={false} />}
+              {ti === 0 && i === 0 && <StoryDoor figureId="dickinson" slug="emily-dickinson" lang={lang} portraits={false} start={pick?.n} />}
             </Fragment>
           ))}
         </div>
@@ -765,6 +771,10 @@ const storyDock = isStoryCompanionPath(Astro.url.pathname);
     .ed-hero__dates {
       font-size: 0.8rem;
       margin: 0;
+    }
+    .ed-hero :global(.sl) {
+      clear: left;
+      padding-top: 0.5rem;
     }
     .ed-hero__lead {
       clear: left;

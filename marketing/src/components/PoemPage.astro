@@ -1,12 +1,15 @@
 ---
-// One hosted poem on a page of its own: the text open at the top, the story
-// door under it, everything else quiet underneath. Shared by the Dickinson, Blake and
+// One hosted poem on a page of its own: the title, the way to a story picked for
+// the poem right under it, the text, the story door after it, everything else
+// quiet underneath. Shared by the Dickinson, Blake and
 // Shakespeare routes, which each pass one record from the poem data module.
 // The texts are quoted primary source: rendered from the data, never edited.
 
 import Public from '../layouts/Public.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import StoryDoor from './player/StoryDoor.astro';
+import StoryLead from './player/StoryLead.astro';
+import { storyPick } from '../data/poems/storyPicks.mjs';
 import BackLink from './BackLink.astro';
 import { figureImage } from '../lib/figureImages';
 import { breadcrumbSchema } from '../lib/schemas';
@@ -45,6 +48,7 @@ const PAGE_PATH = poem.path.replace(/\/$/, '');
 // The door needs the player the route puts in the head; the slug is the figure page's own.
 const storyDoor = isStoryCompanionPath(Astro.url.pathname);
 const figureSlug = poet.figurePath.split('/').filter(Boolean).pop() ?? '';
+const pick = storyPick(`${poem.poet}:${poem.key}`);
 const PAGE_URL = canonicalUrl(PAGE_PATH);
 const MS = 'https://media.agoracosmica.org/images/dickinson';
 
@@ -134,6 +138,8 @@ const schemas = [
       </p>
     </header>
 
+    {storyDoor && pick && <StoryLead figureId={poet.id} slug={figureSlug} lang={lang} pick={pick} tight />}
+
     <div class="pm-poem">
       <div class="pm-poem__text">{poem.text.split('\n\n').map(stanza => (<div class="pm-poem__stanza">{stanza.split('\n').map(line => (<span class="pm-poem__line">{line}</span>))}</div>))}</div>
     </div>
@@ -156,8 +162,8 @@ const schemas = [
       </p>
     )}
 
-    {/* No portrait on this page, so the label leaves the images out. */}
-    {storyDoor && <StoryDoor figureId={poet.id} slug={figureSlug} lang={lang} portraits={false} />}
+    {/* The door's own label stands far from the lead's portrait, so it leaves the images out. */}
+    {storyDoor && <StoryDoor figureId={poet.id} slug={figureSlug} lang={lang} portraits={false} start={pick?.n} />}
 
     <nav class="pm-nav" aria-label={`More by ${poet.name}`}>
       <p class="pm-nav__all">
@@ -201,6 +207,10 @@ const schemas = [
      is on the first screen of a phone. */
   .pm-hero {
     margin: 1.25rem 0 1.75rem;
+  }
+  /* the lead under the byline brings its own spacing */
+  .pm-hero:has(+ :global(.sl)) {
+    margin-bottom: 0;
   }
   .pm-hero__eyebrow {
     text-transform: uppercase;
@@ -350,6 +360,9 @@ const schemas = [
   }
 
   @media (max-width: 560px) {
+    .pm-hero {
+      margin-top: 0.75rem;
+    }
     .pm-poem,
     .pm-intro,
     .pm-hand {

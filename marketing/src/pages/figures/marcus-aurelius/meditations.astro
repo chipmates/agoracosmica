@@ -15,6 +15,8 @@ import PlayerDock from '../../../components/player/PlayerDock.astro';
 import { isStoryCompanionPath } from '../../../player/pages';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BackLink from '../../../components/BackLink.astro';
+import StoryLead from '../../../components/player/StoryLead.astro';
+import { storyPick } from '../../../data/poems/storyPicks.mjs';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { figureImage } from '../../../lib/figureImages';
 import { breadcrumbSchema } from '../../../lib/schemas';
@@ -132,6 +134,8 @@ const schemas = [
 ];
 // A companion page of a story player figure: the dock keeps playing here.
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
+// The story the first screen plays in place: the night he writes his notes.
+const pick = storyPick('page:meditations');
 ---
 <Public
   title={metaTitle}
@@ -151,7 +155,7 @@ const storyDock = isStoryCompanionPath(Astro.url.pathname);
   schemas={schemas}
 >
   {storyDock && <PlayerHead slot="head" />}
-  {storyDock && <PlayerDock slot="dock" lang="en" portraits={false} />}
+  {storyDock && <PlayerDock slot="dock" lang="en" portraits={true} />}
   <div class="pub-content med">
     <Breadcrumbs
       lang={lang}
@@ -167,6 +171,7 @@ const storyDock = isStoryCompanionPath(Astro.url.pathname);
       <p class="med-hero__eyebrow">In his own words</p>
       <h1 class="med-hero__title">Marcus Aurelius</h1>
       <p class="med-hero__byline">121-180 · Roman emperor</p>
+      {storyDock && pick && <StoryLead figureId="aurelius" slug="marcus-aurelius" lang={lang} pick={pick} tight />}
       <p class="med-hero__lead">
         Marcus Aurelius was Roman emperor from 161 to 180 and spent years of
         that on campaign. He wrote these notes in Greek, for himself. It is

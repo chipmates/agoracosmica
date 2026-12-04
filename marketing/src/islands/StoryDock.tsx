@@ -30,6 +30,7 @@ import {
   togglePlay,
 } from '../player/controller';
 import { installPage } from '../player/page';
+import { installLeads } from '../player/lead';
 // The reader, the sheets and the map load after the first screen: on first use, warmed on intent.
 const loadReader = () => import('../player/StoryReader');
 const loadSheets = () => import('../player/sheets');
@@ -199,6 +200,7 @@ export default function StoryDock({ lang, labels, facts, shortNames }: Props) {
   useEffect(() => {
     installPlayer();
     installPage();
+    installLeads();
   }, [labels]);
 
   useEffect(() => {
