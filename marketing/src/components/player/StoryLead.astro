@@ -24,9 +24,11 @@ interface Props {
   tight?: boolean;
   /** False where the page shows a real likeness beside the lead: no AI portrait, and the label leaves the images out. */
   portrait?: boolean;
+  /** A page with many leads loads each portrait as it comes near the screen. */
+  lazy?: boolean;
 }
 
-const { figureId, slug, lang, pick, tight = false, portrait = true } = Astro.props;
+const { figureId, slug, lang, pick, tight = false, portrait = true, lazy = false } = Astro.props;
 const P = playerStrings(lang);
 const name = getFigureById(figureId, lang)?.name ?? '';
 const queue = buildStoryQueue(figureId, slug, name, lang);
@@ -34,7 +36,8 @@ const queueJson = JSON.stringify(queue).replace(/</g, '\\u003c');
 const entry = queue.entries.find(e => e.n === pick.n) ?? queue.entries.find(e => e.n > 0);
 const n = entry?.n ?? 1;
 const buttonLabel = lang === 'de' ? 'Geschichten hören' : `Hear ${isShe(figureId) ? 'her' : 'his'} life in stories`;
-const what = [`${P.storyN(n)}, ${entry?.title ?? ''}`, entry?.minutes ? P.minutes(entry.minutes) : ''].filter(Boolean).join(LIST_SEP);
+const minutes = entry?.minutes ? P.minutes(entry.minutes) : '';
+const what = [`${P.storyN(n)}, ${entry?.title ?? ''}`, minutes].filter(Boolean).join(LIST_SEP);
 const alt = portraitAlt(name, lang);
 ---
 <div class:list={['sl', { 'sl--tight': tight, 'sl--bare': !portrait }]} data-story-lead-scope data-nosnippet>
@@ -42,7 +45,7 @@ const alt = portraitAlt(name, lang);
   <AiLabel lang={lang} class="sl__label" portraits={portrait} />
   {portrait && (
     <div class="sl__portrait">
-      <StaticImage figureId={figureId} type="thumbnail" alt={alt} loading="eager" width={64} height={64} sizes="(max-width: 560px) 44px, 64px" />
+      <StaticImage figureId={figureId} type="thumbnail" alt={alt} loading={lazy ? 'lazy' : 'eager'} width={64} height={64} sizes="(max-width: 560px) 44px, 64px" />
     </div>
   )}
   <button
@@ -61,7 +64,7 @@ const alt = portraitAlt(name, lang);
   </button>
   <p class="sl__what">
     <span class="sl__story" data-lead-what>{what}</span>
-    <span class="sl__hook">{pick.hook}</span>
+    <span class="sl__hook">{pick.hook}{minutes && <span class="sl__min">{LIST_SEP}{minutes}</span>}</span>
   </p>
 </div>
 
@@ -146,6 +149,9 @@ const alt = portraitAlt(name, lang);
   .sl__hook {
     display: block;
   }
+  .sl__min {
+    display: none;
+  }
   /* No portrait: one column, the label over the button. */
   .sl--bare {
     grid-template-columns: minmax(0, auto);
@@ -162,10 +168,17 @@ const alt = portraitAlt(name, lang);
       justify-content: stretch;
       column-gap: 0.6rem;
       row-gap: 4px;
-      margin: 0.9rem 0 1rem;
+      margin: 0.9rem 0 0.6rem;
     }
     .sl--tight {
-      margin-top: 0.6rem;
+      margin-top: 0.4rem;
+    }
+    /* one line under the button: what the story is about and its length; the dock names it once it plays */
+    .sl__story {
+      display: none;
+    }
+    .sl__min {
+      display: inline;
     }
     .sl--bare {
       grid-template-columns: minmax(0, 1fr);

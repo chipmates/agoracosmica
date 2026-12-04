@@ -139,7 +139,7 @@ const schemas = [
               <h3 class="pi-feature__title" id={`${section.id}-poem`}><a href={features[si].poem.path}>{features[si].poem.title}</a></h3>
               <p class="pi-feature__by">{features[si].poet.name} · {features[si].poet.dates}</p>
               {features[si].pick && (
-                <StoryLead figureId={features[si].poet.id} slug={features[si].slug} lang={lang} pick={features[si].pick} tight />
+                <StoryLead figureId={features[si].poet.id} slug={features[si].slug} lang={lang} pick={features[si].pick} tight lazy />
               )}
               <div class="pi-feature__text">{features[si].poem.text.split('\n\n').map(stanza => (<div class="pi-feature__stanza">{stanza.split('\n').map(line => (<span class="pi-feature__line">{line}</span>))}</div>))}</div>
               {features[si].poem.note && <p class="pi-feature__note">{features[si].poem.note}</p>}
