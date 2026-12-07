@@ -14,15 +14,20 @@ export const STORY_PLAYER_SLUGS: readonly string[] = process.env.PLAYER_FIT_ALL 
 
 /** Pages outside the figure template that keep the dock alive, by path. */
 export const STORY_PLAYER_COMPANIONS: Readonly<Record<string, readonly string[]>> = {
-  'marcus-aurelius': ['/figures/marcus-aurelius/meditations/', '/stoicism/', '/de/stoizismus/'],
+  'marcus-aurelius': ['/figures/marcus-aurelius/meditations/', '/figures/marcus-aurelius/quotes/', '/stoicism/', '/de/stoizismus/'],
   'joseph-campbell': ['/the-heros-journey/', '/de/heldenreise/'],
   'emily-dickinson': ['/figures/emily-dickinson/poems/', ...poemsByPoet('dickinson').map((poem: { path: string }) => poem.path)],
   'william-shakespeare': [
     '/figures/william-shakespeare/quotes/',
+    '/figures/william-shakespeare/to-be-or-not-to-be/',
+    '/figures/william-shakespeare/all-the-worlds-a-stage/',
+    '/figures/william-shakespeare/macbeth-quotes/',
     '/figures/william-shakespeare/sonnets/',
     ...poemsByPoet('shakespeare').map((poem: { path: string }) => poem.path),
   ],
-  'plato': ['/de/figures/plato/hoehlengleichnis/', '/de/figures/plato/ideenlehre/'],
+  'plato': ['/figures/plato/allegory-of-the-cave/', '/de/figures/plato/hoehlengleichnis/', '/de/figures/plato/ideenlehre/'],
+  'johann-wolfgang-von-goethe': ['/de/figures/johann-wolfgang-von-goethe/erlkoenig/', '/de/figures/johann-wolfgang-von-goethe/zauberlehrling/'],
+  'laozi': ['/figures/laozi/tao-te-ching/'],
   'william-blake': ['/figures/william-blake/poems/', ...poemsByPoet('blake').map((poem: { path: string }) => poem.path)],
   'rumi': ['/figures/rumi/poems/'],
   'leonardo-da-vinci': leonardoPages.map((page: { path: string }) => `${page.path}/`),

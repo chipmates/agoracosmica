@@ -1,0 +1,362 @@
+---
+// Macbeth quotes in the play's order, each with its speaker and its act, scene
+// and line in the Cambridge edition (1865), the editors' notes on those words,
+// and the three misquotes a source names. Rendered from the text module verbatim.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  MACBETH_QUOTES_PATH,
+  macbethActs,
+  macbethMisquotes,
+  macbethQuotes,
+  macbethSource,
+} from '../../../data/texts/macbeth-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = MACBETH_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Macbeth quotes';
+const metaTitle = 'Macbeth Quotes with Act, Scene and Line, Sourced';
+const metaDescription =
+  'Famous lines from Shakespeare’s Macbeth in the play’s order, each with its speaker, act, scene and line in the Cambridge edition, and three common misquotes.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Quote = {
+  id: string;
+  act: number;
+  scene: number;
+  first: number;
+  last: number;
+  speaker: string;
+  verse: boolean;
+  lines: string[];
+  notes: string[];
+  inside?: { id: string; line: number; text: string };
+};
+type Misquote = {
+  misquote: string;
+  real: string[];
+  where: string;
+  source: { title: string; url: string; strength: string };
+};
+const quotes = macbethQuotes as Quote[];
+const acts = macbethActs as { act: number; roman: string }[];
+const lineCount = quotes.length + quotes.filter((q) => q.inside).length;
+const roman = (a: number) => acts.find((x) => x.act === a)!.roman;
+const linesWord = (q: Quote) =>
+  q.first === q.last ? `line ${q.first}` : q.last === q.first + 1 ? `lines ${q.first} and ${q.last}` : `lines ${q.first} to ${q.last}`;
+const where = (q: Quote) => `Act ${roman(q.act)}, Scene ${q.scene}, ${linesWord(q)}`;
+const noteParts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+const withNotes = quotes.filter((q) => q.notes.length);
+
+// The three misquotes, each tied to the quote it bends. What each source says,
+// in our words; the real wording comes from the edition.
+const MIS: Record<string, { quote: string; body: string; label: string }> = {
+  'Lead on, Macduff': {
+    quote: 'lay-on-macduff',
+    body: 'Macbeth says it to Macduff before their last fight. “Lay on” means strike, fight. The First Folio of 1623 reads “Lay on Macduffe, And damn’d be him, that first cries hold, enough.” The earliest “Lead on, Macduff” the Word Histories blog found is in a speech printed in The Lincolnshire Chronicle of 25 May 1855.',
+    label: 'Word Histories, 24 February 2020',
+  },
+  'Bubble, bubble, toil and trouble / Hubble bubble toil and trouble': {
+    quote: 'double-double',
+    body: 'The Witches’ refrain begins with “Double, double”, at lines 10 and 11 of Act IV, Scene 1, and again at 20 and 21 and at 35 and 36. A 2015 education blog lists “Bubble bubble” and “Hubble bubble” as the forms people remember, and gives one theory for them: an episode of Disney’s DuckTales.',
+    label: 'Spellzone blog, 28 April 2015',
+  },
+  'At one foul swoop': {
+    quote: 'one-fell-swoop',
+    body: 'Macduff says it when he hears that his wife and children have been killed. The same blog explains that “fell” means fierce, and that the picture is of a kite swooping on its prey.',
+    label: 'Spellzone blog, 28 April 2015',
+  },
+};
+const misquotes = macbethMisquotes as Misquote[];
+for (const m of misquotes) {
+  if (!MIS[m.misquote]) throw new Error(`Macbeth quotes: no words for the misquote "${m.misquote}"`);
+}
+const misFor = (id: string) => misquotes.filter((m) => MIS[m.misquote].quote === id);
+const misHeading = (m: Misquote) => m.misquote.split(' / ').map((x) => `“${x}”`).join(' or ');
+const misId = (m: Misquote) => `misquote-${MIS[m.misquote].quote}`;
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Macbeth',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: macbethSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${macbethSource.title}, Project Gutenberg ebook ${macbethSource.gutenbergEbook}`,
+    href: macbethSource.url,
+    note: 'Every line on this page with its act, scene and line, the editors’ collation notes, and their preface on the first printing.',
+  },
+  {
+    label: 'Word Histories, “lay on, Macduff | lead on, Macduff” (24 February 2020)',
+    href: 'https://wordhistories.net/2020/02/24/lay-lead-macduff/',
+    note: 'The misquote “Lead on, Macduff”, the Folio wording, and its earliest print found, 1855.',
+  },
+  {
+    label: 'Spellzone blog, “Three misremembered quotes from Macbeth” (28 April 2015)',
+    href: 'https://www.spellzone.com/blog/three_misremembered_quotes_from_macbeth.htm',
+    note: 'The misquotes “Bubble bubble” and “Hubble bubble” and the DuckTales theory, and “At one foul swoop”. An education blog, the weakest kind of source on this page.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtMacbethQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: 'Macbeth quotes' },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        {lineCount} famous lines from Shakespeare’s Macbeth in the play’s order, each
+        with its speaker and its act, scene and line in the Cambridge edition of 1865.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Acts of the play">
+      <ul class="leo-jump__list">
+        {acts.map((a) => (
+          <li><a class="leo-jump__link" href={`#act-${a.act}`}>Act {a.roman}</a></li>
+        ))}
+        <li><a class="leo-jump__link" href="#misquoted">Misquoted lines</a></li>
+      </ul>
+    </nav>
+
+    {acts.map((a) => (
+      <section class="leo-section" id={`act-${a.act}`}>
+        <h2 class="leo-h2">Act {a.roman}</h2>
+        <div class="mq-list">
+          {quotes.filter((q) => q.act === a.act).map((q) => (
+            <blockquote class="leo-quote" id={q.id}>
+              <div class="leo-quote__text">
+                {q.verse
+                  ? q.lines.map((l) => <span class="mq-line">{l}</span>)
+                  : <p>{q.lines.join(' ')}</p>}
+              </div>
+              <p class="tp-where"><span class="mq-who">{q.speaker}</span>, <cite>{where(q)}</cite></p>
+              {q.inside && (
+                <p class="tp-known" id={q.inside.id}>“{q.inside.text}” is line {q.inside.line} of the scene, inside this speech.</p>
+              )}
+              {q.id === 'double-double' && (
+                <p class="tp-known">The Folios print a comma after “Double, double”. The form without it is Steevens’s, the editors note.</p>
+              )}
+              {misFor(q.id).map((m) => (
+                <p class="tp-where mq-link"><a href={`#${misId(m)}`}>Often misquoted as {misHeading(m)}</a></p>
+              ))}
+            </blockquote>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="leo-section" id="notes">
+      <h2 class="leo-h2">The editors’ notes</h2>
+      <p class="leo-p">
+        Macbeth was first printed in the First Folio of 1623. The Cambridge editors call
+        it “one of the worst printed of all the plays”. Their notes record where the
+        Folio and later editors read these words differently.
+      </p>
+      <details class="tp-fold">
+        <summary>Their notes on these lines, word for word</summary>
+        <ul class="tp-verbatim">
+          {withNotes.map((q) => (
+            <li>
+              <a class="mq-ref" href={`#${q.id}`}>{where(q)}</a>
+              {q.notes.map((n, i) => (
+                <>
+                  {i > 0 && ' '}
+                  {noteParts(n).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+                </>
+              ))}
+            </li>
+          ))}
+        </ul>
+        <p class="tp-howto mq-key">
+          Their signs: Ff is the Folios agreeing, F1 the Folio of 1623, F2 to F4 the
+          later Folios, om. left out, conj. a conjecture. Rowe, Pope, Hanmer, Steevens
+          and the other names are later editors.
+        </p>
+      </details>
+      <p class="tp-howto">
+        Act, scene and line are the Cambridge edition’s. It prints a number at every
+        fifth line. Prose is counted as this edition sets it, so other editions number
+        prose lines differently.
+      </p>
+    </section>
+
+    <section class="leo-section" id="misquoted">
+      <h2 class="leo-h2">Misquoted lines</h2>
+      <p class="leo-p">
+        Three lines that often circulate in a wrong form, each named as a misquote by a
+        source we read. The real wording is the Cambridge text.
+      </p>
+      <div class="mq-list">
+        {misquotes.map((m) => (
+          <article class="mq-myth" id={misId(m)}>
+            <h3 class="mq-myth__line">{misHeading(m)}</h3>
+            <p class="mq-myth__verdict">The text says</p>
+            <div class="leo-quote__text mq-myth__real">
+              {m.real.map((l) => <span class="mq-line">{l}</span>)}
+            </div>
+            <p class="leo-p mq-myth__body">{MIS[m.misquote].body}</p>
+            <p class="tp-where mq-link mq-links">
+              <a href={`#${MIS[m.misquote].quote}`}>The line in the play</a>
+              <a href={m.source.url} rel="noopener" target="_blank">{MIS[m.misquote].label}</a>
+            </p>
+          </article>
+        ))}
+      </div>
+      <p class="tp-howto mq-after">
+        “Out, damned spot!” is often searched as “Out, damn spot”, but no source we read
+        calls that a misquote, so it is not on this list.
+      </p>
+    </section>
+
+    <TextPageStories page="macbeth_quotes" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`Every line is the text of ${macbethSource.title}, as Project Gutenberg ebook ${macbethSource.gutenbergEbook} transcribes it, with its spelling. Each verse line stands on a line of its own, and a quote that starts or ends inside a verse line is cut there. The edition’s long dashes are printed as short ones and its footnote marks are left out. The notes are theirs, word for word, kept only where the words they discuss stand in the quote. The headings, the lines under them and the notes on the misquotes are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .mq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  /* One verse line per block; a long one wraps with a hanging indent. */
+  .mq-line {
+    display: block;
+    padding-left: 1.25em;
+    text-indent: -1.25em;
+  }
+  .mq-who {
+    color: var(--text-secondary);
+  }
+  .mq-link a {
+    min-height: 44px;
+  }
+  .mq-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+  }
+  /* The place a note is on: its own line and a full touch target. */
+  .mq-ref {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    width: fit-content;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    color: var(--gold-primary);
+    text-underline-offset: 0.2em;
+  }
+  .mq-key {
+    margin-top: 0.8rem;
+  }
+  .mq-after {
+    margin-top: 2rem;
+  }
+  /* The misquotes: a quieter rule, so they do not read as the play's text. */
+  .mq-myth {
+    border-left: 2px solid color-mix(in srgb, var(--text-tertiary) 45%, transparent);
+    padding-left: 1.5rem;
+    scroll-margin-top: 5.5rem;
+  }
+  .mq-myth__line {
+    margin: 0;
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-size: 1.16rem;
+    font-weight: normal;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+  .mq-myth__verdict {
+    margin: 0.7rem 0 0.2rem;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-subtle);
+  }
+  .mq-myth__real {
+    font-size: 1.08rem;
+  }
+  .mq-myth__body {
+    margin: 0.8rem 0 0;
+  }
+  @media (max-width: 560px) {
+    .mq-myth {
+      padding-left: 1rem;
+    }
+  }
+</style>

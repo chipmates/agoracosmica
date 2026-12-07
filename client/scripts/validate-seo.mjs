@@ -33,6 +33,13 @@ const NO_HREFLANG_PATTERNS = [
   /^figures\/marcus-aurelius\/meditations$/,
   /^figures\/leonardo-da-vinci\/[^/]+$/,
   /^figures\/william-shakespeare\/quotes$/,
+  /^figures\/plato\/allegory-of-the-cave$/,
+  /^figures\/william-shakespeare\/to-be-or-not-to-be$/,
+  /^figures\/marcus-aurelius\/quotes$/,
+  /^figures\/william-shakespeare\/(all-the-worlds-a-stage|macbeth-quotes)$/,
+  /^figures\/laozi\/tao-te-ching$/,
+  // German single text pages under a figure, with no English twin.
+  /^de\/figures\/johann-wolfgang-von-goethe\/(erlkoenig|zauberlehrling)$/,
   /^poems$/,
 ];
 

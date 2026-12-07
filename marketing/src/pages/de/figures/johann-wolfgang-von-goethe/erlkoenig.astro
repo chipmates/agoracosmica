@@ -1,0 +1,206 @@
+---
+// Goethes Erlkönig: das Gedicht ganz, aus dem Textmodul unverändert, dann was
+// darin geschieht, Entstehung und Erstdruck, und Schuberts Lied nur mit
+// belegten Fakten. Deutsche Einzelseite ohne EN-Zwilling, daher ohne hreflang.
+
+import Public from '../../../../layouts/Public.astro';
+import PlayerDock from '../../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
+import BackLink from '../../../../components/BackLink.astro';
+import TextPageSources from '../../../../components/textpage/TextPageSources.astro';
+import TextPageStories from '../../../../components/textpage/TextPageStories.astro';
+import TextPageVerse from '../../../../components/textpage/TextPageVerse.astro';
+import '../../../../components/leonardo/leonardo.css';
+import '../../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { getT } from '../../../../i18n';
+import { articleSchema, breadcrumbSchema } from '../../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../../lib/urls';
+import {
+  ERLKOENIG_PATH,
+  erlkoenigSource,
+  erlkoenigStanzas,
+} from '../../../../data/texts/erlkoenig.mjs';
+import { isIndexable, readingPages } from '../../../../data/poems/index.mjs';
+
+const lang = 'de' as const;
+const t = getT(lang);
+const parentName = getFigureById('goethe', lang)!.name;
+const PAGE_PATH = ERLKOENIG_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Erlkönig';
+const metaTitle = 'Erlkönig von Goethe: der ganze Text der Ballade';
+const metaDescription =
+  'Goethes Ballade »Erlkönig« im vollen Wortlaut, mit Angaben zum Erstdruck von 1782, was in ihr geschieht, und belegten Fakten zu Schuberts Lied.';
+
+const WP_BALLADE = 'https://de.wikipedia.org/wiki/Erlk%C3%B6nig_(Ballade)';
+const WP_SCHUBERT = 'https://de.wikipedia.org/wiki/Erlk%C3%B6nig_(Schubert)';
+
+const goethe = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#goethe`,
+  name: 'Johann Wolfgang von Goethe',
+  sameAs: ['https://de.wikipedia.org/wiki/Johann_Wolfgang_von_Goethe', 'https://www.wikidata.org/wiki/Q5879'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: goethe,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'CreativeWork',
+      name: 'Erlkönig',
+      author: { '@id': `${PAGE_URL}#goethe` },
+      inLanguage: 'de',
+      url: erlkoenigSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Start', url: `${SITE_URL}/de/` },
+    { name: t('breadcrumbs.figures'), url: `${SITE_URL}/de/figures/` },
+    { name: parentName, url: `${SITE_URL}/de/figures/johann-wolfgang-von-goethe/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${erlkoenigSource.via}, nach: ${erlkoenigSource.title}`,
+    href: erlkoenigSource.url,
+    note: 'Der Text des Gedichts, dazu die Textdaten: Erstdruck 1782 in »Die Fischerin«, Werke Band 1 bei Cotta 1815, Entstehung „vor 1782“.',
+  },
+  {
+    label: 'Wikipedia, „Erlkönig (Ballade)“',
+    href: WP_BALLADE,
+    note: 'Die Einlage im Singspiel, der dänische Stoff und Herders Wort, die Jenaer Überlieferung, die frühen Vertonungen.',
+  },
+  {
+    label: 'Wikipedia, „Erlkönig (Schubert)“',
+    href: WP_SCHUBERT,
+    note: 'Schuberts Lied: Entstehung, Druck, Uraufführung, Widmung, Fassungen, der Weg zu Goethe.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtErlkoenig)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  <PlayerDock slot="dock" lang="de" persist={false} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: t('breadcrumbs.figures'), path: '/figures' },
+        { label: parentName, path: '/figures/johann-wolfgang-von-goethe' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/de/figures/johann-wolfgang-von-goethe/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Ballade von Johann Wolfgang von Goethe, zuerst gedruckt 1782 in seinem
+        Singspiel »Die Fischerin«.
+      </p>
+    </header>
+
+    <section class="leo-section" id="text">
+      <TextPageVerse stanzas={erlkoenigStanzas} label="Erlkönig, das Gedicht" />
+      <p class="tp-where tp-erl-src"><cite>Goethes Werke. Erster Band, S. 104</cite>, nach Wikisource</p>
+    </section>
+
+    <section class="leo-section" id="was-geschieht">
+      <h2 class="leo-h2">Was in der Ballade geschieht</h2>
+      <p class="leo-ours">Von uns zusammengefasst</p>
+      <p class="leo-p">
+        Ein Vater reitet in der Nacht durch den Wind, seinen Sohn im Arm.
+        Das Kind hat Angst. Es sieht den Erlkönig mit Krone und Schweif und hört
+        ihn locken: mit Spielen, bunten Blumen, goldenen Gewändern und seinen
+        Töchtern, die tanzen und singen. Der Vater sieht nichts davon. Für ihn ist
+        alles Nebel, Wind in dürren Blättern und alte Weiden.
+      </p>
+      <p class="leo-p">
+        Dann droht der Erlkönig mit Gewalt, und das Kind schreit, er fasse es an.
+        Dem Vater graust es, er reitet schneller. Als er den Hof erreicht, ist das
+        Kind in seinen Armen tot.
+      </p>
+      <p class="leo-p">
+        Vier Stimmen sprechen: ein Erzähler in der ersten und der letzten Strophe,
+        dazwischen Vater, Sohn und Erlkönig. Nur die Worte des Erlkönigs stehen in
+        Anführungszeichen. Ob es ihn gibt oder ob nur das Kind ihn sieht, sagt das
+        Gedicht nicht.
+      </p>
+    </section>
+
+    <section class="leo-section" id="entstehung">
+      <h2 class="leo-h2">Entstehung und Erstdruck</h2>
+      <p class="leo-p">
+        Goethe schrieb die Ballade als Einlage für sein Singspiel »Die
+        Fischerin«. Dort singt die Darstellerin sie bei der Arbeit. Gedruckt wurde
+        sie zuerst 1782 in diesem Singspiel, noch ohne Titel. Später stand sie in
+        Goethes Werken, Band 1 (Stuttgart und Tübingen: Cotta, 1815, S.&nbsp;169&nbsp;f.).
+        Wikisource gibt als Entstehungszeit „vor 1782“ an.
+      </p>
+      <p class="leo-p">
+        Der Stoff kommt aus einer dänischen Ballade über den Ellekonge, den
+        „Elfenkönig“. Herder übersetzte sie, und dabei entstand das Wort
+        „Erlkönig“: elle wurde als „Erle“ gelesen. Ob das ein Übersetzungsfehler
+        war, ist in der Forschung umstritten.
+      </p>
+      <p class="leo-p">
+        Nach einer Überlieferung soll Goethe in Jena auf den Stoff gekommen sein:
+        Ein Bauer aus Kunitz sei mit seinem kranken Kind zum Arzt an der
+        Universität geritten. Ein Erlkönig-Denkmal zwischen Kunitz und
+        Wenigenjena erinnert daran.
+      </p>
+      <p class="leo-p">
+        Vertont wurde die Ballade früh, unter anderem von Corona Schröter (1782),
+        Johann Friedrich Reichardt (1794) und Carl Friedrich Zelter (1797), später
+        auch von Carl Loewe (1818).
+      </p>
+    </section>
+
+    <section class="leo-section" id="schubert">
+      <h2 class="leo-h2">Schuberts Lied</h2>
+      <p class="leo-p">
+        Schubert vertonte die Ballade 1815 für Singstimme und Klavier, an einem
+        einzigen Tag. Das Lied erschien 1821 bei Diabelli als sein Opus&nbsp;1, im
+        Deutsch-Verzeichnis D&nbsp;328, gewidmet dem Grafen Moriz von Dietrichstein.
+        Uraufgeführt wurde es am 7.&nbsp;März 1821 im Theater am Kärntnertor in Wien.
+      </p>
+      <p class="leo-p">
+        Es liegt in vier Fassungen von Schuberts Hand vor. Das Original für hohe
+        Stimme steht in g-Moll. Joseph von Spaun schickte das Lied an Goethe, und
+        Goethe ließ es ohne Kommentar zurückschicken.
+      </p>
+    </section>
+
+    <TextPageStories page="erlkoenig" figureId="goethe" slug="johann-wolfgang-von-goethe" lang="de" life="Goethes Leben" />
+
+    <TextPageSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="Der Text folgt Wikisource, die ihn nach »Goethes Werke. Erster Band«, S. 104 (Gütersloh: Bertelsmann, ohne Jahr) zweimal gegen den Scan Korrektur gelesen hat. Das ist weder die Ausgabe letzter Hand noch die Weimarer Ausgabe. Schreibweise und Zeichen folgen dieser Vorlage, auch die Gedankenstriche. Die Abstände zwischen den Strophen, nach je vier Versen, haben wir gesetzt. Die Überschriften und die Texte unter ihnen sind von uns."
+    />
+    <BackLink at="end" href="/de/figures/johann-wolfgang-von-goethe/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .tp-erl-src {
+    margin-top: 1.25rem;
+  }
+</style>

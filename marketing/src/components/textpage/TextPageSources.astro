@@ -1,0 +1,103 @@
+---
+// The sources block of a German text page, on the Leonardo sources block's
+// values: every source a fact rests on, one line on what it gave, then a
+// "cite this" line. English pages import LeonardoSources directly.
+import { canonicalUrl } from '../../lib/urls';
+
+export interface TextPageSource {
+  label: string;
+  href?: string;
+  note?: string;
+}
+
+interface Props {
+  sources: TextPageSource[];
+  title: string;
+  path: string;
+  note?: string;
+}
+
+const { sources, title, path, note } = Astro.props;
+const url = canonicalUrl(path);
+---
+<section class="tp-sources" aria-labelledby="tp-sources-title">
+  <h2 class="tp-sources__title" id="tp-sources-title">Quellen</h2>
+  <ul class="tp-sources__list">
+    {sources.map((s) => (
+      <li>
+        {s.href ? <a href={s.href} rel="noopener" target="_blank">{s.label}</a> : <span>{s.label}</span>}
+        {s.note && <span class="tp-sources__note">{s.note}</span>}
+      </li>
+    ))}
+  </ul>
+  {note && <p class="tp-sources__text">{note}</p>}
+  <p class="tp-sources__cite">
+    <span class="tp-sources__cite-label">Diese Seite zitieren</span>
+    „{title}“. Agora Cosmica, ChipMates gemeinnützige GmbH. <span class="tp-sources__url">{url}</span>
+  </p>
+</section>
+
+<style>
+  .tp-sources {
+    margin: 0 0 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--gold-subtle) 20%, transparent);
+  }
+  .tp-sources__title {
+    margin: 0 0 0.9rem;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+  }
+  .tp-sources__list {
+    margin: 0 0 1rem;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-tertiary);
+    max-width: 66ch;
+  }
+  .tp-sources__list li::marker {
+    color: var(--gold-deep);
+  }
+  .tp-sources__list a {
+    color: var(--text-secondary);
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+  }
+  .tp-sources__note {
+    display: block;
+  }
+  .tp-sources__text {
+    margin: 0 0 1rem;
+    max-width: 66ch;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text-tertiary);
+  }
+  .tp-sources__cite {
+    margin: 0;
+    max-width: 66ch;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--text-tertiary);
+  }
+  .tp-sources__cite-label {
+    display: block;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+    margin-bottom: 0.2rem;
+  }
+  .tp-sources__url {
+    overflow-wrap: anywhere;
+  }
+</style>

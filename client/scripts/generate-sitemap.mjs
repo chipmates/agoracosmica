@@ -9,7 +9,7 @@ import { join } from 'path';
 // The poem pages render from this module, so their routes and their crawl
 // status cannot drift from what the sitemap claims. The Rumi and Meditations
 // pages carry their flag in the same module.
-import { isIndexable, leonardoPages, poemRoutes, readingPages } from '../../marketing/src/data/poems/index.mjs';
+import { isIndexable, leonardoPages, poemRoutes, readingPages, textPages } from '../../marketing/src/data/poems/index.mjs';
 import { SHAKESPEARE_QUOTES_INDEXABLE, SHAKESPEARE_QUOTES_PATH } from '../../marketing/src/data/quotes/shakespeare.mjs';
 // The theme pages print the same date as their JSON-LD dateModified.
 
@@ -213,6 +213,17 @@ for (const page of leonardoPages) {
   urls.push(url(page.path, '0.6', gitLastModified(
     `marketing/src/pages${page.path}.astro`,
     'marketing/src/data/texts/leonardo.mjs',
+  )));
+}
+// Single text pages (the cave, Hamlet's speech, Erlkönig, the Aurelius quotes,
+// Der Zauberlehrling, Jaques's speech, the Macbeth quotes, the Tao Te Ching),
+// each in one language only, from its registry line.
+for (const page of textPages) {
+  if (!isIndexable(page)) continue;
+  NO_HREFLANG_PATHS.add(page.path);
+  urls.push(url(page.path, '0.6', gitLastModified(
+    `marketing/src/pages${page.path}.astro`,
+    `marketing/src/data/texts/${page.text}.mjs`,
   )));
 }
 urls.push(url('/de/figures/plato/hoehlengleichnis', '0.6', gitLastModified('marketing/src/pages/de/figures/plato/hoehlengleichnis.astro')));

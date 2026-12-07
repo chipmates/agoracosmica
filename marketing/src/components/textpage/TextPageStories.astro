@@ -1,0 +1,61 @@
+---
+// The one way to a figure's stories at the end of a text page: one line on what
+// they are, then the story door starting at story 1 (its own links include all
+// the stories). Counted as the site's other doors: the shared door script gives
+// every button and link here data-agc-cta and data-agc-door = txt_<page>.
+// These pages carry no client router, so the page renders its PlayerDock with
+// persist={false}, and the player's stylesheet comes in here.
+import StoryDoor from '../player/StoryDoor.astro';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { numberWord } from '../../lib/figureWorld';
+import { buildStoryQueue } from '../../player/queue';
+import type { PlayerLang } from '../../player/strings';
+import '../../player/player.css';
+
+interface Props {
+  /** The page's counting label after txt_: lowercase letters and underscores only (agc-public.js DOOR_RE). */
+  page: string;
+  figureId: string;
+  slug: string;
+  lang: PlayerLang;
+  /** Whose life, as the line names it: "his life" (en) or "Goethes Leben" (de). */
+  life: string;
+}
+
+const { page, figureId, slug, lang, life } = Astro.props;
+if (!/^[a-z_]{1,36}$/.test(page)) {
+  throw new Error(`TextPageStories: the label "${page}" must be lowercase letters and underscores`);
+}
+const door = `txt_${page}`;
+const name = getFigureById(figureId, lang)?.name ?? '';
+const storyCount = buildStoryQueue(figureId, slug, name, lang).entries.filter((e) => e.n > 0).length;
+if (storyCount === 0) throw new Error(`TextPageStories: no stories for ${figureId}`);
+const count = numberWord(storyCount, lang);
+const what =
+  lang === 'de'
+    ? `Agora Cosmica erzählt ${life} auch in ${count} kurzen Geschichten, mit KI aus den Quellen geschrieben und von einer synthetischen Stimme gelesen.`
+    : `Agora Cosmica also tells ${life} in ${count} short stories, written with AI from the sources and read by a synthetic voice.`;
+---
+<section class="tp-stories" data-leo-stories={door} aria-label={lang === 'de' ? 'Die Geschichten' : 'The stories'}>
+  <p class="tp-stories__what">{what}</p>
+  <StoryDoor figureId={figureId} slug={slug} lang={lang} portraits={false} start={1} />
+</section>
+
+{/* A static file, not a bundled script: an inline block would need its hash
+    in the shared CSP header list. It marks any [data-leo-stories] box. */}
+<script src="/leonardo/leonardo-doors.js" is:inline defer></script>
+
+<style>
+  .tp-stories {
+    margin: 3.5rem 0 2.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid color-mix(in srgb, var(--gold-subtle) 20%, transparent);
+  }
+  .tp-stories__what {
+    margin: 0 0 1rem;
+    max-width: 36rem;
+    color: var(--text-tertiary);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+  }
+</style>

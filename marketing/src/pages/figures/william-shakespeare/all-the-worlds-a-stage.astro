@@ -1,0 +1,330 @@
+---
+// Jaques's "All the world's a stage" whole (As You Like It II.7, lines 139 to
+// 166) with the Cambridge edition's line numbers, the 1623 Folio wording beside
+// it on a wide screen, who speaks it and to whom, the seven ages from the text,
+// and the editors' line notes. Rendered from the text module verbatim.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageVerse from '../../../components/textpage/TextPageVerse.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  STAGE_PATH,
+  stageCueLines,
+  stageFolioDiffs,
+  stageFolioLines,
+  stageFolioSource,
+  stageLines,
+  stageNotes,
+  stageSource,
+} from '../../../data/texts/all-the-worlds-a-stage.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = STAGE_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“All the world’s a stage”';
+const citeTitle = 'All the world’s a stage';
+const metaTitle = 'All the World’s a Stage: Full Speech, Seven Ages of Man';
+const metaDescription =
+  'The whole “All the world’s a stage” speech from As You Like It, Act II, Scene 7, with line numbers, who speaks it, the seven ages and the 1623 Folio wording.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Line = { text: string; printed?: number | null };
+const lines = stageLines as Line[];
+// The seven ages as the speech names them, each with the lines it fills.
+const AGES: { name: string; from: number; to: number }[] = [
+  { name: 'the infant', from: 143, to: 144 },
+  { name: 'the whining school-boy', from: 145, to: 147 },
+  { name: 'the lover', from: 147, to: 149 },
+  { name: 'a soldier', from: 149, to: 153 },
+  { name: 'the justice', from: 153, to: 157 },
+  { name: 'the lean and slipper’d pantaloon', from: 157, to: 163 },
+  { name: 'second childishness and mere oblivion', from: 163, to: 166 },
+];
+const textOf = (n: number) => lines[n - 139].text;
+for (const a of AGES) {
+  if (!lines.slice(a.from - 139, a.to - 139 + 1).map((l) => l.text).join(' ').includes(a.name)) {
+    throw new Error(`the seven ages: "${a.name}" is not in lines ${a.from} to ${a.to}`);
+  }
+}
+const noteParts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+const DIFF_NOTE: Record<number, string> = {
+  141: 'The Folio sets “Exits” and “Entrances” with capitals, and the editors note “Exits” is in italics in all four Folios.',
+  143: 'Old spelling only: “seuen” for “seven”.',
+  144: 'The Folio has a comma after “Mewling” and a colon at the end.',
+  157: 'The Folio’s form is “sixt”.',
+  161: 'The editors take “shank” from the third and fourth Folios. The first two have “shanke”.',
+  162: 'The comma moves from after “treble” to after “pipes”. As we read it, in the 1863 text “pipes” and “whistles” are what the voice does, while in the Folio “childish trebble pipes” can read as one phrase.',
+};
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'As You Like It',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: stageSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${stageSource.title}, Project Gutenberg ebook ${stageSource.gutenbergEbook}`,
+    href: stageSource.url,
+    note: 'The speech with the edition’s line numbers, the Duke’s cue, the scene around it, the editors’ line notes, and their preface on the first printing.',
+  },
+  {
+    label: stageFolioSource.title,
+    href: stageFolioSource.url,
+    note: 'The 1623 wording of the speech and the cue. Its transcriber says he evened out some spellings, expanded abbreviations and drew on many copies of the Folio.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtStage)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Jaques speaks it in Shakespeare’s As You Like It, Act II, Scene 7, lines 139
+        to 166, as the Cambridge edition of 1863 prints them.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#speech">The speech</a></li>
+        <li><a class="leo-jump__link" href="#folio">The 1623 Folio</a></li>
+        <li><a class="leo-jump__link" href="#who">Who speaks, to whom</a></li>
+        <li><a class="leo-jump__link" href="#seven-ages">The seven ages</a></li>
+        <li><a class="leo-jump__link" href="#differences">Where 1623 differs</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="speech">
+      <div class="tp-pair">
+        <div>
+          <h2 class="tp-pair__h">Act II, Scene 7, lines 139 to 166</h2>
+          <p class="tp-pair__note">The numbers are the ones the edition prints, at every fifth line.</p>
+          <TextPageVerse lines={stageLines} label="As You Like It, Act II, Scene 7, lines 139 to 166" />
+          <p class="tp-howto st-after">Line 139 is shared: the Duke begins it, and Jaques completes it.</p>
+        </div>
+        <div id="folio" class="st-folio">
+          <h2 class="tp-pair__h">The First Folio, 1623</h2>
+          <p class="tp-pair__note">
+            The same lines as the play’s first printing has them, line for line, through
+            a modern transcription. “Ia.” is Jaques.
+          </p>
+          <TextPageVerse lines={stageFolioLines} label="The speech in the First Folio of 1623" />
+          <p class="tp-howto st-after">The transcription gives no line numbers.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="leo-section" id="who">
+      <h2 class="leo-h2">Who speaks it, and to whom</h2>
+      <p class="leo-p">
+        Jaques, a lord who attends the banished Duke, speaks it in the forest. A table
+        is set out. The Duke has come in with Amiens and his lords, dressed like outlaws.
+      </p>
+      <p class="leo-p">
+        Just before, Orlando has burst in with his sword drawn and demanded food. He
+        has gone to fetch old Adam, “Oppress’d with two weak evils, age and hunger”.
+        Then the Duke speaks, and Jaques answers him, with the lords present:
+      </p>
+      <TextPageVerse lines={stageCueLines} label="The Duke’s words and Jaques’s answer, lines 136 to 139" />
+      <p class="leo-p st-gap">
+        Jaques takes up the Duke’s theatre and finishes his verse line. Right after the
+        speech Orlando comes back with Adam, and Amiens sings “Blow, blow, thou
+        winter wind”.
+      </p>
+    </section>
+
+    <section class="leo-section" id="seven-ages">
+      <h2 class="leo-h2">The seven ages</h2>
+      <p class="leo-p">In the speech’s order, each in the words of the text.</p>
+      <ol class="st-ages">
+        {AGES.map((a) => (
+          <li>
+            <span class="st-ages__name">{a.name[0].toUpperCase() + a.name.slice(1)}</span>
+            <span class="st-ages__where">lines {a.from} to {a.to}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="tp-howto">
+        The speech counts them itself: “His acts being seven ages” (line 143), “At first
+        the infant”, “The sixth age shifts”, “Last scene of all”.
+      </p>
+    </section>
+
+    <section class="leo-section" id="differences">
+      <h2 class="leo-h2">Where the 1623 wording differs</h2>
+      <p class="leo-p">
+        As You Like It was first printed in the First Folio of 1623. No earlier edition
+        is known, so there is no quarto to compare. These are the differences worth
+        seeing in this speech.
+      </p>
+      <table class="leo-table st-var">
+        <thead>
+          <tr><th scope="col">Line</th><th scope="col">1863 text</th><th scope="col">1623 Folio</th></tr>
+        </thead>
+        <tbody>
+          {(stageFolioDiffs as { line: number; cambridge: string; folio: string }[]).map((d) => (
+            <tr>
+              <th scope="row">{d.line}</th>
+              <td data-label="1863">{d.cambridge}</td>
+              <td data-label="1623">{d.folio}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <ul class="leo-list st-diffnotes">
+        {(stageFolioDiffs as { line: number }[]).map((d) => (
+          <li><span class="st-lab">Line {d.line}.</span> {DIFF_NOTE[d.line]}</li>
+        ))}
+      </ul>
+      <details class="tp-fold">
+        <summary>The editors’ line notes, word for word</summary>
+        <ul class="tp-verbatim">
+          {(stageNotes as { line: number; note: string }[]).map((n) => (
+            <li>
+              <span class="st-lab">Line {n.line}.</span>{' '}
+              {noteParts(n.note).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+            </li>
+          ))}
+        </ul>
+        <p class="tp-howto st-key">
+          Their signs: Ff is the four Folios agreeing, F1 to F4 the single Folios, conj.
+          a conjecture. Pope, Capell, Rowe, Steevens, Hanmer and Mason are later
+          editors. None of the conjectures is in the text above, among them “Pand”
+          for “pard” and “labours” for “ages”.
+        </p>
+      </details>
+    </section>
+
+    <TextPageStories page="stage" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`The speech, its line numbers, the scene around it and the line notes come from ${stageSource.title}, as Project Gutenberg ebook ${stageSource.gutenbergEbook} transcribes it. The 1623 wording comes from Project Gutenberg ebook ${stageFolioSource.gutenbergEbook}, which shows the Folio’s words, not an exact copy of one printed page. The speech prefixes “Jaq.”, “Duke S.”, “Ia.” and “Du.Sen.” are kept as each text prints them. The headings, the lines under them, the notes on the differences and the table’s layout are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .st-after {
+    margin: 0.9rem 0 0;
+  }
+  .st-gap {
+    margin-top: 1.25rem;
+  }
+  .st-ages {
+    margin: 0 0 1rem;
+    padding-left: 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    max-width: 40rem;
+  }
+  .st-ages li::marker {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-sm);
+    color: var(--gold-subtle);
+  }
+  .st-ages__name {
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-size: 1.12rem;
+    color: var(--text-primary);
+  }
+  .st-ages__where {
+    margin-left: 0.6rem;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+    white-space: nowrap;
+  }
+  .st-var td {
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-size: 1rem;
+    color: var(--text-primary);
+  }
+  .st-var tbody th {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-sm);
+    color: var(--gold-subtle);
+    white-space: nowrap;
+  }
+  /* A label, not a fake bold: the content face has one weight. */
+  .st-lab {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: 0.92em;
+    color: var(--gold-subtle);
+  }
+  .st-diffnotes {
+    margin-top: 1.25rem;
+  }
+  .st-key {
+    margin-top: 0.8rem;
+  }
+</style>

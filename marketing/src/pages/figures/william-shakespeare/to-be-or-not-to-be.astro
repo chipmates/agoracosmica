@@ -1,0 +1,270 @@
+---
+// Hamlet's "To be, or not to be" whole (III.1, lines 56 to 90) with the
+// Cambridge edition's own line numbers, the 1603 First Quarto's version beside
+// it on a wide screen, where it stands in the play, and where the 1604 Quarto
+// and the 1623 Folio differ. Everything is from the Cambridge Shakespeare,
+// vol. VIII (1866), rendered from the text module verbatim.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageVerse from '../../../components/textpage/TextPageVerse.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import {
+  TO_BE_PATH,
+  toBeLines,
+  toBeQ1Lines,
+  toBeSource,
+  toBeVariants,
+} from '../../../data/texts/hamlet-to-be.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = TO_BE_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“To be, or not to be”';
+const citeTitle = 'To be, or not to be';
+const metaTitle = 'To Be or Not to Be: Full Speech with Line Numbers';
+const metaDescription =
+  "The whole “To be, or not to be” speech from Hamlet, Act III, Scene 1, with line numbers, the 1603 First Quarto's version and the 1604 and 1623 readings.";
+
+type Variant = { line: string; edition: string; q2: string | null; f1: string | null; note: string; noteRef: string };
+const NOT_NOTED = 'no reading given';
+const lineLabel = (l: string) => (l === 'stage direction' ? 'Hamlet’s entry' : `Line ${l.replace('-', ' to ')}`);
+// The editors' notes use _word_ for the readings they quote.
+const noteParts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Hamlet',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: toBeSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${toBeSource.title}, Project Gutenberg ebook ${toBeSource.gutenbergEbook}`,
+    href: toBeSource.url,
+    note: 'The speech with the edition’s line numbers, its reprint of the 1603 First Quarto, its collation notes for the 1604 Quarto and the 1623 Folio, and its preface on the three printings.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtToBe)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  <PlayerDock slot="dock" lang="en" persist={false} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Hamlet’s speech in Act III, Scene 1 of Shakespeare’s Hamlet, lines 56 to 90,
+        as the Cambridge edition of 1866 prints it.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#speech">The speech</a></li>
+        <li><a class="leo-jump__link" href="#first-quarto">The 1603 version</a></li>
+        <li><a class="leo-jump__link" href="#where">Where it stands</a></li>
+        <li><a class="leo-jump__link" href="#printings">1604 and 1623</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="speech">
+      <div class="tp-pair">
+        <div>
+          <h2 class="tp-pair__h">Act III, Scene 1, lines 56 to 90</h2>
+          <p class="tp-pair__note">The numbers are the ones the edition prints, at every fifth line.</p>
+          <TextPageVerse lines={toBeLines} label="Hamlet, Act III, Scene 1, lines 56 to 90" />
+          <p class="tp-howto tp-after">Line 90 is shared: Ophelia answers on the same line.</p>
+        </div>
+        <div id="first-quarto" class="tp-q1">
+          <h2 class="tp-pair__h">The First Quarto, 1603</h2>
+          <p class="tp-pair__note">
+            The same speech in the first printing of the play, old spelling, as the
+            Cambridge editors reprinted it. “I” stands for “ay”.
+          </p>
+          <TextPageVerse lines={toBeQ1Lines} label="The speech in the First Quarto of 1603" />
+          <p class="tp-howto tp-after">
+            Numbers as the reprint prints them. By a plain count from its 115, the
+            marks 120, 125 and 130 stand one line early.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="leo-section" id="where">
+      <h2 class="leo-h2">Where it stands in the play</h2>
+      <p class="leo-p">
+        Act III, Scene 1, a room in the castle. The King and Polonius set Ophelia
+        to walk with a book (“Read on this book”) so that they, “lawful espials”,
+        can watch Hamlet meet her, “seeing unseen”.
+      </p>
+      <p class="leo-p">
+        Polonius says “I hear him coming: let’s withdraw, my lord.” The two go out,
+        to hide as they planned, and Hamlet enters. Ophelia is on stage with her
+        book. Hamlet notices her only at the end of the speech: “Soft you now! The
+        fair Ophelia!”
+      </p>
+      <p class="leo-p">
+        Who hears it? The text does not say whether the hidden King and Polonius
+        hear the speech, or whether Hamlet knows he is watched. That is left to
+        the staging and to each reader.
+      </p>
+    </section>
+
+    <section class="leo-section" id="printings">
+      <h2 class="leo-h2">Three printings</h2>
+      <h3 class="leo-h3">1603, the First Quarto</h3>
+      <p class="leo-p">
+        The first edition of Hamlet appeared in 1603, “At London printed for N: L.
+        and Iohn Trundell”. It was unknown until 1821, when a copy turned up in the
+        library at Barton, its last leaf missing. A second copy, without its title page, was
+        found in Dublin in 1856 and went to the British Museum.
+      </p>
+      <p class="leo-p">
+        Here Polonius is called Corambis, and the speech comes earlier in the
+        play, before Hamlet calls Corambis a fishmonger and before the players
+        arrive. The Cambridge editors judged it a
+        “surreptitious edition”, the difference from the 1604 text “such as might
+        be expected between a bona fide, and a mala fide, transcription”. That is
+        their reading of 1866.
+      </p>
+      <h3 class="leo-h3">1604 and 1623</h3>
+      <p class="leo-p">
+        The Quarto of 1604 says on its title page “Newly imprinted and enlarged to
+        almost as much againe as it was, according to the true and perfect
+        Coppie”. The Folio of 1623, the editors write, “is not derived from any of
+        the previously existing Quartos, but from an independent manuscript”. Their
+        own text above is built from these two. Where they differ in this speech:
+      </p>
+      <table class="leo-table tp-var">
+        <thead>
+          <tr><th scope="col">Where</th><th scope="col">1866 text</th><th scope="col">1604 Quarto</th><th scope="col">1623 Folio</th></tr>
+        </thead>
+        <tbody>
+          {toBeVariants.map((v: Variant) => (
+            <tr>
+              <th scope="row">{lineLabel(v.line)}</th>
+              <td data-label="1866">{v.edition}</td>
+              <td data-label="1604" class:list={{ 'tp-var--none': !v.q2 }}>{v.q2 ?? NOT_NOTED}</td>
+              <td data-label="1623" class:list={{ 'tp-var--none': !v.f1 }}>{v.f1 ?? NOT_NOTED}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="tp-howto">
+        Spelling as the editors quote it. “No reading given” means their note names
+        no reading for that printing. Three that change the words: “proud man’s”
+        against the Folio’s “poore”, “pitch” against “pith”, and “of us all”, which
+        the 1604 Quarto leaves out.
+      </p>
+      <details class="tp-fold">
+        <summary>The editors’ notes, word for word</summary>
+        <ul>
+          {toBeVariants.map((v: Variant) => (
+            <li>
+              <strong>{lineLabel(v.line)}.</strong>{' '}
+              {noteParts(v.note).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+            </li>
+          ))}
+        </ul>
+        <p class="tp-howto tp-fold__key">
+          Their signs: Q₂ is the Quarto of 1604, Qq the quartos agreeing, F₁ the
+          Folio of 1623, Ff the four folios agreeing, (Q₁) the Quarto of 1603. Other
+          names are later editors.
+        </p>
+      </details>
+    </section>
+
+    <TextPageStories page="to_be" figureId="shakespeare" slug="william-shakespeare" lang="en" life="his life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`Everything on this page comes from one book: ${toBeSource.title}, now in the public domain, as Project Gutenberg ebook ${toBeSource.gutenbergEbook} transcribes it. The speech is their text with their line numbers. The 1603 version is their reprint of the First Quarto, not a facsimile, and we have not checked it against one. The 1604 and 1623 readings are from their notes. Their footnote marks are left out, and the speech prefix “Ham.” is kept as they print it. The headings, the lines under them and the table’s layout are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .tp-after {
+    margin: 0.9rem 0 0;
+  }
+  .tp-var td {
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-size: 1rem;
+    color: var(--text-primary);
+  }
+  .tp-var .tp-var--none {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+  }
+  .tp-var tbody th {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-sm);
+    color: var(--gold-subtle);
+    white-space: nowrap;
+  }
+  .tp-fold__key {
+    margin-top: 0.8rem;
+  }
+</style>

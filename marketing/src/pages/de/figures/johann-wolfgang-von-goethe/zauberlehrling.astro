@@ -1,0 +1,327 @@
+---
+// Goethes Zauberlehrling: der Erstdruck im Musen-Almanach für 1798 ganz, mit Wikisources
+// Verszählung, dann wo „Die ich rief, die Geister“ steht, was geschieht,
+// Entstehung und Erstdruck, und die Abweichungen der Fassung von 1827.
+// Deutsche Einzelseite ohne EN-Zwilling, daher ohne hreflang.
+
+import Public from '../../../../layouts/Public.astro';
+import PlayerHead from '../../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
+import BackLink from '../../../../components/BackLink.astro';
+import TextPageSources from '../../../../components/textpage/TextPageSources.astro';
+import TextPageStories from '../../../../components/textpage/TextPageStories.astro';
+import TextPageVerse from '../../../../components/textpage/TextPageVerse.astro';
+import '../../../../components/leonardo/leonardo.css';
+import '../../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { getT } from '../../../../i18n';
+import { articleSchema, breadcrumbSchema } from '../../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../../lib/urls';
+import { isStoryCompanionPath } from '../../../../player/pages';
+import {
+  ZAUBERLEHRLING_PATH,
+  zauberlehrling1827Source,
+  zauberlehrlingFamous,
+  zauberlehrlingLines,
+  zauberlehrlingSource,
+  zauberlehrlingVariants,
+} from '../../../../data/texts/zauberlehrling.mjs';
+import { isIndexable, readingPages } from '../../../../data/poems/index.mjs';
+
+const lang = 'de' as const;
+const t = getT(lang);
+const parentName = getFigureById('goethe', lang)!.name;
+const PAGE_PATH = ZAUBERLEHRLING_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Der Zauberlehrling';
+const metaTitle = 'Der Zauberlehrling von Goethe: ganzer Text der Ballade';
+const metaDescription =
+  'Goethes Ballade »Der Zauberlehrling« im Wortlaut des Erstdrucks im Musen-Almanach für 1798, wo „Die ich rief, die Geister“ steht und was in ihr geschieht.';
+// A companion page of a story player figure: the dock keeps playing here.
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const WP = 'https://de.wikipedia.org/wiki/Der_Zauberlehrling';
+const famous98 = zauberlehrlingFamous['1798'] as string[];
+const famous27 = zauberlehrlingFamous['1827'] as string[];
+type Variant = { v: number; a: string; b: string };
+const variants = zauberlehrlingVariants as Variant[];
+
+const goethe = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#goethe`,
+  name: 'Johann Wolfgang von Goethe',
+  sameAs: ['https://de.wikipedia.org/wiki/Johann_Wolfgang_von_Goethe', 'https://www.wikidata.org/wiki/Q5879'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: goethe,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'CreativeWork',
+      name: 'Der Zauberlehrling',
+      author: { '@id': `${PAGE_URL}#goethe` },
+      inLanguage: 'de',
+      datePublished: '1797',
+      url: zauberlehrlingSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Start', url: `${SITE_URL}/de/` },
+    { name: t('breadcrumbs.figures'), url: `${SITE_URL}/de/figures/` },
+    { name: parentName, url: `${SITE_URL}/de/figures/johann-wolfgang-von-goethe/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${zauberlehrlingSource.via}, nach: ${zauberlehrlingSource.title}`,
+    href: zauberlehrlingSource.url,
+    note: 'Der Text des Gedichts mit der Verszählung, dazu die Textdaten: Erstdruck, Verlag, Ort, Seiten, Entstehung 1797 im Balladenjahr.',
+  },
+  {
+    label: `${zauberlehrling1827Source.via}, nach: ${zauberlehrling1827Source.title}`,
+    href: zauberlehrling1827Source.url,
+    note: 'Die Lesarten von 1827 und die Angabe, dass der Almanach für 1798 schon 1797 in Tübingen erschien.',
+  },
+  {
+    label: 'Wikipedia, „Der Zauberlehrling“',
+    href: WP,
+    note: 'Entstehung im Juli 1797, die Briefe Goethes und Schillers, die Nachbarn im Almanach, Form und Strophen, die Quelle bei Lukian, die Deutungen, die Vertonungen, »Fantasia«, und dass die Verse sprichwörtlich wurden.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtZauberlehrling)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="de" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: t('breadcrumbs.figures'), path: '/figures' },
+        { label: parentName, path: '/figures/johann-wolfgang-von-goethe' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/de/figures/johann-wolfgang-von-goethe/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Ballade von Johann Wolfgang von Goethe, geschrieben 1797 und zuerst gedruckt
+        in Schillers Musen-Almanach für das Jahr 1798, der noch 1797 erschien.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Teile dieser Seite">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#text">Das Gedicht</a></li>
+        <li><a class="leo-jump__link" href="#die-geister">„Die ich rief, die Geister“</a></li>
+        <li><a class="leo-jump__link" href="#was-geschieht">Was geschieht</a></li>
+        <li><a class="leo-jump__link" href="#entstehung">Entstehung</a></li>
+        <li><a class="leo-jump__link" href="#fassung-1827">Die Fassung von 1827</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="text">
+      <TextPageVerse lines={zauberlehrlingLines} lang="de" label="Der Zauberlehrling, das Gedicht" />
+      <p class="zl-signed">{zauberlehrlingSource.signed}</p>
+      <p class="tp-where zl-src">
+        <cite>Musen-Almanach für das Jahr 1798, S.&nbsp;32 bis 37</cite>, nach Wikisource.
+        Die Zahlen am Rand zählen die Verse.
+      </p>
+    </section>
+
+    <section class="leo-section" id="die-geister">
+      <h2 class="leo-h2">Wo „Die ich rief, die Geister“ steht</h2>
+      <p class="leo-p">
+        Der berühmte Satz steht in den Versen 91 und 92, in der vorletzten Strophe.
+        Das Wasser steht schon im Saal und auf den Stufen. Der Lehrling ruft nach
+        dem Meister, und als der kommt, klagt er:
+      </p>
+      <blockquote class="leo-quote zl-quote" lang="de">
+        <div class="leo-quote__text">
+          {famous98.map((l) => <span class="zl-qline">{l}</span>)}
+        </div>
+        <p class="leo-quote__where"><cite>Erstdruck (Almanach für 1798), Vers 90 bis 92</cite></p>
+      </blockquote>
+      <p class="leo-p">
+        In Goethes letzter Fassung von 1827 stehen Kommas um „die Geister“ und ein
+        Apostroph in „Werd’“:
+      </p>
+      <blockquote class="leo-quote zl-quote" lang="de">
+        <div class="leo-quote__text">
+          {famous27.map((l) => <span class="zl-qline">{l}</span>)}
+        </div>
+        <p class="leo-quote__where"><cite>Ausgabe letzter Hand 1827, Vers 90 bis 92</cite></p>
+      </blockquote>
+      <p class="leo-p">
+        Die Verse wurden sprichwörtlich. Oft gesucht wird der Satz als
+        „Die Geister, die ich rief“. So steht er in keiner der beiden Fassungen: Bei
+        Goethe kommt „Die ich rief“ zuerst. Das ist unser Vergleich der beiden Drucke.
+      </p>
+      <p class="tp-where zl-link"><a href="#v91">Die Stelle im Gedicht</a></p>
+    </section>
+
+    <section class="leo-section" id="was-geschieht">
+      <h2 class="leo-h2">Was in der Ballade geschieht</h2>
+      <p class="leo-ours">Von uns zusammengefasst</p>
+      <p class="leo-p">
+        Der alte Hexenmeister ist fort, und sein Lehrling ist allein. Er probiert
+        einen Zauberspruch des Meisters aus und macht einen alten Besen zum Knecht.
+        Der Besen bekommt zwei Beine und einen Kopf und trägt Wasser vom Fluss ins Bad.
+      </p>
+      <p class="leo-p">
+        Bald ist das Becken voll. Doch der Lehrling hat das Wort vergessen, mit dem der
+        Besen wieder wird, was er war. Das Wasser läuft über jede Schwelle. Der Lehrling
+        spaltet den Besen mit dem Beil, und nun stehen beide Teile als Knechte auf und
+        tragen Wasser.
+      </p>
+      <p class="leo-p">
+        Da kommt der Meister und schickt den Besen mit wenigen Worten in die Ecke. Bis
+        dahin spricht nur der Lehrling. Die letzte Strophe gehört dem Meister, sie steht
+        in Anführungszeichen.
+      </p>
+      <p class="leo-p">
+        Die Ballade hat 14 Strophen: sieben zu acht Versen, auf die jedes Mal eine
+        Refrainstrophe zu sechs Versen folgt. Das Versmaß ist der Trochäus.
+      </p>
+    </section>
+
+    <section class="leo-section" id="entstehung">
+      <h2 class="leo-h2">Entstehung und Erstdruck</h2>
+      <p class="leo-p">
+        Goethe schrieb die Ballade Anfang Juli 1797, im sogenannten Balladenjahr. In
+        einem Brief an Schiller vom 22.&nbsp;Juni 1797 hatte er von einem Vorhaben
+        gesprochen, das er „unser Balladenstudium“ nannte. Am 23.&nbsp;Juli schrieb
+        Schiller aus Jena, er habe die Ballade dem Komponisten Johann Rudolf Zumsteeg
+        geschickt. Die Ballade eigne „sich vortrefflich zu einer heiteren Melodie“.
+      </p>
+      <p class="leo-p">
+        Gedruckt wurde sie zuerst in Schillers Musen-Almanach für das Jahr 1798
+        (Tübingen: J.&nbsp;G. Cotta, S.&nbsp;32 bis 37). Der Almanach erschien schon
+        1797, noch vor Jahresende. Im selben Band standen Goethes »Der Gott und die
+        Bajadere« und »Die Braut von Korinth« und Schillers »Der Taucher«, »Der
+        Handschuh« und »Der Ring des Polykrates«. Für spätere Drucke wurde die Ballade
+        nur wenig verändert.
+      </p>
+      <p class="leo-p">
+        Als Quelle gilt eine Episode aus Lukians Satire »Der Lügenfreund«, die Goethe
+        aus Christoph Martin Wielands Übersetzung von 1788 kannte. Dort trägt ein
+        Stößel das Wasser.
+      </p>
+      <p class="leo-p">
+        Schon zu Goethes Lebzeiten wurde die Ballade auf den Streit um die Xenien
+        bezogen und auf die Französische Revolution und ihre Folgen. Später bezog
+        man sie auch auf Technik und Wissenschaft. Das sind Deutungen. Das Gedicht
+        selbst nennt nichts davon.
+      </p>
+      <p class="leo-p">
+        Carl Loewe vertonte die Ballade 1832, Paul Dukas 1897. Disneys
+        Zeichentrickfilm »Fantasia« (1940) setzt Dukas’ Musik
+        in Bilder um. Darin spielt Micky Maus den Lehrling, der mit Besen und Wasser
+        kämpft.
+      </p>
+    </section>
+
+    <section class="leo-section" id="fassung-1827">
+      <h2 class="leo-h2">Die Fassung von 1827</h2>
+      <p class="leo-p">
+        Für die Ausgabe letzter Hand (Band&nbsp;1, Cotta 1827, S.&nbsp;217 bis 220)
+        hat der Text dieselben 98 Verse. In {variants.length} davon steht etwas anders
+        als 1798, fast immer ein Komma, ein Apostroph oder eine Schreibung wie
+        „Warlich“ und „Wahrlich“.
+      </p>
+      <details class="tp-fold zl-fold">
+        <summary>Alle {variants.length} Abweichungen, Vers für Vers</summary>
+        <table class="leo-table zl-var">
+          <thead>
+            <tr><th scope="col">Vers</th><th scope="col">1798</th><th scope="col">1827</th></tr>
+          </thead>
+          <tbody>
+            {variants.map((x) => (
+              <tr>
+                <th scope="row"><span class="zl-vlab">Vers </span>{x.v}</th>
+                <td data-label="1798" lang="de">{x.a}</td>
+                <td data-label="1827" lang="de">{x.b}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <TextPageStories page="zauberlehrling" figureId="goethe" slug="johann-wolfgang-von-goethe" lang="de" life="Goethes Leben" />
+
+    <TextPageSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="Der Text folgt dem Erstdruck im Musen-Almanach für das Jahr 1798, wie Wikisource ihn zweimal gegen den Scan der Herzogin Anna Amalia Bibliothek Weimar Korrektur gelesen hat. Schreibweise und Zeichen folgen dieser Vorlage, auch der Gedankenstrich in Vers 40. Die Verse zählt Wikisource. Ob der Almanach selbst Verszahlen druckt, haben wir nicht geprüft. Die Abstände zwischen den Strophen haben wir nach der Form gesetzt, die Wikipedia beschreibt. Die Überschriften und die Texte unter ihnen sind von uns."
+    />
+    <BackLink at="end" href="/de/figures/johann-wolfgang-von-goethe/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .zl-signed {
+    margin: 1rem 0 0;
+    max-width: 37rem;
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.12em;
+    text-align: right;
+    color: var(--text-secondary);
+  }
+  .zl-src {
+    margin-top: 1rem;
+  }
+  .zl-quote {
+    margin: 0 0 1.5rem;
+  }
+  .zl-qline {
+    display: block;
+  }
+  .zl-link a {
+    min-height: 44px;
+  }
+  .zl-fold {
+    max-width: 44rem;
+  }
+  .zl-var td {
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-size: 1rem;
+    color: var(--text-primary);
+  }
+  /* The column head is hidden on a phone, so each row names its verse. */
+  .zl-vlab {
+    display: none;
+  }
+  @media (max-width: 560px) {
+    .zl-vlab {
+      display: inline;
+    }
+  }
+  .zl-var tbody th {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-sm);
+    color: var(--gold-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

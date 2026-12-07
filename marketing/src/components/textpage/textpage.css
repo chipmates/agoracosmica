@@ -1,0 +1,253 @@
+/* The text pages (cave, Hamlet, Erlkönig, Aurelius quotes): what leonardo.css
+   does not cover. Verse lines, prose with Stephanus marks, margin notes. */
+
+/* Verse: one block per line. A line too long for a phone wraps with a hanging
+   indent and never breaks inside a word. Numbers sit in a right gutter. */
+.tp-verse {
+  --tp-fs: 1.16rem;
+  font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+  font-size: var(--tp-fs);
+  line-height: 1.7;
+  color: var(--text-primary);
+  margin: 0;
+  max-width: 37rem;
+}
+.tp-line {
+  position: relative;
+  margin: 0;
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+.tp-verse--numbered .tp-line {
+  padding-right: 2.75rem;
+}
+.tp-line__n {
+  position: absolute;
+  top: 0;
+  right: 0;
+  text-indent: 0;
+  font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+  font-size: 0.74rem;
+  line-height: calc(var(--tp-fs) * 1.7);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+}
+.tp-speaker {
+  margin: 0;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  color: var(--gold-subtle);
+}
+.tp-stanza {
+  margin: 0 0 1.15em;
+}
+.tp-stanza:last-child {
+  margin-bottom: 0;
+}
+
+/* Prose source text with Stephanus marks set small in the line. */
+.tp-prose {
+  font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+  font-size: 1.12rem;
+  line-height: 1.75;
+  color: var(--text-primary);
+  max-width: 37rem;
+  overflow-wrap: break-word;
+}
+.tp-prose p {
+  margin: 0 0 0.85em;
+}
+.tp-prose p:last-child {
+  margin-bottom: 0;
+}
+.tp-steph {
+  font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+  font-size: 0.64em;
+  letter-spacing: 0.03em;
+  line-height: 0;
+  vertical-align: 0.42em;
+  color: var(--gold-subtle);
+  margin: 0 0.25em 0 0.1em;
+  white-space: nowrap;
+}
+.tp-prose p > .tp-steph:first-child {
+  margin-left: 0;
+}
+
+/* A short line of ours on how to read the text below it. */
+.tp-howto {
+  margin: 0 0 1.5rem;
+  max-width: 38rem;
+  font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--text-tertiary);
+}
+
+/* The citation line under a quoted text; a link in it is a full touch target. */
+.tp-where {
+  margin: 0.6rem 0 0;
+  font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+.tp-where cite {
+  font-style: normal;
+  color: var(--gold-subtle);
+}
+.tp-where a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--gold-primary);
+  text-underline-offset: 0.2em;
+}
+.tp-known {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-tertiary);
+  max-width: 34rem;
+}
+
+/* A translator's or editor's notes, each with the place it stands. */
+.tp-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 40rem;
+}
+.tp-notes li {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr;
+  column-gap: 0.75rem;
+  font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.tp-notes__at {
+  font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+  font-size: var(--text-sm);
+  line-height: calc(1.02rem * 1.6);
+  color: var(--gold-subtle);
+}
+
+/* Two texts side by side on a wide screen, one after the other on a phone. */
+.tp-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 2.75rem;
+}
+.tp-pair__h {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-subtle);
+}
+.tp-pair__note {
+  margin: 0 0 1rem;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--text-tertiary);
+  max-width: 34rem;
+}
+@media (min-width: 1180px) {
+  /* Two lines tall, so the two texts start on the same line. */
+  .tp-pair__note {
+    min-height: calc(2 * 1.55em);
+  }
+  .tp-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 3.5rem;
+    width: min(74rem, calc(100vw - 6rem));
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+/* The editors' notes, word for word, folded away under the table. */
+.tp-fold {
+  margin: 0 0 1.5rem;
+  max-width: 40rem;
+}
+.tp-fold summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+  font-size: var(--text-sm);
+  color: var(--gold-primary);
+}
+.tp-fold ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--text-tertiary);
+}
+.tp-fold li::marker {
+  color: var(--gold-deep);
+}
+
+@media (max-width: 560px) {
+  /* Small enough that most lines of verse fit a phone's width whole. */
+  .tp-verse {
+    --tp-fs: 0.92rem;
+    line-height: 1.65;
+  }
+  /* The numbers move into the page's side padding, so the text keeps the width. */
+  .tp-verse--numbered {
+    margin-right: -0.6rem;
+  }
+  .tp-line {
+    padding-left: 1.25em;
+    text-indent: -1.25em;
+  }
+  .tp-verse--numbered .tp-line {
+    padding-right: 1.5rem;
+  }
+  .tp-line__n {
+    line-height: calc(var(--tp-fs) * 1.65);
+  }
+  .tp-prose {
+    font-size: 1.04rem;
+  }
+  .tp-notes li {
+    grid-template-columns: 2.9rem 1fr;
+    column-gap: 0.6rem;
+    font-size: 0.98rem;
+  }
+}
+
+/* A new stanza inside a numbered poem, a linked line, and the second half of
+   a shared verse line set in from the left. */
+.tp-verse .tp-line--gap {
+  margin-top: 1.15em;
+}
+.tp-line[id] {
+  scroll-margin-top: 5.5rem;
+}
+.tp-verse .tp-line--half {
+  text-indent: 5.5em;
+}
+.tp-verse .tp-line:target {
+  color: var(--gold-primary);
+}

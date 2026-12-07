@@ -1,0 +1,46 @@
+---
+// Verse as the edition gives it: one block per line, a speech prefix on its own line,
+// the edition's printed line number in a right gutter. `_word_` in a line is
+// the edition's italic. Stanzas, when given, are separated by space.
+import './textpage.css';
+
+interface VerseLine {
+  text: string;
+  /** The number the edition prints beside this line, if any. */
+  printed?: number | null;
+  speaker?: string | null;
+  /** A new stanza starts here (for numbered poems given as `lines`). */
+  gap?: boolean;
+  /** An anchor for a link to this line. */
+  id?: string;
+  /** The second half of a line another speaker began: set in from the left. */
+  half?: boolean;
+}
+
+interface Props {
+  lines?: VerseLine[];
+  stanzas?: string[][];
+  lang?: string;
+  label?: string;
+}
+
+const { lines, stanzas, lang, label } = Astro.props;
+const numbered = !!lines?.some((l) => l.printed);
+const parts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+---
+<div class:list={['tp-verse', { 'tp-verse--numbered': numbered }]} lang={lang} aria-label={label}>
+  {lines && lines.map((l) => (
+    <>
+    {l.speaker && <p class:list={['tp-speaker', { 'tp-line--gap': l.gap }]}>{l.speaker}</p>}
+    <p class:list={['tp-line', { 'tp-line--gap': l.gap && !l.speaker, 'tp-line--half': l.half }]} id={l.id}>
+      {parts(l.text).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+      {l.printed && <span class="tp-line__n">{l.printed}</span>}
+    </p>
+    </>
+  ))}
+  {stanzas && stanzas.map((st) => (
+    <div class="tp-stanza">
+      {st.map((t) => <p class="tp-line">{t}</p>)}
+    </div>
+  ))}
+</div>

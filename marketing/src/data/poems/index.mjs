@@ -19,6 +19,14 @@ import {
 } from './shakespeare.mjs';
 import { MEDITATIONS_PATH } from '../texts/aurelius.mjs';
 import { LEONARDO_PATHS } from '../texts/leonardo.mjs';
+import { CAVE_PATH } from '../texts/plato-cave.mjs';
+import { TO_BE_PATH } from '../texts/hamlet-to-be.mjs';
+import { ERLKOENIG_PATH } from '../texts/erlkoenig.mjs';
+import { AURELIUS_QUOTES_PATH } from '../texts/aurelius-quotes.mjs';
+import { ZAUBERLEHRLING_PATH } from '../texts/zauberlehrling.mjs';
+import { STAGE_PATH } from '../texts/all-the-worlds-a-stage.mjs';
+import { MACBETH_QUOTES_PATH } from '../texts/macbeth-quotes.mjs';
+import { TAO_PATH } from '../texts/tao-te-ching.mjs';
 
 /** The master switch for the crawl status of the poem pages and of the other
  *  reading pages that go with them. A page is crawlable only when this is true
@@ -39,7 +47,20 @@ export const readingPages = {
   leoQuotes: { path: LEONARDO_PATHS.quotes, indexable: true, leonardo: 'His real words' },
   leoNotebooks: { path: LEONARDO_PATHS.notebooks, indexable: true, leonardo: 'The notebooks' },
   leoMonaLisa: { path: LEONARDO_PATHS.monaLisa, indexable: true, leonardo: 'Who was the Mona Lisa?' },
+  // Single text pages: `text` names the page's module in data/texts/. The line
+  // puts the page in the sitemap, as a single-language page without a twin.
+  txtCave: { path: CAVE_PATH, indexable: true, text: 'plato-cave' },
+  txtToBe: { path: TO_BE_PATH, indexable: true, text: 'hamlet-to-be' },
+  txtErlkoenig: { path: ERLKOENIG_PATH, indexable: true, text: 'erlkoenig' },
+  txtAureliusQuotes: { path: AURELIUS_QUOTES_PATH, indexable: true, text: 'aurelius-quotes' },
+  txtZauberlehrling: { path: ZAUBERLEHRLING_PATH, indexable: true, text: 'zauberlehrling' },
+  txtStage: { path: STAGE_PATH, indexable: true, text: 'all-the-worlds-a-stage' },
+  txtMacbethQuotes: { path: MACBETH_QUOTES_PATH, indexable: true, text: 'macbeth-quotes' },
+  txtTaoTeChing: { path: TAO_PATH, indexable: true, text: 'tao-te-ching' },
 };
+
+/** The single text pages, in the registry's order. */
+export const textPages = Object.values(readingPages).filter((page) => typeof page.text === 'string');
 
 /** Leonardo's reading pages, in the registry's order. */
 export const leonardoPages = Object.values(readingPages).filter((page) => typeof page.leonardo === 'string');

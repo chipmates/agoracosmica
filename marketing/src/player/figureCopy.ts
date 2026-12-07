@@ -141,12 +141,29 @@ const DEEP_LINKS: Record<string, Record<PlayerLang, DeepLink[]>> = {
   aurelius: {
     en: [
       { href: '/figures/marcus-aurelius/meditations/', label: "Read the Meditations, in George Long's translation →" },
+      { href: '/figures/marcus-aurelius/quotes/', label: 'Marcus Aurelius quotes, each with its place in the Meditations →' },
       { href: '/stoicism/', label: 'Stoicism, what it is and how people practice it →' },
       { href: '/figures/marcus-aurelius/meditations/', label: "Read the Meditations, in George Long's translation →", under: 'What is in the Meditations?' },
     ],
     de: [
       { href: '/figures/marcus-aurelius/meditations/', label: 'Die Selbstbetrachtungen auf Englisch lesen, übersetzt von George Long →' },
       { href: '/de/stoizismus/', label: 'Stoizismus, was er ist und wie man ihn übt →' },
+    ],
+  },
+  vinci: {
+    en: [
+      { href: '/figures/leonardo-da-vinci/vitruvian-man/', label: 'The Vitruvian Man, the drawing and his text on it →' },
+      { href: '/figures/leonardo-da-vinci/quotes/', label: 'Leonardo da Vinci quotes, each with its source →' },
+      { href: '/figures/leonardo-da-vinci/notebooks/', label: 'His notebooks, and where each codex is today →' },
+      { href: '/figures/leonardo-da-vinci/who-was-the-mona-lisa/', label: 'Who was the Mona Lisa? The note of 1503 →' },
+    ],
+    de: [],
+  },
+  goethe: {
+    en: [],
+    de: [
+      { href: '/de/figures/johann-wolfgang-von-goethe/erlkoenig/', label: 'Der Erlkönig, die ganze Ballade →' },
+      { href: '/de/figures/johann-wolfgang-von-goethe/zauberlehrling/', label: 'Der Zauberlehrling, die ganze Ballade →' },
     ],
   },
   blake: {
@@ -168,7 +185,14 @@ const DEEP_LINKS: Record<string, Record<PlayerLang, DeepLink[]>> = {
     en: [
       { href: '/figures/william-shakespeare/sonnets/', label: "Read Shakespeare's sonnets →" },
       { href: '/figures/william-shakespeare/quotes/', label: 'Famous Shakespeare quotes and what they mean →' },
+      { href: '/figures/william-shakespeare/to-be-or-not-to-be/', label: '"To be, or not to be", the whole speech and its first printing →' },
+      { href: '/figures/william-shakespeare/all-the-worlds-a-stage/', label: '"All the world\'s a stage", the seven ages speech →' },
+      { href: '/figures/william-shakespeare/macbeth-quotes/', label: 'Macbeth quotes, by act and scene →' },
     ],
+    de: [],
+  },
+  laozi: {
+    en: [{ href: '/figures/laozi/tao-te-ching/', label: 'The Tao Te Ching, the Chinese beside Legge\'s English →' }],
     de: [],
   },
   rumi: {
@@ -176,7 +200,7 @@ const DEEP_LINKS: Record<string, Record<PlayerLang, DeepLink[]>> = {
     de: [],
   },
   plato: {
-    en: [],
+    en: [{ href: '/figures/plato/allegory-of-the-cave/', label: 'The allegory of the cave, the whole passage →' }],
     de: [
       { href: '/de/figures/plato/hoehlengleichnis/', label: 'Das Höhlengleichnis, einfach erklärt →', under: 'Was ist das Höhlengleichnis?' },
       { href: '/de/figures/plato/ideenlehre/', label: 'Die Ideenlehre, und was Platon damit meinte →', under: 'Die Ideenlehre am Beispiel eines Kreises' },
