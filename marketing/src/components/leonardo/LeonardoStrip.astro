@@ -1,0 +1,65 @@
+---
+// The strip of Leonardo pages: every page with a `leonardo` label in the
+// registry (readingPages), the current one left out. A new page appears here
+// once its registry line exists.
+import { leonardoPages } from '../../data/poems/index.mjs';
+
+interface Props {
+  /** The current page's path, as its registry line gives it. */
+  current: string;
+}
+
+const { current } = Astro.props;
+const strip = current.replace(/\/$/, '');
+const others = leonardoPages.filter((page: { path: string }) => page.path.replace(/\/$/, '') !== strip);
+---
+{others.length > 0 && (
+  <nav class="leo-strip" aria-label="More pages on Leonardo da Vinci">
+    <p class="leo-strip__title">More on Leonardo</p>
+    <ul class="leo-strip__list">
+      {others.map((page: { path: string; leonardo: string }) => (
+        <li><a class="leo-strip__link" href={`${page.path}/`}>{page.leonardo}</a></li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  .leo-strip {
+    margin: 0 0 2.5rem;
+    padding: 0.9rem 0 0.4rem;
+    border-top: 1px solid color-mix(in srgb, var(--gold-subtle) 20%, transparent);
+  }
+  .leo-strip__title {
+    margin: 0;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+  }
+  .leo-strip__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+  }
+  .leo-strip__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-content, 'Libre Caslon Text', serif);
+    font-size: 1.02rem;
+    color: var(--gold-primary);
+    text-decoration: none;
+  }
+  .leo-strip__link:hover,
+  .leo-strip__link:focus-visible {
+    color: var(--gold-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+</style>

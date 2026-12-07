@@ -1,0 +1,259 @@
+---
+// Leonardo's notebooks: where every codex is, what survives of it and its
+// dates, then the Codex Leicester and the mirror writing. Only what the
+// research read stands here: a cell it did not read stays empty. No codex
+// pictures (their holders' terms are unread); the mirror-writing sample is
+// the Vitruvian sheet, shown whole and credited as on its own page.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import { isStoryCompanionPath } from '../../../player/pages';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoFigure from '../../../components/leonardo/LeonardoFigure.astro';
+import LeonardoDoors from '../../../components/leonardo/LeonardoDoors.astro';
+import LeonardoStrip from '../../../components/leonardo/LeonardoStrip.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import '../../../components/leonardo/leonardo.css';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { LEONARDO_PATHS, richterSources, vitruvianBlocks } from '../../../data/texts/leonardo.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+// The museum door's address: a stop (#s=<n>) or a source word can be added here.
+const MUSEUM_DOOR = 'https://museumofages.org/leonardo-da-vinci/';
+
+const lang = 'en' as const;
+const PAGE_PATH = LEONARDO_PATHS.notebooks;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Leonardo da Vinci’s notebooks';
+const metaTitle = 'Leonardo da Vinci’s Notebooks: Every Codex and Where It Is';
+const metaDescription =
+  "Where Leonardo da Vinci's notebooks are today, from the Codex Atlanticus to the Codex Leicester, what survives of each and when he wrote it, and why he wrote in mirror script.";
+
+interface Codex {
+  id: string;
+  name: string;
+  where: string;
+  what: string;
+  dates: string;
+}
+const CODICES: Codex[] = [
+  { id: 'atlanticus', name: 'Codex Atlanticus', where: 'Biblioteca Ambrosiana, Milan', what: '1,119 leaves (2,238 pages) in 12 volumes', dates: '1478 to 1519' },
+  { id: 'arundel', name: 'Codex Arundel', where: 'British Library, London (Arundel MS 263)', what: '283 leaves, most about 22 x 16 cm', dates: 'Mostly 1480 to 1518' },
+  { id: 'leicester', name: 'Codex Leicester', where: 'A private owner, since its sale in New York in 1994', what: 'Unbound, each page kept between glass', dates: 'About 1506 to 1508 and about 1510 to 1512' },
+  { id: 'forster', name: 'Codex Forster I to III', where: 'Victoria and Albert Museum, London', what: 'Five of his notebooks are in the museum’s collection', dates: '' },
+  { id: 'madrid', name: 'Madrid I and II', where: 'Biblioteca Nacional de España, Madrid (Ms. 8937 and Ms. 8936)', what: 'Two volumes, found in 1965', dates: 'I: 1490 to 1499. II: 1503 to 1505' },
+  { id: 'trivulzianus', name: 'Codex Trivulzianus', where: 'Biblioteca Trivulziana, Castello Sforzesco, Milan', what: '55 of its 62 sheets remain', dates: '' },
+  { id: 'flight', name: 'Codex on the Flight of Birds', where: 'Biblioteca Reale, Turin', what: '18 folios, 21 x 15 cm', dates: 'About 1505' },
+  { id: 'paris', name: 'The Paris manuscripts', where: 'Institut de France, Paris', what: '', dates: '' },
+  { id: 'windsor', name: 'The Windsor sheets', where: 'Royal Collection, Windsor', what: '', dates: '' },
+];
+
+const IMAGE = {
+  base: '/leonardo/vitruvian-man-richter-1883',
+  widths: [600, 900],
+  width: 900,
+  height: 1238,
+};
+// The first words of the text above the Vitruvian figure, checked against the module.
+const SAMPLE_IT = 'Vetruuio · architecto mette nella sua · opera · d\'architectura';
+const SAMPLE_EN = 'Vitruvius, the architect, says in his work on architecture';
+if (!vitruvianBlocks[0].it.startsWith(SAMPLE_IT) || !vitruvianBlocks[0].en.startsWith(SAMPLE_EN)) {
+  throw new Error('notebooks.astro: the sample no longer matches the Vitruvian text');
+}
+
+const leonardo = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#leonardo`,
+  name: 'Leonardo da Vinci',
+  sameAs: ['https://en.wikipedia.org/wiki/Leonardo_da_Vinci', 'https://www.wikidata.org/wiki/Q762'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang }),
+    about: leonardo,
+    isAccessibleForFree: true,
+    mentions: CODICES.filter((c) => c.id !== 'windsor' && c.id !== 'paris').map((c) => ({
+      '@type': 'CreativeWork',
+      name: c.name,
+      creator: { '@id': `${PAGE_URL}#leonardo` },
+      url: `${PAGE_URL}#${c.id}`,
+    })),
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: 'Leonardo da Vinci', url: `${SITE_URL}/figures/leonardo-da-vinci/` },
+    { name: 'Notebooks', url: PAGE_URL },
+  ]),
+];
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const sources = [
+  { label: 'Wikipedia, Codex Atlanticus', href: 'https://en.wikipedia.org/wiki/Codex_Atlanticus', note: 'Holder, leaves, volumes and dates. Also: the other manuscripts in the Institut de France.' },
+  { label: 'Wikipedia, Codex Arundel', href: 'https://en.wikipedia.org/wiki/Codex_Arundel', note: 'Holder, shelfmark, leaves, size, dates and the 2007 digitisation.' },
+  { label: 'Wikipedia, Codex Leicester', href: 'https://en.wikipedia.org/wiki/Codex_Leicester', note: 'The 1994 sale, the dates, the scan and the CD-ROM, the glass and the yearly showing.' },
+  { label: 'Wikipedia, Codex Madrid (Leonardo)', href: 'https://en.wikipedia.org/wiki/Codex_Madrid_(Leonardo)', note: 'Holder, shelfmarks, dates and the 1965 find.' },
+  { label: 'Wikipedia, Codex Trivulzianus', href: 'https://en.wikipedia.org/wiki/Codex_Trivulzianus', note: 'Holder and the sheets that remain.' },
+  { label: 'Wikipedia, Codex on the Flight of Birds', href: 'https://en.wikipedia.org/wiki/Codex_on_the_Flight_of_Birds', note: 'Holder, folios, size and date.' },
+  { label: 'Victoria and Albert Museum, “Leonardo da Vinci’s notebooks”', href: 'https://www.vam.ac.uk/articles/leonardo-da-vincis-notebooks', note: 'The Forster notebooks and the mirror writing.' },
+  { label: 'Wikipedia, Mirror writing', href: 'https://en.wikipedia.org/wiki/Mirror_writing', note: 'That he wrote most of his personal notes this way.' },
+  { label: richterSources.italian.title, href: richterSources.italian.url, note: 'The Vitruvian sheet as Plate XVIII and Richter’s Italian of its first words.' },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.leoNotebooks)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  {storyDock && <PlayerDock slot="dock" lang="en" portraits={false} />}
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Leonardo da Vinci', path: '/figures/leonardo-da-vinci' },
+        { label: 'Notebooks' },
+      ]}
+    />
+    <BackLink at="top" href="/figures/leonardo-da-vinci/" label="Leonardo da Vinci" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Leonardo filled thousands of pages with notes and drawings, most of them in
+        mirror writing. They survive as bound codices and loose sheets, kept today
+        in Milan, London, Paris, Madrid, Turin, Windsor and one private collection.
+      </p>
+    </header>
+
+    <section class="leo-section" id="where">
+      <h2 class="leo-h2">Where every notebook is</h2>
+      <table class="leo-table leo-nb">
+        <thead>
+          <tr><th scope="col">Notebook</th><th scope="col">Where it is</th><th scope="col">What survives</th><th scope="col">Dates</th></tr>
+        </thead>
+        <tbody>
+          {CODICES.map((c) => (
+            <tr id={c.id}>
+              <th scope="row">{c.name}</th>
+              <td data-label="Where">{c.where}</td>
+              <td data-label="What survives">{c.what}</td>
+              <td data-label="Dates">{c.dates}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="leo-p leo-nb__gap">
+        Where a detail is missing, we have not yet checked it at a source. For the
+        Paris manuscripts and the Windsor sheets, this page names the holders only.
+      </p>
+    </section>
+
+    <section class="leo-section" id="codex-leicester">
+      <h2 class="leo-h2">The Codex Leicester</h2>
+      <p class="leo-p">
+        The Codex Leicester is the one notebook in private hands. It was sold at
+        Christie’s in New York on 11 November 1994 for US$30,802,500. Its notes date
+        from about 1506 to 1508 and from about 1510 to 1512.
+      </p>
+      <p class="leo-p">
+        The codex is unbound. Each page is kept between glass, and it is shown once
+        a year in a different city. It was scanned after the sale, and a CD-ROM of
+        it came out in 1997. In 2007 the British Library put it online in its
+        Turning the Pages viewer, together with the Codex Arundel. Sources disagree
+        on how many sheets it has, so this page gives no count.
+      </p>
+    </section>
+
+    <section class="leo-section" id="mirror-writing">
+      <h2 class="leo-h2">Why he wrote backwards</h2>
+      <p class="leo-p">
+        Leonardo wrote most of his personal notes in mirror writing, from right to
+        left. The Victoria and Albert Museum, which holds the Forster notebooks,
+        describes them as written “in 16th-century Italian mirror writing, which
+        reads in reverse and from right to left”.
+      </p>
+      <p class="leo-p">
+        The story goes that he wrote this way to keep his ideas secret. The museum
+        asks whether it “was simply because he was left-handed”, and adds: “Writing
+        masters at the time would have made demonstrations of mirror writing, and
+        his letter-shapes are in fact quite ordinary: he used the kind of script that
+        his father, a legal notary, would have used.”
+      </p>
+      <p class="leo-p">
+        The sheet below shows it. The Vitruvian Man is a single sheet, not part of
+        a codex, in the same hand. Its text above the figure begins, as Richter read
+        it in 1883, <q lang="it">{SAMPLE_IT}</q>, in his English <q>{SAMPLE_EN}</q>.
+      </p>
+      <LeonardoFigure
+        size="sample"
+        base={IMAGE.base}
+        widths={IMAGE.widths}
+        width={IMAGE.width}
+        height={IMAGE.height}
+        sizes="(max-width: 600px) calc(100vw - 2.5rem), 352px"
+        alt="Leonardo's Vitruvian Man, with lines of his mirror writing above and below the figure."
+        what="Leonardo da Vinci, Vitruvian Man, about 1490. Pen, brown ink and watercolour over metalpoint on paper."
+        holder="Gallerie dell’Accademia, Venice, numbers 69 and 228 in the Wikimedia Commons record."
+        credit="The whole sheet as Plate XVIII of Jean Paul Richter, The Literary Works of Leonardo da Vinci (London, 1883), a printed reproduction. Only the book’s margins are trimmed."
+      />
+      <p class="leo-p">
+        <a href={`${LEONARDO_PATHS.vitruvianMan}/`}>The Vitruvian Man</a> has both of
+        its texts in full, in Richter’s Italian and English.
+      </p>
+    </section>
+
+    <section class="leo-section" id="read">
+      <h2 class="leo-h2">Reading them in English</h2>
+      <p class="leo-p">
+        In 1883 Jean Paul Richter published passages from the notebooks in two
+        volumes, The Literary Works of Leonardo da Vinci, with Leonardo’s Italian
+        and his own English translation. The edition is now in the public domain.
+        The quotes on <a href={`${LEONARDO_PATHS.quotes}/`}>his real words</a> come
+        from it, each with Richter’s number.
+      </p>
+    </section>
+
+    <LeonardoDoors page="notebooks" museumHref={MUSEUM_DOOR} stories={storyDock} />
+
+    <LeonardoStrip current={PAGE_PATH} />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="The quoted words of the Victoria and Albert Museum are from its article. The table and the notes on this page are ours."
+    />
+    <BackLink at="end" href="/figures/leonardo-da-vinci/" label="Leonardo da Vinci" />
+  </div>
+</Public>
+
+<style>
+  .leo-nb tbody tr {
+    scroll-margin-top: 5.5rem;
+  }
+  .leo-nb__gap {
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+  }
+  @media (max-width: 560px) {
+    .leo-nb td:empty {
+      display: none;
+    }
+  }
+</style>

@@ -18,6 +18,7 @@ import {
   shakespeareSourceNote,
 } from './shakespeare.mjs';
 import { MEDITATIONS_PATH } from '../texts/aurelius.mjs';
+import { LEONARDO_PATHS } from '../texts/leonardo.mjs';
 
 /** The master switch for the crawl status of the poem pages and of the other
  *  reading pages that go with them. A page is crawlable only when this is true
@@ -32,7 +33,16 @@ export const isIndexable = (page) => POEM_PAGES_INDEXABLE && page.indexable === 
 export const readingPages = {
   rumi: { path: '/figures/rumi/poems', indexable: true },
   meditations: { path: MEDITATIONS_PATH, indexable: true },
+  // Leonardo's pages: a line with a `leonardo` label also puts its page in the
+  // strip of Leonardo pages, in the player's companion list and in the sitemap.
+  leoVitruvianMan: { path: LEONARDO_PATHS.vitruvianMan, indexable: true, leonardo: 'The Vitruvian Man' },
+  leoQuotes: { path: LEONARDO_PATHS.quotes, indexable: true, leonardo: 'His real words' },
+  leoNotebooks: { path: LEONARDO_PATHS.notebooks, indexable: true, leonardo: 'The notebooks' },
+  leoMonaLisa: { path: LEONARDO_PATHS.monaLisa, indexable: true, leonardo: 'Who was the Mona Lisa?' },
 };
+
+/** Leonardo's reading pages, in the registry's order. */
+export const leonardoPages = Object.values(readingPages).filter((page) => typeof page.leonardo === 'string');
 
 /** A poem counts as short at or under this many verse lines. */
 export const SHORT_POEM_MAX_LINES = 12;

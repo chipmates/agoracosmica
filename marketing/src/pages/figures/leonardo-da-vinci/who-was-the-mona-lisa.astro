@@ -1,0 +1,420 @@
+---
+// Who was the Mona Lisa? The answer first, then the painting, then the
+// documents in order: Vespucci's Latin note of 1503 (verbatim from the text
+// module, with our summary marked as ours, since no old translation exists),
+// the record before 1550, legend against record, why it is famous. The
+// note's own picture is held, so the Latin stands as text.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import { isStoryCompanionPath } from '../../../player/pages';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoFigure from '../../../components/leonardo/LeonardoFigure.astro';
+import LeonardoDoors from '../../../components/leonardo/LeonardoDoors.astro';
+import LeonardoStrip from '../../../components/leonardo/LeonardoStrip.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import '../../../components/leonardo/leonardo.css';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { LEONARDO_PATHS, vespucciNote } from '../../../data/texts/leonardo.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+// The museum door's address: a stop (#s=<n>) or a source word can be added here.
+const MUSEUM_DOOR = 'https://museumofages.org/leonardo-da-vinci/mona-lisa/';
+
+const lang = 'en' as const;
+const PAGE_PATH = LEONARDO_PATHS.monaLisa;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Who was the Mona Lisa?';
+const metaTitle = 'Who Was the Mona Lisa? Lisa Gherardini and the Note of 1503';
+const metaDescription =
+  'The Mona Lisa was Lisa Gherardini of Florence, wife of Francesco del Giocondo. The 1503 note that names her, in its Latin, and every record before 1550.';
+const LOUVRE_RECORD = 'https://collections.louvre.fr/en/ark:/53355/cl010062370';
+
+const IMAGE = {
+  base: '/leonardo/mona-lisa-louvre-inv-779',
+  widths: [600, 1000],
+  width: 1000,
+  height: 1497,
+};
+const IMAGE_SIZES = '(max-width: 600px) calc(100vw - 2.5rem), 448px';
+
+const CHAIN = [
+  {
+    year: '1503',
+    kind: 'Record',
+    text: 'Agostino Vespucci’s note in the margin of a Cicero names “Lise del Giocondo” while Leonardo is painting her head.',
+  },
+  {
+    year: '1517',
+    kind: 'Record, as quoted',
+    text: 'On 10 October Antonio de Beatis, travelling with the cardinal of Aragon, visits Leonardo at Cloux near Amboise. He notes the portrait of “a certain Florentine lady”, painted from life at the urging of the late Giuliano de’ Medici. Leonardo also shows a young Saint John the Baptist and the Virgin and Child on the lap of Saint Anne.',
+  },
+  {
+    year: '1525',
+    kind: 'Later record',
+    text: 'A notary’s document on the estate of Salai, Leonardo’s pupil, already calls the portrait “La Gioconda”.',
+  },
+  {
+    year: '1540',
+    kind: 'Later record',
+    text: 'The Anonimo Gaddiano links the family name del Giocondo with a portrait by Leonardo.',
+  },
+  {
+    year: '1550',
+    kind: 'Biography',
+    text: 'Vasari’s Lives: Leonardo took on, for Francesco del Giocondo, the portrait of his wife Mona Lisa, worked on it for four years and left it unfinished.',
+  },
+];
+
+const leonardo = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#leonardo`,
+  name: 'Leonardo da Vinci',
+  sameAs: ['https://en.wikipedia.org/wiki/Leonardo_da_Vinci', 'https://www.wikidata.org/wiki/Q762'],
+};
+const schemas = [
+  {
+    ...articleSchema({
+      title: heading,
+      description: metaDescription,
+      url: PAGE_URL,
+      lang,
+      image: `${SITE_URL}${IMAGE.base}-1000.webp`,
+    }),
+    isAccessibleForFree: true,
+    about: [
+      {
+        '@type': 'Person',
+        name: 'Lisa Gherardini',
+        alternateName: ['Lisa del Giocondo', 'Mona Lisa'],
+        birthDate: '1479',
+        deathDate: '1542',
+        spouse: { '@type': 'Person', name: 'Francesco del Giocondo' },
+      },
+      {
+        '@type': 'VisualArtwork',
+        name: 'Mona Lisa',
+        alternateName: ['La Gioconda', 'La Joconde', 'Portrait of Lisa Gherardini, wife of Francesco del Giocondo'],
+        creator: leonardo,
+        artform: 'Painting',
+        artMedium: 'Oil on poplar panel',
+        height: { '@type': 'Distance', name: '79.4 cm' },
+        width: { '@type': 'Distance', name: '53.4 cm' },
+        image: `${SITE_URL}${IMAGE.base}-1000.webp`,
+        url: LOUVRE_RECORD,
+      },
+    ],
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: 'Leonardo da Vinci', url: `${SITE_URL}/figures/leonardo-da-vinci/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const sources = [
+  {
+    label: 'Musée du Louvre, collection record INV 779 (text of July 2021, Etalab open licence)',
+    href: LOUVRE_RECORD,
+    note: 'The painting, its size and number, the sitter and her family, the names, what Vasari wrote, the 1517 diary read as compatible, the weak hypotheses, the varnish and the sfumato, and why it is famous.',
+  },
+  {
+    label: 'Heidelberg University, press release of 14 January 2008, “Mona Lisa’s Identity Established Beyond Doubt”',
+    href: 'https://www.uni-heidelberg.de/press/news/press552e.html',
+    note: 'Vespucci, the book, the find and its first publication in 2005.',
+  },
+  {
+    label: 'Ruperto Carola 3/2008, “Rätselhafte Mona Lisa” (Heidelberg University)',
+    href: vespucciNote.url,
+    note: 'The Latin of the note, the record before 1550, the 1517 diary, and the three works the note dates.',
+  },
+  {
+    label: 'Wikipedia, Vincenzo Peruggia',
+    href: 'https://en.wikipedia.org/wiki/Vincenzo_Peruggia',
+    note: 'The day of the theft, the arrest, the Valfierno story, and the two dates given for the return.',
+  },
+  {
+    label: 'Wikipedia, Mona Lisa',
+    href: 'https://en.wikipedia.org/wiki/Mona_Lisa',
+    note: 'On display at the Louvre since 1797, and not yet popular in 1911.',
+  },
+  {
+    label: 'Wikimedia Commons, the C2RMF photograph of the Mona Lisa',
+    href: 'https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF.jpg',
+    note: 'The picture on this page.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  preloadImage={`${IMAGE.base}-600.webp`}
+  preloadImageSrcset={IMAGE.widths.map((w) => `${IMAGE.base}-${w}.webp ${w}w`).join(', ')}
+  preloadImageSizes={IMAGE_SIZES}
+  preloadImageType="image/webp"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.leoMonaLisa)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  {storyDock && <PlayerDock slot="dock" lang="en" portraits={false} />}
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Leonardo da Vinci', path: '/figures/leonardo-da-vinci' },
+        { label: 'Who was the Mona Lisa?' },
+      ]}
+    />
+    <BackLink at="top" href="/figures/leonardo-da-vinci/" label="Leonardo da Vinci" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        She was Lisa Gherardini, a woman of Florence married to the silk merchant
+        Francesco del Giocondo. A note written in October 1503, while Leonardo was
+        painting her, names her.
+      </p>
+    </header>
+
+    <LeonardoFigure
+      size="portrait"
+      base={IMAGE.base}
+      widths={IMAGE.widths}
+      width={IMAGE.width}
+      height={IMAGE.height}
+      sizes={IMAGE_SIZES}
+      alt="The Mona Lisa: a woman in dark clothes, hands folded, smiling slightly, before a landscape of rocks, water and a winding road."
+      what="Leonardo da Vinci, Portrait of Lisa Gherardini, wife of Francesco del Giocondo, known as the Mona Lisa, 1503 to 1519. Oil on poplar, 79.4 x 53.4 cm."
+      holder="Musée du Louvre, Paris, INV 779."
+      credit="Photograph by the C2RMF, the French museums’ laboratory, through Wikimedia Commons, cropped to the painted panel."
+      recordHref={LOUVRE_RECORD}
+      recordLabel="The Louvre’s record"
+      first={true}
+    />
+
+    <section class="leo-section" id="note-1503">
+      <h2 class="leo-h2">The note of 1503</h2>
+      <p class="leo-p">
+        In October 1503 Agostino Vespucci, an official of the Florentine chancery
+        who worked with Machiavelli, wrote a note in the margin of a printed book:
+        Cicero’s letters, the Epistulae ad familiares, printed in Bologna in 1477.
+        The book is in Heidelberg University Library, shelfmark {vespucciNote.shelfmark}.
+        The note was found when the library catalogued its early printed books and
+        was first published in 2005. The university announced it on 14 January 2008.
+      </p>
+      <blockquote class="leo-quote" lang="la">
+        <p class="leo-quote__text">{vespucciNote.latin}</p>
+        <p class="leo-quote__where" lang="en"><cite>Agostino Vespucci, October 1503</cite>, as transcribed in Ruperto Carola 3/2008, Heidelberg University</p>
+      </blockquote>
+      <div class="leo-ml__summary">
+        <p class="leo-ours">Our summary, not a translation</p>
+        <p class="leo-p">
+          Vespucci compares Leonardo with Apelles, the painter of antiquity, who
+          finished the head of a figure and left the rest. Leonardo, he writes, does
+          the same in all his paintings, as with the head of Lisa del Giocondo and
+          that of Anne, the mother of the Virgin. Then he wonders what Leonardo will
+          make of the hall of the Great Council, the commission for the Battle of
+          Anghiari, which has already been agreed.
+        </p>
+        <p class="leo-p">
+          No old English translation of the note exists, so we give its sense in our
+          own words.
+        </p>
+      </div>
+      <p class="leo-p">
+        One short note dates three works at once: the portrait of Lisa, a Saint
+        Anne, and the Battle of Anghiari.
+      </p>
+    </section>
+
+    <section class="leo-section" id="lisa">
+      <h2 class="leo-h2">Who Lisa Gherardini was</h2>
+      <p class="leo-p">
+        Lisa Gherardini, of Florence, lived from 1479 to 1542. Her family were old
+        landowners in the Chianti. In 1495 she married Francesco del Giocondo
+        (1465 to 1538), a silk merchant, and they had six children. Little else is
+        known of their life. Francesco knew Leonardo’s father, the notary Ser Piero,
+        from at least 1497.
+      </p>
+      <p class="leo-p">
+        Her names come from her marriage. “Monna Lisa” shortens “Madonna Lisa”,
+        Madam Lisa. “La Gioconda”, in French “La Joconde”, is the feminine of her
+        husband’s name, Giocondo, which also means cheerful.
+      </p>
+    </section>
+
+    <section class="leo-section" id="record">
+      <h2 class="leo-h2">The record before 1550, in order</h2>
+      <ol class="leo-chain">
+        {CHAIN.map((c) => (
+          <li class="leo-chain__item">
+            <span class="leo-chain__year">{c.year}</span>
+            <span class="leo-chain__kind">{c.kind}</span>
+            <span class="leo-chain__text">{c.text}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="leo-p">
+        The Heidelberg article calls the sources of 1525 and 1540 “of rather
+        secondary value”. Vasari never saw the painting, which was in France from
+        1516. The Louvre trusts his account because the Giocondo family was well
+        known in Florence when he wrote.
+      </p>
+    </section>
+
+    <section class="leo-section" id="legend">
+      <h2 class="leo-h2">Legend against record</h2>
+      <p class="leo-p">
+        The record shows one sitter, named in 1503. Some historians used the diary
+        of 1517, with its mention of Giuliano de’ Medici, to doubt her identity.
+        Other names were put forward in the 20th century, among them Isabella
+        Gualanda and Pacifica Brandani. The Louvre calls these weak hypotheses and
+        reads the diary as compatible with Lisa. The Heidelberg article says that
+        after the note those readings have become questionable.
+      </p>
+      <p class="leo-p">
+        The story goes that musicians, singers and jesters kept her cheerful during
+        the sittings. That is Vasari’s anecdote, not a document. He also praised
+        the smile as more divine than human.
+      </p>
+    </section>
+
+    <section class="leo-section" id="famous">
+      <h2 class="leo-h2">Why is it so famous?</h2>
+      <p class="leo-p">
+        The Louvre’s own answer starts in Leonardo’s lifetime: artists admired the
+        painting, among them the young Raphael in Florence between 1504 and 1508.
+        It has hung in the Louvre since 1797, yet in 1911, in Wikipedia’s words, it
+        “was still not popular among the lay public”.
+      </p>
+      <p class="leo-p">
+        Then it was stolen, on Monday 21 August 1911, the museum’s weekly closing
+        day. The thief, Vincenzo Peruggia, was a glazier who had worked at the
+        Louvre. By Wikipedia’s account he walked in with the workers in a white
+        smock. He was arrested in Florence on 12 December 1913. The Louvre says the
+        theft gave the painting worldwide, popular fame, and that once found it
+        became its main masterpiece and “the most famous work in the world”.
+        Accounts differ on the day it was back in Paris.
+      </p>
+      <p class="leo-p">
+        The story goes that a con man called Valfierno planned the theft to sell
+        forged copies. It rests on a single magazine article of 1932, with no
+        outside confirmation.
+      </p>
+    </section>
+
+    <section class="leo-section" id="painting">
+      <h2 class="leo-h2">The painting</h2>
+      <p class="leo-p">
+        Leonardo began it by about 1503, probably for Francesco del Giocondo. He
+        kept it, unfinished, until his death, and the Louvre thinks Francis I very
+        probably bought it in 1518. It is painted in oil on a thin poplar panel,
+        79.4 by 53.4 cm. The face is built up in fine glazes that blur the
+        outlines, the sfumato. The landscape at the lower right is left as a
+        sketch. Thick, uneven layers of varnish added after his death have
+        oxidised and darken the colours today. The Louvre holds it as INV 779, in
+        the Denon wing.
+      </p>
+    </section>
+
+    <LeonardoDoors
+      page="mona_lisa"
+      museumHref={MUSEUM_DOOR}
+      museumTitle="The painting in the museum"
+      museumText="The Museum of Ages has its own page on the Mona Lisa, and its da Vinci wing walks through Leonardo’s life in 3D."
+      museumButton="The Mona Lisa at the Museum of Ages"
+      stories={storyDock}
+    />
+
+    <LeonardoStrip current={PAGE_PATH} />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="The Latin of the note is copied word for word from the Heidelberg transcription. What Vasari wrote is reported here through the Louvre's record, which quotes him. The summary, the order of the record and every other sentence on this page are ours."
+    />
+    <BackLink at="end" href="/figures/leonardo-da-vinci/" label="Leonardo da Vinci" />
+  </div>
+</Public>
+
+<style>
+  .leo-ml__summary {
+    margin: 1.5rem 0 1.25rem;
+    padding: 1rem 1.1rem 1.1rem;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--bg-card) 75%, transparent);
+  }
+  .leo-ml__summary .leo-p {
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+    margin-bottom: 0.75rem;
+  }
+  .leo-ml__summary .leo-p:last-child {
+    margin-bottom: 0;
+    color: var(--text-tertiary);
+  }
+  .leo-chain {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    max-width: 40rem;
+  }
+  .leo-chain__item {
+    display: grid;
+    grid-template-columns: 4.2rem 1fr;
+    column-gap: 1rem;
+    row-gap: 0.15rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--gold-subtle) 15%, transparent);
+  }
+  .leo-chain__year {
+    grid-row: span 2;
+    font-family: var(--font-content, 'Libre Caslon Text', serif);
+    font-size: 1.35rem;
+    line-height: 1.2;
+    color: var(--gold-primary);
+  }
+  .leo-chain__kind {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+  .leo-chain__text {
+    grid-column: 2;
+    color: var(--text-secondary);
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+  }
+  @media (max-width: 560px) {
+    .leo-chain__item {
+      grid-template-columns: 3.4rem 1fr;
+      column-gap: 0.75rem;
+    }
+    .leo-chain__year {
+      font-size: 1.15rem;
+    }
+  }
+</style>

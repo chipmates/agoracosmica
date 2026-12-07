@@ -1,0 +1,270 @@
+/* The Leonardo reading pages: one column on the poem pages' values, so these
+   pages read as one family with the Meditations and the quotes pages. */
+
+.leo {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 4rem;
+}
+
+.leo-hero {
+  margin: 1.25rem 0 2rem;
+}
+/* Literata ships one weight (400): a bold heading is drawn as a fake bold, which breaks
+   the question mark into an outline. The headings use the face's own weight. */
+.leo-hero__title {
+  font-family: var(--font-content, 'Libre Caslon Text', serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 2.9rem);
+  line-height: 1.1;
+  margin: 0 0 0.75rem;
+  color: var(--text-primary);
+}
+.leo-hero__fact {
+  color: var(--text-secondary);
+  font-size: var(--text-md);
+  line-height: var(--leading-relaxed);
+  margin: 0;
+  max-width: 38rem;
+}
+
+.leo-section {
+  margin: 0 0 3rem;
+  scroll-margin-top: 5.5rem;
+}
+.leo-h2 {
+  font-family: var(--font-content, 'Libre Caslon Text', serif);
+  font-weight: 400;
+  font-size: clamp(1.4rem, 3.5vw, 1.85rem);
+  color: var(--gold-primary);
+  margin: 0 0 1rem;
+  line-height: 1.25;
+}
+.leo-h3 {
+  font-family: var(--font-content, 'Libre Caslon Text', serif);
+  font-size: 1.2rem;
+  font-weight: normal;
+  color: var(--text-primary);
+  margin: 2rem 0 0.6rem;
+  line-height: 1.3;
+}
+.leo-p {
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+  line-height: var(--leading-loose);
+  margin: 0 0 1.25rem;
+  max-width: 40rem;
+}
+.leo-p:last-child {
+  margin-bottom: 0;
+}
+.leo-p a,
+.leo-list a,
+.leo-caption a {
+  color: var(--gold-primary);
+  text-underline-offset: 0.2em;
+}
+.leo-list {
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  margin: 0 0 1.25rem;
+  padding-left: 1.2rem;
+  max-width: 40rem;
+}
+.leo-list li {
+  margin: 0 0 0.6rem;
+}
+.leo-list li::marker {
+  color: var(--gold-deep);
+}
+
+/* A label over our own notes, so nothing blurs whose words are whose. */
+.leo-ours {
+  font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin: 0 0 0.4rem;
+}
+
+/* Quoted source text: the gold left rule is the poem pages' mark for it. */
+.leo-quote {
+  border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 30%, transparent);
+  padding-left: 1.5rem;
+  margin: 0;
+  scroll-margin-top: 5.5rem;
+}
+.leo-quote__text {
+  margin: 0;
+  font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+  font-size: 1.16rem;
+  line-height: 1.75;
+  color: var(--text-primary);
+  max-width: 37rem;
+  overflow-wrap: break-word;
+}
+.leo-quote__text p {
+  margin: 0 0 0.8em;
+}
+.leo-quote__text p:last-child {
+  margin-bottom: 0;
+}
+.leo-quote__head {
+  display: block;
+  font-variant: small-caps;
+  letter-spacing: 0.03em;
+  color: var(--gold-subtle);
+}
+.leo-quote__where {
+  margin: 0.7rem 0 0;
+  font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+.leo-quote__where cite {
+  font-style: normal;
+  color: var(--gold-subtle);
+}
+
+/* A real picture with its museum record under it. Width and height are on the
+   img, so the box is reserved before the file arrives. */
+.leo-art {
+  margin: 0 0 2.5rem;
+}
+.leo-art--portrait {
+  --leo-art-max: 28rem;
+}
+.leo-art--sample {
+  --leo-art-max: 22rem;
+  margin-top: 1.5rem;
+}
+.leo-art__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: var(--leo-art-max, 34rem);
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--star-blue-light) var(--a-15), transparent);
+  background: var(--bg-card);
+}
+.leo-caption {
+  margin: 0.75rem 0 0;
+  max-width: var(--leo-art-max, 34rem);
+  font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--text-tertiary);
+}
+.leo-caption__what {
+  display: block;
+  color: var(--text-secondary);
+}
+.leo-caption__credit {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+/* A plain record table that becomes stacked cards on a phone. */
+.leo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 0 0 1.5rem;
+}
+.leo-table th,
+.leo-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.7rem 0.75rem 0.7rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold-subtle) 15%, transparent);
+}
+.leo-table thead th {
+  font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.leo-table tbody th {
+  font-family: var(--font-content, 'Libre Caslon Text', serif);
+  font-weight: normal;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+/* The jump list under the first lines: plain links, each tall enough to tap. */
+.leo-jump {
+  margin: 0 0 2.5rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--gold-subtle) 20%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold-subtle) 20%, transparent);
+}
+.leo-jump__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+}
+.leo-jump__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+  font-size: var(--text-sm);
+  color: var(--gold-primary);
+  text-decoration: none;
+}
+.leo-jump__link:hover,
+.leo-jump__link:focus-visible {
+  color: var(--gold-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (max-width: 560px) {
+  .leo-hero {
+    margin: 0.75rem 0 1.5rem;
+  }
+  .leo-quote {
+    padding-left: 1rem;
+  }
+  .leo-quote__text {
+    font-size: 1.05rem;
+  }
+  .leo-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .leo-table,
+  .leo-table tbody,
+  .leo-table tr,
+  .leo-table th,
+  .leo-table td {
+    display: block;
+  }
+  .leo-table tr {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--gold-subtle) 15%, transparent);
+  }
+  .leo-table th,
+  .leo-table td {
+    border: 0;
+    padding: 0.1rem 0;
+  }
+  .leo-table td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--text-tertiary);
+  }
+}

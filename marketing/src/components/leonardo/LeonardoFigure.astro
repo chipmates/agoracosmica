@@ -1,0 +1,75 @@
+---
+// A real picture on a Leonardo page with its record under it: what it is, the
+// holder, the inventory number and the credit its rights row names. The files
+// are web-size copies in public/leonardo/, one per width.
+
+interface Props {
+  /** Path without the width and extension, e.g. '/leonardo/mona-lisa-louvre-inv-779'. */
+  base: string;
+  /** The widths cut for this picture, smallest first. */
+  widths: number[];
+  /** Pixel size of the largest file, for the reserved box. */
+  width: number;
+  height: number;
+  alt: string;
+  /** What it is, in one line (the work, the maker, the date, the medium). */
+  what: string;
+  /** Holder and inventory number. */
+  holder: string;
+  /** The credit and source line the image's rights row asks for. */
+  credit: string;
+  /** The holder's own record, when its terms want a link to it. */
+  recordHref?: string;
+  recordLabel?: string;
+  /** The first screen's picture loads at once, every other one lazily. */
+  first?: boolean;
+  sizes?: string;
+  /** How wide the picture may grow: the column, a portrait's width, or a small sample. */
+  size?: 'column' | 'portrait' | 'sample';
+}
+
+const {
+  base,
+  widths,
+  width,
+  height,
+  alt,
+  what,
+  holder,
+  credit,
+  recordHref,
+  recordLabel,
+  first = false,
+  sizes = '(max-width: 600px) calc(100vw - 2.5rem), 544px',
+  size = 'column',
+} = Astro.props;
+
+const srcset = widths.map((w) => `${base}-${w}.webp ${w}w`).join(', ');
+const src = `${base}-${widths[0]}.webp`;
+---
+<figure class:list={['leo-art', `leo-art--${size}`]}>
+  <img
+    class="leo-art__img"
+    src={src}
+    srcset={srcset}
+    sizes={sizes}
+    width={width}
+    height={height}
+    alt={alt}
+    loading={first ? 'eager' : 'lazy'}
+    fetchpriority={first ? 'high' : undefined}
+    decoding="async"
+  />
+  <figcaption class="leo-caption">
+    <span class="leo-caption__what">{what}</span>
+    <span>{holder}</span>
+    <span class="leo-caption__credit">
+      {credit}
+      {recordHref && (
+        <>
+          {' '}<a href={recordHref} rel="noopener" target="_blank">{recordLabel ?? 'The holder’s record'}</a>
+        </>
+      )}
+    </span>
+  </figcaption>
+</figure>

@@ -3,7 +3,7 @@
 // A figure's companion pages (its own deeper pages) carry the router and the
 // dock too, so a listener can open them without the story stopping.
 
-import { poemsByPoet } from '../data/poems/index.mjs';
+import { leonardoPages, poemsByPoet } from '../data/poems/index.mjs';
 import { figureSlugToId } from '@client/data/public/slugMap';
 
 const LIVE: readonly string[] = ['marcus-aurelius', 'joseph-campbell', 'emily-dickinson', 'meister-eckhart', 'william-shakespeare', 'johann-wolfgang-von-goethe', 'dogen-zenji', 'frida-kahlo', 'harriet-tubman', 'ada-lovelace', 'simone-de-beauvoir', 'arthur-schopenhauer', 'laozi', 'mahatma-gandhi', 'martin-luther-king-jr', 'nelson-mandela', 'wolfgang-amadeus-mozart', 'galileo-galilei', 'leonardo-da-vinci', 'friedrich-nietzsche', 'jane-austen', 'albert-einstein', 'hildegard-von-bingen', 'plato', 'william-blake', 'virginia-woolf', 'siddhartha-gautama', 'carl-gustav-jung', 'rumi', 'maya-angelou'];
@@ -25,6 +25,7 @@ export const STORY_PLAYER_COMPANIONS: Readonly<Record<string, readonly string[]>
   'plato': ['/de/figures/plato/hoehlengleichnis/', '/de/figures/plato/ideenlehre/'],
   'william-blake': ['/figures/william-blake/poems/', ...poemsByPoet('blake').map((poem: { path: string }) => poem.path)],
   'rumi': ['/figures/rumi/poems/'],
+  'leonardo-da-vinci': leonardoPages.map((page: { path: string }) => `${page.path}/`),
 };
 
 export function hasStoryPlayer(slug: string): boolean {

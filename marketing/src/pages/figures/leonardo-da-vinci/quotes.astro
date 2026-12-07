@@ -1,0 +1,323 @@
+---
+// Leonardo da Vinci quotes: thirty-eight whole passages from his notebooks in
+// Richter's English (rendered from the text module verbatim), grouped by what
+// they are about, then six famous lines he never wrote, each traced to where
+// it really comes from. Lines that are only doubted, with no source read,
+// stay off the page.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import { isStoryCompanionPath } from '../../../player/pages';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoDoors from '../../../components/leonardo/LeonardoDoors.astro';
+import LeonardoStrip from '../../../components/leonardo/LeonardoStrip.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import '../../../components/leonardo/leonardo.css';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import {
+  LEONARDO_PATHS,
+  leonardoQuotes,
+  notByLeonardo,
+  quotesByTheme,
+  richterSources,
+} from '../../../data/texts/leonardo.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+// The museum door's address: a stop (#s=<n>) or a source word can be added here.
+const MUSEUM_DOOR = 'https://museumofages.org/leonardo-da-vinci/';
+
+const lang = 'en' as const;
+const PAGE_PATH = LEONARDO_PATHS.quotes;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const NEVER_ID = 'lines-he-never-wrote';
+const count = leonardoQuotes.length;
+const countWord = count === 38 ? 'Thirty-eight' : String(count);
+const heading = 'Leonardo da Vinci quotes';
+const metaTitle = `Leonardo da Vinci Quotes: ${count} Real Passages, Sourced`;
+const metaDescription =
+  "Leonardo da Vinci's real words from his notebooks, each with its number in Richter's 1883 edition, and six famous quotes he never wrote, with their true origin.";
+
+const THEMES = [
+  {
+    id: 'experience',
+    title: 'On experience',
+    nav: 'Experience',
+    framing: 'His notes come back again and again to experience: what the senses report, and how judgment goes wrong.',
+  },
+  {
+    id: 'science',
+    title: 'On science and mathematics',
+    nav: 'Science',
+    framing: 'Science, in these notes, needs mathematics and practice, and practice needs science.',
+  },
+  {
+    id: 'time',
+    title: 'On time and a life well spent',
+    nav: 'Time',
+    framing: 'Short notes on time, memory and death.',
+  },
+  {
+    id: 'learning',
+    title: 'On learning',
+    nav: 'Learning',
+    framing: 'How study feeds the mind, and what happens when it is forced.',
+  },
+  {
+    id: 'conduct',
+    title: 'On riches, fear and freedom',
+    nav: 'Riches and fear',
+    framing: 'Notes on wealth, envy, courage and liberty.',
+  },
+];
+
+// A heading in capitals at the start of a passage is set as its title line.
+function splitHead(text: string): { head: string; body: string } {
+  const m = text.match(/^([A-Z][A-Z ,']+\.)\s+(.*)$/s);
+  return m ? { head: m[1], body: m[2] } : { head: '', body: text };
+}
+
+// Our account of each traced line, from the sources the module names.
+const FAKE_BODY: Record<string, { verdict: string; body: string }> = {
+  simplicity: {
+    verdict: 'Not found in his writings',
+    body: 'Quote Investigator found no link to Leonardo before 2000. A close line, “the height of sophistication is simplicity”, appears in Clare Boothe Luce’s Stuffed Shirts (1931). Wikiquote finds the exact words in a 1952 article by Elizabeth Hillyer, and in an Apple slogan of 1977.',
+  },
+  'tasted-flight': {
+    verdict: 'Misattributed',
+    body: 'Wikiquote traces it to a science fiction story of 1975, The Storms of Windhaven, its first appearance in print. It probably comes from John H. Secondari’s script for the 1965 television programme I, Leonardo da Vinci.',
+  },
+  meat: {
+    verdict: 'Misattributed',
+    body: 'It comes from a novel: Dmitri Merezhkovsky’s The Romance of Leonardo da Vinci (1901), where a pupil writes it in his diary (Book VI, in Herbert Trench’s English).',
+  },
+  'life-is-simple': {
+    verdict: 'Misattributed',
+    body: 'Wikiquote finds it in a business writer’s column in the Chicago Tribune of 11 July 1994.',
+  },
+  awoke: {
+    verdict: 'Misattributed',
+    body: 'A reworking of Sigmund Freud’s line about him in Leonardo da Vinci (1916): “He was like a man who awoke too early in the darkness, while the others were all still asleep.”',
+  },
+  knowing: {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed. No source ties it to Leonardo, and the words are close to a line in Goethe’s novel Wilhelm Meisters Wanderjahre: “Es ist nicht genug, zu wissen, man muss auch anwenden.”',
+  },
+};
+for (const f of notByLeonardo) {
+  if (!FAKE_BODY[f.id]) throw new Error(`quotes.astro: no account for the line ${f.id}`);
+}
+
+const sourceName = (url: string): string =>
+  url.includes('quoteinvestigator') ? 'Quote Investigator' : url.includes('wikiquote') ? 'Wikiquote' : url;
+
+const leonardo = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#leonardo`,
+  name: 'Leonardo da Vinci',
+  sameAs: ['https://en.wikipedia.org/wiki/Leonardo_da_Vinci', 'https://www.wikidata.org/wiki/Q762'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang }),
+    about: leonardo,
+    isAccessibleForFree: true,
+    hasPart: leonardoQuotes.map((q) => ({
+      '@type': 'Quotation',
+      text: q.text,
+      creator: { '@id': `${PAGE_URL}#leonardo` },
+      url: `${PAGE_URL}#${q.id}`,
+      citation: `Jean Paul Richter, The Literary Works of Leonardo da Vinci (London, 1883), ${q.n}`,
+    })),
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: 'Leonardo da Vinci', url: `${SITE_URL}/figures/leonardo-da-vinci/` },
+    { name: 'Quotes', url: PAGE_URL },
+  ]),
+];
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const sources = [
+  {
+    label: richterSources.englishChapterXIX.title,
+    href: richterSources.englishChapterXIX.url,
+    note: 'Every passage on this page, word for word, with Richter’s paragraph numbers.',
+  },
+  {
+    label: 'Quote Investigator, “Simplicity Is the Ultimate Sophistication”',
+    href: 'https://quoteinvestigator.com/2015/04/02/simple/',
+    note: 'The history of that line, from 1931 to its first link to Leonardo.',
+  },
+  {
+    label: 'Wikiquote, Leonardo da Vinci',
+    href: 'https://en.wikiquote.org/wiki/Leonardo_Da_Vinci',
+    note: 'The misattributed and disputed lines and where each comes from.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.leoQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  {storyDock && <PlayerDock slot="dock" lang="en" portraits={false} />}
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Leonardo da Vinci', path: '/figures/leonardo-da-vinci' },
+        { label: 'Quotes' },
+      ]}
+    />
+    <BackLink at="top" href="/figures/leonardo-da-vinci/" label="Leonardo da Vinci" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        {countWord} passages from his notebooks in Jean Paul Richter’s English of
+        1883, each with its number in Richter’s edition. At the end, six famous
+        lines he never wrote, and where they really come from.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Groups of quotes on this page">
+      <ul class="leo-jump__list">
+        {THEMES.map((t) => (
+          <li><a class="leo-jump__link" href={`#${t.id}`}>{t.nav}</a></li>
+        ))}
+        <li><a class="leo-jump__link" href={`#${NEVER_ID}`}>Lines he never wrote</a></li>
+      </ul>
+    </nav>
+
+    {THEMES.map((theme) => (
+      <section class="leo-section" id={theme.id}>
+        <h2 class="leo-h2">{theme.title}</h2>
+        <p class="leo-p leo-q__framing">{theme.framing}</p>
+        <div class="leo-q__list">
+          {quotesByTheme(theme.id).map((q) => {
+            const { head, body } = splitHead(q.text);
+            return (
+              <blockquote class="leo-quote" id={q.id}>
+                <div class="leo-quote__text">
+                  {head && <span class="leo-quote__head">{head}</span>}
+                  <p>{body}</p>
+                </div>
+                <p class="leo-quote__where"><cite>Richter {q.n}</cite></p>
+              </blockquote>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+
+    <section class="leo-section" id={NEVER_ID}>
+      <h2 class="leo-h2">Lines Leonardo never wrote</h2>
+      <p class="leo-p leo-q__framing">
+        These travel under his name on posters and quote sites. Each one below has
+        been traced to another source. Lines that are only doubted, with no source
+        found yet, are left out.
+      </p>
+      <div class="leo-q__list">
+        {notByLeonardo.map((f) => (
+          <article class="leo-myth" id={`not-${f.id}`}>
+            <h3 class="leo-myth__line">“{f.line}”</h3>
+            <p class="leo-myth__verdict">{FAKE_BODY[f.id].verdict}</p>
+            <p class="leo-p leo-myth__body">{FAKE_BODY[f.id].body}</p>
+            <p class="leo-myth__src">
+              {f.sources.map((url: string, i: number) => (
+                <>{i > 0 && ' · '}<a href={url} rel="noopener" target="_blank">{sourceName(url)}</a></>
+              ))}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <LeonardoDoors page="quotes" museumHref={MUSEUM_DOOR} stories={storyDock} />
+
+    <LeonardoStrip current={PAGE_PATH} />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="Every passage is Jean Paul Richter's English translation from The Literary Works of Leonardo da Vinci (London, 1883), now in the public domain, as Wikisource transcribes it from Project Gutenberg. The numbers are Richter's paragraph numbers. Richter printed the manuscript and the folio beside each passage. The online text leaves them out, so this page gives his number only. Each passage is whole and word for word, with the edition's own spelling, slips included (“preceptions”, “occured”). The group titles, the lines under them and the notes on the false quotes are ours."
+    />
+    <BackLink at="end" href="/figures/leonardo-da-vinci/" label="Leonardo da Vinci" />
+  </div>
+</Public>
+
+<style>
+  .leo-q__framing {
+    margin-bottom: 1.75rem;
+  }
+  .leo-q__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  /* The lines he never wrote: a quieter rule, so they do not read as his. */
+  .leo-myth {
+    border-left: 2px solid color-mix(in srgb, var(--text-tertiary) 45%, transparent);
+    padding-left: 1.5rem;
+    scroll-margin-top: 5.5rem;
+  }
+  .leo-myth__line {
+    margin: 0;
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-size: 1.16rem;
+    font-weight: normal;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+  .leo-myth__verdict {
+    margin: 0.55rem 0 0;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-subtle);
+  }
+  .leo-myth__body {
+    margin: 0.7rem 0 0;
+  }
+  .leo-myth__src {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+  }
+  .leo-myth__src a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--gold-primary);
+    text-underline-offset: 0.2em;
+  }
+  @media (max-width: 560px) {
+    .leo-myth {
+      padding-left: 1rem;
+    }
+    .leo-myth__line {
+      font-size: 1.05rem;
+    }
+  }
+</style>
