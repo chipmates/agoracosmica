@@ -1,5 +1,5 @@
 ---
-// Leonardo's notebooks: where every codex is, what survives of it and its
+// Leonardo's notebooks: where the codices are, what survives of them and their
 // dates, then the Codex Leicester and the mirror writing. Only what the
 // research read stands here: a cell it did not read stays empty. No codex
 // pictures (their holders' terms are unread); the mirror-writing sample is
@@ -23,15 +23,15 @@ import { LEONARDO_PATHS, richterSources, vitruvianBlocks } from '../../../data/t
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
 
 // The museum door's address: a stop (#s=<n>) or a source word can be added here.
-const MUSEUM_DOOR = 'https://museumofages.org/leonardo-da-vinci/';
+const MUSEUM_DOOR = 'https://museumofages.org/leonardo-da-vinci/#s=colombine-table&via=agora';
 
 const lang = 'en' as const;
 const PAGE_PATH = LEONARDO_PATHS.notebooks;
 const PAGE_URL = canonicalUrl(PAGE_PATH);
 const heading = 'Leonardo da Vinci’s notebooks';
-const metaTitle = 'Leonardo da Vinci’s Notebooks: Every Codex and Where It Is';
+const metaTitle = 'Leonardo da Vinci’s Notebooks: Where Each Codex Is Today';
 const metaDescription =
-  "Where Leonardo da Vinci's notebooks are today, from the Codex Atlanticus to the Codex Leicester, what survives of each and when he wrote it, and why he wrote in mirror script.";
+  "Where Leonardo da Vinci's notebooks are, from the Codex Atlanticus to the Codex Leicester, what survives of most of them, and why he wrote in mirror script.";
 
 interface Codex {
   id: string;
@@ -102,6 +102,7 @@ const sources = [
   { label: 'Victoria and Albert Museum, “Leonardo da Vinci’s notebooks”', href: 'https://www.vam.ac.uk/articles/leonardo-da-vincis-notebooks', note: 'The Forster notebooks and the mirror writing.' },
   { label: 'Wikipedia, Mirror writing', href: 'https://en.wikipedia.org/wiki/Mirror_writing', note: 'That he wrote most of his personal notes this way.' },
   { label: richterSources.italian.title, href: richterSources.italian.url, note: 'The Vitruvian sheet as Plate XVIII and Richter’s Italian of its first words.' },
+  { label: 'Wikipedia, List of works by Leonardo da Vinci', href: 'https://en.wikipedia.org/wiki/List_of_works_by_Leonardo_da_Vinci', note: 'The holder of the Windsor sheets.' },
 ];
 ---
 <Public
@@ -136,13 +137,14 @@ const sources = [
       <h1 class="leo-hero__title">{heading}</h1>
       <p class="leo-hero__fact">
         Leonardo filled thousands of pages with notes and drawings, most of them in
-        mirror writing. They survive as bound codices and loose sheets, kept today
-        in Milan, London, Paris, Madrid, Turin, Windsor and one private collection.
+        mirror writing. They survive as bound codices and loose sheets. The ones on
+        this page are kept in Milan, London, Paris, Madrid, Turin, Windsor and one
+        private collection.
       </p>
     </header>
 
     <section class="leo-section" id="where">
-      <h2 class="leo-h2">Where every notebook is</h2>
+      <h2 class="leo-h2">Where the notebooks are</h2>
       <table class="leo-table leo-nb">
         <thead>
           <tr><th scope="col">Notebook</th><th scope="col">Where it is</th><th scope="col">What survives</th><th scope="col">Dates</th></tr>
@@ -167,7 +169,7 @@ const sources = [
     <section class="leo-section" id="codex-leicester">
       <h2 class="leo-h2">The Codex Leicester</h2>
       <p class="leo-p">
-        The Codex Leicester is the one notebook in private hands. It was sold at
+        The Codex Leicester belongs to a private owner. It was sold at
         Christie’s in New York on 11 November 1994 for US$30,802,500. Its notes date
         from about 1506 to 1508 and from about 1510 to 1512.
       </p>
@@ -196,8 +198,8 @@ const sources = [
         his father, a legal notary, would have used.”
       </p>
       <p class="leo-p">
-        The sheet below shows it. The Vitruvian Man is a single sheet, not part of
-        a codex, in the same hand. Its text above the figure begins, as Richter read
+        The sheet below shows it. The Vitruvian Man is a single leaf in the same
+        hand, kept in Venice. Its text above the figure begins, as Richter read
         it in 1883, <q lang="it">{SAMPLE_IT}</q>, in his English <q>{SAMPLE_EN}</q>.
       </p>
       <LeonardoFigure

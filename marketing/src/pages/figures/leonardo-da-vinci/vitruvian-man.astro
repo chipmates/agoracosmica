@@ -23,7 +23,7 @@ import { LEONARDO_PATHS, richterSources, vitruvianBlocks } from '../../../data/t
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
 
 // The museum door's address: a stop (#s=<n>) or a source word can be added here.
-const MUSEUM_DOOR = 'https://museumofages.org/leonardo-da-vinci/';
+const MUSEUM_DOOR = 'https://museumofages.org/leonardo-da-vinci/#s=colombine-table&via=agora';
 
 const lang = 'en' as const;
 const PAGE_PATH = LEONARDO_PATHS.vitruvianMan;
@@ -31,7 +31,7 @@ const PAGE_URL = canonicalUrl(PAGE_PATH);
 const heading = 'The Vitruvian Man';
 const metaTitle = 'The Vitruvian Man: Leonardo da Vinci’s Drawing and Its Text';
 const metaDescription =
-  "Leonardo da Vinci's Vitruvian Man, the whole sheet, with both texts he wrote on it in Richter's English and Italian of 1883, and what the drawing means.";
+  "Leonardo da Vinci's Vitruvian Man, the whole sheet, with both texts he wrote on it in Richter's English and his 1883 Italian, and what the drawing means.";
 
 const IMAGE = {
   base: '/leonardo/vitruvian-man-richter-1883',
@@ -88,7 +88,7 @@ const sources = [
   {
     label: 'Wikipedia, Vitruvian Man',
     href: 'https://en.wikipedia.org/wiki/Vitruvian_Man',
-    note: 'The date, the medium, the chain of owners, the loan to the Louvre, the 2019 transcription that reads “quarta”, and the court cases.',
+    note: 'The date, the medium, the name, the chain of owners, the loan to the Louvre, the 2019 transcription that reads “quarta”, and the court cases.',
   },
   {
     label: 'Wikimedia Commons, the record of the colour photograph of the sheet',
@@ -187,7 +187,8 @@ const sources = [
     <section class="leo-section" id="meaning">
       <h2 class="leo-h2">What the drawing means</h2>
       <p class="leo-p">
-        The drawing puts the first text into lines. Leonardo starts from Vitruvius,
+        The drawing puts both texts into lines: the circle from the text above,
+        the square from the first sentence of the text below. Leonardo starts from Vitruvius,
         who says that “the measurements of the human body are distributed by Nature”
         in fixed proportions, and that he used the same measures in his buildings.
         That is where the name comes from: the man drawn after Vitruvius.
@@ -214,7 +215,7 @@ const sources = [
       </p>
       <p class="leo-p">
         Sources date it about 1490, some to 1492, and they give its size in
-        slightly different figures. This page gives none until the holder’s own
+        different figures. This page gives none until the holder’s own
         record can be read.
       </p>
     </section>
@@ -225,7 +226,7 @@ const sources = [
         The drawing is far older than any copyright. Italy’s heritage code still
         lets state museums license and charge for reproductions of what they
         hold. In 2022 a court in Venice ordered the German puzzle maker
-        Ravensburger to stop selling its Vitruvian Man puzzle for commercial
+        Ravensburger to stop producing its Vitruvian Man puzzle for commercial
         purposes. In March 2024 a German court ruled in the company’s favour.
         Legal reports sum up its reasoning: the Italian code has no effect outside
         Italy.
@@ -244,7 +245,7 @@ const sources = [
       sources={sources}
       title={heading}
       path={PAGE_PATH}
-      note="The texts are copied word for word from Richter's edition, which is in the public domain. In the Italian, his line numbers are left out, his dots between words are kept, and a stroke he printed over a letter is given as a macron or a tilde. The explanations on this page are ours."
+      note="The English is Richter's translation, copied word for word as Wikisource transcribes it from Project Gutenberg. The Italian is copied word for word from his 1883 edition, which is in the public domain. In the Italian, his line numbers are left out, his dots between words are kept, and a stroke he printed over a letter is given as a macron or a tilde. The explanations on this page are ours."
     />
     <BackLink at="end" href="/figures/leonardo-da-vinci/" label="Leonardo da Vinci" />
   </div>

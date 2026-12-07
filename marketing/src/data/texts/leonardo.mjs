@@ -318,8 +318,7 @@ export const notByLeonardo = [
     "line": "Once you have tasted flight, you will forever walk the earth with your eyes turned skyward, for there you have been, and there you will always long to return.",
     "verdict": "misattributed",
     "sources": [
-      "https://en.wikiquote.org/wiki/Leonardo_Da_Vinci",
-      "https://quoteinvestigator.com/category/leonardo-da-vinci/"
+      "https://en.wikiquote.org/wiki/Leonardo_Da_Vinci"
     ]
   },
   {

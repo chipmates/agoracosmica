@@ -1,8 +1,8 @@
 ---
 // Leonardo da Vinci quotes: thirty-eight whole passages from his notebooks in
 // Richter's English (rendered from the text module verbatim), grouped by what
-// they are about, then six famous lines he never wrote, each traced to where
-// it really comes from. Lines that are only doubted, with no source read,
+// they are about, then six famous lines wrongly given to him, each traced to
+// a source. Lines that are only doubted, with no source read,
 // stay off the page.
 // English single page without a DE twin, so no hreflang block.
 
@@ -28,7 +28,7 @@ import {
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
 
 // The museum door's address: a stop (#s=<n>) or a source word can be added here.
-const MUSEUM_DOOR = 'https://museumofages.org/leonardo-da-vinci/';
+const MUSEUM_DOOR = 'https://museumofages.org/leonardo-da-vinci/#s=colombine-table&via=agora';
 
 const lang = 'en' as const;
 const PAGE_PATH = LEONARDO_PATHS.quotes;
@@ -39,7 +39,7 @@ const countWord = count === 38 ? 'Thirty-eight' : String(count);
 const heading = 'Leonardo da Vinci quotes';
 const metaTitle = `Leonardo da Vinci Quotes: ${count} Real Passages, Sourced`;
 const metaDescription =
-  "Leonardo da Vinci's real words from his notebooks, each with its number in Richter's 1883 edition, and six famous quotes he never wrote, with their true origin.";
+  "Leonardo da Vinci's real words from his notebooks, each with its Richter number, and six famous quotes wrongly given to him, with what is known of their origin.";
 
 const THEMES = [
   {
@@ -92,11 +92,11 @@ const FAKE_BODY: Record<string, { verdict: string; body: string }> = {
   },
   meat: {
     verdict: 'Misattributed',
-    body: 'It comes from a novel: Dmitri Merezhkovsky’s The Romance of Leonardo da Vinci (1901), where a pupil writes it in his diary (Book VI, in Herbert Trench’s English).',
+    body: 'Wikiquote says it was made up from a pupil’s diary entry in a novel: Dmitri Merezhkovsky’s The Romance of Leonardo da Vinci (1901), Book VI, in Herbert Trench’s English.',
   },
   'life-is-simple': {
     verdict: 'Misattributed',
-    body: 'Wikiquote finds it in a business writer’s column in the Chicago Tribune of 11 July 1994.',
+    body: 'Wikiquote finds it in the Chicago Tribune of 11 July 1994, under another writer’s name.',
   },
   awoke: {
     verdict: 'Misattributed',
@@ -104,7 +104,7 @@ const FAKE_BODY: Record<string, { verdict: string; body: string }> = {
   },
   knowing: {
     verdict: 'Disputed',
-    body: 'Wikiquote lists it as disputed. No source ties it to Leonardo, and the words are close to a line in Goethe’s novel Wilhelm Meisters Wanderjahre: “Es ist nicht genug, zu wissen, man muss auch anwenden.”',
+    body: 'Wikiquote lists it as disputed and finds no attribution to Leonardo before Goethe’s novel Wilhelm Meisters Wanderjahre, which has a close line: “Es ist nicht genug, zu wissen, man muss auch anwenden.”',
   },
 };
 for (const f of notByLeonardo) {
@@ -130,7 +130,7 @@ const schemas = [
       text: q.text,
       creator: { '@id': `${PAGE_URL}#leonardo` },
       url: `${PAGE_URL}#${q.id}`,
-      citation: `Jean Paul Richter, The Literary Works of Leonardo da Vinci (London, 1883), ${q.n}`,
+      citation: `Richter ${q.n}: Jean Paul Richter's English translation as Wikisource transcribes it from Project Gutenberg etext 5000, numbered as in his The Literary Works of Leonardo da Vinci (London, 1883)`,
     })),
   },
   breadcrumbSchema([
@@ -149,7 +149,7 @@ const sources = [
     note: 'Every passage on this page, word for word, with Richter’s paragraph numbers.',
   },
   {
-    label: 'Quote Investigator, “Simplicity Is the Ultimate Sophistication”',
+    label: 'Quote Investigator, “Quote Origin: Simplicity is the Ultimate Sophistication”',
     href: 'https://quoteinvestigator.com/2015/04/02/simple/',
     note: 'The history of that line, from 1931 to its first link to Leonardo.',
   },
@@ -191,9 +191,9 @@ const sources = [
     <header class="leo-hero">
       <h1 class="leo-hero__title">{heading}</h1>
       <p class="leo-hero__fact">
-        {countWord} passages from his notebooks in Jean Paul Richter’s English of
-        1883, each with its number in Richter’s edition. At the end, six famous
-        lines he never wrote, and where they really come from.
+        {countWord} passages from his notebooks in Jean Paul Richter’s English
+        translation, each with its number in his edition of 1883. At the end, six
+        famous lines wrongly given to him, and where they really come from.
       </p>
     </header>
 
@@ -202,7 +202,7 @@ const sources = [
         {THEMES.map((t) => (
           <li><a class="leo-jump__link" href={`#${t.id}`}>{t.nav}</a></li>
         ))}
-        <li><a class="leo-jump__link" href={`#${NEVER_ID}`}>Lines he never wrote</a></li>
+        <li><a class="leo-jump__link" href={`#${NEVER_ID}`}>Lines wrongly given to him</a></li>
       </ul>
     </nav>
 
@@ -228,11 +228,10 @@ const sources = [
     ))}
 
     <section class="leo-section" id={NEVER_ID}>
-      <h2 class="leo-h2">Lines Leonardo never wrote</h2>
+      <h2 class="leo-h2">Lines wrongly given to Leonardo</h2>
       <p class="leo-p leo-q__framing">
-        These travel under his name on posters and quote sites. Each one below has
-        been traced to another source. Lines that are only doubted, with no source
-        found yet, are left out.
+        These travel under his name. Each one below has been traced to another
+        source. Lines that are only doubted, with no source read yet, are left out.
       </p>
       <div class="leo-q__list">
         {notByLeonardo.map((f) => (
@@ -258,7 +257,7 @@ const sources = [
       sources={sources}
       title={heading}
       path={PAGE_PATH}
-      note="Every passage is Jean Paul Richter's English translation from The Literary Works of Leonardo da Vinci (London, 1883), now in the public domain, as Wikisource transcribes it from Project Gutenberg. The numbers are Richter's paragraph numbers. Richter printed the manuscript and the folio beside each passage. The online text leaves them out, so this page gives his number only. Each passage is whole and word for word, with the edition's own spelling, slips included (“preceptions”, “occured”). The group titles, the lines under them and the notes on the false quotes are ours."
+      note="Every passage is Jean Paul Richter's English translation from The Literary Works of Leonardo da Vinci (London, 1883), now in the public domain, as Wikisource transcribes it from Project Gutenberg (the online text is headed 1888). The numbers are Richter's paragraph numbers. Richter printed the manuscript and the folio beside each passage. The online text leaves them out, so this page gives his number only. Each passage is whole and word for word, with the spelling of the online text, slips included (“preceptions”, “occured”). The group titles, the lines under them and the notes on the false quotes are ours."
     />
     <BackLink at="end" href="/figures/leonardo-da-vinci/" label="Leonardo da Vinci" />
   </div>
