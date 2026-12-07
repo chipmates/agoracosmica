@@ -191,6 +191,10 @@ const DEEP_LINKS: Record<string, Record<PlayerLang, DeepLink[]>> = {
     ],
     de: [],
   },
+  austen: {
+    en: [{ href: '/figures/jane-austen/pride-and-prejudice-quotes/', label: 'Pride and Prejudice quotes, by volume and chapter →' }],
+    de: [],
+  },
   laozi: {
     en: [{ href: '/figures/laozi/tao-te-ching/', label: 'The Tao Te Ching, the Chinese beside Legge\'s English →' }],
     de: [],

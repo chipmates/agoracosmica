@@ -41,6 +41,7 @@ const NO_HREFLANG_PATTERNS = [
   /^figures\/(friedrich-nietzsche\/amor-fati|virginia-woolf\/a-room-of-ones-own|plato\/apology-of-socrates|harriet-tubman\/quotes)$/,
   /^figures\/(siddhartha-gautama\/quotes|rumi\/quotes|plato\/socrates-quotes|friedrich-nietzsche\/quotes)$/,
   /^figures\/(albert-einstein\/quotes|mahatma-gandhi\/quotes|plato\/quotes|laozi\/quotes)$/,
+  /^figures\/(william-shakespeare\/(romeo-and-juliet-quotes|hamlet-quotes)|jane-austen\/pride-and-prejudice-quotes|siddhartha-gautama\/dhammapada|plato\/symposium)$/,
   // German single text pages under a figure, with no English twin.
   /^de\/figures\/johann-wolfgang-von-goethe\/(erlkoenig|zauberlehrling|osterspaziergang|prometheus)$/,
   /^de\/figures\/leonardo-da-vinci\/vitruvianischer-mensch$/,

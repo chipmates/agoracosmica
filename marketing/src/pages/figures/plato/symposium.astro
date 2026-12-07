@@ -1,0 +1,241 @@
+---
+// Plato's Symposium: Aristophanes' speech whole and Diotima's ladder from
+// Socrates' speech, in Jowett's translation with the Stephanus pages of the 1892
+// printing; then who speaks, where and when, as the dialogue and Wikipedia
+// give it. Rendered from the text module verbatim. English single page.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { SYMPOSIUM_PATH, symposiumPassages, symposiumSource } from '../../../data/texts/symposium.mjs';
+import { CAVE_PATH } from '../../../data/texts/plato-cave.mjs';
+import { APOLOGY_PATH } from '../../../data/texts/apology.mjs';
+import { SOCRATES_QUOTES_PATH } from '../../../data/texts/socrates-quotes.mjs';
+import { PLATO_QUOTES_PATH } from '../../../data/texts/plato-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('plato', lang)!.name;
+const PAGE_PATH = SYMPOSIUM_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Plato’s Symposium: two speeches';
+const metaTitle = 'Plato’s Symposium: Aristophanes’ Speech and Diotima’s Ladder';
+const metaDescription =
+  'Aristophanes’ speech on the split humans, whole, and Diotima’s ladder of love from Plato’s Symposium, in Jowett’s translation with Stephanus pages.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Run = ['t' | 'm', string];
+type Passage = { id: string; speaker: string; marks: number[]; paras: Run[][] };
+const passages = symposiumPassages as Passage[];
+const P = Object.fromEntries(passages.map((p) => [p.id, p])) as Record<string, Passage>;
+if (!P.aristophanes || !P.diotima) throw new Error('Symposium: two passages expected');
+const SHOW: Record<string, { title: string; who: string; cite: string }> = {
+  aristophanes: {
+    title: 'Aristophanes’ speech',
+    who: 'Aristophanes, as Aristodemus remembered him and Apollodorus retells it.',
+    cite: 'Stephanus pages 189 to 193',
+  },
+  diotima: {
+    title: 'Diotima’s ladder of love',
+    who: 'Diotima of Mantinea, as Socrates reports her words to the company.',
+    cite: 'Stephanus pages 209 to 212',
+  },
+};
+
+const plato = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#plato`,
+  name: 'Plato',
+  sameAs: ['https://en.wikipedia.org/wiki/Plato'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: plato,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Symposium',
+      author: { '@id': `${PAGE_URL}#plato` },
+      translator: { '@type': 'Person', name: symposiumSource.translator },
+      inLanguage: 'en',
+      url: symposiumSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/plato/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `Plato, Symposium, translated by Benjamin Jowett, Project Gutenberg ebook ${symposiumSource.gutenbergEbook}`,
+    href: symposiumSource.url,
+    note: 'Both speeches, word for word, the persons of the dialogue, its scene, and Apollodorus’s words on when the dinner took place. The file names no printing.',
+  },
+  {
+    label: `${symposiumSource.check}, Internet Archive`,
+    href: symposiumSource.checkUrl,
+    note: 'The printing both speeches were checked against, word by word in its scanned text, and the Stephanus pages in its margin.',
+  },
+  {
+    label: 'Wikipedia, “Symposium (Plato)”',
+    href: 'https://en.wikipedia.org/wiki/Symposium_(Plato)',
+    note: 'The date and place of the dinner, the Stephanus page where each speech begins, the date of writing, and Diotima as a priestess from Mantinea.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtSymposium)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/plato' },
+        { label: 'Symposium' },
+      ]}
+    />
+    <BackLink at="top" href="/figures/plato/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Aristophanes’ speech on the split humans, whole, and Diotima’s ladder of love from
+        Socrates’ speech, in Benjamin Jowett’s translation with the Stephanus pages.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="On this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#aristophanes">Aristophanes</a></li>
+        <li><a class="leo-jump__link" href="#diotima">Diotima’s ladder</a></li>
+        <li><a class="leo-jump__link" href="#setting">Who speaks, where</a></li>
+      </ul>
+    </nav>
+
+    {passages.map((p) => (
+      <section class="leo-section sy-passage" id={p.id}>
+        <h2 class="leo-h2">{SHOW[p.id].title}</h2>
+        <p class="tp-where sy-where">{SHOW[p.id].who}<br /><cite>{SHOW[p.id].cite}</cite></p>
+        <div class="tp-prose sy-text">
+          {p.paras.map((runs) => (
+            <p>{runs.map(([kind, v]) => (kind === 'm' ? <span class="tp-steph">{v}</span> : v))}</p>
+          ))}
+        </div>
+        {p.id === 'aristophanes' && (
+          <p class="tp-known sy-note">
+            The small numbers are the Stephanus pages as Jowett’s printing of 1892 sets them
+            in its margin. Each stands where its printed line begins, so the page turns
+            somewhere in that line.
+          </p>
+        )}
+        {p.id === 'diotima' && (
+          <p class="tp-known sy-note">
+            The scanned text of the 1892 printing shows 210 and 212 in the margin of this
+            passage, and no 211, so that page is not marked.
+          </p>
+        )}
+      </section>
+    ))}
+
+    <section class="leo-section" id="setting">
+      <h2 class="leo-h2">Who speaks, where and when</h2>
+      <p class="leo-p">
+        The dialogue opens with Apollodorus, who repeats to a companion the account he heard
+        from Aristodemus. Inside that account Aristophanes speaks, and Socrates reports
+        Diotima’s words, so her ladder of love is part of Socrates’ speech. The scene, as the dialogue names it, is “The House of Agathon”.
+        Socrates gives his view of love as Diotima’s teaching, and Wikipedia calls her a
+        priestess from Mantinea.
+      </p>
+      <p class="leo-p">
+        The dialogue gives no year. Apollodorus says the dinner was “In our boyhood, I
+        replied, when Agathon won the prize with his first tragedy, on the day after that on
+        which he and his chorus offered the sacrifice of victory.” Wikipedia dates the dinner
+        to 416 BC, the year of Agathon’s first victory at the Dionysia, at his house in
+        Athens. Those dates come from outside the dialogue. It dates the writing to no
+        earlier than 385 BC.
+      </p>
+      <p class="leo-p">
+        The speeches, by the Stephanus page where each begins, as Wikipedia gives them:
+        Phaedrus 178a, Pausanias 180c, Eryximachus 186a, Aristophanes 189c, Agathon 195a,
+        Socrates 201d, Alcibiades 214e.
+      </p>
+    </section>
+
+    <section class="leo-section" id="more-plato">
+      <h2 class="leo-h2">More of Plato on this site</h2>
+      <p class="leo-p">
+        Two short passages of these speeches also stand on the Plato quotes page.
+      </p>
+      <ul class="sy-more">
+        <li><a href={`${PLATO_QUOTES_PATH}/`}>Plato quotes</a></li>
+        <li><a href={`${CAVE_PATH}/`}>The allegory of the cave</a></li>
+        <li><a href={`${APOLOGY_PATH}/`}>The Apology of Socrates</a></li>
+        <li><a href={`${SOCRATES_QUOTES_PATH}/`}>Socrates quotes</a></li>
+      </ul>
+    </section>
+
+    <TextPageStories page="symposium" figureId="plato" slug="plato" lang="en" life="Plato’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`Both speeches are the translation by Benjamin Jowett (${symposiumSource.translatorDates}), as Project Gutenberg ebook ${symposiumSource.gutenbergEbook} transcribes it, now in the public domain. We checked them word by word against the scanned text of the third edition, Oxford 1892, volume I. Apart from slips of the scan’s text recognition they differ in two places, both mended to the 1892 reading: the transcription’s “saving” is “saying” there, and two references to Aristotle’s Politics that the transcription prints inside the speech are Jowett’s footnotes there, so they are left out. The Stephanus pages are given without the letters a to e, which the scanned margin does not show. The letters in the list of speeches are Wikipedia’s. Aristophanes’ speech is one paragraph in the transcription. We break it into paragraphs at the end of a sentence, for reading. Jowett’s long dashes are printed as short ones. The headings, the lines under them and the notes on the setting are ours.`}
+    />
+    <BackLink at="end" href="/figures/plato/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .sy-where {
+    margin: -0.4rem 0 1.25rem;
+    color: var(--text-secondary);
+  }
+  .sy-note {
+    margin-top: 1rem;
+  }
+  .sy-more {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .sy-more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-base);
+    color: var(--gold-primary);
+    text-underline-offset: 0.2em;
+  }
+</style>

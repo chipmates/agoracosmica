@@ -42,6 +42,11 @@ import { EINSTEIN_QUOTES_PATH } from '../texts/einstein-quotes.mjs';
 import { GANDHI_QUOTES_PATH } from '../texts/gandhi-quotes.mjs';
 import { PLATO_QUOTES_PATH } from '../texts/plato-quotes.mjs';
 import { LAOZI_QUOTES_PATH } from '../texts/laozi-quotes.mjs';
+import { ROMEO_JULIET_QUOTES_PATH } from '../texts/romeo-juliet-quotes.mjs';
+import { PRIDE_PREJUDICE_QUOTES_PATH } from '../texts/pride-prejudice-quotes.mjs';
+import { HAMLET_QUOTES_PATH } from '../texts/hamlet-quotes.mjs';
+import { DHAMMAPADA_PATH } from '../texts/dhammapada.mjs';
+import { SYMPOSIUM_PATH } from '../texts/symposium.mjs';
 
 /** The master switch for the crawl status of the poem pages and of the other
  *  reading pages that go with them. A page is crawlable only when this is true
@@ -89,6 +94,11 @@ export const readingPages = {
   txtGandhiQuotes: { path: GANDHI_QUOTES_PATH, indexable: true, text: 'gandhi-quotes' },
   txtPlatoQuotes: { path: PLATO_QUOTES_PATH, indexable: true, text: 'plato-quotes' },
   txtLaoziQuotes: { path: LAOZI_QUOTES_PATH, indexable: true, text: 'laozi-quotes' },
+  txtRomeoJulietQuotes: { path: ROMEO_JULIET_QUOTES_PATH, indexable: true, text: 'romeo-juliet-quotes' },
+  txtPridePrejudiceQuotes: { path: PRIDE_PREJUDICE_QUOTES_PATH, indexable: true, text: 'pride-prejudice-quotes' },
+  txtHamletQuotes: { path: HAMLET_QUOTES_PATH, indexable: true, text: 'hamlet-quotes' },
+  txtDhammapada: { path: DHAMMAPADA_PATH, indexable: true, text: 'dhammapada' },
+  txtSymposium: { path: SYMPOSIUM_PATH, indexable: true, text: 'symposium' },
 };
 
 /** The single text pages, in the registry's order. */

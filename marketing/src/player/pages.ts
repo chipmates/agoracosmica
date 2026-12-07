@@ -22,10 +22,12 @@ export const STORY_PLAYER_COMPANIONS: Readonly<Record<string, readonly string[]>
     '/figures/william-shakespeare/to-be-or-not-to-be/',
     '/figures/william-shakespeare/all-the-worlds-a-stage/',
     '/figures/william-shakespeare/macbeth-quotes/',
+    '/figures/william-shakespeare/romeo-and-juliet-quotes/',
+    '/figures/william-shakespeare/hamlet-quotes/',
     '/figures/william-shakespeare/sonnets/',
     ...poemsByPoet('shakespeare').map((poem: { path: string }) => poem.path),
   ],
-  'plato': ['/figures/plato/allegory-of-the-cave/', '/figures/plato/apology-of-socrates/', '/de/figures/plato/hoehlengleichnis/', '/de/figures/plato/ideenlehre/', '/figures/plato/socrates-quotes/', '/figures/plato/quotes/'],
+  'plato': ['/figures/plato/allegory-of-the-cave/', '/figures/plato/apology-of-socrates/', '/de/figures/plato/hoehlengleichnis/', '/de/figures/plato/ideenlehre/', '/figures/plato/socrates-quotes/', '/figures/plato/quotes/', '/figures/plato/symposium/'],
   'johann-wolfgang-von-goethe': [
     '/de/figures/johann-wolfgang-von-goethe/erlkoenig/',
     '/de/figures/johann-wolfgang-von-goethe/zauberlehrling/',
@@ -40,7 +42,8 @@ export const STORY_PLAYER_COMPANIONS: Readonly<Record<string, readonly string[]>
   'mahatma-gandhi': ['/figures/mahatma-gandhi/quotes/'],
   'william-blake': ['/figures/william-blake/poems/', ...poemsByPoet('blake').map((poem: { path: string }) => poem.path)],
   'rumi': ['/figures/rumi/poems/', '/figures/rumi/quotes/'],
-  'siddhartha-gautama': ['/figures/siddhartha-gautama/quotes/'],
+  'siddhartha-gautama': ['/figures/siddhartha-gautama/quotes/', '/figures/siddhartha-gautama/dhammapada/'],
+  'jane-austen': ['/figures/jane-austen/pride-and-prejudice-quotes/'],
   'leonardo-da-vinci': [...leonardoPages.map((page: { path: string }) => `${page.path}/`), '/de/figures/leonardo-da-vinci/vitruvianischer-mensch/'],
 };
 

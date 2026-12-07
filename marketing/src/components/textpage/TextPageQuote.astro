@@ -1,0 +1,67 @@
+---
+// One quoted passage from a play or a novel: its words (verse one printed line
+// per block, prose run on), a speaker prefix only where two people speak, then
+// who says it to whom and where it stands. Notes of ours go in the slot.
+import './textpage.css';
+
+export interface TextPageSpeech {
+  /** Set only when more than one person speaks in the passage. */
+  who?: string | null;
+  /** One entry per printed line; prose lines run on as one paragraph. */
+  lines: string[];
+}
+
+interface Props {
+  id: string;
+  speeches: TextPageSpeech[];
+  prose?: boolean;
+  /** The line under the text: "Juliet, to Romeo." */
+  who: string;
+  cite: string;
+}
+
+const { id, speeches, prose = false, who, cite } = Astro.props;
+---
+<blockquote class="leo-quote tpq" id={id}>
+  <div class="leo-quote__text">
+    {speeches.map((s) => (
+      <>
+        {s.who && <p class="tp-speaker tpq-prefix">{s.who}</p>}
+        {prose
+          ? <p>{s.lines.join(' ')}</p>
+          : <p class="tpq-verse">{s.lines.map((l) => <span class="tpq-line">{l}</span>)}</p>}
+      </>
+    ))}
+  </div>
+  <p class="tp-where tpq-where">{who}<br /><cite>{cite}</cite></p>
+  <slot />
+</blockquote>
+
+<style>
+  .tpq {
+    scroll-margin-top: 5.5rem;
+  }
+  /* A long verse line wraps with a hanging indent, never inside a word. */
+  .tpq-line {
+    display: block;
+    padding-left: 1.25em;
+    text-indent: -1.25em;
+    overflow-wrap: normal;
+  }
+  .tpq-prefix {
+    margin: 0 0 0.1rem;
+    font-size: 0.92em;
+  }
+  .tpq-prefix:not(:first-child) {
+    margin-top: 0.6rem;
+  }
+  .tpq-where {
+    color: var(--text-secondary);
+  }
+  /* Small enough on a phone that most verse lines fit whole. */
+  @media (max-width: 560px) {
+    .tpq-verse {
+      font-size: 0.9em;
+    }
+  }
+</style>

@@ -1,0 +1,272 @@
+---
+// Pride and Prejudice quotes in the novel's order, in the George Allen text of
+// 1894, each with who says it to whom and the 1813 volume and chapter numbers;
+// then four lines of the 2005 film that are not in the novel.
+// Rendered from the text module verbatim. English single page, no hreflang.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageQuote from '../../../components/textpage/TextPageQuote.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  PRIDE_PREJUDICE_QUOTES_PATH,
+  prideFilmLines,
+  prideQuotes,
+  prideSource,
+  prideVolumesSource,
+} from '../../../data/texts/pride-prejudice-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('austen', lang)!.name;
+const PAGE_PATH = PRIDE_PREJUDICE_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Pride and Prejudice quotes';
+const metaTitle = 'Pride and Prejudice Quotes by Volume and Chapter, Sourced';
+const metaDescription =
+  'Thirty-two passages from Jane Austen’s Pride and Prejudice, each with who says it to whom and its volume and chapter, and four film lines not in the novel.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Quote = {
+  id: string; volume: number; chapter: number; chapter1894: number; speaker: string; toWhom: string | null;
+  narration: boolean; parts: { who: string | null; text: string }[]; quoted: boolean;
+  differs1813: { y1813: string; y1894: string }[];
+};
+const quotes = prideQuotes as Quote[];
+if (quotes.length !== 32) throw new Error(`Pride and Prejudice quotes: ${quotes.length} passages, the fact line says thirty-two`);
+const VOLS = [
+  { n: 1, label: 'Volume I' },
+  { n: 2, label: 'Volume II' },
+  { n: 3, label: 'Volume III' },
+];
+const vol = (n: number) => VOLS[n - 1].label;
+const where = (q: Quote) =>
+  `${vol(q.volume)}, Chapter ${q.chapter}${q.chapter !== q.chapter1894 ? ` (chapter ${q.chapter1894} in the 1894 edition)` : ''}`;
+const who = (q: Quote) => {
+  const tw = q.toWhom ? q.toWhom.replace(/'/g, '’') : null;
+  if (q.narration) return tw ? `${q.speaker}, ${tw}.` : `${q.speaker}.`;
+  return `${q.speaker}, to ${tw}.`;
+};
+const byId = (id: string) => {
+  const q = quotes.find((x) => x.id === id);
+  if (!q) throw new Error(`Pride and Prejudice quotes: no passage ${id}`);
+  return q;
+};
+
+// The film lines, each tied to the novel's nearest words on this page.
+type Film = { line: string; notInNovel: string; url: string };
+const films = prideFilmLines as Film[];
+const FILM: Record<string, { id: string; body: string; near?: string; nearLabel?: string }> = {
+  'bewitched me body and soul': {
+    id: 'film-bewitched',
+    body: 'Wikiquote gives it to Mr. Darcy, at the closing proposal. “Bewitched me body and soul” is in neither of the two novel texts we searched. In the novel “bewitched” is the narrator’s word, in Volume I, Chapter 10.',
+    near: 'bewitched',
+    nearLabel: 'The narrator’s “bewitched”',
+  },
+  'most ardently': {
+    id: 'film-ardently',
+    body: 'Wikiquote gives it to Mr. Darcy, at the first proposal. “Most ardently” is in neither of the two novel texts we searched. In the novel he says “how ardently I admire and love you”, in Volume II, Chapter 11.',
+    near: 'in-vain-have-i-struggled',
+    nearLabel: 'The first proposal in the novel',
+  },
+  'fools in love': {
+    id: 'film-fools',
+    body: 'Wikiquote gives it to Charlotte. “Fools in love” is in neither of the two novel texts we searched.',
+  },
+  'incandescently happy': {
+    id: 'film-mrs-darcy',
+    body: 'Wikiquote gives it to Elizabeth, in the scene it labels “Alternate USA ending”. “Incandescently happy” is in neither of the two novel texts we searched.',
+  },
+};
+for (const f of films) {
+  if (!FILM[f.notInNovel]) throw new Error(`Pride and Prejudice quotes: no words for the film line "${f.notInNovel}"`);
+  if (FILM[f.notInNovel].near) byId(FILM[f.notInNovel].near!);
+}
+const myths = films.map((f) => ({
+  id: FILM[f.notInNovel].id,
+  line: f.line.replace(/"([^"]+)"/g, '‘$1’'),
+  verdict: 'A line of the 2005 film',
+  body: FILM[f.notInNovel].body,
+  links: [
+    ...(FILM[f.notInNovel].near ? [{ href: `#${FILM[f.notInNovel].near}`, label: FILM[f.notInNovel].nearLabel! }] : []),
+    { href: f.url, label: 'Wikiquote', external: true },
+  ],
+}));
+const FILM_LINK: Record<string, { href: string; label: string }> = {
+  bewitched: { href: '#not-film-bewitched', label: 'The film’s “bewitched me body and soul”' },
+  'in-vain-have-i-struggled': { href: '#not-film-ardently', label: 'The film’s “Most ardently”' },
+};
+
+const austen = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#austen`,
+  name: 'Jane Austen',
+  sameAs: ['https://en.wikipedia.org/wiki/Jane_Austen'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: austen,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Pride and Prejudice',
+      author: { '@id': `${PAGE_URL}#austen` },
+      publisher: { '@type': 'Organization', name: 'George Allen' },
+      datePublished: '1894',
+      url: prideSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/jane-austen/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${prideSource.title}, Project Gutenberg ebook ${prideSource.gutenbergEbook}`,
+    href: prideSource.url,
+    note: 'Every passage on this page, word for word, and the edition’s chapter numbers, 1 to 61.',
+  },
+  {
+    label: prideVolumesSource.title,
+    href: prideVolumesSource.url,
+    note: 'The 1813 volume and chapter numbers of each passage (23, 19 and 19 chapters), the 1813 title page this file repeats before each volume, and our comparison of the wording. No word of this file is quoted.',
+  },
+  {
+    label: 'Wikiquote, “Pride and Prejudice (2005 film)”',
+    href: 'https://en.wikiquote.org/wiki/Pride_and_Prejudice_(2005)',
+    note: 'The four film lines and who says them.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtPridePrejudiceQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/jane-austen' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/jane-austen/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Thirty-two passages from Jane Austen’s novel of 1813 in the order they come, each
+        with who says it to whom and its volume and chapter, in the text of the 1894 edition.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Volumes of the novel">
+      <ul class="leo-jump__list">
+        {VOLS.map((v) => (
+          <li><a class="leo-jump__link" href={`#volume-${v.n}`}>{v.label}</a></li>
+        ))}
+        <li><a class="leo-jump__link" href="#film">Film lines</a></li>
+      </ul>
+    </nav>
+
+    {VOLS.map((v) => (
+      <section class="leo-section" id={`volume-${v.n}`}>
+        <h2 class="leo-h2">{v.label}</h2>
+        <div class="pp-list">
+          {quotes.filter((q) => q.volume === v.n).map((q) => (
+            <TextPageQuote
+              id={q.id}
+              speeches={q.parts.map((p) => ({ who: p.who, lines: [p.text] }))}
+              prose={true}
+              who={who(q)}
+              cite={where(q)}
+            >
+              {q.differs1813.filter((d) => d.y1813 === 'blameable').map((d) => (
+                <p class="tp-known">The file that gives this page its 1813 volume and chapter numbers reads “{d.y1813}” where the 1894 text has “{d.y1894}”.</p>
+              ))}
+              {FILM_LINK[q.id] && <p class="tp-where pp-link"><a href={FILM_LINK[q.id].href}>{FILM_LINK[q.id].label}</a></p>}
+            </TextPageQuote>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="leo-section" id="film">
+      <h2 class="leo-h2">Lines from the 2005 film</h2>
+      <p class="leo-p">
+        Four lines of the 2005 film, as Wikiquote lists them. We searched two transcriptions
+        of the novel for their key words and did not find them.
+      </p>
+      <TextPageMyths items={myths} />
+    </section>
+
+    <section class="leo-section" id="the-text">
+      <h2 class="leo-h2">Volumes, chapters and the text</h2>
+      <p class="leo-p">
+        Pride and Prejudice came out in 1813 in three volumes, printed in London for
+        T. Egerton. Its title page names no author, only the author of Sense and
+        Sensibility. The volumes hold 23, 19 and 19 chapters, so the 1894 edition, which
+        numbers its chapters straight through, has 61. Where the two numbers differ, the
+        1894 one stands in brackets.
+      </p>
+      <p class="leo-p">
+        The passages are in the text of the 1894 edition. Its punctuation and a few
+        spellings differ from Project Gutenberg ebook 42671, edited by R. W. Chapman, the
+        file that gives the 1813 volume and chapter numbers. In these passages one word
+        differs in meaning: “blameless” in Volume II, Chapter 13, where that file reads
+        “blameable”.
+      </p>
+    </section>
+
+    <TextPageStories page="pride_prejudice_quotes" figureId="austen" slug="jane-austen" lang="en" life="Jane Austen’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`Every passage is the text of the George Allen edition of 1894, with a preface by George Saintsbury and illustrations by Hugh Thomson, as Project Gutenberg ebook ${prideSource.gutenbergEbook} transcribes it, with its spelling and punctuation. Its page numbers and picture captions are left out, the novel’s first word, printed “IT”, is set as “It”, and its long dashes are printed as short ones. A passage that starts or ends inside a sentence is cut there. Where a passage holds narration as well as speech, it keeps the novel’s quotation marks. Volume and chapter are the 1813 numbers as Project Gutenberg ebook 42671, edited by R. W. Chapman, gives them. We compared the wording of every passage with that file and give the one difference in meaning. The headings, the lines under each passage and the notes on the film lines are ours.`}
+    />
+    <BackLink at="end" href="/figures/jane-austen/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .pp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  .pp-link a {
+    min-height: 44px;
+  }
+</style>

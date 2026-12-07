@@ -1,0 +1,289 @@
+---
+// Hamlet quotes beyond "To be, or not to be" (that speech has its own page and
+// is not repeated), in the play's order, each with who speaks to whom and its
+// act, scene and line in the Cambridge edition (1866), the editors' notes, and
+// two misquotes a source names. Rendered from the text module verbatim.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageQuote from '../../../components/textpage/TextPageQuote.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { HAMLET_QUOTES_PATH, hamletActs, hamletQuotes, hamletSource } from '../../../data/texts/hamlet-quotes.mjs';
+import { TO_BE_PATH } from '../../../data/texts/hamlet-to-be.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = HAMLET_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Hamlet quotes';
+const metaTitle = 'Hamlet Quotes with Act, Scene and Line, Sourced';
+const metaDescription =
+  'Thirty-five lines from Hamlet beyond “To be, or not to be”, each with who speaks to whom and its act, scene and line, and two lines that are often misquoted.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Quote = {
+  id: string; act: number; scene: number; first: number; last: number; speaker: string; toWhom: string;
+  prose: boolean; speeches: { who: string | null; lines: string[] }[]; notes: string[];
+};
+const quotes = hamletQuotes as Quote[];
+const acts = hamletActs as { act: number; label: string }[];
+if (quotes.length !== 35) throw new Error(`Hamlet quotes: ${quotes.length} lines, the fact line says thirty-five`);
+const linesWord = (q: Quote) =>
+  q.first === q.last ? `line ${q.first}` : q.last === q.first + 1 ? `lines ${q.first} and ${q.last}` : `lines ${q.first} to ${q.last}`;
+const where = (q: Quote) => `${acts.find((a) => a.act === q.act)!.label}, Scene ${q.scene}, ${linesWord(q)}`;
+const who = (q: Quote) => `${q.speaker}, to ${q.toWhom.replace(/'/g, '’').replace(/"([^"]+)"/g, '“$1”')}.`;
+const noteParts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+const withNotes = quotes.filter((q) => q.notes.length);
+const byId = (id: string) => {
+  const q = quotes.find((x) => x.id === id);
+  if (!q) throw new Error(`Hamlet quotes: no line ${id}`);
+  return q;
+};
+
+// Our notes under a line, each from the edition's notes or a source in the list below.
+const NOTES: Record<string, string[]> = {
+  'o-that-this-too-too-solid': ['“Solid” is the Folios’ reading. The First and Second Quartos have “sallied”, the editors note.'],
+  'something-is-rotten-in-the-state': ['Marcellus says it, not Hamlet.'],
+  'there-are-more-things-in-heaven': ['“Your philosophy” is the Quartos’ reading, “our philosophy” the Folios’.'],
+  'there-is-nothing-either-good-or': ['These words stand in a passage the Quartos leave out. They are in the Folios only.'],
+  'methinks-the-lady-doth-protest-too': [
+    '“Doth protest” is the wording of the Second Quarto and the Quartos after it. The First Quarto and the Folios have “protests”.',
+  ],
+  'hoist-with-his-own-petard': [
+    'These lines are in the Second Quarto and the Quartos after it, not in the Folios. “Petar” is their spelling, “petard” Johnson’s.',
+  ],
+};
+for (const id of Object.keys(NOTES)) byId(id);
+
+// The two misquotes, each tied to its line; what each source says, in our words.
+const YORICK = byId('alas-poor-yorick-i-knew-him');
+const PROTEST = byId('methinks-the-lady-doth-protest-too');
+const MIS_ID = { [YORICK.id]: 'not-yorick', [PROTEST.id]: 'not-protest' } as Record<string, string>;
+const myths = [
+  {
+    id: 'yorick',
+    line: 'Alas, poor Yorick, I knew him well',
+    verdict: 'Hamlet says “Horatio”, not “well”',
+    body: `The Phrase Finder, a reference site, calls “I knew him well” a very common misquotation. The play has “Alas, poor Yorick! I knew him, Horatio”, at Act V, Scene 1, lines 173 and 174.`,
+    links: [
+      { href: `#${YORICK.id}`, label: 'The line in the play' },
+      { href: 'https://www.phrases.org.uk/meanings/alas-poor-yorick-i-knew-him-horatio.html', label: 'The Phrase Finder', external: true },
+    ],
+  },
+  {
+    id: 'protest',
+    line: 'Methinks the lady doth protest too much',
+    verdict: 'The same words in another order',
+    body: 'Wikipedia notes that the line is often misquoted this way. Gertrude says “The lady doth protest too much, methinks” of the Player Queen. That wording is the Second Quarto’s. The First Folio has “The Lady protests to much me thinkes”, the First Quarto “The Lady protests too much”. In the play “protest” has the older sense of vow or declare, not deny.',
+    links: [
+      { href: `#${PROTEST.id}`, label: 'The line in the play' },
+      { href: 'https://en.wikipedia.org/wiki/The_lady_doth_protest_too_much,_methinks', label: 'Wikipedia', external: true },
+    ],
+  },
+];
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Hamlet',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: hamletSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${hamletSource.title}, Project Gutenberg ebook ${hamletSource.gutenbergEbook}`,
+    href: hamletSource.url,
+    note: 'Every line on this page with its act, scene and line, the editors’ collation notes, and their account of the Quartos of 1603 and 1604. The same edition as the “To be, or not to be” page.',
+  },
+  {
+    label: 'The Phrase Finder, “Alas, poor Yorick! I knew him, Horatio”',
+    href: 'https://www.phrases.org.uk/meanings/alas-poor-yorick-i-knew-him-horatio.html',
+    note: 'The misquote “I knew him well”. A reference site, the weakest kind of source on this page.',
+  },
+  {
+    label: 'Wikipedia, “The lady doth protest too much, methinks”',
+    href: 'https://en.wikipedia.org/wiki/The_lady_doth_protest_too_much,_methinks',
+    note: 'The misquote with “methinks” first, the Quarto and Folio wordings, and the older sense of “protest”.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtHamletQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Thirty-five lines from Shakespeare’s Hamlet in the play’s order, each with who
+        speaks to whom and its act, scene and line in the Cambridge edition of 1866.
+      </p>
+      <p class="tp-where hq-tobe"><a href={`${TO_BE_PATH}/`}>“To be, or not to be” has a page of its own</a></p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Acts of the play">
+      <ul class="leo-jump__list">
+        {acts.map((a) => (
+          <li><a class="leo-jump__link" href={`#act-${a.act}`}>{a.label}</a></li>
+        ))}
+        <li><a class="leo-jump__link" href="#misquoted">Misquoted lines</a></li>
+      </ul>
+    </nav>
+
+    {acts.map((a) => (
+      <section class="leo-section" id={`act-${a.act}`}>
+        <h2 class="leo-h2">{a.label}</h2>
+        <div class="hq-list">
+          {quotes.filter((q) => q.act === a.act).map((q) => (
+            <TextPageQuote id={q.id} speeches={q.speeches} prose={q.prose} who={who(q)} cite={where(q)}>
+              {(NOTES[q.id] ?? []).map((n) => <p class="tp-known">{n}</p>)}
+              {MIS_ID[q.id] && <p class="tp-where hq-link"><a href={`#${MIS_ID[q.id]}`}>Often misquoted</a></p>}
+            </TextPageQuote>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="leo-section" id="misquoted">
+      <h2 class="leo-h2">Misquoted lines</h2>
+      <p class="leo-p">
+        Two lines that often circulate in another form, each named as a misquote by a
+        source we read. The real wording is the Cambridge text.
+      </p>
+      <TextPageMyths items={myths} />
+    </section>
+
+    <section class="leo-section" id="printings">
+      <h2 class="leo-h2">The printings and the editors’ notes</h2>
+      <p class="leo-p">
+        Hamlet was first printed in 1603, in the First Quarto, “printed for N: L. and Iohn
+        Trundell”. The Quarto of 1604 calls itself “Newly imprinted and enlarged to almost
+        as much againe as it was”. The Cambridge editors’ notes record where the Quartos,
+        the Folios and later editors read these words differently.
+      </p>
+      <details class="tp-fold">
+        <summary>Their notes on these lines, word for word</summary>
+        <ul class="tp-verbatim">
+          {withNotes.map((q) => (
+            <li>
+              <a class="hq-ref" href={`#${q.id}`}>{where(q)}</a>
+              {q.notes.map((n, i) => (
+                <>
+                  {i > 0 && ' '}
+                  {noteParts(n).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+                </>
+              ))}
+            </li>
+          ))}
+        </ul>
+        <p class="tp-howto hq-key">
+          Their signs: Q₁, Q₂ and so on are the Quartos in order, Q (1676) and Q (1703)
+          Quartos of those years, Qq the Quartos Q₂ to Q₆ agreeing, Ff the Folios agreeing, F₁ the
+          First Folio, F₂ to F₄ the later Folios, om. left out, conj. a conjecture. Rowe,
+          Pope, Johnson and the other names are later editors and commentators.
+        </p>
+      </details>
+      <p class="tp-howto">
+        Act, scene and line are the Cambridge edition’s. It prints a number at every fifth
+        line. Prose is counted as this edition sets it, so other editions number prose
+        lines differently.
+      </p>
+    </section>
+
+    <TextPageStories page="hamlet_quotes" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`Every line is the text of ${hamletSource.title}, as Project Gutenberg ebook ${hamletSource.gutenbergEbook} transcribes it, with its spelling. Each verse line stands on a line of its own, and a quote that starts or ends inside a verse line is cut there. The notes are the editors’, word for word, kept only where the words they discuss stand in the quote, and two notes on the longer passages these lines stand in. The headings, the lines under each quote, the notes under them and the notes on the misquotes are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .hq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  .hq-link a {
+    min-height: 44px;
+  }
+  .hq-tobe {
+    margin-top: 0.4rem;
+  }
+  /* The place a note is on: its own line and a full touch target. */
+  .hq-ref {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    width: fit-content;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    color: var(--gold-primary);
+    text-underline-offset: 0.2em;
+  }
+  .hq-key {
+    margin-top: 0.8rem;
+  }
+</style>

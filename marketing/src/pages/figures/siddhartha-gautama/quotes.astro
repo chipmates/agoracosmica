@@ -24,6 +24,7 @@ import {
   buddhaWikiquote,
   notByBuddha,
 } from '../../../data/texts/buddha-quotes.mjs';
+import { DHAMMAPADA_PATH } from '../../../data/texts/dhammapada.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
 
 const lang = 'en' as const;
@@ -215,6 +216,8 @@ const sources = [
       </section>
     ))}
 
+    <p class="tp-where bq-whole"><a href={`${DHAMMAPADA_PATH}/`}>The whole Dhammapada, all 423 verses</a></p>
+
     <section class="leo-section" id={NEVER_ID}>
       <h2 class="leo-h2">Lines the Buddha is not known to have said</h2>
       <p class="leo-p bq-framing">
@@ -239,6 +242,9 @@ const sources = [
 <style>
   .bq-framing {
     margin-bottom: 1.75rem;
+  }
+  .bq-whole {
+    margin: -1rem 0 2.5rem;
   }
   .bq-list {
     display: flex;

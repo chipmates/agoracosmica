@@ -219,8 +219,9 @@ for (const page of leonardoPages) {
 // Der Zauberlehrling, Jaques's speech, the Macbeth quotes, the Tao Te Ching,
 // amor fati, A Room of One's Own, the Apology, the Tubman quotes, the
 // Osterspaziergang, Prometheus, the German Vitruvian page, the Buddha, Rumi,
-// Socrates, Nietzsche, Einstein, Gandhi, Plato and Lao Tzu quotes), each in
-// one language only, from its registry line.
+// Socrates, Nietzsche, Einstein, Gandhi, Plato and Lao Tzu quotes, the Romeo
+// and Juliet, Pride and Prejudice and Hamlet quotes, the Dhammapada and the
+// Symposium), each in one language only, from its registry line.
 for (const page of textPages) {
   if (!isIndexable(page)) continue;
   NO_HREFLANG_PATHS.add(page.path);
