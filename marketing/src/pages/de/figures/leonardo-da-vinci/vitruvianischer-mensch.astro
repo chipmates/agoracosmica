@@ -1,0 +1,298 @@
+---
+// Der vitruvianische Mensch: das Blatt, Richters Italienisch beider Texte aus
+// dem Textmodul (wörtlich), je eine deutsche Zusammenfassung, als unsere
+// markiert, dann was die Zeichnung zeigt, wo sie ist und wer sie abbilden darf.
+// Das Bild ist Richters Tafel XVIII von 1883, ganz, nur die Buchränder
+// beschnitten, wie auf der englischen Seite. Die englische Seite gibt Richters
+// englische Übersetzung, diese unsere Zusammenfassungen: keine echten
+// Zwillinge, daher ohne hreflang auf beiden.
+
+import Public from '../../../../layouts/Public.astro';
+import PlayerHead from '../../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
+import BackLink from '../../../../components/BackLink.astro';
+import LeonardoFigure from '../../../../components/leonardo/LeonardoFigure.astro';
+import LeonardoDoorsDe from '../../../../components/leonardo/de/LeonardoDoorsDe.astro';
+import TextPageSources from '../../../../components/textpage/TextPageSources.astro';
+import '../../../../components/leonardo/leonardo.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { getT } from '../../../../i18n';
+import { articleSchema, breadcrumbSchema } from '../../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../../lib/urls';
+import { isStoryCompanionPath } from '../../../../player/pages';
+import { richterSources, vitruvianBlocks } from '../../../../data/texts/leonardo.mjs';
+import { VITRUV_DE_PATH, vitruvSummariesDe } from '../../../../data/texts/vitruvianischer-mensch.mjs';
+import { isIndexable, readingPages } from '../../../../data/poems/index.mjs';
+
+// The museum's German wing; the stop and the source word as on the English page.
+const MUSEUM_DOOR = 'https://museumofages.org/de/leonardo-da-vinci/#s=colombine-table&via=agora';
+
+const lang = 'de' as const;
+const t = getT(lang);
+const parentName = getFigureById('vinci', lang)!.name;
+const PAGE_PATH = VITRUV_DE_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Der vitruvianische Mensch';
+const metaTitle = 'Der vitruvianische Mensch: Leonardos Zeichnung und ihr Text';
+const metaDescription =
+  'Leonardo da Vincis vitruvianischer Mensch: das ganze Blatt, beide Texte in Richters Italienisch von 1883 mit deutscher Zusammenfassung, und was es zeigt.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const IMAGE = {
+  base: '/leonardo/vitruvian-man-richter-1883',
+  widths: [600, 900],
+  width: 900,
+  height: 1238,
+};
+
+const blockTitle: Record<string, string> = {
+  above: 'Der Text über der Figur',
+  below: 'Der Text unter der Figur',
+};
+const summary = Object.fromEntries((vitruvSummariesDe as { id: string; de: string }[]).map((s) => [s.id, s.de]));
+
+const leonardo = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#leonardo`,
+  name: 'Leonardo da Vinci',
+  sameAs: ['https://de.wikipedia.org/wiki/Leonardo_da_Vinci', 'https://www.wikidata.org/wiki/Q762'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    isAccessibleForFree: true,
+    about: {
+      '@type': 'VisualArtwork',
+      name: 'Der vitruvianische Mensch',
+      creator: leonardo,
+      artform: 'Zeichnung',
+      artMedium: 'Feder, braune Tinte und Aquarell über Metallstift auf Papier',
+      image: `${SITE_URL}${IMAGE.base}-900.webp`,
+      sameAs: 'https://de.wikipedia.org/wiki/Vitruvianischer_Mensch',
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Start', url: `${SITE_URL}/de/` },
+    { name: t('breadcrumbs.figures'), url: `${SITE_URL}/de/figures/` },
+    { name: parentName, url: `${SITE_URL}/de/figures/leonardo-da-vinci/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: richterSources.italian.title,
+    href: richterSources.italian.url,
+    note: 'Leonardos Italienisch beider Texte, wie Richter es druckte (Absatz 343, S. 182 und 183), und das Bild: Tafel XVIII. Scan des Internet Archive, auf Wikimedia Commons.',
+  },
+  {
+    label: richterSources.englishChapterVII.title,
+    href: richterSources.englishChapterVII.url,
+    note: 'Richters englische Übersetzung von Absatz 343, an der unsere Zusammenfassungen geprüft sind, und seine Anmerkung zu Vitruv, Buch III, Kapitel 1.',
+  },
+  {
+    label: 'Wikipedia (englisch), „Vitruvian Man“',
+    href: 'https://en.wikipedia.org/wiki/Vitruvian_Man',
+    note: 'Datierung, Technik, Name, die Besitzer, die Ausleihe an den Louvre, die Transkription von 2019 mit „quarta“ und die Gerichtsverfahren.',
+  },
+  {
+    label: 'Wikimedia Commons, der Eintrag zum Farbfoto des Blatts',
+    href: 'https://en.wikipedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour.jpg',
+    note: 'Die Nummern 69 und 228 der Gallerie dell’Accademia, die Datierung „circa 1492“, die Daten der Ausleihe.',
+  },
+  {
+    label: 'Wikipedia, „Vitruvianischer Mensch“',
+    href: 'https://de.wikipedia.org/wiki/Vitruvianischer_Mensch',
+    note: 'Der deutsche Name der Zeichnung. Auch hier steht „quarta“.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  preloadImage={`${IMAGE.base}-600.webp`}
+  preloadImageSrcset={IMAGE.widths.map((w) => `${IMAGE.base}-${w}.webp ${w}w`).join(', ')}
+  preloadImageSizes="(max-width: 600px) calc(100vw - 2.5rem), 544px"
+  preloadImageType="image/webp"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtVitruvDe)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="de" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: t('breadcrumbs.figures'), path: '/figures' },
+        { label: parentName, path: '/figures/leonardo-da-vinci' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/de/figures/leonardo-da-vinci/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Leonardo da Vincis Zeichnung eines Mannes in Kreis und Quadrat, entstanden
+        um 1490, mit seinen eigenen Notizen zu den Maßen des menschlichen Körpers
+        über und unter der Figur. Das Blatt ist in der Gallerie dell’Accademia in
+        Venedig.
+      </p>
+    </header>
+
+    <LeonardoFigure
+      base={IMAGE.base}
+      widths={IMAGE.widths}
+      width={IMAGE.width}
+      height={IMAGE.height}
+      alt="Leonardos vitruvianischer Mensch: ein nackter Mann, zweimal übereinander gezeichnet, mit ausgestreckten Armen in einem Quadrat und mit erhobenen Armen und gespreizten Beinen in einem Kreis, darüber und darunter Zeilen in Spiegelschrift."
+      what="Leonardo da Vinci, Der vitruvianische Mensch, um 1490. Feder, braune Tinte und Aquarell über Metallstift auf Papier."
+      holder="Gallerie dell’Accademia, Venedig, Nummern 69 und 228 im Eintrag bei Wikimedia Commons."
+      credit="Das ganze Blatt als Tafel XVIII in Jean Paul Richter, The Literary Works of Leonardo da Vinci (London, 1883), eine gedruckte Wiedergabe. Nur die Ränder des Buchs sind beschnitten."
+      first={true}
+    />
+
+    <section class="leo-section" id="text">
+      <h2 class="leo-h2">Was Leonardo auf das Blatt schrieb</h2>
+      <p class="leo-p">
+        Auf dem Blatt stehen zwei Texte, beide in seiner Spiegelschrift, von
+        rechts nach links. Der obere wiederholt die Maße, die der Architekt Vitruv
+        in seinem Werk über die Baukunst angibt. Der untere nennt die Teile des
+        Körpers als Bruchteile der Körpergröße. Beide folgen in Leonardos
+        Italienisch, wie Jean Paul Richter es 1883 druckte, und darunter je eine
+        Zusammenfassung von uns. Eine freie deutsche Übersetzung haben wir in
+        keiner Ausgabe gefunden, die wir lesen konnten.
+      </p>
+      {vitruvianBlocks.map((b) => (
+        <article class="leo-vit" id={`text-${b.id}`}>
+          <h3 class="leo-h3">{blockTitle[b.id]}</h3>
+          <blockquote class="leo-quote leo-quote--it" lang="it">
+            <p class="leo-quote__text">{b.it}</p>
+            <p class="leo-quote__where" lang="de"><cite>Richter 343</cite>, Leonardos Italienisch im Druck von 1883</p>
+          </blockquote>
+          <div class="vm-summary">
+            <p class="leo-ours">Unsere Zusammenfassung, keine Übersetzung</p>
+            <p class="leo-p">{summary[b.id]}</p>
+          </div>
+          {b.id === 'below' && (
+            <p class="leo-p leo-vit__doubt">
+              <span class="leo-ours">Unsere Anmerkung</span>
+              Ein Wort ist unsicher. Für die Länge vom Ellbogen bis zur Spitze der
+              Hand las Richter <i lang="it">quinta</i>, ein Fünftel der
+              Körpergröße. Eine 2019 veröffentlichte Transkription liest
+              <i lang="it">quarta</i>, ein Viertel. Wir haben das Blatt selbst nicht
+              gesehen und lassen die Frage offen. Darum fehlt dieses Maß in unserer
+              Zusammenfassung.
+            </p>
+          )}
+        </article>
+      ))}
+    </section>
+
+    <section class="leo-section" id="bedeutung">
+      <h2 class="leo-h2">Was die Zeichnung zeigt</h2>
+      <p class="leo-p">
+        Die Zeichnung setzt beide Texte in Linien um: den Kreis aus dem oberen
+        Text, das Quadrat aus dem ersten Satz des unteren. Leonardo geht von Vitruv
+        aus. Nach ihm hat die Natur die Maße des menschlichen Körpers in festen
+        Verhältnissen verteilt, und dieselben Maße verwendete er in seinen Bauten.
+        Daher kommt der Name: der Mensch, gezeichnet nach Vitruv.
+      </p>
+      <p class="leo-p">
+        Wir sehen einen Mann in zwei Stellungen. Mit waagrecht ausgestreckten
+        Armen ist seine Spannweite so groß wie seine Höhe, darum passt er in ein
+        Quadrat. Mit gespreizten Beinen und bis zur Höhe des Scheitels erhobenen
+        Armen berühren Hände und Füße einen Kreis, und die Mitte der
+        ausgestreckten Glieder ist der Nabel. Der untere Text misst den Körper in
+        Teilen des Ganzen: vom Haaransatz bis zum Kinn ein Zehntel, der Fuß ein
+        Siebtel, die ganze Hand ein Zehntel, die Breite der Schultern ein Viertel.
+      </p>
+    </section>
+
+    <section class="leo-section" id="wo">
+      <h2 class="leo-h2">Wo das Blatt ist</h2>
+      <p class="leo-p">
+        Seit 1822 gehört die Zeichnung der Gallerie dell’Accademia in Venedig. Die
+        Besitzer davor, wie die englische Wikipedia sie nennt: wahrscheinlich
+        zuerst Melzi, dann Venanzio de Pagave, der sie von Carlo Giuseppe Gerli
+        stechen ließ, dann Giuseppe Bossi. Das Blatt ist empfindlich und wird
+        selten gezeigt. Vom 24.&nbsp;Oktober 2019 bis zum 24.&nbsp;Februar 2020 war
+        es an den Louvre in Paris ausgeliehen.
+      </p>
+      <p class="leo-p">
+        Die Quellen datieren es um 1490, manche auf 1492, und sie geben seine
+        Größe verschieden an. Darum nennt diese Seite keine.
+      </p>
+    </section>
+
+    <section class="leo-section" id="abbilden">
+      <h2 class="leo-h2">Wer darf es abbilden?</h2>
+      <p class="leo-p">
+        Die Zeichnung ist weit älter als jedes Urheberrecht. Das italienische
+        Gesetz zum Kulturerbe erlaubt staatlichen Museen trotzdem, Abbildungen
+        ihrer Bestände zu lizenzieren und dafür Geld zu verlangen. 2022 untersagte
+        ein Gericht in Venedig dem deutschen Puzzlehersteller Ravensburger, sein
+        Puzzle mit dem vitruvianischen Menschen für kommerzielle Zwecke
+        herzustellen. Im März 2024 entschied ein deutsches Gericht zugunsten des
+        Unternehmens. Juristische Berichte fassen die Begründung so zusammen: Das
+        italienische Gesetz wirkt nicht außerhalb Italiens.
+      </p>
+      <p class="leo-p">
+        Das Bild auf dieser Seite stammt aus einem Buch, das 1883 gedruckt wurde.
+        Es ist ganz und mit Nachweis zu sehen, auf einer Seite ohne Werbung.
+      </p>
+    </section>
+
+    <LeonardoDoorsDe page="vitruvianischer_mensch" museumHref={MUSEUM_DOOR} />
+
+    <TextPageSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="Leonardos Italienisch ist Wort für Wort aus Richters Ausgabe von 1883 übernommen, die gemeinfrei ist. Seine Zeilenzahlen sind weggelassen, seine Punkte zwischen den Wörtern bleiben, und einen Strich, den er über einen Buchstaben setzte, geben wir als Makron oder Tilde wieder. Die deutschen Zusammenfassungen, die Überschriften und die Erklärungen auf dieser Seite sind von uns."
+    />
+    <BackLink at="end" href="/de/figures/leonardo-da-vinci/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .leo-vit {
+    margin: 0 0 2rem;
+    scroll-margin-top: 5.5rem;
+  }
+  .leo-quote--it .leo-quote__text {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+  .vm-summary {
+    margin-top: 1.25rem;
+    padding-left: 1rem;
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 35%, transparent);
+  }
+  .vm-summary .leo-ours {
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+  .leo-vit__doubt {
+    margin-top: 1.25rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--bg-card) 75%, transparent);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+  }
+  .leo-vit__doubt .leo-ours {
+    display: block;
+  }
+</style>

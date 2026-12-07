@@ -1,0 +1,248 @@
+---
+// Buddha quotes: verses of the Dhammapada in Max Müller's translation (rendered
+// from the text module verbatim), grouped by what they are about, each with
+// chapter and verse. Then the popular lines Wikiquote lists as misattributed.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  BUDDHA_QUOTES_PATH,
+  buddhaQuotes,
+  buddhaQuotesSource,
+  buddhaWikiquote,
+  notByBuddha,
+} from '../../../data/texts/buddha-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const PAGE_PATH = BUDDHA_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const NEVER_ID = 'not-his';
+const count = buddhaQuotes.length;
+if (count !== 34) throw new Error(`buddha quotes: ${count} passages, the fact line says thirty-four`);
+const heading = 'Buddha quotes';
+const metaTitle = `Buddha Quotes: ${count} Passages From the Dhammapada, Sourced`;
+const metaDescription =
+  'Verses of the Dhammapada in Max Müller’s translation, each with chapter and verse, grouped by theme, and eight popular Buddha quotes Wikiquote lists as misattributed.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Quote = {
+  id: string; theme: string; chapter: string; chapterTitle: string; verses: number[];
+  where: string; text: string; knownAs: string | null;
+};
+
+const THEMES = [
+  { id: 'mind', title: 'On the mind and thought', nav: 'The mind', framing: 'The Dhammapada opens with these two verses: all that we are comes from what we have thought.' },
+  { id: 'anger', title: 'On hatred and anger', nav: 'Hatred and anger', framing: 'Hatred does not end through more hatred, the verses say, and anger is overcome by its opposite.' },
+  { id: 'self', title: 'On conquering oneself', nav: 'Oneself', framing: 'Each person has to do the work alone. No one can make another pure.' },
+  { id: 'good', title: 'On doing good, and fine words', nav: 'Doing good', framing: 'Evil gathers little by little, and fine words are worth nothing without the deeds.' },
+  { id: 'wise', title: 'On the wise and the foolish', nav: 'Wise and foolish', framing: 'How the wise stand firm, and how a fool can at least know that he is one.' },
+  { id: 'world', title: 'On health, the world and freedom', nav: 'The world', framing: 'Short verses on what is worth having, and on letting the world go.' },
+];
+for (const q of buddhaQuotes as Quote[]) {
+  if (!THEMES.some((t) => t.id === q.theme)) throw new Error(`buddha quotes: no group ${q.theme}`);
+}
+
+// Our account of each line, from the Wikiquote page the module names.
+const NEVER: Record<string, { verdict: string; body: string; near?: string }> = {
+  'understand-everything': {
+    verdict: 'Reported as a French proverb',
+    body: 'Wikiquote: it is generally reported as a French proverb, and it seems to have been first given to the Buddha, without a source, in Farm Journal, vol. 34 (1910), p. 417.',
+  },
+  fate: {
+    verdict: 'G. K. Chesterton',
+    body: 'Wikiquote gives G. K. Chesterton, “On Holland”, in the Illustrated London News of 29 April 1922.',
+  },
+  'red-circle': {
+    verdict: 'Made up for a film',
+    body: 'Wikiquote: the director Jean-Pierre Melville made it up for the epigraph of Le Cercle Rouge (The Red Circle).',
+  },
+  'we-are-what-we-think': {
+    verdict: 'A modern rendering',
+    body: 'Wikiquote gives a rendering published by Shambhala in 1993 and finds no line in the Pali Canon that matches. Our reading: it looks like a free modern version of verse 1, which Müller gives as “All that we are is the result of what we have thought”.',
+    near: 'v1',
+  },
+  'deserve-your-love': {
+    verdict: 'A magazine article of 1989',
+    body: 'Wikiquote: from an article in a magazine called Woman of Power, in 1989.',
+  },
+  'way-to-happiness': {
+    verdict: 'Modern, origin not settled',
+    body: 'Wikiquote names two likely sources, the Buddhist monk Thich Nhat Hanh or the clergyman A. J. Muste, and finds the phrase in a volume of US Senate hearings from 1948.',
+  },
+  'believe-nothing': {
+    verdict: 'A loose version of a sutta',
+    body: 'Wikiquote quotes a judgment that this is “a bad translation of the Kalama Sutta”, and does not say where this wording was first printed.',
+  },
+  family: {
+    verdict: 'A book of 1962',
+    body: 'Wikiquote’s earliest match is The Teaching of the Buddha, a book published by Bukkyo Dendo Kyokai in 1962.',
+  },
+};
+for (const f of notByBuddha) {
+  if (!NEVER[f.id]) throw new Error(`buddha quotes: no account for the line ${f.id}`);
+}
+const myths = notByBuddha.map((f: { id: string; line: string; lead: boolean; source: string }) => ({
+  id: f.id,
+  line: f.line,
+  lead: f.lead,
+  verdict: NEVER[f.id].verdict,
+  body: NEVER[f.id].body,
+  links: [
+    ...(NEVER[f.id].near ? [{ href: `#${NEVER[f.id].near}`, label: 'Verse 1 on this page' }] : []),
+    { href: f.source, label: 'Wikiquote', external: true },
+  ],
+}));
+
+const cite = (q: Quote) => `Dhammapada, chapter ${q.chapter}, ${q.chapterTitle}, ${q.where}`;
+
+const buddha = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#buddha`,
+  name: 'Siddhartha Gautama, the Buddha',
+  sameAs: ['https://en.wikipedia.org/wiki/The_Buddha'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: buddha,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'The Dhammapada',
+      translator: { '@type': 'Person', name: buddhaQuotesSource.translator },
+      inLanguage: 'en',
+      datePublished: String(buddhaQuotesSource.year),
+      url: buddhaQuotesSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: 'Siddhartha Gautama', url: `${SITE_URL}/figures/siddhartha-gautama/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${buddhaQuotesSource.fileTitle}, translated by F. Max Müller, Project Gutenberg ebook ${buddhaQuotesSource.gutenbergEbook}`,
+    href: buddhaQuotesSource.url,
+    note: 'Every verse on this page, word for word, with its chapter and verse numbers. The file names volume X of The Sacred Books of the East as its source and leaves out the introduction and notes.',
+  },
+  {
+    label: 'Sacred Books of the East, vol. 10, index page (sacred-texts.com)',
+    href: buddhaQuotesSource.volumeUrl,
+    note: 'The volume, its publisher and its year: Oxford, the Clarendon Press, 1881.',
+  },
+  {
+    label: buddhaWikiquote.title,
+    href: buddhaWikiquote.url,
+    note: 'The lines that are not his, and what it reports about each one.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtBuddhaQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Siddhartha Gautama', path: '/figures/siddhartha-gautama' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/siddhartha-gautama/" label="Siddhartha Gautama" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Thirty-four passages from the Dhammapada, a collection of verses that
+        Buddhists count among their canonical books, in Max Müller’s translation,
+        as printed in 1881 in The Sacred Books of the East.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Groups of verses on this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#anger">Hatred and anger</a></li>
+        <li><a class="leo-jump__link" href="#self">Oneself</a></li>
+        <li><a class="leo-jump__link" href={`#${NEVER_ID}`}>Lines not his</a></li>
+      </ul>
+    </nav>
+
+    {THEMES.map((theme) => (
+      <section class="leo-section" id={theme.id}>
+        <h2 class="leo-h2">{theme.title}</h2>
+        <p class="leo-p bq-framing">{theme.framing}</p>
+        <div class="bq-list">
+          {(buddhaQuotes as Quote[]).filter((q) => q.theme === theme.id).map((q) => (
+            <blockquote class="leo-quote" id={q.id}>
+              <div class="leo-quote__text">{q.text.split('\n\n').map((para) => <p>{para}</p>)}</div>
+              {q.knownAs && <p class="tp-known">Often quoted as “{q.knownAs}”</p>}
+              <p class="tp-where"><cite>{cite(q)}</cite></p>
+            </blockquote>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="leo-section" id={NEVER_ID}>
+      <h2 class="leo-h2">Lines the Buddha is not known to have said</h2>
+      <p class="leo-p bq-framing">
+        These travel under his name. Wikiquote lists all eight as misattributed.
+        Two of them have no traced origin, and we mark them as leads.
+      </p>
+      <TextPageMyths items={myths} />
+    </section>
+
+    <TextPageStories page="buddha_quotes" figureId="gautama" slug="siddhartha-gautama" lang="en" life="his life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`Every verse is the translation by F. Max Müller (${buddhaQuotesSource.translatorDates}), printed in 1881 in volume X of The Sacred Books of the East and now in the public domain, from Project Gutenberg ebook ${buddhaQuotesSource.gutenbergEbook}. The Roman numeral gives the chapter, followed by its English title as the edition prints it, and the number gives the verse. Two verses printed as one paragraph, as with 153 and 154, are cited together. Round brackets are Müller’s own. Where the file writes a single quotation mark as \`, it is printed as ‘. The “often quoted as” lines show how a verse circulates today, in modern wording, in our words. The group titles, the lines under them and the notes on the false lines are ours.`}
+    />
+    <BackLink at="end" href="/figures/siddhartha-gautama/" label="Siddhartha Gautama" />
+  </div>
+</Public>
+
+<style>
+  .bq-framing {
+    margin-bottom: 1.75rem;
+  }
+  .bq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+</style>

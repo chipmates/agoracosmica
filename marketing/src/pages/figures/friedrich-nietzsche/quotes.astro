@@ -1,0 +1,270 @@
+---
+// Nietzsche quotes: passages from The Gay Science and Zarathustra in Thomas
+// Common's English and from Beyond Good and Evil in Helen Zimmern's, rendered
+// from the text module verbatim, each with book and section; where "what does
+// not kill me" stands, with no text of it (no free edition read); then the lines
+// Wikiquote lists as misattributed or disputed. English single page, no twin.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  NIETZSCHE_QUOTES_PATH,
+  nietzscheQuotes,
+  nietzscheSources,
+  nietzscheWikiquote,
+  notByNietzsche,
+} from '../../../data/texts/nietzsche-quotes.mjs';
+import { AMOR_FATI_PATH } from '../../../data/texts/amor-fati.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const PAGE_PATH = NIETZSCHE_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const NEVER_ID = 'not-his';
+const TWILIGHT_ID = 'what-does-not-kill-me';
+const count = nietzscheQuotes.length;
+if (count !== 25) throw new Error(`nietzsche quotes: ${count} passages, the fact line says twenty-five`);
+const heading = 'Nietzsche quotes';
+const metaTitle = 'Nietzsche Quotes: His Real Words, With Book and Section';
+const metaDescription =
+  'Nietzsche in his own words: “God is dead”, the abyss, the dancing star, each with book and section, where “what does not kill me” stands, and nine lines that are false or in doubt.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Quote = { id: string; theme: string; book: string; where: string; part: boolean; text: string; knownAs: string | null };
+
+const THEMES = [
+  { id: 'god-is-dead', key: 'god', title: 'God is dead', nav: 'God is dead', framing: 'Where the famous words stand: two sections of The Gay Science, and a chapter of Zarathustra.' },
+  { id: 'zarathustra', key: 'zarathustra', title: 'Zarathustra: the Superman and the dancing star', nav: 'Zarathustra', framing: 'From Thus Spake Zarathustra: its prologue, where Zarathustra speaks to the people, and two chapters of its First Part.' },
+  { id: 'becoming', key: 'become', title: 'On becoming what one is', nav: 'Becoming', framing: 'Sections of The Gay Science on shaping one’s own life, and the thought of living it again and again.' },
+  { id: 'beyond-good-and-evil', key: 'bge', title: 'Short sayings from Beyond Good and Evil', nav: 'Beyond Good and Evil', framing: 'Most of these come from its fourth chapter, Apophthegms and Interludes.' },
+];
+for (const q of nietzscheQuotes as Quote[]) {
+  if (!THEMES.some((t) => t.key === q.theme)) throw new Error(`nietzsche quotes: no group ${q.theme}`);
+}
+
+// Our account of each line, from the Wikiquote page the module names.
+const NEVER: Record<string, { verdict: string; body: string }> = {
+  'born-to-enjoy-illusions': {
+    verdict: 'No source given',
+    body: 'Wikiquote lists it as misattributed and gives no source for it.',
+  },
+  'moral-system': {
+    verdict: 'A biographer’s reading',
+    body: 'Wikiquote: from Curtis Cate’s Friedrich Nietzsche: A Biography (2003), his reading of Beyond Good and Evil 221.',
+  },
+  'meaning-from-within': {
+    verdict: 'A textbook summary',
+    body: 'Wikiquote: a summary of Nietzsche in a textbook, An Introduction to the History of Psychology (2008), p. 226.',
+  },
+  'dance-insane': {
+    verdict: 'Germaine de Staël, 1813',
+    body: 'Wikiquote: first recorded in Germaine de Staël’s On Germany (1813), and called an “old proverb” by 1927.',
+  },
+  'sheet-of-paper': {
+    verdict: 'Probably from Inkheart',
+    body: 'Wikiquote: commonly attributed to Nietzsche, but “most likely” from the Inkheart trilogy.',
+  },
+  cockroach: {
+    verdict: 'Likely a tweet of 2012',
+    body: 'Wikiquote: in none of his works, and likely from a tweet of 2012 that did not name him.',
+  },
+  tribe: {
+    verdict: 'Rudyard Kipling',
+    body: 'Wikiquote: Rudyard Kipling, in an interview of 1935 printed in Reader’s Digest in 1959.',
+  },
+  interpretation: {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed: “no citation is ever given”. A note of 1888 says something similar, without the word power.',
+  },
+  'insist-on-being-equal': {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed: “no citation is ever given”.',
+  },
+};
+for (const f of notByNietzsche) {
+  if (!NEVER[f.id]) throw new Error(`nietzsche quotes: no account for the line ${f.id}`);
+}
+const myths = notByNietzsche.map((f: { id: string; line: string; lead: boolean; source: string }) => ({
+  id: f.id,
+  line: f.line,
+  lead: f.lead,
+  verdict: NEVER[f.id].verdict,
+  body: NEVER[f.id].body,
+  links: [{ href: f.source, label: 'Wikiquote', external: true }],
+}));
+
+// `_word_` is the transcription's italic.
+const parts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+const where = (q: Quote) => `${q.where}${q.part ? ', in part' : ''}`;
+
+const nietzsche = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#nietzsche`,
+  name: 'Friedrich Nietzsche',
+  sameAs: ['https://en.wikipedia.org/wiki/Friedrich_Nietzsche'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: nietzsche,
+    isAccessibleForFree: true,
+    isBasedOn: [
+      { '@type': 'Book', name: 'The Joyful Wisdom', author: { '@id': `${PAGE_URL}#nietzsche` }, translator: { '@type': 'Person', name: 'Thomas Common' }, inLanguage: 'en', datePublished: '1910', url: nietzscheSources.gs.url },
+      { '@type': 'Book', name: 'Thus Spake Zarathustra', author: { '@id': `${PAGE_URL}#nietzsche` }, translator: { '@type': 'Person', name: 'Thomas Common' }, inLanguage: 'en', url: nietzscheSources.z.url },
+      { '@type': 'Book', name: 'Beyond Good and Evil', author: { '@id': `${PAGE_URL}#nietzsche` }, translator: { '@type': 'Person', name: 'Helen Zimmern' }, inLanguage: 'en', url: nietzscheSources.bge.url },
+    ],
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: 'Friedrich Nietzsche', url: `${SITE_URL}/figures/friedrich-nietzsche/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${nietzscheSources.gs.title}, Project Gutenberg ebook ${nietzscheSources.gs.gutenbergEbook}`,
+    href: nietzscheSources.gs.url,
+    note: 'The sections of The Gay Science, word for word, with book and section numbers.',
+  },
+  {
+    label: `${nietzscheSources.z.title}, Project Gutenberg ebook ${nietzscheSources.z.gutenbergEbook}`,
+    href: nietzscheSources.z.url,
+    note: 'The Zarathustra passages, Common’s text only. The same file carries an introduction and notes by others, which are not quoted here.',
+  },
+  {
+    label: `${nietzscheSources.bge.title}, Project Gutenberg ebook ${nietzscheSources.bge.gutenbergEbook}`,
+    href: nietzscheSources.bge.url,
+    note: 'The sayings from Beyond Good and Evil, word for word, with chapter and section.',
+  },
+  {
+    label: nietzscheWikiquote.title,
+    href: nietzscheWikiquote.url,
+    note: 'Where “what does not kill me” stands, and the lines that are not his, with what it reports about each one.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtNietzscheQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Friedrich Nietzsche', path: '/figures/friedrich-nietzsche' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/friedrich-nietzsche/" label="Friedrich Nietzsche" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Twenty-five passages in the English of Thomas Common and Helen Zimmern,
+        each with book and section.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Groups of passages on this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href={`#${TWILIGHT_ID}`}>What does not kill me</a></li>
+        <li><a class="leo-jump__link" href="#bge-146">The abyss</a></li>
+        <li><a class="leo-jump__link" href={`#${NEVER_ID}`}>Lines not his</a></li>
+      </ul>
+    </nav>
+
+    {THEMES.map((theme, i) => (
+      <>
+        <section class="leo-section" id={theme.id}>
+          <h2 class="leo-h2">{theme.title}</h2>
+          <p class="leo-p nq-framing">{theme.framing}</p>
+          <div class="nq-list">
+            {(nietzscheQuotes as Quote[]).filter((q) => q.theme === theme.key).map((q) => (
+              <blockquote class="leo-quote" id={q.id}>
+                <div class="leo-quote__text">
+                  <p>{parts(q.text).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}</p>
+                </div>
+                {q.knownAs && <p class="tp-known">Often quoted as “{q.knownAs}”</p>}
+                <p class="tp-where"><cite>{where(q)}</cite></p>
+                {q.id === 'gs-276' && (
+                  <p class="tp-where nq-link"><a href={`${AMOR_FATI_PATH}/`}>The whole section on the amor fati page</a></p>
+                )}
+              </blockquote>
+            ))}
+          </div>
+        </section>
+        {i === 0 && (
+          <section class="leo-section" id={TWILIGHT_ID}>
+            <h2 class="leo-h2">Where “what does not kill me” stands</h2>
+            <p class="leo-p">
+              The line known as “What does not kill me makes me stronger” is from
+              Twilight of the Idols (1889), number 8 in its part called Maxims and
+              Arrows, as Wikiquote gives it. We have not been able to read the book in
+              a free edition, so no text of it is shown here.
+            </p>
+          </section>
+        )}
+      </>
+    ))}
+
+    <section class="leo-section" id={NEVER_ID}>
+      <h2 class="leo-h2">Lines Nietzsche is not known to have written</h2>
+      <p class="leo-p nq-framing">
+        These travel under his name. Wikiquote lists seven of them as misattributed
+        and two as disputed. Four have no traced origin, and we mark them as leads.
+      </p>
+      <TextPageMyths items={myths} />
+    </section>
+
+    <TextPageStories page="nietzsche_quotes" figureId="nietzsche" slug="friedrich-nietzsche" lang="en" life="his life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`The Gay Science and Zarathustra are in the translation by Thomas Common (${nietzscheSources.gs.translatorDates}), whose Gay Science is titled The Joyful Wisdom. Beyond Good and Evil is in the translation by Helen Zimmern (${nietzscheSources.bge.translatorDates}). Both are in the public domain. The numbers are the sections as the books print them. “In part” marks a passage taken from a longer section. Words in italics are italic in the transcriptions. Long dashes and double hyphens are printed as short dashes. The group titles, the lines under them and the notes on the false lines are ours.`}
+    />
+    <BackLink at="end" href="/figures/friedrich-nietzsche/" label="Friedrich Nietzsche" />
+  </div>
+</Public>
+
+<style>
+  .nq-framing {
+    margin-bottom: 1.75rem;
+  }
+  .nq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  .nq-link {
+    margin-top: 0.1rem;
+  }
+</style>

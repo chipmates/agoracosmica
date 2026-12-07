@@ -1,0 +1,215 @@
+---
+// Goethes Osterspaziergang: Fausts Rede V. 903 bis 940 im Erstdruck von 1808,
+// mit den Verszahlen des Faust I (von uns aus V. 940 und 38 Versen gezählt), die
+// Stelle in heutiger Schreibung zum Vergleich, wer zu wem spricht, Erstdruck.
+// Deutsche Einzelseite ohne EN-Zwilling, daher ohne hreflang.
+
+import Public from '../../../../layouts/Public.astro';
+import PlayerHead from '../../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
+import BackLink from '../../../../components/BackLink.astro';
+import TextPageSources from '../../../../components/textpage/TextPageSources.astro';
+import TextPageStories from '../../../../components/textpage/TextPageStories.astro';
+import TextPageVerse from '../../../../components/textpage/TextPageVerse.astro';
+import '../../../../components/leonardo/leonardo.css';
+import '../../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { getT } from '../../../../i18n';
+import { articleSchema, breadcrumbSchema } from '../../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../../lib/urls';
+import { isStoryCompanionPath } from '../../../../player/pages';
+import {
+  OSTER_PATH,
+  osterLines,
+  osterModernLines,
+  osterModernSource,
+  osterSource,
+} from '../../../../data/texts/osterspaziergang.mjs';
+import { isIndexable, readingPages } from '../../../../data/poems/index.mjs';
+
+const lang = 'de' as const;
+const t = getT(lang);
+const parentName = getFigureById('goethe', lang)!.name;
+const PAGE_PATH = OSTER_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Osterspaziergang';
+const metaTitle = 'Osterspaziergang aus Goethes Faust: „Vom Eise befreit“';
+const metaDescription =
+  'Fausts Osterspaziergang aus Goethes Faust I im Wortlaut des Erstdrucks von 1808, mit Verszahlen, wer zu wem spricht, und in heutiger Schreibung.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Line = { text: string; v?: number; printed: number | null; id?: string; speaker?: string };
+const lines = (osterLines as Line[]).map((l, i) => (i === 0 ? { ...l, speaker: 'Faust.' } : l));
+const modern = osterModernLines as Line[];
+
+const WP = 'https://de.wikipedia.org/wiki/Faust_I';
+
+const goethe = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#goethe`,
+  name: 'Johann Wolfgang von Goethe',
+  sameAs: ['https://de.wikipedia.org/wiki/Johann_Wolfgang_von_Goethe', 'https://www.wikidata.org/wiki/Q5879'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: goethe,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Faust. Eine Tragödie',
+      author: { '@id': `${PAGE_URL}#goethe` },
+      inLanguage: 'de',
+      datePublished: '1808',
+      url: osterSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Start', url: `${SITE_URL}/de/` },
+    { name: t('breadcrumbs.figures'), url: `${SITE_URL}/de/figures/` },
+    { name: parentName, url: `${SITE_URL}/de/figures/johann-wolfgang-von-goethe/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${osterSource.via}, nach: ${osterSource.title}`,
+    href: osterSource.url,
+    note: 'Der Text der Stelle Vers für Vers mit den Seiten des Erstdrucks, dazu die Textdaten: Verlag, Ort, Seiten, Erscheinungsjahr 1808, Entstehungsdatum 1806.',
+  },
+  {
+    label: osterModernSource.title,
+    href: osterModernSource.url,
+    note: 'Die Stelle in heutiger Schreibung, nur zum Vergleich (die Abschrift nennt keine Druckausgabe), und wer spricht: Faust und Wagner, Wagners Antwort nach dem letzten Vers.',
+  },
+  {
+    label: 'Wikipedia, „Faust I“',
+    href: WP,
+    note: 'Vers 940, der Ostersonntag und die Nacht davor, „Zwei Seelen“ (V. 1112) und der schwarze Pudel.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtOsterspaziergang)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="de" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: t('breadcrumbs.figures'), path: '/figures' },
+        { label: parentName, path: '/figures/johann-wolfgang-von-goethe' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/de/figures/johann-wolfgang-von-goethe/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Fausts Rede beim Spaziergang am Ostersonntag, aus Goethes »Faust«, erster
+        Teil, Szene „Vor dem Tor“, Vers 903 bis 940. Faust spricht zu seinem
+        Famulus Wagner.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Teile dieser Seite">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#text">Der Text</a></li>
+        <li><a class="leo-jump__link" href="#wer-spricht">Wer spricht</a></li>
+        <li><a class="leo-jump__link" href="#hier-bin-ich-mensch">„Hier bin ich Mensch“</a></li>
+        <li><a class="leo-jump__link" href="#erstdruck">Erstdruck</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="text">
+      <TextPageVerse lines={lines} lang="de" label="Osterspaziergang, Faust I, Vers 903 bis 940" />
+      <p class="tp-where os-src">
+        <cite>Faust. Eine Tragödie, Tübingen 1808, S.&nbsp;63 bis 65</cite>, nach
+        Wikisource. Die Zahlen am Rand sind Verszahlen des Faust&nbsp;I, von uns
+        gezählt: Wikipedia nennt „Hier bin ich Mensch, hier darf ich’s sein“ als
+        Vers 940, und die Stelle hat 38 Verse.
+      </p>
+      <details class="tp-fold os-fold">
+        <summary>Dieselbe Stelle in heutiger Schreibung</summary>
+        <p class="tp-pair__note">
+          Nach der Abschrift von Project Gutenberg (Nr. 2229), die keine
+          Druckausgabe nennt. Nur zum Vergleich. In Vers 909 steht dort
+          „kornigen“, im Erstdruck „körnigen“.
+        </p>
+        <TextPageVerse lines={modern} lang="de" label="Osterspaziergang in heutiger Schreibung" />
+      </details>
+    </section>
+
+    <section class="leo-section" id="wer-spricht">
+      <h2 class="leo-h2">Wer spricht, zu wem und wann</h2>
+      <p class="leo-p">
+        Es spricht Faust, in der Szene „Vor dem Tor“, zu seinem Famulus Wagner. Wagner antwortet gleich nach dem letzten
+        Vers.
+      </p>
+      <p class="leo-p">
+        Es ist Ostersonntag. Faust macht mit Wagner einen festtäglichen
+        Frühlingsspaziergang und mischt sich unter das Volk. In der Nacht davor
+        hat ihn das Glockengeläut zum Ostersonntag davon abgehalten, das Gift zu
+        trinken. Später in derselben Szene stehen die Verse „Zwei Seelen wohnen,
+        ach! in meiner Brust“ (V.&nbsp;1112), und ein schwarzer Pudel folgt den
+        beiden.
+      </p>
+    </section>
+
+    <section class="leo-section" id="hier-bin-ich-mensch">
+      <h2 class="leo-h2">„Hier bin ich Mensch, hier darf ich’s sein“</h2>
+      <p class="leo-p">
+        Das ist der letzte Vers der Rede, <a href="#v940">Vers 940</a>. Im
+        Erstdruck von 1808 heißt er „Hier bin ich Mensch, hier darf ich’s seyn.“
+      </p>
+    </section>
+
+    <section class="leo-section" id="erstdruck">
+      <h2 class="leo-h2">Entstehung und Erstdruck</h2>
+      <p class="leo-p">
+        Gedruckt wurde die Stelle 1808 in der ersten Auflage von »Faust. Eine
+        Tragödie« bei J. G. Cotta in Tübingen, auf den Seiten 63 bis 65. Wikisource nennt als
+        Entstehungsdatum 1806. Die Schreibung dieses Drucks ist älter als die
+        heutige: „befreyt“, „Thale“, „seyn“.
+      </p>
+    </section>
+
+    <TextPageStories page="osterspaziergang" figureId="goethe" slug="johann-wolfgang-von-goethe" lang="de" life="Goethes Leben" />
+
+    <TextPageSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="Der Text folgt Wikisource, die ihn nach dem Erstdruck von 1808 zweimal gegen den Scan der HAAB Weimar Korrektur gelesen hat. Schreibweise und Zeichen folgen dieser Vorlage. Die Verszahlen haben wir gezählt. Die Überschriften und die Texte unter ihnen sind von uns."
+    />
+    <BackLink at="end" href="/de/figures/johann-wolfgang-von-goethe/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .os-src {
+    margin-top: 1.25rem;
+  }
+  .os-fold {
+    margin-top: 1.25rem;
+  }
+  .os-fold .tp-pair__note {
+    margin-top: 0.5rem;
+  }
+</style>

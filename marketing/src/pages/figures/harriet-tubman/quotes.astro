@@ -1,0 +1,287 @@
+---
+// Harriet Tubman's recorded words: every line as Sarah H. Bradford printed it,
+// with the book and, for 1869, the page; the two versions of two lines side by
+// side; where "never lost a passenger" comes from; then the lines credited to
+// her without a source in Bradford. English single page without a DE twin.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { TUBMAN_PATH, tubmanLines, tubmanSources } from '../../../data/texts/tubman-words.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const PAGE_PATH = TUBMAN_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Harriet Tubman quotes';
+const metaTitle = 'Harriet Tubman Quotes: Her Recorded Words, With Sources';
+const metaDescription =
+  'Harriet Tubman’s words as Sarah Bradford recorded them, each with its book, where “never lost a passenger” comes from, and lines she is not known to have said.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Line = { id: string; book: 'scenes' | 'moses'; page: number | null; label: string; text: string; cut: boolean };
+const byId = Object.fromEntries((tubmanLines as Line[]).map((l) => [l.id, l]));
+const where = (l: Line) =>
+  l.book === 'scenes' ? `Scenes in the Life of Harriet Tubman (1869), p. ${l.page}` : 'Harriet, the Moses of Her People, printing not named';
+
+// Our headings, in the order of the books; a pair shows Bradford's two versions.
+const entries: { id: string; title: string; ids: string[] }[] = [
+  { id: 'praying', title: 'Praying for her master', ids: ['prayed'] },
+  { id: 'crossing', title: 'Crossing into freedom', ids: ['looked-at-my-hands'] },
+  { id: 'stranger', title: 'A stranger in a strange land', ids: ['stranger-1869', 'stranger-later'] },
+  { id: 'liberty', title: 'Liberty or death', ids: ['liberty-1869', 'liberty-later'] },
+  { id: 'go-on', title: 'Go on or die', ids: ['go-on-or-die'] },
+  { id: 'six-troubles', title: 'Six troubles', ids: ['six-troubles'] },
+  { id: 'passenger', title: 'Never lost a passenger', ids: ['never-lost-a-passenger'] },
+];
+
+const WQ = 'https://en.wikiquote.org/wiki/Harriet_Tubman';
+const OBP = 'https://onlinebooks.library.upenn.edu/webbin/who/Bradford%2C%20Sarah%20H.%20%28Sarah%20Hopkins%29%2C%201818-1912';
+
+const tubman = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#tubman`,
+  name: 'Harriet Tubman',
+  sameAs: ['https://en.wikipedia.org/wiki/Harriet_Tubman'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: tubman,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Scenes in the Life of Harriet Tubman',
+      author: { '@type': 'Person', name: 'Sarah H. Bradford' },
+      inLanguage: 'en',
+      datePublished: '1869',
+      url: tubmanSources.scenes.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: 'Harriet Tubman', url: `${SITE_URL}/figures/harriet-tubman/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${tubmanSources.scenes.title}, Project Gutenberg ebook ${tubmanSources.scenes.gutenbergEbook}`,
+    href: tubmanSources.scenes.url,
+    note: 'Five lines word for word with their printed pages, and the printer and the subscription.',
+  },
+  {
+    label: `Sarah H. Bradford, Harriet, the Moses of Her People (the file names no printing), Project Gutenberg ebook ${tubmanSources.moses.gutenbergEbook}`,
+    href: tubmanSources.moses.url,
+    note: 'Four lines word for word (this file has no page numbers), the preface with its count, a letter of 1886 for the second edition, and the suffrage meeting in Rochester.',
+  },
+  {
+    label: 'The Online Books Page, Sarah H. Bradford (1818-1912)',
+    href: OBP,
+    note: 'Her dates and the printings: 1869, and 1886, 1897 and 1901 of the later book.',
+  },
+  {
+    label: 'Wikiquote, “Harriet Tubman”',
+    href: WQ,
+    note: 'The disputed lines and what it reports about each, and the 1987 book for “I can’t die but once”.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtTubmanQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Harriet Tubman', path: '/figures/harriet-tubman' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/harriet-tubman/" label="Harriet Tubman" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Harriet Tubman’s words in the first part of this page come through Sarah
+        H. Bradford, who wrote them down in two books, the first printed in 1869.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="On this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#liberty">Liberty or death</a></li>
+        <li><a class="leo-jump__link" href="#passenger">Never lost a passenger</a></li>
+        <li><a class="leo-jump__link" href="#not-hers">Lines not known to be hers</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="words">
+      {entries.map((e) => (
+        <article class="tb-entry" id={e.id}>
+          <h2 class="tb-entry__h">{e.title}</h2>
+          {e.ids.length === 1 ? (
+            <blockquote class="leo-quote">
+              <p class="leo-quote__text">{byId[e.ids[0]].cut ? `… ${byId[e.ids[0]].text}` : byId[e.ids[0]].text}</p>
+              <p class="leo-quote__where"><cite>{where(byId[e.ids[0]])}</cite></p>
+            </blockquote>
+          ) : (
+            <div class="tp-pair tb-pair">
+              {e.ids.map((id) => (
+                <div>
+                  <p class="tp-pair__h">{byId[id].book === 'scenes' ? `1869, p. ${byId[id].page}` : 'The later book'}</p>
+                  <blockquote class="leo-quote">
+                    <p class="leo-quote__text">{byId[id].text}</p>
+                    <p class="leo-quote__where"><cite>{where(byId[id])}</cite></p>
+                  </blockquote>
+                </div>
+              ))}
+            </div>
+          )}
+          {e.id === 'go-on' && (
+            <p class="tp-known">
+              Her words, as Bradford tells it, when members of her party could not
+              go on or wanted to turn back. Just before these words, Bradford has
+              Harriet herself say a short sentence that contains a racial slur. We
+              leave that sentence out, and the three dots mark where it stood.
+            </p>
+          )}
+          {e.id === 'passenger' && (
+            <p class="tp-known">
+              Where it comes from: the copy of Bradford’s later book that we read
+              records it at a Woman’s Suffrage Meeting in Rochester “a year or two ago”, with Susan B.
+              Anthony and Mrs. Stanton on the platform. The text gives no year, and
+              the line is not in the 1869 book.
+            </p>
+          )}
+        </article>
+      ))}
+    </section>
+
+    <section class="leo-section" id="books">
+      <h2 class="leo-h2">Bradford’s two books</h2>
+      <p class="leo-p">
+        Scenes in the Life of Harriet Tubman was printed by W. J. Moses in Auburn
+        in 1869. A subscription paid for the printing, and a trustee agreed to
+        receive what the book earned and use it for her benefit.
+      </p>
+      <p class="leo-p">
+        The later book calls itself “this second edition of her story”, under the
+        new title The Moses of Her People, with a letter written for it, dated
+        New York, March 6, 1886. The Online Books Page lists printings of
+        1886, 1897 and 1901. The copy we read names no printing, so we cannot
+        tell which one it follows. That is why no line here is dated 1886.
+        Bradford lived from 1818 to 1912.
+      </p>
+    </section>
+
+    <section class="leo-section" id="not-hers">
+      <h2 class="leo-h2">Lines she is not known to have said</h2>
+      <p class="leo-p">These travel under her name. What is known about each:</p>
+      <article class="tb-fake">
+        <p class="tb-fake__q">“I freed thousands of slaves. I could have freed thousands more, if they had known they were slaves.”</p>
+        <p class="tp-known">
+          Wikiquote lists it as disputed. By its account, the line is first found
+          in a quotation book of 1993, which dates it “c. 1865” without a
+          citation, no earlier source is known, and Tubman specialists call it
+          spurious. The preface of Bradford’s
+          later book puts the number she led out at “only three or four hundred
+          slaves”.
+        </p>
+      </article>
+      <article class="tb-fake">
+        <p class="tb-fake__q">“Children, if you are tired, keep going; if you are hungry, keep going; if you want to taste freedom, keep going.”</p>
+        <p class="tp-known">
+          Wikiquote lists it as disputed. A Tubman biographer says it comes from
+          one of the many fictionalized biographies of her written for children.
+        </p>
+      </article>
+      <article class="tb-fake">
+        <p class="tb-fake__q">“I love all of the african americans like they are my children.”</p>
+        <p class="tp-known">
+          Wikiquote lists it as disputed: the term was seldom used before the
+          1970s.
+        </p>
+      </article>
+    </section>
+
+    <section class="leo-section" id="late-source">
+      <h2 class="leo-h2">A line from a book of 1987</h2>
+      <article class="tb-fake">
+        <p class="tb-fake__q">“I can’t die but once.”</p>
+        <p class="tp-known">
+          Wikiquote lists it among her quotes, from a book of 1987. We found it
+          neither in the 1869 book nor in the copy of the later book that we read.
+        </p>
+      </article>
+    </section>
+
+    <TextPageStories page="tubman_quotes" figureId="tubman" slug="harriet-tubman" lang="en" life="her life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="Each line is copied word for word from Bradford’s books as Project Gutenberg transcribes them, in her spelling. Their long dashes are printed as short ones. In one line a sentence is left out, marked with three dots. The headings and the notes on this page are ours."
+    />
+    <BackLink at="end" href="/figures/harriet-tubman/" label="Harriet Tubman" />
+  </div>
+</Public>
+
+<style>
+  .tb-entry {
+    margin: 0 0 2.25rem;
+    scroll-margin-top: 5.5rem;
+  }
+  .tb-entry__h {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-content, 'Libre Caslon Text', serif);
+    font-weight: 400;
+    font-size: 1.3rem;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+  .tb-pair {
+    gap: 1.5rem;
+  }
+  .tb-pair .tp-pair__h {
+    margin-bottom: 0.5rem;
+  }
+  .tb-fake {
+    margin: 0 0 1.5rem;
+    max-width: 40rem;
+  }
+  .tb-fake__q {
+    margin: 0;
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-size: 1.08rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+</style>

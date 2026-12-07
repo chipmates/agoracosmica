@@ -1,0 +1,324 @@
+---
+// Socrates quotes: his words as Plato (Jowett's translations) and Xenophon
+// (Dakyns's) give them, rendered from the text module verbatim, grouped by
+// theme, each with dialogue and Stephanus page or book and chapter. Socrates
+// has no figure page, so the page sits with Plato. Then the lines Wikiquote
+// lists as misattributed. English single page without a DE twin.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  SOCRATES_QUOTES_PATH,
+  socratesQuotes,
+  socratesSources,
+  socratesWikiquote,
+  socratesPhaedo61,
+  notBySocrates,
+} from '../../../data/texts/socrates-quotes.mjs';
+import { APOLOGY_PATH } from '../../../data/texts/apology.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const PAGE_PATH = SOCRATES_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const NEVER_ID = 'not-his';
+const count = socratesQuotes.length;
+if (count !== 28) throw new Error(`socrates quotes: ${count} passages, the fact line says twenty-eight`);
+const heading = 'Socrates quotes';
+const metaTitle = 'Socrates Quotes: His Words in Plato and Xenophon, Sourced';
+const metaDescription =
+  'What Socrates says in Plato and Xenophon, each line with its place in the book, from the unexamined life to his last words, and eleven popular quotes that are not his.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Quote = { id: string; theme: string; where: string; who: string | null; text: string; onApology: boolean };
+
+const THEMES = [
+  { id: 'knowing', title: 'On knowing and not knowing', nav: 'Knowing', framing: 'What he claims to know, which is very little, and why it is still worth asking.' },
+  { id: 'examined', title: 'On the examined life', nav: 'The examined life', framing: 'Most of these come from his speech at his trial, in Plato’s Apology: why he will not stop questioning people.' },
+  { id: 'justice', title: 'On doing and suffering wrong', nav: 'Doing wrong', framing: 'Doing wrong is worse than suffering it, he holds, and a wrong must never be paid back with another.' },
+  { id: 'death', title: 'On death', nav: 'Death', framing: 'From the end of the Apology, and from the Phaedo, which ends with his death.' },
+  { id: 'xenophon', title: 'In Xenophon’s Memorabilia', nav: 'Xenophon', framing: 'Xenophon’s recollections of Socrates open with the charge brought against him.' },
+];
+for (const q of socratesQuotes as Quote[]) {
+  if (!THEMES.some((t) => t.id === q.theme)) throw new Error(`socrates quotes: no group ${q.theme}`);
+}
+const APOLOGY_ANCHOR: Record<string, string> = { 'apology-38': 'unexamined-life', 'apology-41': 'good-cheer' };
+
+// Our account of each line, from the Wikiquote page the module names.
+const NEVER: Record<string, { verdict: string; body: string; near?: [string, string] }> = {
+  'know-nothing': {
+    verdict: 'Not his words in this form',
+    body: 'Wikiquote lists the slogan as misattributed and compares Apology 21d, Republic 354b to c and Meno 80d. The Latin “scio me nihil scire” is a common form of a line in Cicero’s Academica. In the Apology he says something narrower: “I neither know nor think that I know”.',
+    near: ['apology-21', 'Apology 21 on this page'],
+  },
+  'know-thyself': {
+    verdict: 'Older than Socrates',
+    body: 'Wikiquote: the saying predates him and was an inscription at the oracle of Delphi. In Xenophon he asks a young man whether he has seen it.',
+    near: ['memorabilia-4-2', 'Memorabilia IV on this page'],
+  },
+  'children-luxury': {
+    verdict: 'A paraphrase of 1907',
+    body: 'Wikiquote: adapted from a passage in Schools of Hellas, the dissertation of Kenneth John Freeman, published after his death in 1907.',
+  },
+  'kindling-a-flame': {
+    verdict: 'Not in Socrates',
+    body: 'Wikiquote finds no citation to Socrates and first sees it in this form in the 1990s. It seems to be a variant of a line in Plutarch’s On Listening to Lectures.',
+  },
+  'secret-of-change': {
+    verdict: 'A character in a novel',
+    body: 'Wikiquote: said by a character named Socrates in the book Way of the Peaceful Warrior.',
+  },
+  'live-with-honor': {
+    verdict: 'No source in Socrates',
+    body: 'Wikiquote finds no citation to Socrates. It is found ascribed to him in Stephen Covey’s Principle Centered Leadership.',
+  },
+  'knowledge-to-wealth': {
+    verdict: 'Isocrates',
+    body: 'Wikiquote: from Isocrates, a letter to his friend Demonicus, in an English version of 1703. The earliest source it found that gives the line to Socrates is a book of 1875.',
+  },
+  'live-well': {
+    verdict: 'Half Plato, half a textbook',
+    body: 'Wikiquote: Plato gives the first sentence to Socrates. The second describes his beliefs in the words of Robert C. Solomon, in a textbook of 1989. Our note: the idea is in the Crito, where Jowett has “not life, but a good life, is to be chiefly valued”.',
+    near: ['crito-48', 'Crito 48 on this page'],
+  },
+  'true-wisdom': {
+    verdict: 'A book of 1974',
+    body: 'Wikiquote: an author’s own description of Socrates’ teaching, in the book When I Say No, I Feel Guilty (1974).',
+  },
+  'debate-is-lost': {
+    verdict: 'In no ancient writing',
+    body: 'Wikiquote: not found in any known ancient writing. It is on the web by 2006, and in print in a book of invented dialogues in 2013.',
+  },
+  marry: {
+    verdict: 'Origin unknown',
+    body: 'Wikiquote: origin unknown. It is also attributed to Sydney Smith.',
+  },
+};
+for (const f of notBySocrates) {
+  if (!NEVER[f.id]) throw new Error(`socrates quotes: no account for the line ${f.id}`);
+}
+const quoteIds = new Set((socratesQuotes as Quote[]).map((q) => q.id));
+const myths = notBySocrates.map((f: { id: string; line: string; lead: boolean; source: string }) => {
+  const near = NEVER[f.id].near;
+  if (near && !quoteIds.has(near[0])) throw new Error(`socrates quotes: no passage ${near[0]}`);
+  return {
+    id: f.id,
+    line: f.line,
+    lead: f.lead,
+    verdict: NEVER[f.id].verdict,
+    body: NEVER[f.id].body,
+    links: [...(near ? [{ href: `#${near[0]}`, label: near[1] }] : []), { href: f.source, label: 'Wikiquote', external: true }],
+  };
+});
+
+// A speaker's tag in the edition (Pol., Soc.) starts a new line of the exchange.
+const turns = (text: string) => text.split(/ (?=(?:Pol|Soc)\. )/);
+// `_word_` is the edition's italic.
+const parts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+
+const socrates = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#socrates`,
+  name: 'Socrates',
+  sameAs: ['https://en.wikipedia.org/wiki/Socrates'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: socrates,
+    isAccessibleForFree: true,
+    isBasedOn: [
+      { '@type': 'Book', name: 'The Dialogues of Plato', translator: { '@type': 'Person', name: 'Benjamin Jowett' }, inLanguage: 'en', datePublished: '1892', url: socratesSources.jowett.url },
+      { '@type': 'Book', name: 'The Republic of Plato', translator: { '@type': 'Person', name: 'Benjamin Jowett' }, inLanguage: 'en', datePublished: '1888', url: socratesSources.republic.url },
+      { '@type': 'Book', name: 'The Memorabilia', author: { '@type': 'Person', name: 'Xenophon' }, translator: { '@type': 'Person', name: 'H. G. Dakyns' }, inLanguage: 'en', datePublished: '1897', url: socratesSources.xenophon.url },
+    ],
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: 'Plato', url: `${SITE_URL}/figures/plato/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${socratesSources.jowett.title}, Project Gutenberg ebook ${socratesSources.jowett.gutenbergEbook}`,
+    href: socratesSources.jowett.url,
+    note: 'The passages from the Apology, Crito, Phaedo, Euthyphro, Meno and Gorgias, word for word, with the Stephanus pages in the margin, and the hymn and the fables in the Phaedo.',
+  },
+  {
+    label: `${socratesSources.republic.title}, Project Gutenberg ebook ${socratesSources.republic.gutenbergEbook}`,
+    href: socratesSources.republic.url,
+    note: 'The passage on philosopher kings, with the Stephanus marks as the transcriber gives them.',
+  },
+  {
+    label: `${socratesSources.xenophon.title}, Project Gutenberg ebook ${socratesSources.xenophon.gutenbergEbook}`,
+    href: socratesSources.xenophon.url,
+    note: 'The three passages from Xenophon, with book and chapter.',
+  },
+  {
+    label: socratesWikiquote.title,
+    href: socratesWikiquote.url,
+    note: 'That he left no writings of his own, The Clouds, and the lines that are not his, with what it reports about each one.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtSocratesQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Plato', path: '/figures/plato' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/plato/" label="Plato" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Socrates left no writings of his own. His words come to us through others,
+        here through Plato and Xenophon: twenty-eight passages, each with its place
+        in the book.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Groups of passages on this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#apology-38">Unexamined life</a></li>
+        <li><a class="leo-jump__link" href="#phaedo-118-cock">His last words</a></li>
+        <li><a class="leo-jump__link" href={`#${NEVER_ID}`}>Lines not his</a></li>
+      </ul>
+    </nav>
+
+    {THEMES.map((theme) => (
+      <section class="leo-section" id={theme.id}>
+        <h2 class="leo-h2">{theme.title}</h2>
+        <p class="leo-p sq-framing">{theme.framing}</p>
+        <div class="sq-list">
+          {(socratesQuotes as Quote[]).filter((q) => q.theme === theme.id).map((q) => (
+            <blockquote class="leo-quote" id={q.id}>
+              <div class="leo-quote__text">
+                {turns(q.text).map((turn) => {
+                  const m = turn.match(/^(Pol|Soc)\. (.*)$/s);
+                  return (
+                    <p>
+                      {m && <span class="sq-speaker">{m[1]}.</span>}
+                      {parts(m ? m[2] : turn).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+                    </p>
+                  );
+                })}
+              </div>
+              <p class="tp-where"><cite>{q.where}</cite>{q.who && <span class="sq-who">. {q.who}</span>}</p>
+              {q.id === 'apology-21' && (
+                <>
+                  <p class="tp-known">Wikiquote compares this line with the slogan “I know that I know nothing”.</p>
+                  <p class="tp-where sq-link"><a href="#not-know-nothing">The slogan, among the lines not his</a></p>
+                </>
+              )}
+              {q.onApology && (
+                <p class="tp-where sq-link">
+                  <a href={`${APOLOGY_PATH}/${APOLOGY_ANCHOR[q.id] ? `#${APOLOGY_ANCHOR[q.id]}` : ''}`}>In his whole closing speech on the Apology page</a>
+                </p>
+              )}
+            </blockquote>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="leo-section" id="his-writings">
+      <h2 class="leo-h2">Did Socrates write anything?</h2>
+      <p class="leo-p">
+        Socrates left no writings of his own, Wikiquote notes, so what we know of
+        his teaching comes from other ancient authors. Plato wrote dialogues in
+        which Socrates speaks, Xenophon wrote down his recollections of him, and
+        Aristophanes mocked him on stage in The Clouds.
+      </p>
+      <p class="leo-p">
+        In Plato’s Phaedo, though, he tells Cebes that in prison, under
+        sentence of death, he did write: a hymn to Apollo, and fables of Aesop put
+        into verse.
+      </p>
+      <blockquote class="leo-quote">
+        <p class="leo-quote__text">{socratesPhaedo61}</p>
+        <p class="tp-where"><cite>Plato, Phaedo 61</cite></p>
+      </blockquote>
+    </section>
+
+    <section class="leo-section" id={NEVER_ID}>
+      <h2 class="leo-h2">Lines Socrates is not known to have said</h2>
+      <p class="leo-p sq-framing">
+        These travel under his name. Wikiquote lists these eleven as misattributed.
+        Three of them have no traced origin, and we mark them as leads.
+      </p>
+      <TextPageMyths items={myths} />
+    </section>
+
+    <TextPageStories page="socrates_quotes" figureId="plato" slug="plato" lang="en" life="Plato’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`Plato’s dialogues are in Benjamin Jowett’s translation (${socratesSources.jowett.translatorDates}): the Republic in the third edition of 1888, the others in the third edition of 1892. Xenophon is in H. G. Dakyns’s translation (${socratesSources.xenophon.translatorDates}), first published in 1897. All three are in the public domain. The number after a dialogue is the Stephanus page Jowett prints in his margin, which has no letters a to e. For the Republic the transcription gives the letters too. Jowett’s margin summaries, the printed page numbers and Dakyns’s footnote numbers are left out. In Xenophon, the Greek of the Delphic inscription, which the transcription writes in Latin letters inside braces, is printed without the braces. Pol. and Soc. mark Polus and Socrates, as in the edition. Long dashes are printed as short ones. Words in italics are italic in the transcription. The group titles, the lines under them and the notes on the false lines are ours.`}
+    />
+    <BackLink at="end" href="/figures/plato/" label="Plato" />
+  </div>
+</Public>
+
+<style>
+  .sq-framing {
+    margin-bottom: 1.75rem;
+  }
+  .sq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  .sq-speaker {
+    margin-right: 0.4em;
+    font-variant: small-caps;
+    letter-spacing: 0.04em;
+    color: var(--gold-subtle);
+  }
+  .sq-who {
+    color: var(--text-tertiary);
+  }
+  .sq-link {
+    margin-top: 0.1rem;
+  }
+  .tp-known a {
+    color: var(--gold-primary);
+    text-underline-offset: 0.2em;
+  }
+</style>

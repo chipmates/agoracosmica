@@ -27,6 +27,21 @@ import { ZAUBERLEHRLING_PATH } from '../texts/zauberlehrling.mjs';
 import { STAGE_PATH } from '../texts/all-the-worlds-a-stage.mjs';
 import { MACBETH_QUOTES_PATH } from '../texts/macbeth-quotes.mjs';
 import { TAO_PATH } from '../texts/tao-te-ching.mjs';
+import { AMOR_FATI_PATH } from '../texts/amor-fati.mjs';
+import { ROOM_PATH } from '../texts/room-of-ones-own.mjs';
+import { APOLOGY_PATH } from '../texts/apology.mjs';
+import { TUBMAN_PATH } from '../texts/tubman-words.mjs';
+import { OSTER_PATH } from '../texts/osterspaziergang.mjs';
+import { PROMETHEUS_PATH } from '../texts/prometheus.mjs';
+import { VITRUV_DE_PATH } from '../texts/vitruvianischer-mensch.mjs';
+import { BUDDHA_QUOTES_PATH } from '../texts/buddha-quotes.mjs';
+import { RUMI_QUOTES_PATH } from '../texts/rumi-quotes.mjs';
+import { SOCRATES_QUOTES_PATH } from '../texts/socrates-quotes.mjs';
+import { NIETZSCHE_QUOTES_PATH } from '../texts/nietzsche-quotes.mjs';
+import { EINSTEIN_QUOTES_PATH } from '../texts/einstein-quotes.mjs';
+import { GANDHI_QUOTES_PATH } from '../texts/gandhi-quotes.mjs';
+import { PLATO_QUOTES_PATH } from '../texts/plato-quotes.mjs';
+import { LAOZI_QUOTES_PATH } from '../texts/laozi-quotes.mjs';
 
 /** The master switch for the crawl status of the poem pages and of the other
  *  reading pages that go with them. A page is crawlable only when this is true
@@ -57,6 +72,23 @@ export const readingPages = {
   txtStage: { path: STAGE_PATH, indexable: true, text: 'all-the-worlds-a-stage' },
   txtMacbethQuotes: { path: MACBETH_QUOTES_PATH, indexable: true, text: 'macbeth-quotes' },
   txtTaoTeChing: { path: TAO_PATH, indexable: true, text: 'tao-te-ching' },
+  txtAmorFati: { path: AMOR_FATI_PATH, indexable: true, text: 'amor-fati' },
+  txtRoomOfOnesOwn: { path: ROOM_PATH, indexable: true, text: 'room-of-ones-own' },
+  txtApology: { path: APOLOGY_PATH, indexable: true, text: 'apology' },
+  txtTubmanQuotes: { path: TUBMAN_PATH, indexable: true, text: 'tubman-words' },
+  txtOsterspaziergang: { path: OSTER_PATH, indexable: true, text: 'osterspaziergang' },
+  txtPrometheus: { path: PROMETHEUS_PATH, indexable: true, text: 'prometheus' },
+  // The German Vitruvian page: no `leonardo` label, so it stays out of the
+  // English strip; its text module holds only our German summaries.
+  txtVitruvDe: { path: VITRUV_DE_PATH, indexable: true, text: 'vitruvianischer-mensch' },
+  txtBuddhaQuotes: { path: BUDDHA_QUOTES_PATH, indexable: true, text: 'buddha-quotes' },
+  txtRumiQuotes: { path: RUMI_QUOTES_PATH, indexable: true, text: 'rumi-quotes' },
+  txtSocratesQuotes: { path: SOCRATES_QUOTES_PATH, indexable: true, text: 'socrates-quotes' },
+  txtNietzscheQuotes: { path: NIETZSCHE_QUOTES_PATH, indexable: true, text: 'nietzsche-quotes' },
+  txtEinsteinQuotes: { path: EINSTEIN_QUOTES_PATH, indexable: true, text: 'einstein-quotes' },
+  txtGandhiQuotes: { path: GANDHI_QUOTES_PATH, indexable: true, text: 'gandhi-quotes' },
+  txtPlatoQuotes: { path: PLATO_QUOTES_PATH, indexable: true, text: 'plato-quotes' },
+  txtLaoziQuotes: { path: LAOZI_QUOTES_PATH, indexable: true, text: 'laozi-quotes' },
 };
 
 /** The single text pages, in the registry's order. */

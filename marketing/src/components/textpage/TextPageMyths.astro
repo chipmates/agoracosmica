@@ -1,0 +1,94 @@
+---
+// Popular lines a figure is not known to have said: the line, a short verdict,
+// what the source reports, and links. A quieter rule than the quoted text, so
+// these never read as the figure's own words. A lead (no traced origin) says so.
+import './textpage.css';
+
+export interface TextPageMyth {
+  id: string;
+  line: string;
+  verdict: string;
+  body: string;
+  lead?: boolean;
+  links?: { href: string; label: string; external?: boolean }[];
+}
+
+interface Props {
+  items: TextPageMyth[];
+  lang?: 'en' | 'de';
+}
+
+const { items, lang = 'en' } = Astro.props;
+const leadLabel = lang === 'de' ? 'Spur, nicht belegt' : 'A lead, not traced';
+// A cut inside a line is marked with an ellipsis, written as one character.
+const shown = (line: string) => line.replace(/\s*\.\.\.\s*$/, ' …').replace(/\s\.\.\.\s/g, ' … ');
+---
+<div class="tp-myths">
+  {items.map((m) => (
+    <article class="tp-myth" id={`not-${m.id}`}>
+      <p class="tp-myth__line">“{shown(m.line)}”</p>
+      <p class="tp-myth__verdict">{m.verdict}{m.lead && <span class="tp-myth__lead"> · {leadLabel}</span>}</p>
+      <p class="tp-myth__body">{m.body}</p>
+      {m.links && m.links.length > 0 && (
+        <p class="tp-where tp-myth__links">
+          {m.links.map((l) => (
+            <a href={l.href} {...(l.external ? { rel: 'noopener', target: '_blank' } : {})}>{l.label}</a>
+          ))}
+        </p>
+      )}
+    </article>
+  ))}
+</div>
+
+<style>
+  .tp-myths {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  .tp-myth {
+    border-left: 2px solid color-mix(in srgb, var(--text-tertiary) 45%, transparent);
+    padding-left: 1.5rem;
+    scroll-margin-top: 5.5rem;
+    max-width: 40rem;
+  }
+  .tp-myth__line {
+    margin: 0;
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-size: 1.12rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+  .tp-myth__verdict {
+    margin: 0.55rem 0 0;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-subtle);
+  }
+  .tp-myth__lead {
+    color: var(--text-tertiary);
+  }
+  .tp-myth__body {
+    margin: 0.6rem 0 0;
+    color: var(--text-secondary);
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+  }
+  .tp-myth__links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+    margin-top: 0.1rem;
+  }
+  @media (max-width: 560px) {
+    .tp-myth {
+      padding-left: 1rem;
+    }
+    .tp-myth__line {
+      font-size: 1.04rem;
+    }
+  }
+</style>

@@ -25,12 +25,23 @@ export const STORY_PLAYER_COMPANIONS: Readonly<Record<string, readonly string[]>
     '/figures/william-shakespeare/sonnets/',
     ...poemsByPoet('shakespeare').map((poem: { path: string }) => poem.path),
   ],
-  'plato': ['/figures/plato/allegory-of-the-cave/', '/de/figures/plato/hoehlengleichnis/', '/de/figures/plato/ideenlehre/'],
-  'johann-wolfgang-von-goethe': ['/de/figures/johann-wolfgang-von-goethe/erlkoenig/', '/de/figures/johann-wolfgang-von-goethe/zauberlehrling/'],
-  'laozi': ['/figures/laozi/tao-te-ching/'],
+  'plato': ['/figures/plato/allegory-of-the-cave/', '/figures/plato/apology-of-socrates/', '/de/figures/plato/hoehlengleichnis/', '/de/figures/plato/ideenlehre/', '/figures/plato/socrates-quotes/', '/figures/plato/quotes/'],
+  'johann-wolfgang-von-goethe': [
+    '/de/figures/johann-wolfgang-von-goethe/erlkoenig/',
+    '/de/figures/johann-wolfgang-von-goethe/zauberlehrling/',
+    '/de/figures/johann-wolfgang-von-goethe/osterspaziergang/',
+    '/de/figures/johann-wolfgang-von-goethe/prometheus/',
+  ],
+  'friedrich-nietzsche': ['/figures/friedrich-nietzsche/amor-fati/', '/figures/friedrich-nietzsche/quotes/'],
+  'virginia-woolf': ['/figures/virginia-woolf/a-room-of-ones-own/'],
+  'harriet-tubman': ['/figures/harriet-tubman/quotes/'],
+  'laozi': ['/figures/laozi/tao-te-ching/', '/figures/laozi/quotes/'],
+  'albert-einstein': ['/figures/albert-einstein/quotes/'],
+  'mahatma-gandhi': ['/figures/mahatma-gandhi/quotes/'],
   'william-blake': ['/figures/william-blake/poems/', ...poemsByPoet('blake').map((poem: { path: string }) => poem.path)],
-  'rumi': ['/figures/rumi/poems/'],
-  'leonardo-da-vinci': leonardoPages.map((page: { path: string }) => `${page.path}/`),
+  'rumi': ['/figures/rumi/poems/', '/figures/rumi/quotes/'],
+  'siddhartha-gautama': ['/figures/siddhartha-gautama/quotes/'],
+  'leonardo-da-vinci': [...leonardoPages.map((page: { path: string }) => `${page.path}/`), '/de/figures/leonardo-da-vinci/vitruvianischer-mensch/'],
 };
 
 export function hasStoryPlayer(slug: string): boolean {

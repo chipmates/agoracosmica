@@ -1,0 +1,192 @@
+---
+// Goethes Prometheus: die frühe Fassung ganz, wie Goethes Schriften, Achter
+// Band (Göschen, 1789) sie drucken, mit Wikisources Verszählung; dann
+// Entstehung und Druck, Deutungen als Deutungen markiert, Vertonungen.
+// Deutsche Einzelseite ohne EN-Zwilling, daher ohne hreflang.
+
+import Public from '../../../../layouts/Public.astro';
+import PlayerHead from '../../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
+import BackLink from '../../../../components/BackLink.astro';
+import TextPageSources from '../../../../components/textpage/TextPageSources.astro';
+import TextPageStories from '../../../../components/textpage/TextPageStories.astro';
+import TextPageVerse from '../../../../components/textpage/TextPageVerse.astro';
+import '../../../../components/leonardo/leonardo.css';
+import '../../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { getT } from '../../../../i18n';
+import { articleSchema, breadcrumbSchema } from '../../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../../lib/urls';
+import { isStoryCompanionPath } from '../../../../player/pages';
+import { PROMETHEUS_PATH, prometheusLines, prometheusSource } from '../../../../data/texts/prometheus.mjs';
+import { isIndexable, readingPages } from '../../../../data/poems/index.mjs';
+
+const lang = 'de' as const;
+const t = getT(lang);
+const parentName = getFigureById('goethe', lang)!.name;
+const PAGE_PATH = PROMETHEUS_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Prometheus';
+const metaTitle = 'Prometheus von Goethe: der ganze Text des Gedichts';
+const metaDescription =
+  'Goethes »Prometheus« ganz, wie er 1789 gedruckt wurde, von „Bedecke deinen Himmel, Zevs“ bis „Wie ich!“, mit Verszahlen, Entstehung und erstem Druck.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const WP = 'https://en.wikipedia.org/wiki/Prometheus_(Goethe)';
+
+const goethe = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#goethe`,
+  name: 'Johann Wolfgang von Goethe',
+  sameAs: ['https://de.wikipedia.org/wiki/Johann_Wolfgang_von_Goethe', 'https://www.wikidata.org/wiki/Q5879'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: goethe,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'CreativeWork',
+      name: 'Prometheus',
+      author: { '@id': `${PAGE_URL}#goethe` },
+      inLanguage: 'de',
+      datePublished: '1789',
+      url: prometheusSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Start', url: `${SITE_URL}/de/` },
+    { name: t('breadcrumbs.figures'), url: `${SITE_URL}/de/figures/` },
+    { name: parentName, url: `${SITE_URL}/de/figures/johann-wolfgang-von-goethe/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${prometheusSource.via}, nach: ${prometheusSource.title}`,
+    href: prometheusSource.url,
+    note: 'Der Text des Gedichts mit der Verszählung, dazu die Textdaten: Band, Verlag, Seiten, Erscheinungsjahr 1789, Entstehung 1772 bis 1774.',
+  },
+  {
+    label: 'Wikipedia (englisch), „Prometheus (Goethe)“',
+    href: WP,
+    note: 'Entstehung und erster Druck, Jacobis Druck von 1785, Sturm und Drang, das Drama von 1774, „Ganymed“, Genesis 1,26, die Vertonungen und die Ausgabe letzter Hand.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtPrometheus)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="de" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: t('breadcrumbs.figures'), path: '/figures' },
+        { label: parentName, path: '/figures/johann-wolfgang-von-goethe' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/de/figures/johann-wolfgang-von-goethe/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Gedicht von Johann Wolfgang von Goethe, geschrieben zwischen 1772 und 1774
+        und mit seinem Willen zuerst 1789 gedruckt. Prometheus spricht darin Zeus an.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Teile dieser Seite">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#text">Das Gedicht</a></li>
+        <li><a class="leo-jump__link" href="#entstehung">Entstehung und Druck</a></li>
+        <li><a class="leo-jump__link" href="#deutungen">Deutungen</a></li>
+        <li><a class="leo-jump__link" href="#vertonungen">Vertonungen</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="text">
+      <TextPageVerse lines={prometheusLines} lang="de" label="Prometheus, das Gedicht" />
+      <p class="tp-where pr-src">
+        <cite>Goethes Schriften, Achter Band, Göschen 1789, S.&nbsp;207 bis 209</cite>,
+        nach Wikisource. Die Zahlen am Rand zählen die Verse.
+      </p>
+      <p class="tp-known">
+        Der Druck von 1789 schreibt „Zevs“, nicht „Zeus“, und „Gluth“ und
+        „Sklaverey“. Unsere gespeicherte Abschrift gibt keine
+        Strophenabstände wieder, darum setzen wir keine.
+      </p>
+    </section>
+
+    <section class="leo-section" id="entstehung">
+      <h2 class="leo-h2">Entstehung und Druck</h2>
+      <p class="leo-p">
+        Geschrieben hat Goethe das Gedicht zwischen 1772 und 1774. Darin sind sich
+        Wikisource und Wikipedia einig. Ein Drama »Prometheus« von 1774 blieb
+        unvollendet, und das Gedicht greift darauf zurück.
+      </p>
+      <p class="leo-p">
+        Schon 1785 druckte Friedrich Heinrich Jacobi eine anonyme, nicht
+        autorisierte Fassung. Mit Goethes Willen erschien das Gedicht zuerst 1789
+        im achten Band seiner Schriften bei G. J. Göschen. Diese frühe Fassung
+        steht oben. In der Ausgabe letzter Hand steht es in Band II auf den Seiten
+        76 bis 78. Diese spätere Fassung haben wir nicht gelesen.
+      </p>
+      <p class="leo-p">
+        In frühen Ausgaben seiner Werke folgt direkt das Gedicht „Ganymed“.
+      </p>
+    </section>
+
+    <section class="leo-section" id="deutungen">
+      <h2 class="leo-h2">Deutungen</h2>
+      <p class="leo-ours">So liest es die englische Wikipedia</p>
+      <p class="leo-p">
+        Prometheus spricht Zeus in Anklage und Trotz an. Das Gedicht gilt als
+        wichtiges Werk des Sturm und Drang. „Ganymed“ und „Prometheus“ sind als
+        Paar zu verstehen. Die Verse „Hier sitz’ ich, forme Menschen / Nach meinem
+        Bilde“ lehnen sich eng an Luthers Übersetzung der Worte Gottes in Genesis
+        1,26 an.
+      </p>
+    </section>
+
+    <section class="leo-section" id="vertonungen">
+      <h2 class="leo-h2">Vertonungen</h2>
+      <p class="leo-p">
+        Vertont haben das Gedicht unter anderen J. F. Reichardt, Franz Schubert
+        (1819) und Hugo Wolf (1889).
+      </p>
+    </section>
+
+    <TextPageStories page="prometheus" figureId="goethe" slug="johann-wolfgang-von-goethe" lang="de" life="Goethes Leben" />
+
+    <TextPageSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="Der Text folgt Wikisource, die ihn nach Goethes Schriften, Achter Band (1789) zweimal gegen die Scans Korrektur gelesen hat. Schreibweise und Zeichen folgen dieser Vorlage. Die Überschriften und die Texte unter ihnen sind von uns."
+    />
+    <BackLink at="end" href="/de/figures/johann-wolfgang-von-goethe/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .pr-src {
+    margin-top: 1.25rem;
+  }
+</style>

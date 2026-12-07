@@ -1,0 +1,289 @@
+---
+// A Room of One's Own, chapter 1: Woolf's note and the paragraphs the research
+// copied (1 to 4, 26, 33) from the Project Gutenberg Australia file, which names
+// no printing, then where the money line stands, Oxbridge and Fernham, the
+// talks behind the essay, and its copyright as the sources give it.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { ROOM_PATH, roomNote, roomParagraphs, roomSource } from '../../../data/texts/room-of-ones-own.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const PAGE_PATH = ROOM_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'A Room of One’s Own';
+const metaTitle = 'A Room of One’s Own by Virginia Woolf: From Chapter 1';
+const metaDescription =
+  'The opening of Virginia Woolf’s A Room of One’s Own, chapter 1, with the line on money and a room, the dinner at Fernham, and the talks of 1928 behind it.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Run = ['t', string] | ['a', string, string];
+type Para = { n: number; runs: Run[] };
+const paras = roomParagraphs as Para[];
+// Where the page leaves paragraphs of the chapter out, a line of ours says so.
+const before = (n: number, i: number) => (i > 0 && paras[i - 1].n + 1 < n ? [paras[i - 1].n + 1, n - 1] : null);
+
+const NEWNHAM = 'https://newn.cam.ac.uk/feminist-radical-histories/virginia-woolf';
+const OBP = 'https://onlinebooks.library.upenn.edu/webbin/who/Woolf%2C%20Virginia%2C%201882-1941';
+const URHG = 'https://www.gesetze-im-internet.de/urhg/__64.html';
+const CORNELL = 'https://guides.library.cornell.edu/copyright/publicdomain';
+
+const woolf = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#woolf`,
+  name: 'Virginia Woolf',
+  sameAs: ['https://en.wikipedia.org/wiki/Virginia_Woolf'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: woolf,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'A Room of One’s Own',
+      author: { '@id': `${PAGE_URL}#woolf` },
+      inLanguage: 'en',
+      datePublished: '1929',
+      url: roomSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: 'Virginia Woolf', url: `${SITE_URL}/figures/virginia-woolf/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: roomSource.title,
+    href: roomSource.url,
+    note: 'Her note and the text of chapter 1, word for word, and what the chapter itself says: the money and the room, Oxbridge and Fernham, Mary Beton. The file names no printing.',
+  },
+  {
+    label: 'Newnham College, “Virginia Woolf” (Feminist and radical histories)',
+    href: NEWNHAM,
+    note: 'The date of the Newnham paper, what Odtaa stood for, the dinner in Clough Hall, Katherine Stephen, the student review, and how the college reads the Fernham dinner.',
+  },
+  {
+    label: 'The Online Books Page, Virginia Woolf (1882-1941)',
+    href: OBP,
+    note: 'Her dates, the year 1929, and page images of the Harcourt, Brace printing of 1929.',
+  },
+  {
+    label: 'Urheberrechtsgesetz (German copyright law), § 64',
+    href: URHG,
+    note: 'Copyright ends seventy years after the author’s death.',
+  },
+  {
+    label: 'Cornell University Library, Copyright Term and the Public Domain in the United States (updated 1 January 2026)',
+    href: CORNELL,
+    note: 'Works published before 1931 are in the public domain in the United States.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtRoomOfOnesOwn)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Virginia Woolf', path: '/figures/virginia-woolf' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/virginia-woolf/" label="Virginia Woolf" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Virginia Woolf’s essay of 1929. Here are her note and parts of chapter 1,
+        with the line on money and a room.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="On this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#text">Chapter 1</a></li>
+        <li><a class="leo-jump__link" href="#money-and-a-room">Money and a room</a></li>
+        <li><a class="leo-jump__link" href="#fernham">Oxbridge and Fernham</a></li>
+        <li><a class="leo-jump__link" href="#talks">The talks of 1928</a></li>
+        <li><a class="leo-jump__link" href="#rights">Public domain?</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="text">
+      <p class="rm-note"><span class="rm-note__label">Her note at the head of the essay</span>{roomNote}</p>
+      <h2 class="rm-chapter">One</h2>
+      <div class="tp-prose rm-text">
+        {paras.map((p, i) => (
+          <>
+            {before(p.n, i) && (
+              <p class="rm-gap">
+                Paragraphs {before(p.n, i)![0]} to {before(p.n, i)![1]} of the chapter are left out here.
+              </p>
+            )}
+            <p id={`p${p.n}`}>
+              <span class="tp-steph" aria-label={`Paragraph ${p.n}`}>{p.n}</span>
+              {p.runs.map((r) => (r[0] === 'a' ? <mark class="rm-famous" id={r[1]}>{r[2]}</mark> : r[1]))}
+            </p>
+          </>
+        ))}
+      </div>
+      <p class="tp-where rm-src">
+        <cite>A Room of One’s Own, chapter 1</cite>, paragraphs 1 to 4, 26 and 33 of
+        33, numbered by us. From the text as Project Gutenberg Australia gives it.
+      </p>
+    </section>
+
+    <section class="leo-section" id="where">
+      <h2 class="leo-h2">Where the line on money and a room stands</h2>
+      <p class="leo-p">
+        In the first paragraph of chapter 1. Woolf says she will never be able to
+        come to a conclusion about women and fiction. All she can offer is “an
+        opinion upon one minor point”: “a woman must have money and a room of her
+        own if she is to write fiction”. Then she says she will try to show how
+        she arrived at this opinion.
+      </p>
+    </section>
+
+    <section class="leo-section" id="fernham">
+      <h2 class="leo-h2">Oxbridge, Fernham and Mary Beton</h2>
+      <p class="leo-p">
+        The places are made up, and Woolf says so: “Oxbridge is an invention; so
+        is Fernham.” The “I” who tells the story has no fixed name either: “call
+        me Mary Beton, Mary Seton, Mary Carmichael or by any name you please”.
+      </p>
+      <p class="leo-p">
+        Newnham College reads the plain dinner at Fernham in paragraph 26, gravy
+        soup, beef, prunes and custard, as a picture of its own food.
+      </p>
+    </section>
+
+    <section class="leo-section" id="talks">
+      <h2 class="leo-h2">The talks behind the essay</h2>
+      <p class="leo-p">
+        Her own note says the essay is based on two papers read in October 1928,
+        to the Arts Society at Newnham and to the Odtaa at Girton, and that they
+        were too long to be read in full. Newnham College dates its paper to 20
+        October 1928. Odtaa was a literary society at Girton, and its name stood
+        for “One Damned Thing After Another”.
+      </p>
+      <p class="leo-p">
+        At Newnham she stayed for dinner in Clough Hall. She arrived late and
+        brought an unannounced guest, her husband Leonard Woolf. She never studied
+        at Newnham, but her cousin Katherine Stephen was its librarian and later
+        its principal. A student reviewed the talk in the Newnham student magazine.
+      </p>
+    </section>
+
+    <section class="leo-section" id="rights">
+      <h2 class="leo-h2">Is A Room of One’s Own in the public domain?</h2>
+      <p class="leo-p">
+        Woolf died in 1941. German copyright law ends copyright seventy years
+        after the author’s death, so by our count the essay has been free in
+        Germany since 1 January 2012. In the United States, Cornell
+        University Library’s chart lists works published before 1931 as in the
+        public domain, and the essay appeared in 1929.
+      </p>
+    </section>
+
+    <TextPageStories page="room_of_ones_own" figureId="woolf" slug="virginia-woolf" lang="en" life="Woolf’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="The text is copied word for word from the Project Gutenberg Australia file. That file says it keeps no ebook in line with a particular paper edition, and we have not checked it against a printed edition. Two slips of the file are mended: “Newnharn” is printed as Newnham, and a broken character as the ë of Brontës. Its double hyphens are printed as short dashes. The paragraph numbers, the headings and the notes on this page are ours."
+    />
+    <BackLink at="end" href="/figures/virginia-woolf/" label="Virginia Woolf" />
+  </div>
+</Public>
+
+<style>
+  .rm-note {
+    margin: 0 0 2rem;
+    max-width: 37rem;
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-size: 1rem;
+    line-height: 1.65;
+    font-style: italic;
+    color: var(--text-secondary);
+  }
+  .rm-note__label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-style: normal;
+    font-size: var(--text-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+  .rm-chapter {
+    margin: 0 0 1rem;
+    font-family: var(--font-content, 'Libre Caslon Text', serif);
+    font-weight: 400;
+    font-size: 1.3rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+  .rm-text p {
+    scroll-margin-top: 5.5rem;
+  }
+  /* A paragraph number, not a note mark: on the line, with room after it. */
+  .rm-text .tp-steph {
+    vertical-align: baseline;
+    font-size: 0.68em;
+    margin-right: 0.55em;
+  }
+  .rm-gap {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+    padding: 0.6rem 0;
+    border-top: 1px dashed color-mix(in srgb, var(--gold-subtle) 30%, transparent);
+    border-bottom: 1px dashed color-mix(in srgb, var(--gold-subtle) 30%, transparent);
+  }
+  .rm-famous {
+    background: color-mix(in srgb, var(--gold-subtle) 18%, transparent);
+    color: inherit;
+    padding: 0 0.1em;
+    border-radius: 2px;
+    scroll-margin-top: 5.5rem;
+  }
+  .rm-src {
+    margin-top: 1rem;
+  }
+</style>

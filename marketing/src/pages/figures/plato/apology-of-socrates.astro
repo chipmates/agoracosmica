@@ -1,0 +1,230 @@
+---
+// The Apology of Socrates, the closing speeches: Apology 35 to 42 in Jowett's
+// third edition (1892), from the verdict to the last line, with the Stephanus
+// pages the edition prints in its margin; then who speaks to whom, the votes as
+// Plato gives them, the penalty, and Jowett's own caution.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { APOLOGY_PATH, apologyParts, apologySource } from '../../../data/texts/apology.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const PAGE_PATH = APOLOGY_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'The Apology of Socrates';
+const metaTitle = 'The Apology of Socrates: His Closing Speech in Full';
+const metaDescription =
+  'The end of Plato’s Apology in Jowett’s English, from the verdict to “Which is better God only knows”, with Stephanus pages, the votes and the penalty.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Run = ['t', string] | ['m', string] | ['a', string, string];
+type Part = { from: number; to: number; label: string; runs: Run[] };
+const parts = apologyParts as Part[];
+// The three audiences, as the speech itself turns from one to the next.
+const speeches = [
+  { id: 'after-the-verdict', jump: 'After the verdict', title: 'After the verdict: to the men of Athens', items: [0, 1, 2, 3] },
+  { id: 'after-the-sentence', jump: 'After the sentence', title: 'After the sentence: to those who condemned him', items: [4, 5] },
+  { id: 'to-his-friends', jump: 'To his friends', title: 'To his friends, whom he calls judges', items: [6, 7, 8, 9, 10] },
+];
+const pages = (items: number[]) => `${parts[items[0]].from} to ${parts[items[items.length - 1]].to}`;
+
+const plato = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#plato`,
+  name: 'Plato',
+  sameAs: ['https://en.wikipedia.org/wiki/Plato'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: { '@type': 'Book', name: 'Apology', author: { '@id': `${PAGE_URL}#plato` } },
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'The Dialogues of Plato, Vol. II',
+      author: plato,
+      translator: { '@type': 'Person', name: apologySource.translator },
+      inLanguage: 'en',
+      datePublished: String(apologySource.year),
+      url: apologySource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: 'Plato', url: `${SITE_URL}/figures/plato/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${apologySource.title}, Project Gutenberg ebook ${apologySource.gutenbergEbook}`,
+    href: apologySource.url,
+    note: 'The text of Apology 35 to 42 word for word, with the Stephanus pages the edition prints in its margin, and everything this page says about the speech, the votes, the accusers and the penalty. Also Jowett’s introduction, for his caution.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtApology)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Plato', path: '/figures/plato' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/plato/" label="Plato" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Plato’s account of the defence Socrates made at his trial. Here is its end,
+        from the verdict to the last line, in Benjamin Jowett’s English of 1892.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="On this page">
+      <ul class="leo-jump__list">
+        {speeches.map((s) => <li><a class="leo-jump__link" href={`#${s.id}`}>{s.jump}</a></li>)}
+        <li><a class="leo-jump__link" href="#unexamined-life">The unexamined life</a></li>
+        <li><a class="leo-jump__link" href="#votes">The votes</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="text">
+      <p class="tp-howto">
+        The small numbers are the Stephanus pages. Jowett’s edition prints them in
+        its margin, and each stands here where that line of the edition ends.
+      </p>
+      {speeches.map((s) => (
+        <div class="ap-speech" id={s.id}>
+          <h2 class="ap-speech__h">{s.title}</h2>
+          <p class="ap-speech__at">Apology {pages(s.items)}</p>
+          <div class="tp-prose">
+            {s.items.map((k) => (
+              <p>
+                {parts[k].runs.map((r) =>
+                  r[0] === 'm' ? <span class="tp-steph">{r[1]}</span> : r[0] === 'a' ? <span class="ap-anchor" id={r[1]}>{r[2]}</span> : r[1],
+                )}
+              </p>
+            ))}
+          </div>
+        </div>
+      ))}
+      <p class="tp-where ap-src">
+        <cite>Plato, Apology 35 to 42</cite>, in Jowett’s translation, The
+        Dialogues of Plato, Vol. II, pp. 129 to 135 (1892)
+      </p>
+    </section>
+
+    <section class="leo-section" id="who">
+      <h2 class="leo-h2">Who speaks, and to whom</h2>
+      <p class="leo-p">
+        Socrates speaks the whole time, in court. After the verdict, while the
+        penalty is still open, he speaks to the “men of Athens”. After the
+        sentence of death he speaks first to those who condemned him, then to his
+        friends, who would have acquitted him. These he addresses as judges: “for
+        you I may truly call judges”.
+      </p>
+    </section>
+
+    <section class="leo-section" id="votes">
+      <h2 class="leo-h2">The verdict and the votes</h2>
+      <p class="leo-p">
+        He is found guilty, by a narrow margin. Socrates says that “had thirty
+        votes gone over to the other side”, he would have been acquitted. Plato
+        gives no totals, so figures such as 280 to 220 are not in the Apology. His
+        accuser is Meletus, helped by Anytus and Lycon. Without them, Socrates
+        says, Meletus would not have had a fifth part of the votes.
+      </p>
+      <p class="leo-p">
+        Meletus proposes death. Socrates first names what he thinks he deserves,
+        maintenance in the Prytaneum, then offers a mina, then thirty minae, with
+        Plato, Crito, Critobulus and Apollodorus as sureties. So Plato names
+        himself among those present. The court condemns him to death.
+      </p>
+    </section>
+
+    <section class="leo-section" id="real">
+      <h2 class="leo-h2">Did Socrates say these words?</h2>
+      <p class="leo-p">
+        Nobody can say. Jowett puts it plainly in his introduction: “In what
+        relation the Apology of Plato stands to the real defence of Socrates,
+        there are no means of determining.”
+      </p>
+      <p class="leo-p">
+        Plato’s <a href="/figures/plato/allegory-of-the-cave/">allegory of the cave</a> has its own page.
+      </p>
+    </section>
+
+    <TextPageStories page="apology" figureId="plato" slug="plato" lang="en" life="Plato’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="The text is copied word for word from Jowett’s third edition as Project Gutenberg transcribes it. It runs without a gap from the verdict to the end. Jowett’s margin summaries are left out, and his long dashes are printed as short ones. The headings over the three speeches and the notes on this page are ours."
+    />
+    <BackLink at="end" href="/figures/plato/" label="Plato" />
+  </div>
+</Public>
+
+<style>
+  .ap-speech {
+    margin: 0 0 2.5rem;
+    scroll-margin-top: 5.5rem;
+  }
+  .ap-speech__h {
+    margin: 0 0 0.2rem;
+    font-family: var(--font-content, 'Libre Caslon Text', serif);
+    font-weight: 400;
+    font-size: 1.3rem;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+  .ap-speech__at {
+    margin: 0 0 1rem;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+  }
+  .ap-anchor {
+    scroll-margin-top: 5.5rem;
+  }
+  .ap-anchor:target {
+    color: var(--gold-primary);
+  }
+  .ap-src {
+    margin-top: 0;
+  }
+</style>

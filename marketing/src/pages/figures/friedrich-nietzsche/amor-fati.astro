@@ -1,0 +1,198 @@
+---
+// Amor fati: The Gay Science 276 whole in Thomas Common's English (1910), then
+// what the words mean in his own lines, where the section stands, the other
+// place named without quoting it, and the Stoic link as the sources give it.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { AMOR_FATI_PATH, amorFati276, amorFatiSource } from '../../../data/texts/amor-fati.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const PAGE_PATH = AMOR_FATI_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Amor fati';
+const metaTitle = 'Amor Fati Meaning: Nietzsche’s Gay Science 276 in Full';
+const metaDescription =
+  'Nietzsche’s amor fati in his own words: section 276 of The Gay Science whole, in Thomas Common’s English of 1910, what he means by it, and the Stoic link.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const WP = 'https://en.wikipedia.org/wiki/Amor_fati';
+// `_word_` is the transcription's italic.
+const parts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+
+const nietzsche = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#nietzsche`,
+  name: 'Friedrich Nietzsche',
+  sameAs: ['https://en.wikipedia.org/wiki/Friedrich_Nietzsche'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: nietzsche,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'The Joyful Wisdom',
+      author: { '@id': `${PAGE_URL}#nietzsche` },
+      translator: { '@type': 'Person', name: amorFatiSource.translator },
+      inLanguage: 'en',
+      datePublished: String(amorFatiSource.year),
+      url: amorFatiSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: 'Friedrich Nietzsche', url: `${SITE_URL}/figures/friedrich-nietzsche/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${amorFatiSource.title}, Project Gutenberg ebook ${amorFatiSource.gutenbergEbook}`,
+    href: amorFatiSource.url,
+    note: 'Section 276 word for word, the heading of Book Fourth, the motto poem signed “Genoa, January 1882”, the edition and its translators. Thomas Common’s dates (1850-1919) are from Gutenberg’s record.',
+  },
+  {
+    label: 'Wikipedia, “Amor fati”',
+    href: WP,
+    note: 'What the Latin phrase may be translated as, Ecce Homo as a second place, and the link to Epictetus and Marcus Aurelius.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtAmorFati)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Friedrich Nietzsche', path: '/figures/friedrich-nietzsche' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/friedrich-nietzsche/" label="Friedrich Nietzsche" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Friedrich Nietzsche uses the phrase in section 276 of The Gay Science, the
+        first section of its fourth book. Here is the section whole, in Thomas
+        Common’s English of 1910.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="On this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#text">Section 276</a></li>
+        <li><a class="leo-jump__link" href="#meaning">What he means</a></li>
+        <li><a class="leo-jump__link" href="#where">Where it stands</a></li>
+        <li><a class="leo-jump__link" href="#stoics">Is it Stoic?</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="text">
+      <div class="tp-prose af-text">
+        <p>{parts(amorFati276).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}</p>
+      </div>
+      <p class="tp-where af-src">
+        <cite>The Gay Science, Book Fourth, 276</cite>, in Thomas Common’s
+        translation, The Joyful Wisdom (1910)
+      </p>
+    </section>
+
+    <section class="leo-section" id="meaning">
+      <h2 class="leo-h2">What he means by it</h2>
+      <p class="leo-ours">Our summary, his words in quotation marks</p>
+      <p class="leo-p">
+        Amor fati is a Latin phrase that may be translated as “love of fate”, as
+        Wikipedia puts it. In section 276 Nietzsche makes it his wish for the new
+        year, and the sentences around it say what he means:
+      </p>
+      <ul class="leo-list af-list">
+        <li>to see “the necessary characters in things as the beautiful”, and so to be “one of those who beautify things”</li>
+        <li>no fight against what is ugly: “I do not want to wage war with the ugly”</li>
+        <li>no blame: “I do not want to accuse, I do not want even to accuse the accusers”</li>
+        <li>to turn away instead: “Looking aside, let that be my sole negation!”</li>
+        <li>and in the end, to be “only a yea-sayer”</li>
+      </ul>
+    </section>
+
+    <section class="leo-section" id="where">
+      <h2 class="leo-h2">Where it stands</h2>
+      <p class="leo-p">
+        Section 276 opens Book Fourth of The Gay Science, “Sanctus Januarius”. The
+        book begins with a short motto poem signed “Genoa, January 1882”, and
+        section 276, headed “For the New Year”, follows it directly.
+      </p>
+      <p class="leo-p">
+        We do not show the poem. The edition credits its verse to two translators
+        without saying which one wrote it, and for one of them we found no death
+        year, so its copyright in Europe is open.
+      </p>
+      <p class="leo-p">
+        Wikipedia quotes a second place where he uses the phrase: Ecce Homo, in
+        the chapter “Why I Am So Clever”, section 10. We have not read it in a free edition, so we
+        do not quote it here.
+      </p>
+    </section>
+
+    <section class="leo-section" id="stoics">
+      <h2 class="leo-h2">Is amor fati Stoic?</h2>
+      <p class="leo-p">
+        The idea has been linked to Epictetus and to Marcus Aurelius. Marcus did
+        not use these words: he wrote in Greek, not Latin. Wikipedia adds that the
+        idea found its most explicit expression in Nietzsche. What Marcus did write
+        is on our page of his <a href="/figures/marcus-aurelius/meditations/">Meditations</a>.
+      </p>
+    </section>
+
+    <TextPageStories page="amor_fati" figureId="nietzsche" slug="friedrich-nietzsche" lang="en" life="Nietzsche’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="The section is copied word for word from Common’s translation as Project Gutenberg transcribes it. Words in italics are italic in that transcription. Its long dashes are printed here as short ones. The headings, the summary and the notes on this page are ours."
+    />
+    <BackLink at="end" href="/figures/friedrich-nietzsche/" label="Friedrich Nietzsche" />
+  </div>
+</Public>
+
+<style>
+  .af-src {
+    margin-top: 1rem;
+  }
+  .af-list li + li {
+    margin-top: 0.4rem;
+  }
+</style>

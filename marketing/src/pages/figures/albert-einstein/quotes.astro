@@ -1,0 +1,443 @@
+---
+// Einstein quotes: his own published words of 1905 and 1917 in German, each
+// with our English reading marked as ours, rendered from the text module
+// verbatim; six real lines from letters, an interview and later writings,
+// given with what Wikiquote reports; then the lines it lists as misattributed
+// or disputed. No picture of him. English single page, no twin.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  EINSTEIN_QUOTES_PATH,
+  einsteinQuotes,
+  einsteinRealLines,
+  einsteinSources,
+  einsteinWikiquote,
+  notByEinstein,
+} from '../../../data/texts/einstein-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('einstein', lang)!.name;
+const PAGE_PATH = EINSTEIN_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const NEVER_ID = 'not-his';
+const REAL_ID = 'really-his';
+type Quote = { id: string; group: string; paper: string; where: string; german: string; reading: string; knownAs: string | null; cut: boolean };
+type Real = { id: string; line: string; german: string | null };
+type Fake = { id: string; line: string; lead: boolean; section: 'misattributed' | 'disputed'; wikiquote: string };
+const quotes = einsteinQuotes as Quote[];
+const fakes = notByEinstein as Fake[];
+const mis = fakes.filter((f) => f.section === 'misattributed').length;
+const leads = fakes.filter((f) => f.lead).length;
+if (quotes.length !== 13 || fakes.length !== 20 || mis !== 15 || leads !== 11 || einsteinRealLines.length !== 6) {
+  throw new Error('einstein quotes: the counts in the prose are 13 passages, 20 lines (15 misattributed), 11 leads, 6 real lines');
+}
+const heading = 'Einstein quotes';
+const metaTitle = 'Einstein Quotes: His Own Words, With Sources';
+const metaDescription =
+  'Einstein in his own words, from the 1905 papers and his 1917 book on relativity, German with our English, and twenty popular lines that are false or in doubt.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const GROUPS = [
+  {
+    id: 'mass-and-energy',
+    key: 'energy',
+    title: 'Mass and energy: the E = mc² paper',
+    framing: 'The last page of his paper of September 1905 known as the E = mc² paper, then two passages from his 1917 book on the same law.',
+  },
+  {
+    id: 'the-1917-book',
+    key: 'book',
+    title: 'From his book for general readers, 1917',
+    framing: 'His short book on relativity, subtitled Gemeinverständlich (easy to understand), came out in Braunschweig in 1917. The preface is dated December 1916.',
+  },
+  {
+    id: 'relativity-1905',
+    key: 'paper',
+    title: 'The 1905 paper on relativity',
+    framing: 'Zur Elektrodynamik bewegter Körper (On the electrodynamics of moving bodies), Annalen der Physik, 1905: its first sentence, its word on the ether, and its last paragraph, signed in Bern in June 1905.',
+  },
+];
+for (const q of quotes) {
+  if (!GROUPS.some((g) => g.key === q.group)) throw new Error(`einstein quotes: no group ${q.group}`);
+}
+
+// What Wikiquote reports about each real line, in our words.
+const REAL: Record<string, { verdict: string; body: string }> = {
+  imagination: {
+    verdict: 'His, in an interview of 1929',
+    body: 'From an interview printed in the Saturday Evening Post on 26 October 1929, so the words are as the interviewer wrote them down.',
+  },
+  dice: {
+    verdict: 'His thought, in a letter of 1926',
+    body: 'A later short form of a line in a private letter to Max Born of 1926, which in our reading says: in any case, I am sure that He does not play dice.',
+  },
+  subtle: {
+    verdict: 'His',
+    body: 'Wikiquote gives it among his sourced words, in his German.',
+  },
+  'science-religion': {
+    verdict: 'His, in a paper of 1941',
+    body: 'In the longer passage Wikiquote prints, it follows the words “The situation may be expressed by an image”.',
+  },
+  bicycle: {
+    verdict: 'His, in a letter of 1930',
+    body: 'From a letter to his son Eduard of 5 February 1930, known in English through a biography of 2007.',
+  },
+  comprehensible: {
+    verdict: 'His thought, in other words',
+    body: 'This wording was given in a biography of 1954. The closer wording of his essay “Physics and Reality” (1936) is “The eternal mystery of the world is its comprehensibility.”',
+  },
+};
+for (const r of einsteinRealLines as Real[]) {
+  if (!REAL[r.id]) throw new Error(`einstein quotes: no account for the real line ${r.id}`);
+}
+
+// Our account of each false line, from the Wikiquote page the module names.
+const NEVER: Record<string, { verdict: string; body: string; near?: { href: string; label: string } }> = {
+  insanity: {
+    verdict: 'Probably Narcotics Anonymous, 1981',
+    body: 'Wikiquote: the earliest known occurrence, and probable origin, is a 1981 text from Narcotics Anonymous. It is also given to Benjamin Franklin and Mark Twain.',
+  },
+  fish: {
+    verdict: 'Not his',
+    body: 'Wikiquote: “this one isn’t from Einstein”, and it names no other origin.',
+  },
+  'explain-simply': {
+    verdict: 'Probably after Rutherford',
+    body: 'Wikiquote: probably based on a remark of Ernest Rutherford about explaining physics to a barmaid. In a book of 1962, Louis de Broglie credited Einstein with a similar thought.',
+  },
+  'counted-counts': {
+    verdict: 'A sociology book, 1963',
+    body: 'Wikiquote: from the 1963 book Informal Sociology, p. 13.',
+  },
+  'two-things-infinite': {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed. The earliest published attribution to him of a similar line seems to be a 1969 book by the Gestalt therapist Frederick S. Perls.',
+  },
+  'same-thinking': {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists a version of it as disputed. It may have come from his telegram printed in the New York Times on 25 May 1946: “The unleashed power of the atom has changed everything save our modes of thinking …”',
+  },
+  'education-remains': {
+    verdict: 'Not his own saying',
+    body: 'Wikiquote: he did write it, in “On Education” (1936), but gave it to an unnamed wit. The saying is in an 1891 article by the Swedish writer Ellen Key, who did not claim it either.',
+  },
+  'mind-new-idea': {
+    verdict: 'Oliver Wendell Holmes',
+    body: 'Wikiquote: Oliver Wendell Holmes Sr. said it in The Autocrat of the Breakfast Table, in other words: a mind “stretched by a new idea or sensation” that “never shrinks back to its former dimensions”.',
+  },
+  'intelligent-fool': {
+    verdict: 'E. F. Schumacher, 1973',
+    body: 'Wikiquote: written by E. F. Schumacher in a 1973 essay, “Small is Beautiful”.',
+  },
+  'generation-of-idiots': {
+    verdict: 'No substantial evidence',
+    body: 'Wikiquote: there is no substantial evidence that he said it. It is not in The Ultimate Quotable Einstein from Princeton University Press, and a 1995 film has a similar line.',
+  },
+  'measure-of-intelligence': {
+    verdict: 'Recent',
+    body: 'Wikiquote: the earliest form found on Twitter is a tweet of January 2009, and the earliest books date from 2013.',
+  },
+  'education-interferes': {
+    verdict: 'First given to him in 1999',
+    body: 'Wikiquote: close to a line given to Mark Twain. The earliest book found that gives it to Einstein dates from 1999.',
+  },
+  'information-knowledge': {
+    verdict: 'Not identifiable as his',
+    body: 'Wikiquote: according to the Albert Einstein Archives at the Hebrew University, it is not one of his identifiable quotations. “Our only source of knowledge is experience” is in an English essay of 1896.',
+  },
+  'fifty-five-minutes': {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed: there is no indication he said it. Quote Investigator’s earliest similar text is a 1966 article in a collection on manufacturing.',
+  },
+  'compound-interest': {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed. Quote Investigator finds it most likely a false attribution, since forms of it go back to at least 1916 without his name.',
+  },
+  coincidence: {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed. It is not in The World As I See It, the book usually named, and is probably a translation of a line given to Albert Schweitzer.',
+  },
+  church: {
+    verdict: 'He disowned it',
+    body: 'Wikiquote: based on something he said, but in a letter of 14 November 1950 he wrote that the wording was not his own.',
+  },
+  astrology: {
+    verdict: 'A hoax of 1960',
+    body: 'Wikiquote: printed in German in an astrological calendar of 1960, and shown to be a hoax.',
+  },
+  bees: {
+    verdict: 'A beekeepers’ story',
+    body: 'Wikiquote: an early form appears in The Irish Beekeeper of 1965 or 1966, citing a French beekeeping magazine.',
+  },
+  'elegance-tailor': {
+    verdict: 'Close to his words',
+    body: 'Wikiquote: first given to him by Arthur Koestler in 1945. Einstein did write something close, in the preface of his 1917 book, as a rule of Boltzmann’s.',
+    near: { href: '#preface-elegance', label: 'The preface, above' },
+  },
+};
+for (const f of fakes) {
+  if (!NEVER[f.id]) throw new Error(`einstein quotes: no account for the line ${f.id}`);
+}
+const myths = fakes.map((f) => ({
+  id: f.id,
+  line: f.line,
+  lead: f.lead,
+  verdict: NEVER[f.id].verdict,
+  body: NEVER[f.id].body,
+  links: [{ href: f.wikiquote, label: 'Wikiquote', external: true }, ...(NEVER[f.id].near ? [NEVER[f.id].near!] : [])],
+}));
+
+const einstein = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#einstein`,
+  name: 'Albert Einstein',
+  sameAs: ['https://en.wikipedia.org/wiki/Albert_Einstein'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: einstein,
+    isAccessibleForFree: true,
+    isBasedOn: [
+      { '@type': 'Book', name: 'Über die spezielle und die allgemeine Relativitätstheorie', author: { '@id': `${PAGE_URL}#einstein` }, inLanguage: 'de', datePublished: '1917', url: einsteinSources.book.url },
+      { '@type': 'ScholarlyArticle', name: 'Zur Elektrodynamik bewegter Körper', author: { '@id': `${PAGE_URL}#einstein` }, inLanguage: 'de', datePublished: '1905', url: einsteinSources.rel.url },
+      { '@type': 'ScholarlyArticle', name: 'Ist die Trägheit eines Körpers von seinem Energieinhalt abhängig?', author: { '@id': `${PAGE_URL}#einstein` }, inLanguage: 'de', datePublished: '1905', url: einsteinSources.emc.url },
+    ],
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/albert-einstein/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${einsteinSources.book.title}, Project Gutenberg ebook ${einsteinSources.book.gutenbergEbook}`,
+    href: einsteinSources.book.url,
+    note: 'The preface and the passages from §§ 1, 9 and 15, word for word. The transcription follows the 1917 book and gives no page numbers, so the passages are cited by section. Its record names the author, born 1879, died 1955, and the first printing.',
+  },
+  {
+    label: `${einsteinSources.rel.title}, Wikisource (German)`,
+    href: einsteinSources.rel.url,
+    note: 'The first sentence, the ether sentence and the last paragraph, in a transcription linked to the scan.',
+  },
+  {
+    label: `${einsteinSources.emc.title}, Wikisource (German)`,
+    href: einsteinSources.emc.url,
+    note: 'The three sentences of its last page, p. 641, and the volume and pages of the paper.',
+  },
+  {
+    label: einsteinWikiquote.title,
+    href: einsteinWikiquote.url,
+    note: 'The six real lines and what it reports about them, and the lines that are not his or are in doubt, with what it reports about each one.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtEinsteinQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/albert-einstein' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/albert-einstein/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Thirteen passages he published in 1905 and 1917, in his German, with our
+        English reading under each.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#mass-and-energy">E = mc²</a></li>
+        <li><a class="leo-jump__link" href={`#${REAL_ID}`}>Really his</a></li>
+        <li><a class="leo-jump__link" href={`#${NEVER_ID}`}>Lines not his</a></li>
+      </ul>
+    </nav>
+
+    {GROUPS.map((group) => (
+      <section class="leo-section" id={group.id}>
+        <h2 class="leo-h2">{group.title}</h2>
+        <p class="leo-p eq-framing">{group.framing}</p>
+        <div class="eq-list">
+          {quotes.filter((q) => q.group === group.key).map((q) => (
+            <blockquote class="leo-quote" id={q.id}>
+              <div class="leo-quote__text" lang="de"><p>{q.german}</p></div>
+              <p class="eq-ours"><span class="eq-ours__label">Our reading</span> {q.reading}</p>
+              {q.cut && (
+                <p class="tp-known">
+                  His sentence goes on after a semicolon with a formula: when the energy
+                  changes by L, the mass changes by L/9·10²⁰, with energy in erg and mass in
+                  grams. We stop before it, so the full stop is ours.
+                </p>
+              )}
+              {q.id === 'preface-elegance' && (
+                <p class="tp-known">
+                  Often quoted as “Leave elegance to the tailor”. The rule is Boltzmann’s, as
+                  he says here.
+                </p>
+              )}
+              <p class="tp-where"><cite>{q.where}</cite></p>
+              {q.id === 'preface-elegance' && (
+                <p class="tp-where eq-link"><a href="#not-elegance-tailor">The popular version, among the lines not his</a></p>
+              )}
+            </blockquote>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <p class="tp-howto eq-rights">
+      The German is his, the English our own plain reading, not a published
+      translation. These texts are in the public domain in the EU since 2026, and
+      in the US as works published before 1931.
+    </p>
+
+    <section class="leo-section" id={REAL_ID}>
+      <h2 class="leo-h2">Famous lines that are really his</h2>
+      <p class="leo-p eq-framing">
+        These are his, or close to his words. They come from an interview, letters,
+        a remark and later writings, so here is what Wikiquote reports about each one.
+      </p>
+      <div class="eq-real">
+        {(einsteinRealLines as Real[]).map((r) => (
+          <article class="eq-real__item" id={r.id}>
+            <p class="eq-real__line">“{r.line}”</p>
+            {r.german && <p class="eq-real__line eq-real__de" lang="de">“{r.german}”</p>}
+            <p class="eq-real__verdict">{REAL[r.id].verdict}</p>
+            <p class="eq-real__body">{REAL[r.id].body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="leo-section" id={NEVER_ID}>
+      <h2 class="leo-h2">Lines Einstein is not known to have said</h2>
+      <p class="leo-p eq-framing">
+        These travel under his name. Wikiquote lists fifteen of them as misattributed
+        and five as disputed. Eleven have no traced origin, and we mark them as leads.
+      </p>
+      <TextPageMyths items={myths} />
+    </section>
+
+    <TextPageStories page="einstein_quotes" figureId="einstein" slug="albert-einstein" lang="en" life="his life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="The German passages are copied word for word from the transcriptions. Spaced type in the book’s transcription is set as plain type, and long dashes are printed as short ones. The 1905 relativity paper is cited by its first and last pages, 891 and 921, and its ether sentence by its place in the introduction. The English readings are our own, as are the group titles, the lines under them and the notes on the lines."
+    />
+    <BackLink at="end" href="/figures/albert-einstein/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .eq-framing {
+    margin-bottom: 1.75rem;
+  }
+  .eq-list,
+  .eq-real {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  .eq-rights {
+    margin-top: -0.5rem;
+    margin-bottom: 3rem;
+  }
+  .eq-link {
+    margin-top: 0.1rem;
+  }
+  .eq-ours {
+    margin: 0.55rem 0 0;
+    max-width: 34rem;
+    color: var(--text-secondary);
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+  }
+  .eq-ours__label,
+  .eq-real__verdict {
+    display: block;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+  .eq-real__item {
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 55%, transparent);
+    padding-left: 1.5rem;
+    scroll-margin-top: 5.5rem;
+    max-width: 40rem;
+  }
+  .eq-real__line {
+    margin: 0;
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-size: 1.12rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+  .eq-real__de {
+    margin-top: 0.3rem;
+    color: var(--text-secondary);
+  }
+  .eq-real__verdict {
+    margin: 0.55rem 0 0;
+    color: var(--gold-subtle);
+  }
+  .eq-real__body {
+    margin: 0.6rem 0 0;
+    color: var(--text-secondary);
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+  }
+  @media (max-width: 560px) {
+    .eq-real__item {
+      padding-left: 1rem;
+    }
+    .eq-real__line {
+      font-size: 1.04rem;
+    }
+  }
+</style>

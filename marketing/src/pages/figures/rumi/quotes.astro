@@ -1,0 +1,235 @@
+---
+// Rumi quotes: passages from the Masnavi in E. H. Whinfield's abridged
+// translation (1898), line by line as the transcription breaks them, grouped by
+// theme, each with book and story. The Rumi poems page keeps its own eight
+// passages; the two pages link to each other. Then the lines Wikiquote lists as
+// misattributed. English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import TextPageVerse from '../../../components/textpage/TextPageVerse.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { RUMI_QUOTES_PATH, rumiQuotes, rumiQuotesSource, rumiWikiquote, notByRumi } from '../../../data/texts/rumi-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('rumi', lang)!.name;
+const PAGE_PATH = RUMI_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const POEMS_PATH = `${readingPages.rumi.path}/`;
+const NEVER_ID = 'not-his';
+const count = rumiQuotes.length;
+if (count !== 26) throw new Error(`rumi quotes: ${count} passages, the fact line says twenty-six`);
+const heading = 'Rumi quotes';
+const metaTitle = 'Rumi Quotes: Passages From the Masnavi, With Sources';
+const metaDescription =
+  'Rumi’s words from the Masnavi in E. H. Whinfield’s translation, each with book and story, from the reed flute to the passage known as “I died as a mineral”, and five lines not his.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Quote = {
+  id: string; theme: string; title: string; book: string; story: string | null; storyTitle: string | null;
+  where: string; lines: string[]; onPoemsPage: boolean; knownAs: string | null;
+};
+
+const THEMES = [
+  { id: 'reed', title: 'The song of the reed', nav: 'The reed', framing: 'Book I begins with a reed flute that grieves at being torn from its bed. Every passage here comes from that prologue.' },
+  { id: 'love', title: 'On love', nav: 'Love', framing: 'Love as the way to God, and as something words cannot explain.' },
+  { id: 'heart', title: 'The heart, not the words', nav: 'The heart', framing: 'In the story of Moses and the shepherd, God tells Moses that he looks at the heart and not at the words.' },
+  { id: 'silence', title: 'On silence', nav: 'Silence', framing: 'Three short passages, from Books I, III and VI, in praise of keeping silent.' },
+  { id: 'sea', title: 'The sea, the foam and dying', nav: 'The sea and dying', framing: 'What we see is only foam on the sea, and each death, in his telling, is a rising.' },
+];
+for (const q of rumiQuotes as Quote[]) {
+  if (!THEMES.some((t) => t.id === q.theme)) throw new Error(`rumi quotes: no group ${q.theme}`);
+}
+
+// Our account of each line, from the Wikiquote page the module names.
+const NEVER: Record<string, { verdict: string; body: string }> = {
+  'come-come': {
+    verdict: 'Apparently by another poet',
+    body: 'Wikiquote: often attributed to Rumi, but apparently by Abu Sa’id Abu’l-Khayr. It gives the poem in Persian, and an English version from a book of quotations of 1990.',
+  },
+  'your-task': {
+    verdict: 'A Course in Miracles, 1976',
+    body: 'Wikiquote gives Helen Schucman, A Course in Miracles (1976), chapter 16, p. 338.',
+  },
+  'love-without-expectations': {
+    verdict: 'A novel of 2010',
+    body: 'Wikiquote says it comes from The Forty Rules of Love, a novel of 2010 about Rumi, and that the words are the novelist’s own. It marks that claim as needing a citation.',
+  },
+  'wonders-inside': {
+    verdict: 'Close to Thomas Browne, 1643',
+    body: 'Wikiquote finds it in a book of 2006, The Tao of Dad, and sets beside it a line from Thomas Browne’s Religio Medici (1643): “We carry within us the wonders we seek without us”.',
+  },
+  'three-gates': {
+    verdict: 'Never tied to a work',
+    body: 'Wikiquote: various sources give it to Rumi, but never to a specific work. A book of 1993 prints it.',
+  },
+};
+for (const f of notByRumi) {
+  if (!NEVER[f.id]) throw new Error(`rumi quotes: no account for the line ${f.id}`);
+}
+const myths = notByRumi.map((f: { id: string; line: string; lead: boolean; source: string }) => ({
+  id: f.id,
+  line: f.line,
+  lead: f.lead,
+  verdict: NEVER[f.id].verdict,
+  body: NEVER[f.id].body,
+  links: [{ href: f.source, label: 'Wikiquote', external: true }],
+}));
+
+const rumi = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#rumi`,
+  name: 'Rumi',
+  sameAs: ['https://en.wikipedia.org/wiki/Rumi'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: rumi,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Masnavi i Ma’navi',
+      author: { '@id': `${PAGE_URL}#rumi` },
+      translator: { '@type': 'Person', name: rumiQuotesSource.translator },
+      inLanguage: 'en',
+      datePublished: String(rumiQuotesSource.year),
+      url: rumiQuotesSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/rumi/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `The Masnavi, translated and abridged by E. H. Whinfield, [1898], at ${rumiQuotesSource.site}`,
+    href: rumiQuotesSource.url,
+    note: 'Every passage on this page, word for word, with the book and story headings the edition gives. Each of the six books is one page there.',
+  },
+  {
+    label: rumiWikiquote.title,
+    href: rumiWikiquote.url,
+    note: 'The lines that are not his, and what it reports about each one. It cites Whinfield by book and story too.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtRumiQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/rumi' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/rumi/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Twenty-six passages from his Masnavi in E. H. Whinfield’s translation, as
+        printed in 1898, each with its book and story.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Groups of passages on this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#love">On love</a></li>
+        <li><a class="leo-jump__link" href="#i-died-as-a-mineral">I died as a mineral</a></li>
+        <li><a class="leo-jump__link" href={`#${NEVER_ID}`}>Lines not his</a></li>
+      </ul>
+    </nav>
+
+    {THEMES.map((theme) => (
+      <section class="leo-section" id={theme.id}>
+        <h2 class="leo-h2">{theme.title}</h2>
+        <p class="leo-p rq-framing">{theme.framing}</p>
+        <div class="rq-list">
+          {(rumiQuotes as Quote[]).filter((q) => q.theme === theme.id).map((q) => (
+            <blockquote class="leo-quote rq-quote" id={q.id}>
+              <TextPageVerse stanzas={[q.lines]} />
+              {q.knownAs && <p class="tp-known">Often quoted as “{q.knownAs}”</p>}
+              <p class="tp-where"><cite>Masnavi, {q.where}</cite></p>
+              {q.id === 'love-is-the-astrolabe' && (
+                <p class="tp-known">
+                  Our Rumi poems page ends this passage with “But Love unexplained is
+                  better”, from a book first published in 1907. The 1898 text has “clearer”.
+                </p>
+              )}
+              {q.onPoemsPage && (
+                <p class="tp-where rq-link"><a href={POEMS_PATH}>Also on the Rumi poems page</a></p>
+              )}
+            </blockquote>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="leo-section" id={NEVER_ID}>
+      <h2 class="leo-h2">Lines Rumi is not known to have written</h2>
+      <p class="leo-p rq-framing">
+        These travel under his name. Wikiquote lists all five as misattributed.
+        Two of them have no traced origin, and we mark them as leads.
+      </p>
+      <TextPageMyths items={myths} />
+    </section>
+
+    <TextPageStories page="rumi_quotes" figureId="rumi" slug="rumi" lang="en" life="his life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`Every passage is E. H. Whinfield’s abridged translation of the Masnavi, from the transcription headed “${rumiQuotesSource.heading}”, now in the public domain. Whinfield’s abridgement has no line numbers and the transcription no page numbers, so each passage is cited by book and story, as the edition heads them. Each is an excerpt. Lines break as the transcription breaks them. Whinfield’s footnote numbers are left out. Four slips of the transcription are mended: “ho” to “he”, “Iover” to “lover”, a stray “l” after “flute,” and a doubled comma after “Yet”. A garbled “and” in one story title, Joseph and the Mirror, is set right. Words in capitals are capitals there. Eight passages are also on the Rumi poems page, taken there from F. Hadland Davis’s book, first published in 1907, whose wording differs in small points. The group titles, the lines under them and the notes on the false lines are ours.`}
+    />
+    <BackLink at="end" href="/figures/rumi/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .rq-framing {
+    margin-bottom: 1.75rem;
+  }
+  .rq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  .rq-link {
+    margin-top: 0.1rem;
+  }
+</style>

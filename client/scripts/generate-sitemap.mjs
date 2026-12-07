@@ -216,8 +216,11 @@ for (const page of leonardoPages) {
   )));
 }
 // Single text pages (the cave, Hamlet's speech, Erlkönig, the Aurelius quotes,
-// Der Zauberlehrling, Jaques's speech, the Macbeth quotes, the Tao Te Ching),
-// each in one language only, from its registry line.
+// Der Zauberlehrling, Jaques's speech, the Macbeth quotes, the Tao Te Ching,
+// amor fati, A Room of One's Own, the Apology, the Tubman quotes, the
+// Osterspaziergang, Prometheus, the German Vitruvian page, the Buddha, Rumi,
+// Socrates, Nietzsche, Einstein, Gandhi, Plato and Lao Tzu quotes), each in
+// one language only, from its registry line.
 for (const page of textPages) {
   if (!isIndexable(page)) continue;
   NO_HREFLANG_PATHS.add(page.path);

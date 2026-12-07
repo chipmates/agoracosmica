@@ -1,0 +1,301 @@
+---
+// Plato quotes: eighteen passages from the Symposium, Phaedrus, Timaeus and
+// Republic in Jowett's translation, rendered from the text module verbatim,
+// each with its Stephanus number and speaker; links to the cave, Apology and
+// Socrates quotes pages (none of their lines repeated); then the lines
+// Wikiquote lists as misattributed or disputed. English single page, no twin.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { PLATO_QUOTES_PATH, platoQuotes, platoSources, platoWikiquote, notByPlato } from '../../../data/texts/plato-quotes.mjs';
+import { CAVE_PATH } from '../../../data/texts/plato-cave.mjs';
+import { APOLOGY_PATH } from '../../../data/texts/apology.mjs';
+import { SOCRATES_QUOTES_PATH } from '../../../data/texts/socrates-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const PAGE_PATH = PLATO_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const NEVER_ID = 'not-his';
+type Quote = { id: string; group: string; where: string; who: string; text: string; startsInside: boolean; endsInside: boolean };
+type Fake = { id: string; line: string; lead: boolean; section: 'misattributed' | 'disputed'; wikiquote: string };
+const quotes = platoQuotes as Quote[];
+const fakes = notByPlato as Fake[];
+const mis = fakes.filter((f) => f.section === 'misattributed').length;
+const leads = fakes.filter((f) => f.lead).length;
+if (quotes.length !== 18 || fakes.length !== 12 || mis !== 8 || leads !== 8) {
+  throw new Error('plato quotes: the prose counts 18 passages and 12 lines (8 misattributed, 8 leads)');
+}
+const heading = 'Plato quotes';
+const metaTitle = 'Plato Quotes: Passages From the Dialogues, With Sources';
+const metaDescription =
+  'Plato in Jowett’s translation: love, the soul, the charioteer, writing, justice, each passage with its Stephanus number, and twelve lines that are false or in doubt.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const GROUPS = [
+  {
+    id: 'symposium',
+    title: 'On love: the Symposium',
+    framing: 'Three speakers on love: Aristophanes, Agathon, and Diotima, whose words Socrates reports.',
+  },
+  {
+    id: 'phaedrus',
+    title: 'The soul and the written word: the Phaedrus',
+    framing: 'Socrates speaks in all five: on the city, the soul, the charioteer and his two horses, writing, and a prayer to Pan.',
+  },
+  {
+    id: 'timaeus',
+    title: 'The making of the world: the Timaeus',
+    framing: 'Timaeus speaks: why the world was made, and what time is.',
+  },
+  {
+    id: 'republic',
+    title: 'Justice, ruling and the soul: the Republic',
+    framing: 'From Jowett’s Republic of 1888, book by book.',
+  },
+];
+for (const q of quotes) {
+  if (!GROUPS.some((g) => g.id === q.group)) throw new Error(`plato quotes: no group ${q.group}`);
+}
+
+// Our account of each false line, from the Wikiquote page the module names.
+const NEVER: Record<string, { verdict: string; body: string }> = {
+  atheism: {
+    verdict: 'William Fleming',
+    body: 'Wikiquote: the actual source is William Fleming, as quoted in Samuel Austin Allibone’s Prose Quotations from Socrates to Macaulay.',
+  },
+  'end-of-war': {
+    verdict: 'George Santayana',
+    body: 'Wikiquote: the earliest source found is George Santayana, who gives it to no one. General Douglas MacArthur gave it to Plato.',
+  },
+  'be-kind': {
+    verdict: 'Ian Maclaren, 1897',
+    body: 'Wikiquote: a variant of the Christmas message “Be pitiful, for every man is fighting a hard battle” by the Scottish preacher Ian Maclaren (John Watson), 1897. A book of 1992 gave it to Plato.',
+  },
+  necessity: {
+    verdict: 'A free translation',
+    body: 'Wikiquote: often given to Plato because of Benjamin Jowett’s free translation of Republic 369c (1871), “The true creator is necessity, who is the mother of our invention.” Plato’s Greek is plainer.',
+  },
+  'music-moral-law': {
+    verdict: 'First given to Plato in 1889',
+    body: 'Wikiquote: it is not known in Plato’s writings, and it apparently first appeared as a quotation given to Plato in John Lubbock’s The Pleasures of Life (1889).',
+  },
+  'afraid-of-the-light': {
+    verdict: 'Not in Plato',
+    body: 'Wikiquote: it cannot be found in any of Plato’s writings, nor in any published work until recent years.',
+  },
+  'hour-of-play': {
+    verdict: 'Probably a letter of advice',
+    body: 'Wikiquote: a form of it was given to Plato in a self-help book of 1987, and it is probably a paraphrase of a line in Letter of Advice to a Young Gentleman (1907).',
+  },
+  empathy: {
+    verdict: 'A graduation speech',
+    body: 'Wikiquote: a modern slogan, traced no further than a school graduation speech.',
+  },
+  'wise-men-speak': {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists a version of it as disputed: it cannot be found complete in any of his writings. Tryon Edwards’s A Dictionary of Thoughts gives it to him.',
+  },
+  ignorance: {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed: given to Plato on quote sites, but never sourced.',
+  },
+  mathematics: {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed. The earliest example found is a usenet post of 11 April 1990.',
+  },
+  'successful-people': {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed. The earliest occurrence found is a tweet of 2011.',
+  },
+};
+for (const f of fakes) {
+  if (!NEVER[f.id]) throw new Error(`plato quotes: no account for the line ${f.id}`);
+}
+const myths = fakes.map((f) => ({
+  id: f.id,
+  line: f.line,
+  lead: f.lead,
+  verdict: NEVER[f.id].verdict,
+  body: NEVER[f.id].body,
+  links: [{ href: f.wikiquote, label: 'Wikiquote', external: true }],
+}));
+const shown = (q: Quote) => `${q.startsInside ? '… ' : ''}${q.text}${q.endsInside ? ' …' : ''}`;
+
+const plato = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#plato`,
+  name: 'Plato',
+  sameAs: ['https://en.wikipedia.org/wiki/Plato'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: plato,
+    isAccessibleForFree: true,
+    isBasedOn: [
+      { '@type': 'Book', name: 'The Dialogues of Plato', author: { '@id': `${PAGE_URL}#plato` }, translator: { '@type': 'Person', name: 'Benjamin Jowett' }, inLanguage: 'en', datePublished: '1892', url: platoSources.v1.scan },
+      { '@type': 'Book', name: 'The Republic of Plato', author: { '@id': `${PAGE_URL}#plato` }, translator: { '@type': 'Person', name: 'Benjamin Jowett' }, inLanguage: 'en', datePublished: '1888', url: platoSources.republic.url },
+    ],
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: 'Plato', url: `${SITE_URL}/figures/plato/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${platoSources.v1.title}, Internet Archive`,
+    href: platoSources.v1.scan,
+    note: 'The Symposium and Phaedrus passages, read in the archive’s text of the scan.',
+  },
+  {
+    label: `${platoSources.v3.title}, Internet Archive`,
+    href: platoSources.v3.scan,
+    note: 'The two Timaeus passages, read in the same way.',
+  },
+  {
+    label: `${platoSources.republic.title}, Project Gutenberg ebook ${platoSources.republic.gutenbergEbook}`,
+    href: platoSources.republic.url,
+    note: 'The eight Republic passages, word for word, with the book and the Stephanus marks as the transcriber gives them.',
+  },
+  {
+    label: platoWikiquote.title,
+    href: platoWikiquote.url,
+    note: 'The lines that are not his or are in doubt, with what it reports about each one.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtPlatoQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Plato', path: '/figures/plato' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/plato/" label="Plato" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Eighteen passages from four dialogues in Benjamin Jowett’s translation, each
+        with its Stephanus number and its speaker.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#symposium">On love</a></li>
+        <li><a class="leo-jump__link" href="#phaedrus-246a">The charioteer</a></li>
+        <li><a class="leo-jump__link" href={`#${NEVER_ID}`}>Lines not his</a></li>
+      </ul>
+    </nav>
+
+    {GROUPS.map((group) => (
+      <section class="leo-section" id={group.id}>
+        <h2 class="leo-h2">{group.title}</h2>
+        <p class="leo-p pq-framing">{group.framing}</p>
+        <div class="pq-list">
+          {quotes.filter((q) => q.group === group.id).map((q) => (
+            <blockquote class="leo-quote" id={q.id}>
+              <div class="leo-quote__text"><p>{shown(q)}</p></div>
+              <p class="tp-where"><cite>{q.where}</cite><span class="pq-who">. {q.who}</span></p>
+            </blockquote>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="leo-section" id="more-plato">
+      <h2 class="leo-h2">More of Plato on this site</h2>
+      <p class="leo-p pq-framing">
+        Three pages give longer texts. None of their lines is repeated here.
+      </p>
+      <ul class="pq-more">
+        <li><a href={`${CAVE_PATH}/`}>The allegory of the cave</a></li>
+        <li><a href={`${APOLOGY_PATH}/`}>The Apology of Socrates</a></li>
+        <li><a href={`${SOCRATES_QUOTES_PATH}/`}>Socrates quotes</a></li>
+      </ul>
+    </section>
+
+    <section class="leo-section" id={NEVER_ID}>
+      <h2 class="leo-h2">Lines Plato is not known to have written</h2>
+      <p class="leo-p pq-framing">
+        These travel under his name. Wikiquote lists eight of them as misattributed
+        and four as disputed. Eight have no traced origin, and we mark them as leads.
+      </p>
+      <TextPageMyths items={myths} />
+    </section>
+
+    <TextPageStories page="plato_quotes" figureId="plato" slug="plato" lang="en" life="Plato’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`Benjamin Jowett (${platoSources.translatorDates}) translated all four dialogues, and his translations are in the public domain. The Symposium, Phaedrus and Timaeus passages come from the archive’s text of the scanned 1892 volumes: words broken at line ends are joined, and margin numbers and stray marks are taken out. Jowett’s margin there gives Stephanus pages without letters, and the archive’s text does not read all of them, so for these three dialogues the numbers with their letters are the standard references, added by us. The Republic numbers follow the transcriber’s marks. The line from the myth of Er is given as it stands in Book X. An ellipsis marks a passage that begins or ends inside a sentence. Long dashes are printed as short ones, straight quotes are set as curly ones, and a footnote marker is left out. The group titles, the lines under them and the notes on the false lines are ours.`}
+    />
+    <BackLink at="end" href="/figures/plato/" label="Plato" />
+  </div>
+</Public>
+
+<style>
+  .pq-framing {
+    margin-bottom: 1.75rem;
+  }
+  .pq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  .pq-who {
+    color: var(--text-tertiary);
+  }
+  .pq-more {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pq-more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-base);
+    color: var(--gold-primary);
+    text-underline-offset: 0.2em;
+  }
+</style>

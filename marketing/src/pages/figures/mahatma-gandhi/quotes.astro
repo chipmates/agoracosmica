@@ -1,0 +1,280 @@
+---
+// Gandhi quotes: seven passages from Hind Swaraj in the English he published
+// himself (fifth edition, 1922), rendered from the text module verbatim with chapter and
+// page, the short foreword whole; his autobiography named, never quoted; then
+// the lines Wikiquote lists as misattributed or disputed, "be the change"
+// first. English single page, no twin.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  GANDHI_QUOTES_PATH,
+  gandhiQuotes,
+  gandhiSource,
+  gandhiAutobiography,
+  gandhiWikiquote,
+  gandhiQuoteInvestigator,
+  notByGandhi,
+} from '../../../data/texts/gandhi-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('gandhi', lang)!.name;
+const PAGE_PATH = GANDHI_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const NEVER_ID = 'not-his';
+type Quote = { id: string; where: string; page: number | null; text: string };
+type Fake = { id: string; line: string; lead: boolean; section: 'misattributed' | 'disputed'; wikiquote: string; other: string[] };
+const quotes = gandhiQuotes as Quote[];
+const fakes = notByGandhi as Fake[];
+const mis = fakes.filter((f) => f.section === 'misattributed').length;
+const leads = fakes.filter((f) => f.lead).length;
+if (quotes.length !== 7 || fakes.length !== 16 || mis !== 10 || leads !== 4 || fakes[0].id !== 'be-the-change') {
+  throw new Error('gandhi quotes: the prose counts 7 passages and 16 lines (10 misattributed, 4 leads), "be the change" first');
+}
+const heading = 'Gandhi quotes';
+const metaTitle = 'Gandhi Quotes: His Own Words, With Sources';
+const metaDescription =
+  'Gandhi’s Hind Swaraj in the English he published, with chapter and page, and what is known of “be the change”, “an eye for an eye” and fourteen more lines.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+// Our account of each false line, from the Wikiquote page the module names.
+const NEVER: Record<string, { verdict: string; body: string }> = {
+  'be-the-change': {
+    verdict: 'Not found in his works',
+    body: 'Wikiquote: it is not found as a direct quotation in the 98-volume Collected Works of Mahatma Gandhi. Quote Investigator’s earliest close match is a book chapter of 1974 by a teacher who had worked at a high school in Brooklyn. It also prints a piece Gandhi published in 1913 with a related thought.',
+  },
+  'first-they-ignore': {
+    verdict: 'Nicholas Klein, 1918',
+    body: 'Wikiquote: there is no record of Gandhi saying it. A close variant first appears in a 1918 address by Nicholas Klein to a US trade union.',
+  },
+  'eye-for-an-eye': {
+    verdict: 'The 1982 film',
+    body: 'Wikiquote: the thought was put in a similar way in a Canadian parliament debate of 1914, and the famous wording comes from the 1982 film Gandhi, written by John Briley.',
+  },
+  'god-no-religion': {
+    verdict: 'Older than Gandhi',
+    body: 'Wikiquote: an older saying, found in sermons of Henry Whitney Bellows printed in 1867. It has been given to Gandhi since the 1980s.',
+  },
+  'hate-the-sin': {
+    verdict: 'A Christian proverb',
+    body: 'Wikiquote: a variant of a traditional Christian proverb, found in Edward Irving (1828), with similar words from Augustine. Gandhi did approve of the thought in his autobiography.',
+  },
+  'enough-wealth': {
+    verdict: 'Credited to Frank Buchman',
+    body: 'Wikiquote: this wording is credited to Frank Buchman, founder of the Moral Rearmament movement. The same page gives a close line among his sourced words, “Earth provides enough to satisfy every man’s need but not for every man’s greed”, as quoted by Pyarelal Nayyar in Mahatma Gandhi: The Last Phase (1958).',
+  },
+  'when-i-despair': {
+    verdict: 'The 1982 film',
+    body: 'Wikiquote: it appears to have been written by John Briley for the screenplay of the 1982 film Gandhi.',
+  },
+  customer: {
+    verdict: 'Business papers of the 1940s',
+    body: 'Wikiquote: given to Gandhi since the 1970s, but it can be traced to business publications of the 1940s.',
+  },
+  'remake-ourselves': {
+    verdict: 'A foreword of 1978',
+    body: 'Wikiquote: from the foreword to Gandhi the Man (1978), a book about him.',
+  },
+  'action-priorities': {
+    verdict: 'A business book of 1987',
+    body: 'Wikiquote: apparently a rephrasing of “Actions express priorities” in Peak Performers (1987).',
+  },
+  'live-as-if': {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed. The thought is in the introduction to the Hitopadesha, an old Indian book, and Latin forms are given to Isidore of Seville and others.',
+  },
+  'nation-animals': {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed: it is not found in any of his works. The thought seems to be David Strauss’s, in The Old Faith and the New (1872).',
+  },
+  'your-christ': {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed: no source for Gandhi has been found. A similar line is given to another man in a book of 1925, The Christ of the Indian Road.',
+  },
+  'western-civilization': {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed. None of the sources found says where and when he said it, and the earliest is Reader’s Digest in 1967.',
+  },
+  insignificant: {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed. The earliest attribution to Gandhi yet found is a T-shirt advertisement of 1983.',
+  },
+  poverty: {
+    verdict: 'Disputed',
+    body: 'Wikiquote lists it as disputed: quoted with no earlier source in a book of 1988.',
+  },
+};
+for (const f of fakes) {
+  if (!NEVER[f.id]) throw new Error(`gandhi quotes: no account for the line ${f.id}`);
+}
+const myths = fakes.map((f) => ({
+  id: f.id,
+  line: f.line,
+  lead: f.lead,
+  verdict: NEVER[f.id].verdict,
+  body: NEVER[f.id].body,
+  links: [
+    { href: f.wikiquote, label: 'Wikiquote', external: true },
+    ...f.other.map((href) => ({ href, label: 'Quote Investigator', external: true })),
+  ],
+}));
+
+const gandhi = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#gandhi`,
+  name: 'Mahatma Gandhi',
+  sameAs: ['https://en.wikipedia.org/wiki/Mahatma_Gandhi'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-07' }),
+    about: gandhi,
+    isAccessibleForFree: true,
+    isBasedOn: [
+      { '@type': 'Book', name: 'Indian Home Rule (Hind Swaraj)', author: { '@id': `${PAGE_URL}#gandhi` }, inLanguage: 'en', datePublished: '1922', url: gandhiSource.url },
+    ],
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/mahatma-gandhi/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${gandhiSource.title}, Project Gutenberg ebook ${gandhiSource.gutenbergEbook}`,
+    href: gandhiSource.url,
+    note: 'The seven passages word for word, with the printed page numbers the transcription keeps, the foreword of 1919, and a line from his reply to critics of 1921. The same edition prints a note by another hand, which is not quoted here.',
+  },
+  {
+    label: `Wikisource, ${gandhiAutobiography.title}`,
+    href: gandhiAutobiography.url,
+    note: 'The autobiography, named as a book to read. Nothing on this page is quoted from it.',
+  },
+  {
+    label: gandhiQuoteInvestigator.title,
+    href: gandhiQuoteInvestigator.url,
+    note: 'The earliest known match for “be the change”, and Gandhi’s piece of 1913.',
+  },
+  {
+    label: gandhiWikiquote.title,
+    href: gandhiWikiquote.url,
+    note: 'The lines that are not his or are in doubt, with what it reports about each one.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtGandhiQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/mahatma-gandhi' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/mahatma-gandhi/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Seven passages from Hind Swaraj, in the English Gandhi published himself,
+        and sixteen popular lines he is not known to have said.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#not-be-the-change">Be the change</a></li>
+        <li><a class="leo-jump__link" href="#not-eye-for-an-eye">Eye for an eye</a></li>
+        <li><a class="leo-jump__link" href={`#${NEVER_ID}`}>Lines not his</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="hind-swaraj">
+      <h2 class="leo-h2">In his own words: Hind Swaraj</h2>
+      <p class="leo-p gq-framing">
+        Hind Swaraj (Indian Home Rule) is a talk between a Reader and an Editor, and
+        the Editor speaks for Gandhi. These passages are from the fifth edition, of 1922.
+      </p>
+      <div class="gq-list">
+        {quotes.map((q) => (
+          <blockquote class="leo-quote" id={q.id}>
+            <div class="leo-quote__text"><p>{q.text}</p></div>
+            <p class="tp-where"><cite>{q.where}</cite></p>
+          </blockquote>
+        ))}
+      </div>
+      <p class="leo-p gq-after">
+        His autobiography, <a href={gandhiAutobiography.url} rel="noopener" target="_blank">The Story of My Experiments with Truth</a>,
+        came out in English in two volumes, in 1927 and 1929, translated from the
+        Gujarati. It is another place to read him at length. We do not quote it on
+        this page.
+      </p>
+    </section>
+
+    <section class="leo-section" id={NEVER_ID}>
+      <h2 class="leo-h2">Lines Gandhi is not known to have said</h2>
+      <p class="leo-p gq-framing">
+        These travel under his name. Wikiquote lists ten of them as misattributed and
+        six as disputed. Four have no traced origin, and we mark them as leads.
+      </p>
+      <TextPageMyths items={myths} />
+    </section>
+
+    <TextPageStories page="gandhi_quotes" figureId="gandhi" slug="mahatma-gandhi" lang="en" life="his life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="Gandhi wrote Hind Swaraj in Gujarati and published the English himself. In his reply to critics of 1921, printed in this edition, he writes “I replied by publishing its translation”, and in his foreword he says the booklet “purports to be a free translation of the original which is in Gujarati”. The passages are copied word for word from the transcription of the fifth edition, with its page numbers. The foreword is given whole. Its long dash is printed as a short one, and straight quotes are set as curly ones. The section titles, the lines under them and the notes on the false lines are ours."
+    />
+    <BackLink at="end" href="/figures/mahatma-gandhi/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .gq-framing {
+    margin-bottom: 1.75rem;
+  }
+  .gq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  .gq-after {
+    margin-top: 2.5rem;
+  }
+</style>
