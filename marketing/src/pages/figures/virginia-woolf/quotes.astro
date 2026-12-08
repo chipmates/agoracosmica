@@ -1,0 +1,232 @@
+---
+// Virginia Woolf quotes: thirty passages from six works of 1924 to 1929, by work,
+// each with who speaks and where it stands, the ebook named over each work; three
+// lines Wikiquote shows are misquoted or not hers (the Anon sentence itself held).
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageQuote from '../../../components/textpage/TextPageQuote.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { WOOLF_QUOTES_PATH, notByWoolf, woolfQuotes, woolfWikiquote, woolfWorks } from '../../../data/texts/woolf-quotes.mjs';
+import { ROOM_PATH } from '../../../data/texts/room-of-ones-own.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('woolf', lang)!.name;
+const PAGE_PATH = WOOLF_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const NOT_ID = 'not-hers';
+const heading = 'Virginia Woolf quotes';
+const metaTitle = 'Virginia Woolf Quotes with Work and Chapter, Sourced';
+const metaDescription =
+  'Thirty passages from Virginia Woolf’s books, Mrs Dalloway to A Room of One’s Own, each with work and chapter, and three lines misquoted or not hers.';
+if (metaDescription.length > 155 || metaTitle.length > 60) throw new Error('woolf: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Work = { id: string; title: string; year: string; url: string };
+type Quote = { id: string; work: string; where: string; who: string; startsInside: boolean; onRoomPage: boolean; lines: string[] | null; text: string };
+const works = woolfWorks as Work[];
+const quotes = woolfQuotes as Quote[];
+if (quotes.length !== 30) throw new Error(`woolf: ${quotes.length} passages, the fact line says thirty`);
+const fromRoom = quotes.filter((q) => q.onRoomPage).length;
+if (fromRoom > 5) throw new Error(`woolf: ${fromRoom} passages repeat the Room page, at most five may`);
+if (works.some((w) => Number(w.year) >= 1931)) throw new Error('woolf: a work of 1931 or later');
+
+// Our line under each work's heading: the year and the ebook it is quoted from.
+const FRAME: Record<string, string> = {
+  'mrs-dalloway': 'The novel of 1925, as Project Gutenberg Australia gives it (ebook 0200991h), which names no paper edition. The book has no chapters, so each passage says how far into the text it stands, by our count.',
+  'to-the-lighthouse': 'The novel of 1927, as Project Gutenberg Australia gives it (ebook 0100101h), which names no paper edition. The section numbers are that ebook’s. It skips section 14 of The Window, and Wikiquote numbers one passage of Part III one lower, so a printed edition may differ by one.',
+  orlando: 'The book of 1928, as Project Gutenberg Australia gives it (ebook 0200331), which says it keeps no ebook “in compliance with a particular paper edition”.',
+  room: 'The book of 1929, as Project Gutenberg Australia gives it (ebook 0200791), the file our Room page is copied from, which keeps no ebook “in compliance with a particular paper edition”. We count the paragraphs. Two of these passages also stand on that page.',
+  'common-reader': 'The Common Reader, First Series, a book of essays of 1925, as Project Gutenberg Australia gives it (ebook 0300031h), which names no paper edition.',
+  bennett: 'The essay of 1924, a paper read to the Heretics in Cambridge on 18 May 1924 and published by Leonard and Virginia Woolf at the Hogarth Press, as Project Gutenberg gives it (ebook 63022).',
+};
+for (const w of works) {
+  if (!FRAME[w.id]) throw new Error(`woolf: no line for ${w.id}`);
+}
+
+// Our account of each line, from the Wikiquote page the module names.
+const NOT: Record<string, { verdict: string; body: string }> = {
+  anonymous: {
+    verdict: 'Misquoted',
+    body: 'Wikiquote: “Very often misquoted” in this form. In A Room of One’s Own, chapter 3, she guesses that Anon “was often a woman”. We leave her whole sentence out: the one free transcription we read has a word in it that Wikiquote prints differently, and we have not read a second.',
+  },
+  'thought-and-theory': {
+    verdict: 'Printed in 1854',
+    body: 'Wikiquote: it appeared as early as 1854 in Anna Jameson’s A Commonplace Book of Thoughts, Memories and Fancies, where it is given to William Wordsworth.',
+  },
+  'writing-is-like-sex': {
+    verdict: 'Ferenc Molnár, 1932',
+    body: 'Wikiquote: the Quote Investigator traces such statements to The Intimate Notebooks of George Jean Nathan (1932), where Ferenc Molnár says it of his own writing.',
+  },
+};
+type Not = { id: string; line: string; lead: boolean; source: string };
+const myths = (notByWoolf as Not[]).map((n) => {
+  if (!NOT[n.id]) throw new Error(`woolf: no account for ${n.id}`);
+  return { id: n.id, line: n.line, lead: n.lead, verdict: NOT[n.id].verdict, body: NOT[n.id].body, links: [{ href: n.source, label: 'Wikiquote', external: true }] };
+});
+
+const woolf = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#woolf`,
+  name: 'Virginia Woolf',
+  sameAs: ['https://en.wikipedia.org/wiki/Virginia_Woolf'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: woolf,
+    isAccessibleForFree: true,
+    isBasedOn: works.map((w) => ({ '@type': 'Book', name: w.title, author: { '@id': `${PAGE_URL}#woolf` }, datePublished: w.year, url: w.url })),
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/virginia-woolf/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  ...works.map((w) => ({
+    label: w.id === 'bennett'
+      ? 'Mr. Bennett and Mrs. Brown (London: Leonard and Virginia Woolf at the Hogarth Press, 1924), Project Gutenberg ebook 63022'
+      : `${w.title}, Project Gutenberg Australia, ${w.url.split('/').pop()}`,
+    href: w.url,
+    note: `The passages from ${w.title}, word for word.`,
+  })),
+  {
+    label: 'The Online Books Page, Virginia Woolf',
+    href: 'https://onlinebooks.library.upenn.edu/webbin/who/Woolf%2C%20Virginia%2C%201882-1941',
+    note: 'Her dates, 1882-1941, and the year each work was first published.',
+  },
+  {
+    label: woolfWikiquote.title,
+    href: woolfWikiquote.url,
+    note: 'The three lines that are misquoted or not hers, its numbering of To the Lighthouse, and the list of misquotations it points to.',
+  },
+  {
+    label: 'Directive 2006/116/EC, Article 1, legislation.gov.uk',
+    href: 'https://www.legislation.gov.uk/eudr/2006/116/article/1',
+    note: 'The term of copyright in the EU: the author’s life and 70 years after the death.',
+  },
+  {
+    label: 'Cornell University Library, Copyright Term and the Public Domain',
+    href: 'https://guides.library.cornell.edu/copyright/publicdomain',
+    note: 'Works published in the US before 1931 are in the public domain.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtWoolfQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/virginia-woolf' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/virginia-woolf/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Thirty passages from six books Virginia Woolf published between 1924 and 1929, each
+        with who speaks and where it stands.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Works on this page">
+      <ul class="leo-jump__list">
+        {works.map((w) => (
+          <li><a class="leo-jump__link" href={`#${w.id}`}>{w.id === 'orlando' ? 'Orlando' : w.title}</a></li>
+        ))}
+        <li><a class="leo-jump__link" href={`#${NOT_ID}`}>Not her words</a></li>
+      </ul>
+    </nav>
+
+    {works.map((w) => (
+      <section class="leo-section" id={w.id}>
+        <h2 class="leo-h2">{w.title}</h2>
+        <p class="tp-howto wq-frame">{FRAME[w.id]}</p>
+        {w.id === 'room' && (
+          <p class="tp-where wq-link"><a href={`${ROOM_PATH}/`}>A Room of One’s Own, from chapter 1, on its own page</a></p>
+        )}
+        <div class="wq-list">
+          {quotes.filter((q) => q.work === w.id).map((q) => (
+            <TextPageQuote
+              id={q.id}
+              speeches={[{ who: null, lines: q.lines ?? [q.text] }]}
+              prose={!q.lines}
+              who={q.who}
+              cite={q.where}
+            />
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="leo-section" id={NOT_ID}>
+      <h2 class="leo-h2">Lines that are misquoted or not hers</h2>
+      <p class="leo-p">
+        These travel under her name, and Wikiquote shows where each one comes from. It also
+        points to a longer list of misquotations kept by the Virginia Woolf Society of Great
+        Britain, which we could not read.
+      </p>
+      <TextPageMyths items={myths} />
+    </section>
+
+    <TextPageStories page="woolf_quotes" figureId="woolf" slug="virginia-woolf" lang="en" life="Virginia Woolf’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="Every passage is copied word for word from the ebook its work’s line names. None of those ebooks names a printed edition, except Mr. Bennett and Mrs. Brown. Double hyphens and long dashes are printed as short dashes. A passage that starts or ends inside a sentence is cut there. Virginia Woolf died in 1941, more than seventy years ago, the term the EU directive sets, and every work quoted here was published before 1931, the line Cornell’s chart gives for the public domain in the US. The headings, the lines under each passage and the notes on the three lines are ours."
+    />
+    <BackLink at="end" href="/figures/virginia-woolf/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .wq-frame {
+    margin-bottom: 1.25rem;
+  }
+  .wq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  .wq-link {
+    margin: -0.75rem 0 1rem;
+  }
+</style>

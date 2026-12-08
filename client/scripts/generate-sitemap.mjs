@@ -220,8 +220,10 @@ for (const page of leonardoPages) {
 // amor fati, A Room of One's Own, the Apology, the Tubman quotes, the
 // Osterspaziergang, Prometheus, the German Vitruvian page, the Buddha, Rumi,
 // Socrates, Nietzsche, Einstein, Gandhi, Plato and Lao Tzu quotes, the Romeo
-// and Juliet, Pride and Prejudice and Hamlet quotes, the Dhammapada and the
-// Symposium), each in one language only, from its registry line.
+// and Juliet, Pride and Prejudice and Hamlet quotes, the Dhammapada, the
+// Symposium, "God is dead", the Zarathustra prologue, Beyond Good and Evil and
+// the Schopenhauer, Austen and Woolf quotes), each in one language only, from
+// its registry line.
 for (const page of textPages) {
   if (!isIndexable(page)) continue;
   NO_HREFLANG_PATHS.add(page.path);

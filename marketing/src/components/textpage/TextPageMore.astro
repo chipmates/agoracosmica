@@ -1,0 +1,38 @@
+---
+// "More of this figure on the site": a heading, an optional line, then one link
+// per line, each a full touch target.
+import './textpage.css';
+
+interface Props {
+  title: string;
+  links: { href: string; label: string }[];
+  intro?: string;
+  id?: string;
+}
+
+const { title, links, intro, id = 'more' } = Astro.props;
+---
+<section class="leo-section" id={id}>
+  <h2 class="leo-h2">{title}</h2>
+  {intro && <p class="leo-p">{intro}</p>}
+  <ul class="tpm">
+    {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+  </ul>
+</section>
+
+<style>
+  .tpm {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tpm a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-base);
+    color: var(--gold-primary);
+    text-underline-offset: 0.2em;
+  }
+</style>

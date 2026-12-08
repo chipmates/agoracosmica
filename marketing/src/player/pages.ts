@@ -34,8 +34,8 @@ export const STORY_PLAYER_COMPANIONS: Readonly<Record<string, readonly string[]>
     '/de/figures/johann-wolfgang-von-goethe/osterspaziergang/',
     '/de/figures/johann-wolfgang-von-goethe/prometheus/',
   ],
-  'friedrich-nietzsche': ['/figures/friedrich-nietzsche/amor-fati/', '/figures/friedrich-nietzsche/quotes/'],
-  'virginia-woolf': ['/figures/virginia-woolf/a-room-of-ones-own/'],
+  'friedrich-nietzsche': ['/figures/friedrich-nietzsche/amor-fati/', '/figures/friedrich-nietzsche/quotes/', '/figures/friedrich-nietzsche/god-is-dead/', '/figures/friedrich-nietzsche/thus-spoke-zarathustra/', '/figures/friedrich-nietzsche/beyond-good-and-evil/'],
+  'virginia-woolf': ['/figures/virginia-woolf/a-room-of-ones-own/', '/figures/virginia-woolf/quotes/'],
   'harriet-tubman': ['/figures/harriet-tubman/quotes/'],
   'laozi': ['/figures/laozi/tao-te-ching/', '/figures/laozi/quotes/'],
   'albert-einstein': ['/figures/albert-einstein/quotes/'],
@@ -43,7 +43,8 @@ export const STORY_PLAYER_COMPANIONS: Readonly<Record<string, readonly string[]>
   'william-blake': ['/figures/william-blake/poems/', ...poemsByPoet('blake').map((poem: { path: string }) => poem.path)],
   'rumi': ['/figures/rumi/poems/', '/figures/rumi/quotes/'],
   'siddhartha-gautama': ['/figures/siddhartha-gautama/quotes/', '/figures/siddhartha-gautama/dhammapada/'],
-  'jane-austen': ['/figures/jane-austen/pride-and-prejudice-quotes/'],
+  'jane-austen': ['/figures/jane-austen/pride-and-prejudice-quotes/', '/figures/jane-austen/quotes/'],
+  'arthur-schopenhauer': ['/figures/arthur-schopenhauer/quotes/'],
   'leonardo-da-vinci': [...leonardoPages.map((page: { path: string }) => `${page.path}/`), '/de/figures/leonardo-da-vinci/vitruvianischer-mensch/'],
 };
 

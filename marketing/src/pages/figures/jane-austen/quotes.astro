@@ -1,0 +1,259 @@
+---
+// Jane Austen quotes: thirty-three passages from the six novels, by novel, each
+// with who says it to whom and where it stands (volume where the text has one,
+// chapter, the 1902 page of Sense and Sensibility); four lines not in the novels.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageQuote from '../../../components/textpage/TextPageQuote.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { AUSTEN_QUOTES_PATH, austenNovels, austenQuotes, notInAustenNovels } from '../../../data/texts/austen-quotes.mjs';
+import { PRIDE_PREJUDICE_QUOTES_PATH, prideSource, prideVolumesSource } from '../../../data/texts/pride-prejudice-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('austen', lang)!.name;
+const PAGE_PATH = AUSTEN_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const NOT_ID = 'not-in-the-novels';
+const heading = 'Jane Austen quotes';
+const metaTitle = 'Jane Austen Quotes from All Six Novels, by Chapter, Sourced';
+const metaDescription =
+  'Thirty-three passages from Jane Austen’s six novels, each with who says it to whom and its chapter, and four lines from films and elsewhere not in them.';
+if (metaDescription.length > 155 || metaTitle.length > 60) throw new Error('austen: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Novel = { id: string; title: string; gutenbergEbook: number; year: string | null; url: string };
+type Quote = {
+  id: string; novel: string; volume: number | null; chapter: string; chapter1894: string | null; page: string | null;
+  who: string; marks: false | 'closed' | 'cut'; startsInside: boolean; text: string;
+};
+const novels = austenNovels as Novel[];
+const quotes = austenQuotes as Quote[];
+if (quotes.length !== 33) throw new Error(`austen: ${quotes.length} passages, the fact line says thirty-three`);
+const prideCount = quotes.filter((q) => q.novel === 'pride-and-prejudice').length;
+if (prideCount > 5) throw new Error(`austen: ${prideCount} Pride and Prejudice passages, at most five may repeat that page`);
+
+const ROMAN: Record<string, number> = { I: 1, V: 5, X: 10, L: 50 };
+const fromRoman = (r: string) => [...r].reduce((n, c, i, a) => (ROMAN[c] < (ROMAN[a[i + 1]] ?? 0) ? n - ROMAN[c] : n + ROMAN[c]), 0);
+const VOL = ['', 'Volume I', 'Volume II', 'Volume III'];
+const where = (q: Quote) => {
+  const n = novels.find((x) => x.id === q.novel)!;
+  let w = `${n.title}, ${q.volume ? `${VOL[q.volume]}, ` : ''}Chapter ${q.chapter}`;
+  if (q.chapter1894 && String(fromRoman(q.chapter1894)) !== q.chapter) w += ` (chapter ${fromRoman(q.chapter1894)} in the 1894 edition)`;
+  if (q.page) w += `, page ${q.page}`;
+  return w;
+};
+
+// Our line under each novel's heading: the year and the text it is quoted from.
+const FRAME: Record<string, string> = {
+  'sense-and-sensibility': 'The novel of 1811, quoted from the Macmillan edition of 1902, which numbers the chapters straight through. The page numbers are that edition’s.',
+  'pride-and-prejudice': 'The novel of 1813. Five of the thirty-two passages on our Pride and Prejudice page, in the text of the 1894 edition, with the volume and chapter of 1813.',
+  'mansfield-park': 'The novel of 1814, as Project Gutenberg gives it (ebook 141), which names no printing or editor. Its chapters run straight through.',
+  emma: 'The novel of 1815, as Project Gutenberg gives it (ebook 158), which names no printing or editor. It numbers the chapters within each of its three volumes.',
+  'northanger-abbey': 'The novel of 1817, as Project Gutenberg gives it (ebook 121), which names no printing or editor. Its chapters run straight through.',
+  persuasion: 'Wikiquote dates it 1817 in one place and 1818 in another. Quoted as Project Gutenberg gives it (ebook 105), which names no printing or editor. Its chapters run straight through.',
+};
+for (const n of novels) {
+  if (!FRAME[n.id]) throw new Error(`austen: no line for ${n.id}`);
+}
+
+// Our account of each line, from the sources block.
+type Not = { id: string; line: string; lead: boolean; searched: string[] };
+const nots = notInAustenNovels as Not[];
+const busy = quotes.find((q) => q.text.includes('quick succession of busy nothings'))!;
+const badly = quotes.find((q) => q.text === 'It was badly done, indeed!')!;
+const WQ = 'https://en.wikiquote.org/wiki/Jane_Austen';
+const NOT: Record<string, { verdict: string; body: string; links: { href: string; label: string; external?: boolean }[] }> = {
+  'busy-nothings': {
+    verdict: 'A line of a 1999 film',
+    body: 'Wikiquote: “Said by Fanny Price in a 1999 adaptation of Mansfield Park.” In the novel the words are the narrator’s, about the day at Sotherton, in Chapter X.',
+    links: [{ href: `#${busy.id}`, label: 'The novel’s words' }, { href: WQ, label: 'Wikiquote', external: true }],
+  },
+  'defines-us': {
+    verdict: 'A line of the 2008 serial',
+    body: 'A journalist’s blog post on lines wrongly given to Austen says it comes from the 2008 television serial of Sense and Sensibility, not from the novel. A blog is the weakest kind of source on this page. We searched all six novels for “defines us” and for “what we say or think” and found neither.',
+    links: [],
+  },
+  'run-mad': {
+    verdict: 'Her words, from another work',
+    body: 'The same blog post says Fanny Price speaks it in a 1999 film of Mansfield Park. It is not in Mansfield Park. Austen wrote it in “Love and Freindship”: “Run mad as often as you chuse; but do not faint”, as Project Gutenberg gives it (ebook 1212).',
+    links: [{ href: 'https://www.gutenberg.org/ebooks/1212', label: 'Love and Freindship', external: true }],
+  },
+  imperfections: {
+    verdict: 'Not in the novels',
+    body: 'The same blog’s author names it, in a comment, as wrongly given to Austen. Where it comes from we have not found. We searched all six novels for its words and did not find them.',
+    links: [],
+  },
+};
+for (const n of nots) {
+  if (!NOT[n.id]) throw new Error(`austen: no account for ${n.id}`);
+}
+const myths = nots.map((n) => ({ id: n.id, line: n.line, lead: n.lead, verdict: NOT[n.id].verdict, body: NOT[n.id].body, links: NOT[n.id].links }));
+
+const austen = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#austen`,
+  name: 'Jane Austen',
+  sameAs: ['https://en.wikipedia.org/wiki/Jane_Austen'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: austen,
+    isAccessibleForFree: true,
+    isBasedOn: novels.map((n) => ({ '@type': 'Book', name: n.title, author: { '@id': `${PAGE_URL}#austen` }, url: n.url })),
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/jane-austen/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const novelSource = (n: Novel) => {
+  if (n.id === 'sense-and-sensibility') {
+    return { label: `Sense and Sensibility, with an introduction by Austin Dobson and illustrations by Hugh Thomson (London: Macmillan and Co., 1902), Project Gutenberg ebook ${n.gutenbergEbook}`, href: n.url, note: 'The five passages, word for word, with their chapters and pages.' };
+  }
+  if (n.id === 'pride-and-prejudice') {
+    return { label: `${prideSource.title}, Project Gutenberg ebook ${prideSource.gutenbergEbook}`, href: prideSource.url, note: 'The five passages, word for word, and the edition’s chapter numbers.' };
+  }
+  return { label: `${n.title}, as Project Gutenberg gives it (ebook ${n.gutenbergEbook}), which names no printing or editor`, href: n.url, note: 'The passages from this novel, word for word, with their chapters.' };
+};
+const sources = [
+  ...novels.flatMap((n) => [
+    novelSource(n),
+    ...(n.id === 'pride-and-prejudice'
+      ? [{ label: prideVolumesSource.title, href: prideVolumesSource.url, note: 'Only the 1813 volume and chapter numbers of the five Pride and Prejudice passages. No word of it is quoted.' }]
+      : []),
+  ]),
+  {
+    label: 'Wikiquote, “Jane Austen”',
+    href: WQ,
+    note: 'The years of the novels, and the film line from Mansfield Park.',
+  },
+  {
+    label: 'Blog post “Fun! Inspirational! But not Jane Austen!” (2015, updated 2021), by a journalist',
+    note: 'Three of the four lines that are not in the novels, one of them named in a comment by its author.',
+  },
+  {
+    label: 'Love and Freindship, Project Gutenberg ebook 1212',
+    href: 'https://www.gutenberg.org/ebooks/1212',
+    note: 'Where “Run mad as often as you chuse” stands.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtAustenQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/jane-austen' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/jane-austen/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Thirty-three passages from Jane Austen’s six novels, each with who says it to whom
+        and where it stands in the novel.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Novels on this page">
+      <ul class="leo-jump__list">
+        {novels.map((n) => (
+          <li><a class="leo-jump__link" href={`#${n.id}`}>{n.title}</a></li>
+        ))}
+        <li><a class="leo-jump__link" href={`#${NOT_ID}`}>Not in the novels</a></li>
+      </ul>
+    </nav>
+
+    {novels.map((n) => (
+      <section class="leo-section" id={n.id}>
+        <h2 class="leo-h2">{n.title}</h2>
+        <p class="tp-howto aq-frame">{FRAME[n.id]}</p>
+        {n.id === 'pride-and-prejudice' && (
+          <p class="tp-where aq-link"><a href={`${PRIDE_PREJUDICE_QUOTES_PATH}/`}>Pride and Prejudice quotes, by volume and chapter</a></p>
+        )}
+        <div class="aq-list">
+          {quotes.filter((q) => q.novel === n.id).map((q) => (
+            <TextPageQuote id={q.id} speeches={[{ who: null, lines: [q.text] }]} prose={true} who={q.who} cite={where(q)}>
+              {q.id === badly.id && <p class="tp-known">Often quoted as “Badly done, Emma!” These are the novel’s words.</p>}
+              {q.id === busy.id && <p class="tp-where aq-link"><a href="#not-busy-nothings">The film’s “Life seems but a quick succession of busy nothings”</a></p>}
+            </TextPageQuote>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="leo-section" id={NOT_ID}>
+      <h2 class="leo-h2">Lines that are not in the novels</h2>
+      <p class="leo-p">
+        These travel under her name. Two come from a film and a television serial.
+        One is hers, from another work, spoken in a film of Mansfield Park. The fourth has no
+        traced origin, and we mark it as a lead.
+      </p>
+      <TextPageMyths items={myths} />
+    </section>
+
+    <TextPageStories page="austen_quotes" figureId="austen" slug="jane-austen" lang="en" life="Jane Austen’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="Every passage is copied word for word, with its spelling and punctuation, from the text its novel’s source line names. Page numbers inside a passage are left out, the first word of Pride and Prejudice, printed “IT”, is set as “It”, and long dashes are printed as short ones. A passage that starts or ends inside a sentence is cut there. Where a passage holds narration as well as speech, it keeps the novel’s quotation marks, closed where our cut ends. Volumes are given where the text prints them, and for Pride and Prejudice as the 1813 edition numbers them. The headings, the lines under each passage and the notes on the four lines are ours."
+    />
+    <BackLink at="end" href="/figures/jane-austen/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .aq-frame {
+    margin-bottom: 1.25rem;
+  }
+  .aq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  .aq-link {
+    margin: -0.75rem 0 1rem;
+  }
+  .aq-list .aq-link {
+    margin: 0.1rem 0 0;
+  }
+</style>

@@ -27,6 +27,8 @@ const NO_HREFLANG = new Set(['privacy', 'impressum', 'datenschutz', 'cookie-poli
   'talk-to-historical-figures', 'de/figures/plato/hoehlengleichnis', 'de/figures/plato/ideenlehre']);
 // Poem, sonnet and poems-index pages have no German twin, and neither does the
 // Meditations reading page. Matched by shape so a new poem needs no entry here.
+// Schopenhauer's own words, in Saunders's English (Counsels and Maxims, chapter II, section 9).
+const QUOTED_GREAT_MINDS = { 'figures/arthur-schopenhauer/quotes': 'To be alone is the fate of all great minds' };
 const NO_HREFLANG_PATTERNS = [
   /^figures\/(emily-dickinson|william-blake)\/poems\/[^/]+$/,
   /^figures\/william-shakespeare\/sonnets\/[^/]+$/,
@@ -42,6 +44,7 @@ const NO_HREFLANG_PATTERNS = [
   /^figures\/(siddhartha-gautama\/quotes|rumi\/quotes|plato\/socrates-quotes|friedrich-nietzsche\/quotes)$/,
   /^figures\/(albert-einstein\/quotes|mahatma-gandhi\/quotes|plato\/quotes|laozi\/quotes)$/,
   /^figures\/(william-shakespeare\/(romeo-and-juliet-quotes|hamlet-quotes)|jane-austen\/pride-and-prejudice-quotes|siddhartha-gautama\/dhammapada|plato\/symposium)$/,
+  /^figures\/(friedrich-nietzsche\/(god-is-dead|thus-spoke-zarathustra|beyond-good-and-evil)|arthur-schopenhauer\/quotes|jane-austen\/quotes|virginia-woolf\/quotes)$/,
   // German single text pages under a figure, with no English twin.
   /^de\/figures\/johann-wolfgang-von-goethe\/(erlkoenig|zauberlehrling|osterspaziergang|prometheus)$/,
   /^de\/figures\/leonardo-da-vinci\/vitruvianischer-mensch$/,
@@ -101,7 +104,9 @@ for (const f of files) {
   // the collective positioning claim is always plural ("greatest minds"). The
   // singular "great mind" occurs in genuine quotes (Woolf, "the great mind is
   // androgynous") and must not trip the guard.
-  if (/great(est)? minds|gr(ö|oe)(ß|ss)te[nr]? (denker|geister)/i.test(dhtml))
+  // One genuine quotation holds the plural; it is taken out on its own page only.
+  const framingText = QUOTED_GREAT_MINDS[slug] ? dhtml.split(QUOTED_GREAT_MINDS[slug]).join('') : dhtml;
+  if (/great(est)? minds|gr(ö|oe)(ß|ss)te[nr]? (denker|geister)/i.test(framingText))
     hard.push(`${rel}: forbidden "greatest minds / größten Denker" framing`);
 
   // 4. Meta description: present, <=160, unique.

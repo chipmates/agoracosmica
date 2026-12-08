@@ -1,0 +1,239 @@
+---
+// Schopenhauer quotes: twenty-five lines from his essays in T. Bailey Saunders's
+// English, by volume, each with the heading it stands under; why his main work is
+// not quoted; five lines Wikiquote shows are misquoted or in doubt.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPagePassage from '../../../components/textpage/TextPagePassage.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  SCHOPENHAUER_QUOTES_PATH,
+  notBySchopenhauer,
+  porcupineNote,
+  saundersDates,
+  schopenhauerQuotes,
+  schopenhauerSources,
+  schopenhauerWikiquote,
+} from '../../../data/texts/schopenhauer-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('schopenhauer', lang)!.name;
+const PAGE_PATH = SCHOPENHAUER_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const NOT_ID = 'not-his';
+const heading = 'Schopenhauer quotes';
+const metaTitle = 'Schopenhauer Quotes: His Real Words, With Work and Chapter';
+const metaDescription =
+  'Twenty-five lines from Arthur Schopenhauer’s essays in T. Bailey Saunders’s English, each with work and chapter, and five lines misquoted or in doubt.';
+if (metaDescription.length > 155 || metaTitle.length > 60) throw new Error('schopenhauer: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Quote = { id: string; work: string; where: string; startsInside: boolean; text: string };
+const quotes = schopenhauerQuotes as Quote[];
+if (quotes.length !== 25) throw new Error(`schopenhauer: ${quotes.length} lines, the fact line says twenty-five`);
+type Src = { title: string; work: string; gutenbergEbook: number; url: string };
+const works = Object.entries(schopenhauerSources as Record<string, Src>).map(([id, s]) => ({ id, ...s }));
+const PORCUPINES = quotes.find((q) => q.text.startsWith('A number of porcupines'))!.id;
+
+// Our account of each line, from the Wikiquote page the module names.
+const NOT: Record<string, { verdict: string; body: string; reading?: string }> = {
+  'three-stages': {
+    verdict: 'Misquoted',
+    body: 'Wikiquote: “Mostly quoted rather incorrectly” in this form. It comes from the last paragraph of his preface to the first edition of The World as Will and Representation (Leipzig, 1819). There truth gets a short triumph between two long periods, not three stages (our reading). In his German, as Wikiquote prints it:',
+    reading: 'Our literal reading: “to which only a short feast of victory is granted, between the two long periods in which it is condemned as paradoxical and belittled as trivial”.',
+  },
+  talent: {
+    verdict: 'A modern wording',
+    body: 'Wikiquote sets this wording, from The Little Book of Bathroom Philosophy (2004), under a passage of volume II of The World as Will and Representation (1844), in the chapter On Genius. We read it as a loose modern form of that passage. In his German, as Wikiquote prints it:',
+    reading: 'Our literal reading: “Talent is like the marksman who hits a target the others cannot reach, genius like the one who hits a target so far off that they cannot even see it.”',
+  },
+  compassion: {
+    verdict: 'A paraphrase',
+    body: 'Wikiquote: the first line of a passage of On the Basis of Morality (1840), Part III, chapter VIII, is “often paraphrased as” this.',
+  },
+  'will-what-he-wills': {
+    verdict: 'Einstein’s paraphrase',
+    body: 'Wikiquote lists it as attributed: “Einstein paraphrasing Schopenhauer”, reportedly from On the Freedom of the Will (1839).',
+  },
+  'gods-alone': {
+    verdict: 'Attributed',
+    body: 'Wikiquote gives no place in his works for it, only a book of 1906 that quotes it, Rufus King Noyes’s Views of Religion.',
+  },
+};
+type Not = { id: string; line: string; lead: boolean; source: string; german: string | null };
+const nots = notBySchopenhauer as Not[];
+for (const n of nots) {
+  if (!NOT[n.id]) throw new Error(`schopenhauer: no account for ${n.id}`);
+}
+
+const schopenhauer = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#schopenhauer`,
+  name: 'Arthur Schopenhauer',
+  sameAs: ['https://en.wikipedia.org/wiki/Arthur_Schopenhauer'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: schopenhauer,
+    isAccessibleForFree: true,
+    isBasedOn: works.map((w) => ({
+      '@type': 'Book',
+      name: w.work,
+      author: { '@id': `${PAGE_URL}#schopenhauer` },
+      translator: { '@type': 'Person', name: 'T. Bailey Saunders' },
+      inLanguage: 'en',
+      url: w.url,
+    })),
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/arthur-schopenhauer/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  ...works.map((w) => ({
+    label: `${w.title}, Project Gutenberg ebook ${w.gutenbergEbook}`,
+    href: w.url,
+    note: `The lines from ${w.work}, word for word, and the headings they stand under.${w.id === 'counsels' ? ' Also the translator’s note on the porcupines.' : ''}`,
+  })),
+  {
+    label: 'The Online Books Page, T. Bailey Saunders',
+    href: 'https://onlinebooks.library.upenn.edu/webbin/who/Saunders%2C%20T.%20Bailey%20%28Thomas%20Bailey%29%2C%201860-1928',
+    note: `The translator’s dates, ${saundersDates}, as Gutenberg’s records also give them.`,
+  },
+  {
+    label: schopenhauerWikiquote.title,
+    href: schopenhauerWikiquote.url,
+    note: 'The years of The World as Will and Representation, and the five lines that are misquoted or in doubt, with the German it prints for two of them.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtSchopenhauerQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/arthur-schopenhauer' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/arthur-schopenhauer/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Twenty-five lines from four volumes of Arthur Schopenhauer’s essays, in the English of
+        T. Bailey Saunders, each with the chapter or essay it stands in.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Volumes on this page">
+      <ul class="leo-jump__list">
+        {works.map((w) => (
+          <li><a class="leo-jump__link" href={`#${w.id}`}>{w.work}</a></li>
+        ))}
+        <li><a class="leo-jump__link" href={`#${PORCUPINES}`}>The porcupines</a></li>
+        <li><a class="leo-jump__link" href={`#${NOT_ID}`}>Not his words</a></li>
+      </ul>
+    </nav>
+
+    {works.map((w) => (
+      <section class="leo-section" id={w.id}>
+        <h2 class="leo-h2">{w.work}</h2>
+        <div class="sq-list">
+          {quotes.filter((q) => q.work === w.id).map((q) => (
+            <TextPagePassage id={q.id} paras={[q.text]} cite={`${w.work}, ${q.where}`}>
+              {q.id === PORCUPINES && (
+                <p class="tp-known">
+                  Saunders points to this parable in a translator’s note to Counsels and Maxims:
+                  “{porcupineNote}”
+                </p>
+              )}
+            </TextPagePassage>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="leo-section" id="main-work">
+      <h2 class="leo-h2">His main work</h2>
+      <p class="leo-p">
+        The World as Will and Representation came out in German in 1819, 1844 and 1859, as
+        Wikiquote dates it. Its English translation on Project Gutenberg is by two translators,
+        and for one of them we have not found a year of death, so its copyright in Europe is
+        open. We do not quote it here.
+      </p>
+    </section>
+
+    <section class="leo-section" id={NOT_ID}>
+      <h2 class="leo-h2">Lines that are misquoted or in doubt</h2>
+      <p class="leo-p">
+        These travel under his name. Wikiquote marks two of them as misquoted or paraphrased,
+        cites one from a book of 2004, and lists two as attributed. We mark those two as leads.
+      </p>
+      <TextPageMyths
+        items={nots.map((n) => ({
+          id: n.id,
+          line: n.line,
+          lead: n.lead,
+          verdict: NOT[n.id].verdict,
+          body: n.german ? `${NOT[n.id].body} “${n.german}”. ${NOT[n.id].reading}` : NOT[n.id].body,
+          links: [{ href: n.source, label: 'Wikiquote', external: true }],
+        }))}
+      />
+    </section>
+
+    <TextPageStories page="schopenhauer_quotes" figureId="schopenhauer" slug="arthur-schopenhauer" lang="en" life="Schopenhauer’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`Every line is copied word for word from the translation by T. Bailey Saunders (${saundersDates}), now in the public domain, as Project Gutenberg transcribes it. These files print no page numbers, so each line names the chapter, section or essay it stands under. A line that starts inside a sentence is cut there. Long dashes are printed as short ones. The German lines are as Wikiquote prints them, and the literal readings of them are ours. The headings and the notes are ours.`}
+    />
+    <BackLink at="end" href="/figures/arthur-schopenhauer/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .sq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+</style>

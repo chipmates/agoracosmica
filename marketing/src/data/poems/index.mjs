@@ -47,6 +47,12 @@ import { PRIDE_PREJUDICE_QUOTES_PATH } from '../texts/pride-prejudice-quotes.mjs
 import { HAMLET_QUOTES_PATH } from '../texts/hamlet-quotes.mjs';
 import { DHAMMAPADA_PATH } from '../texts/dhammapada.mjs';
 import { SYMPOSIUM_PATH } from '../texts/symposium.mjs';
+import { GOD_IS_DEAD_PATH } from '../texts/god-is-dead.mjs';
+import { ZARATHUSTRA_PATH } from '../texts/zarathustra-prologue.mjs';
+import { BGE_PATH } from '../texts/beyond-good-and-evil.mjs';
+import { SCHOPENHAUER_QUOTES_PATH } from '../texts/schopenhauer-quotes.mjs';
+import { AUSTEN_QUOTES_PATH } from '../texts/austen-quotes.mjs';
+import { WOOLF_QUOTES_PATH } from '../texts/woolf-quotes.mjs';
 
 /** The master switch for the crawl status of the poem pages and of the other
  *  reading pages that go with them. A page is crawlable only when this is true
@@ -99,6 +105,12 @@ export const readingPages = {
   txtHamletQuotes: { path: HAMLET_QUOTES_PATH, indexable: true, text: 'hamlet-quotes' },
   txtDhammapada: { path: DHAMMAPADA_PATH, indexable: true, text: 'dhammapada' },
   txtSymposium: { path: SYMPOSIUM_PATH, indexable: true, text: 'symposium' },
+  txtGodIsDead: { path: GOD_IS_DEAD_PATH, indexable: true, text: 'god-is-dead' },
+  txtZarathustra: { path: ZARATHUSTRA_PATH, indexable: true, text: 'zarathustra-prologue' },
+  txtBeyondGoodAndEvil: { path: BGE_PATH, indexable: true, text: 'beyond-good-and-evil' },
+  txtSchopenhauerQuotes: { path: SCHOPENHAUER_QUOTES_PATH, indexable: true, text: 'schopenhauer-quotes' },
+  txtAustenQuotes: { path: AUSTEN_QUOTES_PATH, indexable: true, text: 'austen-quotes' },
+  txtWoolfQuotes: { path: WOOLF_QUOTES_PATH, indexable: true, text: 'woolf-quotes' },
 };
 
 /** The single text pages, in the registry's order. */

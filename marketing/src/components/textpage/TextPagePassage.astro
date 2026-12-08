@@ -1,0 +1,35 @@
+---
+// One quoted passage of prose: its paragraphs as the edition breaks them, then
+// who speaks (when it is not the author) and where it stands. `_word_` is the
+// transcription's italic. Notes of ours go in the slot, under the citation.
+import './textpage.css';
+
+interface Props {
+  id: string;
+  paras: string[];
+  cite: string;
+  who?: string | null;
+  lang?: string;
+}
+
+const { id, paras, cite, who = null, lang } = Astro.props;
+const parts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+---
+<blockquote class="leo-quote tpp" id={id} lang={lang}>
+  <div class="leo-quote__text">
+    {paras.map((p) => (
+      <p>{parts(p).map((x) => (x.startsWith('_') && x.endsWith('_') ? <em>{x.slice(1, -1)}</em> : x))}</p>
+    ))}
+  </div>
+  <p class="tp-where tpp-where">{who && <>{who}<br /></>}<cite>{cite}</cite></p>
+  <slot />
+</blockquote>
+
+<style>
+  .tpp {
+    scroll-margin-top: 5.5rem;
+  }
+  .tpp-where {
+    color: var(--text-secondary);
+  }
+</style>

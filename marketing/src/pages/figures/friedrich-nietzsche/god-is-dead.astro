@@ -1,0 +1,276 @@
+---
+// "God is dead": The Gay Science 125 whole in Thomas Common's English (1910), what
+// the madman says in his own lines, the other places the words stand (108, the
+// Zarathustra prologue and two chapters, 343), and who used the words before.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPagePassage from '../../../components/textpage/TextPagePassage.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  GOD_IS_DEAD_PATH,
+  godIsDeadGerman,
+  godIsDeadPlaces,
+  godIsDeadSources,
+  madman125,
+} from '../../../data/texts/god-is-dead.mjs';
+import { AMOR_FATI_PATH } from '../../../data/texts/amor-fati.mjs';
+import { NIETZSCHE_QUOTES_PATH } from '../../../data/texts/nietzsche-quotes.mjs';
+import { ZARATHUSTRA_PATH } from '../../../data/texts/zarathustra-prologue.mjs';
+import { BGE_PATH } from '../../../data/texts/beyond-good-and-evil.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const PAGE_PATH = GOD_IS_DEAD_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“God is dead”';
+const metaTitle = 'God Is Dead: Nietzsche’s Madman, Gay Science 125 in Full';
+const metaDescription =
+  'Nietzsche’s “God is dead” in his own words: The Gay Science 125 whole, the madman in the market-place, where else the words stand, and who said them first.';
+if (metaDescription.length > 155 || metaTitle.length > 60) throw new Error('god is dead: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const WP = 'https://en.wikipedia.org/wiki/God_is_dead';
+// `_word_` is the transcription's italic.
+const parts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+
+type Place = { id: string; book: 'gs' | 'z'; where: string; whole: boolean; text: string };
+const places = godIsDeadPlaces as Place[];
+if (places.length !== 6) throw new Error(`god is dead: ${places.length} places, the page names six`);
+// Our line over each place: what it is, from the sources block.
+const LEAD: Record<string, string> = {
+  'gs-108': 'The first time the words stand in The Gay Science, as Wikipedia notes, in a section headed “New Struggles”.',
+  'z-prologue-2': 'Zarathustra, alone after meeting an old saint in the forest. Wikipedia places the line at the end of section 2 of the prologue.',
+  'z-prologue-3': 'The next section, as Zarathustra speaks to the people in the market-place.',
+  'z-part-one-close': 'From the last lines of the First Part, Zarathustra to his disciples.',
+  'z-pitiful': 'Zarathustra tells his disciples what the devil once said to him.',
+  'gs-343': 'The first section of Book Fifth, which the edition says was added in the second edition of 1887. Its first sentence says what the words mean.',
+};
+for (const p of places) {
+  if (!LEAD[p.id]) throw new Error(`god is dead: no line for ${p.id}`);
+}
+
+const nietzsche = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#nietzsche`,
+  name: 'Friedrich Nietzsche',
+  sameAs: ['https://en.wikipedia.org/wiki/Friedrich_Nietzsche'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: 'God is dead', description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: nietzsche,
+    isAccessibleForFree: true,
+    isBasedOn: [
+      { '@type': 'Book', name: 'The Joyful Wisdom', author: { '@id': `${PAGE_URL}#nietzsche` }, translator: { '@type': 'Person', name: 'Thomas Common' }, inLanguage: 'en', datePublished: '1910', url: godIsDeadSources.gs.url },
+      { '@type': 'Book', name: 'Thus Spake Zarathustra', author: { '@id': `${PAGE_URL}#nietzsche` }, translator: { '@type': 'Person', name: 'Thomas Common' }, inLanguage: 'en', url: godIsDeadSources.z.url },
+    ],
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: 'Friedrich Nietzsche', url: `${SITE_URL}/figures/friedrich-nietzsche/` },
+    { name: 'God is dead', url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${godIsDeadSources.gs.title}, Project Gutenberg ebook ${godIsDeadSources.gs.gutenbergEbook}`,
+    href: godIsDeadSources.gs.url,
+    note: 'Sections 108, 125 and 343 word for word, the editor’s note that Book Fifth was added in 1887, and the translators. The volume’s poems are rendered by two other translators. None of them is quoted here.',
+  },
+  {
+    label: `${godIsDeadSources.z.title}, Project Gutenberg ebook ${godIsDeadSources.z.gutenbergEbook}`,
+    href: godIsDeadSources.z.url,
+    note: 'The four Zarathustra passages, Common’s text only. The same file carries an introduction and notes by others, which are not quoted here. Thomas Common’s dates (1850-1919) are from Gutenberg’s records.',
+  },
+  {
+    label: 'Wikipedia, “God is dead”',
+    href: WP,
+    note: 'The phrase as a metaphor and what it stands for, where it first stands in The Gay Science and in Zarathustra, the earlier uses of the words, and its misquotation of Common’s “SUPERMAN”.',
+  },
+  {
+    label: godIsDeadGerman.source,
+    href: godIsDeadGerman.url,
+    note: 'The core line in German.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtGodIsDead)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Friedrich Nietzsche', path: '/figures/friedrich-nietzsche' },
+        { label: 'God is dead' },
+      ]}
+    />
+    <BackLink at="top" href="/figures/friedrich-nietzsche/" label="Friedrich Nietzsche" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        A madman says it in section 125 of Friedrich Nietzsche’s The Gay Science. Here is
+        the section whole, in Thomas Common’s English of 1910.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="On this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#text">Section 125</a></li>
+        <li><a class="leo-jump__link" href="#meaning">What he says</a></li>
+        <li><a class="leo-jump__link" href="#places">Where else</a></li>
+        <li><a class="leo-jump__link" href="#before">Who said it first</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="text">
+      <div class="tp-prose gd-text">
+        <p>{parts(madman125).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}</p>
+      </div>
+      <p class="tp-where gd-src">
+        <cite>The Gay Science, Book Third, 125</cite>, in Thomas Common’s translation,
+        The Joyful Wisdom (1910)
+      </p>
+    </section>
+
+    <section class="leo-section" id="meaning">
+      <h2 class="leo-h2">What the madman says</h2>
+      <p class="leo-ours">Our summary, his words in quotation marks</p>
+      <p class="leo-p">
+        He speaks to a crowd of people “who did not believe in God”, and they laugh at him.
+        What he tells them:
+      </p>
+      <ul class="leo-list gd-list">
+        <li>that God did not just vanish: “We have killed him”</li>
+        <li>that the holiest and mightiest thing the world had “has bled to death under our knife”</li>
+        <li>that the deed may be too great for its doers: “Shall we not ourselves have to become Gods, merely to seem worthy of it?”</li>
+        <li>that the news has not arrived yet: “I come too early”, and the deed “is as yet further from them than the furthest star”</li>
+        <li>that the churches are now “the tombs and monuments of God”</li>
+      </ul>
+      <p class="leo-p">
+        Wikipedia calls the phrase a metaphor: “Nietzsche does not claim that a supernatural
+        being has perished, nor does he offer an argument for atheism as a doctrine.” It reads
+        “God” as a symbol of Christian morality and its view of the world. That is a reading
+        of the passage, not his words.
+      </p>
+      <p class="leo-p">
+        The book glosses the words itself, in section 343: “that the belief in the Christian
+        God has become unworthy of belief”. The whole section is <a href="#gs-343">below</a>.
+      </p>
+      <p class="leo-p">
+        In German, as Wikiquote prints it: <span lang="de">“{godIsDeadGerman.text}”</span> We have
+        not checked it against a printed German edition.
+      </p>
+    </section>
+
+    <section class="leo-section" id="places">
+      <h2 class="leo-h2">Where else the words stand</h2>
+      <p class="leo-p">
+        Two more sections of The Gay Science and four passages of Thus Spake Zarathustra.
+      </p>
+      <div class="gd-list-q">
+        {places.map((p) => (
+          <div class="gd-place">
+            <p class="tp-howto gd-lead">{LEAD[p.id]}</p>
+            <TextPagePassage id={p.id} paras={[p.text]} cite={`${p.where}${p.whole ? ', whole' : ''}`}>
+              {(p.id === 'z-prologue-2' || p.id === 'z-prologue-3') && (
+                <p class="tp-where gd-link"><a href={`${ZARATHUSTRA_PATH}/#section-${p.id.slice(-1)}`}>Section {p.id.slice(-1)} whole, on our Zarathustra page</a></p>
+              )}
+              {p.id === 'z-part-one-close' && (
+                <>
+                  <p class="tp-known">
+                    Wikipedia quotes this line as Common’s but prints “OVERMAN” where his text has
+                    “SUPERMAN”.
+                  </p>
+                  <p class="tp-where gd-link"><a href={`${ZARATHUSTRA_PATH}/#superman`}>Superman or overman, on our Zarathustra page</a></p>
+                </>
+              )}
+            </TextPagePassage>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="leo-section" id="before">
+      <h2 class="leo-h2">Who said it first</h2>
+      <p class="leo-p">The words are older than Nietzsche. Wikipedia lists these earlier uses:</p>
+      <ul class="leo-list gd-list">
+        <li>“God himself is dead”, in the Lutheran hymn “O Traurigkeit, o Herzeleid” by Johann von Rist</li>
+        <li>Hegel, who discussed the death of God</li>
+        <li>Jean Paul’s novel Siebenkäs of 1797, with a dream that Gérard de Nerval put into verse in a poem of 1854, where “Dieu est mort!” stands</li>
+        <li>a narrator’s line in Victor Hugo’s novel Les Misérables of 1862</li>
+        <li>the philosopher Philipp Mainländer, who made the idea known in philosophy before Nietzsche</li>
+      </ul>
+    </section>
+
+    <TextPageMore
+      title="More of Nietzsche on this site"
+      links={[
+        { href: `${ZARATHUSTRA_PATH}/`, label: 'Thus Spoke Zarathustra, the prologue' },
+        { href: `${NIETZSCHE_QUOTES_PATH}/`, label: 'Nietzsche quotes' },
+        { href: `${AMOR_FATI_PATH}/`, label: 'Amor fati' },
+        { href: `${BGE_PATH}/`, label: 'Beyond Good and Evil quotes' },
+      ]}
+    />
+
+    <TextPageStories page="god_is_dead" figureId="nietzsche" slug="friedrich-nietzsche" lang="en" life="Nietzsche’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title="God is dead"
+      path={PAGE_PATH}
+      note={`Every passage is copied word for word from the translation by Thomas Common (${godIsDeadSources.gs.translatorDates}), now in the public domain, as Project Gutenberg transcribes it. Words in italics are italic in that transcription, and words in capitals are capitals there. Long dashes are printed as short ones, and the dash that closes a section of The Gay Science is left out. Common’s Gay Science is titled The Joyful Wisdom. The headings, the lines over each passage, the summary and the notes are ours.`}
+    />
+    <BackLink at="end" href="/figures/friedrich-nietzsche/" label="Friedrich Nietzsche" />
+  </div>
+</Public>
+
+<style>
+  .gd-src {
+    margin-top: 1rem;
+  }
+  .gd-list li + li {
+    margin-top: 0.4rem;
+  }
+  .gd-list-q {
+    display: flex;
+    flex-direction: column;
+    gap: 2.4rem;
+  }
+  .gd-lead {
+    margin-bottom: 0.75rem;
+  }
+  .gd-link {
+    margin-top: 0.1rem;
+  }
+</style>

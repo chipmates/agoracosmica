@@ -26,6 +26,7 @@ import {
   notByNietzsche,
 } from '../../../data/texts/nietzsche-quotes.mjs';
 import { AMOR_FATI_PATH } from '../../../data/texts/amor-fati.mjs';
+import { BGE_PATH } from '../../../data/texts/beyond-good-and-evil.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
 
 const lang = 'en' as const;
@@ -215,6 +216,9 @@ const sources = [
                 <p class="tp-where"><cite>{where(q)}</cite></p>
                 {q.id === 'gs-276' && (
                   <p class="tp-where nq-link"><a href={`${AMOR_FATI_PATH}/`}>The whole section on the amor fati page</a></p>
+                )}
+                {q.id === 'bge-146' && (
+                  <p class="tp-where nq-link"><a href={`${BGE_PATH}/#s146`}>Section 146 in its chapter, on the Beyond Good and Evil page</a></p>
                 )}
               </blockquote>
             ))}

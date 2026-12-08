@@ -1,0 +1,231 @@
+---
+// Beyond Good and Evil quotes: thirty passages in Helen Zimmern's English, grouped
+// by the book's chapters, each with its section number; the German of 146 and 153
+// as Wikiquote prints it; two lines Wikiquote shows are not in the book.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPagePassage from '../../../components/textpage/TextPagePassage.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  BGE_PATH,
+  bgeChapters,
+  bgeSections,
+  bgeSource,
+  notInBge,
+} from '../../../data/texts/beyond-good-and-evil.mjs';
+import { NIETZSCHE_QUOTES_PATH, nietzscheWikiquote } from '../../../data/texts/nietzsche-quotes.mjs';
+import { GOD_IS_DEAD_PATH } from '../../../data/texts/god-is-dead.mjs';
+import { ZARATHUSTRA_PATH } from '../../../data/texts/zarathustra-prologue.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const PAGE_PATH = BGE_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const NOT_ID = 'not-in-the-book';
+const heading = 'Beyond Good and Evil quotes';
+const metaTitle = 'Beyond Good and Evil Quotes by Chapter and Section, Sourced';
+const metaDescription =
+  'Thirty passages from Nietzsche’s Beyond Good and Evil in Helen Zimmern’s English, by chapter and section, from the abyss to master and slave morality.';
+if (metaDescription.length > 155 || metaTitle.length > 60) throw new Error('bge: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Sec = { id: string; chapter: string; section: number | null; part: boolean; text: string; onQuotesPage: boolean; german: string | null };
+type Chapter = { id: string; numeral: string | null; title: string };
+const secs = bgeSections as Sec[];
+const chapters = bgeChapters as Chapter[];
+if (secs.length !== 30) throw new Error(`bge: ${secs.length} passages, the fact line says thirty`);
+const onQuotes = secs.filter((s) => s.onQuotesPage).length;
+if (onQuotes !== 9) throw new Error(`bge: ${onQuotes} on the quotes page, the page says nine`);
+const chapterHead = (c: Chapter) => (c.numeral ? `Chapter ${c.numeral}. ${c.title}` : c.title);
+const cite = (s: Sec) => {
+  if (s.section === null) return 'Beyond Good and Evil, Preface, in part';
+  const c = chapters.find((x) => x.id === s.chapter)!;
+  return `Beyond Good and Evil, Chapter ${c.numeral}, section ${s.section}${s.part ? ', in part' : ''}`;
+};
+
+// Our account of the two lines, from the Wikiquote page the module names.
+const NOT: Record<string, { verdict: string; body: string; near?: { href: string; label: string } }> = {
+  'moral-system': {
+    verdict: 'A biographer’s reading',
+    body: 'Wikiquote: from a biography of Nietzsche published in 2003, “the author’s interpretation of Nietzsche’s Aphorism 221 (Beyond Good and Evil)”.',
+  },
+  'no-facts': {
+    verdict: 'From his notebooks',
+    body: 'Not in this book. Wikiquote gives it as the popular form of a notebook entry from late 1886 to spring 1887. Section 108 of the book says something close to it about morals only (our reading).',
+    near: { href: '#s108', label: 'Section 108' },
+  },
+};
+const myths = (notInBge as { id: string; line: string; lead: boolean; source: string }[]).map((f) => {
+  if (!NOT[f.id]) throw new Error(`bge: no account for ${f.id}`);
+  return {
+    id: f.id,
+    line: f.line,
+    lead: f.lead,
+    verdict: NOT[f.id].verdict,
+    body: NOT[f.id].body,
+    links: [...(NOT[f.id].near ? [NOT[f.id].near!] : []), { href: f.source, label: 'Wikiquote', external: true }],
+  };
+});
+
+const nietzsche = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#nietzsche`,
+  name: 'Friedrich Nietzsche',
+  sameAs: ['https://en.wikipedia.org/wiki/Friedrich_Nietzsche'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: nietzsche,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Beyond Good and Evil',
+      author: { '@id': `${PAGE_URL}#nietzsche` },
+      translator: { '@type': 'Person', name: 'Helen Zimmern' },
+      inLanguage: 'en',
+      url: bgeSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: 'Friedrich Nietzsche', url: `${SITE_URL}/figures/friedrich-nietzsche/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${bgeSource.title}, Project Gutenberg ebook ${bgeSource.gutenbergEbook}`,
+    href: bgeSource.url,
+    note: `Every passage word for word, with its chapter and section number. Helen Zimmern’s dates (${bgeSource.translatorDates}) are from Gutenberg’s record. The poem that closes the file is by another translator and is not quoted.`,
+  },
+  {
+    label: nietzscheWikiquote.title,
+    href: nietzscheWikiquote.url,
+    note: 'The year of the book, the German of sections 146 and 153, and the two lines that are not in the book.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtBeyondGoodAndEvil)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Friedrich Nietzsche', path: '/figures/friedrich-nietzsche' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/friedrich-nietzsche/" label="Friedrich Nietzsche" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Thirty passages from Friedrich Nietzsche’s Beyond Good and Evil (1886), in Helen
+        Zimmern’s English, each with its chapter and section number.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Chapters of the book on this page">
+      <ul class="leo-jump__list">
+        {chapters.map((c) => (
+          <li><a class="leo-jump__link" href={`#${c.id}`}>{c.numeral ? `Chapter ${c.numeral}` : c.title}</a></li>
+        ))}
+        <li><a class="leo-jump__link" href="#s146">The abyss</a></li>
+        <li><a class="leo-jump__link" href={`#${NOT_ID}`}>Not in the book</a></li>
+      </ul>
+    </nav>
+
+    {chapters.map((c) => (
+      <section class="leo-section" id={c.id}>
+        <h2 class="leo-h2">{chapterHead(c)}</h2>
+        <div class="bg-list">
+          {secs.filter((s) => s.chapter === c.id).map((s) => (
+            <TextPagePassage id={s.id} paras={[s.text]} cite={cite(s)}>
+              {s.german && (
+                <p class="tp-known">
+                  In German, as Wikiquote prints it: <span lang="de">“{s.german}”</span>
+                </p>
+              )}
+              {s.id === 's183' && (
+                <p class="tp-known">
+                  A modern line that circulates, “I’m not upset that you lied to me, I’m upset that
+                  from now on I can’t believe you”, is close to this section (our reading). No source
+                  we read traces it.
+                </p>
+              )}
+            </TextPagePassage>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="leo-section" id={NOT_ID}>
+      <h2 class="leo-h2">Lines that are not in the book</h2>
+      <p class="leo-p">
+        Two lines given to Nietzsche are not in this book. Wikiquote shows where each one comes
+        from.
+      </p>
+      <TextPageMyths items={myths} />
+    </section>
+
+    <TextPageMore
+      title="More of Nietzsche on this site"
+      intro="Nine of these sections also stand, one of them in part, on the Nietzsche quotes page."
+      links={[
+        { href: `${NIETZSCHE_QUOTES_PATH}/`, label: 'Nietzsche quotes' },
+        { href: `${GOD_IS_DEAD_PATH}/`, label: '“God is dead”, The Gay Science 125' },
+        { href: `${ZARATHUSTRA_PATH}/`, label: 'Thus Spoke Zarathustra, the prologue' },
+      ]}
+    />
+
+    <TextPageStories page="beyond_good_and_evil" figureId="nietzsche" slug="friedrich-nietzsche" lang="en" life="Nietzsche’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`Every passage is copied word for word from the translation by Helen Zimmern (${bgeSource.translatorDates}), now in the public domain, as Project Gutenberg transcribes it. The numbers are the sections as the book prints them. “In part” marks a passage taken from the start of a longer section, or one sentence of it. Words in capitals are capitals in the transcription, its way of marking emphasis. Double hyphens are printed as short dashes. The German lines are as Wikiquote prints them, and we have not checked them against a printed German edition. The headings, the notes and the account of the two lines are ours.`}
+    />
+    <BackLink at="end" href="/figures/friedrich-nietzsche/" label="Friedrich Nietzsche" />
+  </div>
+</Public>
+
+<style>
+  .bg-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+</style>
