@@ -505,3 +505,69 @@ details.sq-ours summary::-webkit-details-marker, .sq-fold summary::-webkit-detai
 @media print {
   .sq-ctl, .sq-legend .sq-txtbtn, .sq-cite__actions, .sq-door, .sq-strip, .sq-stripcap, .sq-ways { display: none; }
 }
+
+/* Legibility first on phones and tablets (the owner's look on a phone, 8 Dec: the type read far too small). The
+   1609 face is wide with a small eye, so on these screens the verse and our notes are set in Literata, the house's
+   reading face (OFL 1.1, fonts/literata/OFL.txt); the leaf, the running head, the title and the initial keep the
+   1609 face. A line still too long for the screen turns over with a hanging indent. */
+@font-face {
+  font-family: 'Sq Reader';
+  src: url('/fonts/literata/literata-400-latin.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Sq Reader';
+  src: url('/fonts/literata/literata-400i-latin.woff2') format('woff2');
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+@media (max-width: 1099px) {
+  .sq { --vs: 16.5px; }
+  .sq-verse, .sq-plainverse, .sq-lines, .sq .sq-eight__line, .sq-ours, .sq-door__first, .sq-door__what, .sq-lede { font-family: 'Sq Reader', Georgia, serif; }
+  .sq-init, .sq-num { font-family: var(--sq-face); }
+  .sq-verse li { white-space: normal; }
+  .sq-verse .sq-l { padding-left: 1em; text-indent: -1em; }
+  .sq-verse li.sq-cp .sq-l { padding-left: 2.25em; }
+  .sq-verse li:is(.sq-i1, .sq-i2) .sq-l { text-indent: 0; }
+  .sq-plainverse { font-size: 16.5px; }
+  .sq-plainverse span { white-space: normal; padding-left: 1em; text-indent: -1em; }
+  .sq-plainverse span.is-cp { padding-left: 2.25em; }
+  .sq-g, .sq-turn, .sq-catch small { font-size: 15px; }
+  .sq-r { font-size: 14px; }
+  .sq-runhead, .sq-stripcap { font-size: 14px; }
+  .sq-listen small, .sq-legend, .sq-missing, .sq-door__what { font-size: 15px; }
+  .sq-ours p, .sq-ours li, .sq-door__first { font-size: 17px; }
+  .sq-ours h2 { font-size: 19px; }
+  .sq-door h2 { font-size: 22px; }
+  .sq .sp-plate__what { font-size: 15.5px; }
+  .sq .sp-textlink, .sq .sq-txtbtn { font-size: 17px; }
+  .sq-back { font-size: 16.5px; }
+}
+/* On a phone the rhyme letters give their column back to the verse, so fewer lines turn over. */
+@media (max-width: 599px) {
+  .sq-verse { padding-right: 0; }
+  .sq-r { display: none; }
+}
+
+/* Wide screens read a size up (the owner, 8 Dec: "better a bit bigger as too small"); the 1609 face stays here. */
+@media (min-width: 1280px) {
+  .sq { --vs: 23px; }
+  .sq-one, .sq-open { grid-template-columns: minmax(280px, 380px) 600px minmax(0, 1fr); }
+  .sq-ov > .sq-finis, .sq-ov > .sq-foot, .sq-ov > .sq-ways { margin-left: 420px; max-width: 600px; }
+}
+@media (min-width: 1100px) {
+  .sq { font-size: 18px; }
+  .sq-ours p, .sq-ours li, .sq-lede, .sq-door__first, .sq-finis { font-size: 18.5px; }
+  .sq-ours h2, details.sq-ours summary { font-size: 19.5px; }
+  .sq-legend, .sq-door__what, .sq-missing, .sq-listen small { font-size: 16px; }
+  .sq-runhead { font-size: 15px; }
+  .sq-head .sq-band figcaption, .sq figcaption, .sq-stripcap { font-size: 14.5px; }
+  .sq-lines { font-size: 20.5px; }
+  .sq-numrow h1 { font-size: 32px; }
+  .sq-door h2 { font-size: 26px; }
+  .sq .sp-textlink, .sq .sq-txtbtn, .sq-back { font-size: 17px; }
+}
+@media (min-width: 1360px) {
+  .sq-g { font-size: 16px; line-height: 1.3; width: min(272px, calc(100vw - 2 * var(--side) - 380px - 600px - 112px)); }
+  .sq-ov-head { width: calc(600px + 60px + min(272px, 100vw - 2 * var(--side) - 380px - 600px - 112px)); }
+  .sq-ov-head .sq-lines { font-size: 18.5px; }
+}

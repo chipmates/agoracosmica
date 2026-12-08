@@ -94,7 +94,7 @@ const TITLE_ALT = 'The title page of 1609: a woodcut band of two winged boys, ha
             <p class="sq-catch" slot="catch"><small>{W.nextHere(rest[0].num)}</small><a href={PAGE[rest[0].key]} lang="en">{nextWords}</a></p>
           </SonnetPoem>
           <div class="sq-legend">
-            <span>{W.inks[0]}<span class="sq-ink-l">{W.inkLight}</span><span class="sq-ink-d">{W.inkDark}</span>{W.inks[1]}</span>
+            <span>{W.inks[0]}<span class="sq-only-wide">{W.inks[1]}</span>{W.inks[2]}<span class="sq-ink-l">{W.inkLight}</span><span class="sq-ink-d">{W.inkDark}</span>{W.inks[3]}</span>
             <button type="button" class="sq-txtbtn" data-sq-hide data-hide={W.hide} data-show={W.show} aria-pressed="false">{W.hide}</button>
           </div>
           {W.missing && <p class="sq-missing">{W.missing}</p>}
@@ -220,7 +220,8 @@ const TITLE_ALT = 'The title page of 1609: a woodcut band of two winged boys, ha
         </p>
         <p>
           The type is a revival of the Fell types, made in our time and not in 1609, under the SIL Open Font
-          License. The colours are from the Sikkens RIJKS Colors range.
+          License. On phones and tablets the verse and our notes are set in Literata, a type made for reading on
+          screens, under the same licence. The colours are from the Sikkens RIJKS Colors range.
         </p>
       </footer>
     </div>

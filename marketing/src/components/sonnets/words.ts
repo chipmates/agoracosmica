@@ -11,8 +11,9 @@ export interface Words {
   hide: string;
   show: string;
   turn: string;
-  /** The sentence on the two inks, around the ink's name. */
-  inks: [string, string];
+  /** The sentence on the two inks, around the ink's name; the clause on the type stands only where the verse is
+      set in it (wide screens). */
+  inks: [string, string, string, string];
   inkLight: string;
   inkDark: string;
   back: string;
@@ -54,7 +55,7 @@ export const WORDS: Record<Lang, Words> = {
     hide: 'Hide our notes',
     show: 'Show our notes',
     turn: 'the turn',
-    inks: ['The fourteen lines are his, set in a revival of a type of his time. Whatever is ', ' or in italics is ours.'],
+    inks: ['The fourteen lines are his', ', set in a revival of a type of his time', '. Whatever is ', ' or in italics is ours.'],
     inkLight: 'red',
     inkDark: 'gold',
     back: 'All the sonnets',
@@ -94,7 +95,7 @@ export const WORDS: Record<Lang, Words> = {
     hide: 'Unsere Anmerkungen ausblenden',
     show: 'Unsere Anmerkungen zeigen',
     turn: 'die Wende',
-    inks: ['Die vierzehn Zeilen sind von ihm, gesetzt in einer Nachbildung einer Schrift seiner Zeit. Was ', ' oder kursiv ist, stammt von uns.'],
+    inks: ['Die vierzehn Zeilen sind von ihm', ', gesetzt in einer Nachbildung einer Schrift seiner Zeit', '. Was ', ' oder kursiv ist, stammt von uns.'],
     inkLight: 'rot',
     inkDark: 'golden',
     back: 'Alle Sonette',
