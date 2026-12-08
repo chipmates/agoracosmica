@@ -38,7 +38,7 @@ const PAGE_URL = canonicalUrl(PAGE_PATH);
 const heading = 'The Ring of Gyges';
 const metaTitle = 'The Ring of Gyges: Plato’s Story from the Republic in Full';
 const metaDescription =
-  'The ring of Gyges from Plato’s Republic, Book II, whole in Jowett’s English with Stephanus numbers, with what Glaucon means to prove and Socrates’ answer.';
+  'The ring of Gyges from Plato’s Republic, Book II, whole in Jowett’s English with Stephanus numbers, with what Glaucon means to prove and Socrates’ first reply.';
 if (metaDescription.length > 160 || metaTitle.length > 60) throw new Error('gyges: title or description too long');
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
 
@@ -86,7 +86,7 @@ const sources = [
   {
     label: `${S.title}, Project Gutenberg ebook ${S.gutenbergEbook}`,
     href: S.url,
-    note: `Republic II, 358c to 361d, word for word, with the Stephanus marks as the transcription sets them, Jowett’s notes in the margin and his footnote at 359d. Its title page reads “${S.third}” and “${S.clarendon}”. Jowett lived ${S.translatorDates}, by Project Gutenberg’s record. The same file as the Republic and cave pages.`,
+    note: `Republic II, Glaucon’s plan at 358c and 358e to 361d, word for word, with the Stephanus marks as the transcription sets them, Jowett’s notes in the margin and his footnote at 359d. Its title page reads “${S.third}” and “${S.clarendon}”. Jowett lived ${S.translatorDates}, by Project Gutenberg’s record. The same file as the Republic and cave pages.`,
   },
 ];
 ---

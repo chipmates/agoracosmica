@@ -586,6 +586,7 @@ export const fourTruths = {
     "samma": "That system, it will be seen, is called the Noble Path, and is divided into eight sections or divisions, each of which commences with the word sammâ--a word for which we have no real equivalent in English, though it has been rendered by such terms as 'right,' 'perfect,' and 'correct.'",
     "kept": "From a desire to follow closely the Pâli form of expression I had first in my manual of 'Buddhism' adopted the one word 'right' throughout the translation of the text; and I have kept to this below, though I feel that that word quite fails to give the force of the preposition sam",
     "glossIntro": "with the authorised interpretation appended. It would then run",
+    "appended": "with the authorised interpretation appended",
     "ms": "THIS translation is made from a transcript of the text as found in the very beautiful Ceylon MS. on silver plates, now in the British Museum",
     "egerton": "MS. Egerton, 794",
     "anguttara": "This text belongs to the Anguttara Nikâya.",

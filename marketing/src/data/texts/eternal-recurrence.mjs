@@ -38,7 +38,7 @@ export const recurrence = {
       "Must not whatever CAN run its course of all things, have already run along that lane? Must not whatever CAN happen of all things have already happened, resulted, and gone by?",
       "And if everything have already existed, what thinkest thou, dwarf, of This Moment? Must not this gateway also – have already existed?",
       "And are not all things closely bound together in such wise that This Moment draweth all coming things after it? CONSEQUENTLY – itself also?",
-      "For whatever CAN run its course of all things, also in this long lane OUTWARD – MUST it once more run!",
+      "For whatever CAN run its course of all things, also in this long lane OUTWARD – MUST it once more run! –",
       "And this slow spider which creepeth in the moonlight, and this moonlight itself, and thou and I in this gateway whispering together, whispering of eternal things – must we not all have already existed?",
       "– And must we not return and run in that other lane out before us, that long weird lane – must we not eternally return?”"
     ],

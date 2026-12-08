@@ -8,7 +8,7 @@ export const DEATH_PATH = '/figures/plato/death-of-socrates';
 /** The scene in its 13 paragraphs. A run is ['t', text], ['m', Stephanus page printed beside the line that ends there] or ['a', anchor id, text]. With Jowett’s margin summaries apart, and the wordings the page prints. */
 export const death = {
   "source": {
-    "title": "The Dialogues of Plato, translated into English with analyses and introductions by B. Jowett, Vol. II, third edition, revised and corrected throughout (New York: Oxford University Press American Branch; London: Henry Frowde, 1892)",
+    "title": "The Dialogues of Plato, translated into English with analyses and introductions by B. Jowett, Vol. II, third edition, revised and corrected throughout (New York: Oxford University Press American Branch, and London: Henry Frowde, 1892)",
     "translator": "Benjamin Jowett",
     "translatorDates": "1817-1893",
     "year": 1892,
@@ -161,7 +161,7 @@ export const death = {
     "met": "In 1931, the painting was sold to the Metropolitan Museum of Art in New York, where it has stayed since.",
     "salon": "David debuted the painting at the Paris Salon of 1787, the official art exhibition.",
     "plato": "Plato would have been a young man at the time of Socrates's death, but in this painting he is the old man sitting at the foot of the bed.",
-    "xanthippe": "Socrates' wife Xanthippe, who had been dismissed earlier by her husband, takes a wistful glance backward at the scene.",
+    "xanthippe": "On the stairway in the background, Socrates' wife Xanthippe, who had been dismissed earlier by her husband, takes a wistful glance backward at the scene.",
     "hemlock": "has been sentenced to die by drinking poison hemlock"
   }
 };
