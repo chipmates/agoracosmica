@@ -1,0 +1,292 @@
+---
+// "Out, damned spot": Lady Macbeth's sleepwalking scene, Macbeth V.1, lines 1 to 74 of
+// the Cambridge edition (1865), whole, who watches her, what the play says of her
+// death, one reading, and the editors' notes. Rendered from the text module verbatim.
+// English single page, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageScene from '../../../components/textpage/TextPageScene.astro';
+import TextPageDrama from '../../../components/textpage/TextPageDrama.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  SPOT_PATH,
+  spotEnd,
+  spotNoteIX,
+  spotNotes,
+  spotQuoted,
+  spotScene,
+  spotSource,
+} from '../../../data/texts/out-damned-spot.mjs';
+import { DOUBLE_PATH } from '../../../data/texts/double-double.mjs';
+import { MACBETH_QUOTES_PATH } from '../../../data/texts/macbeth-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = SPOT_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“Out, damned spot”';
+const citeTitle = 'Out, damned spot';
+const metaTitle = 'Out, Damned Spot: Lady Macbeth’s Sleepwalking Scene in Full';
+const metaDescription =
+  'Lady Macbeth’s “Out, damned spot!” in Macbeth, Act V, Scene 1: the whole sleepwalking scene with line numbers, who watches her, and what the play says next.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Note = { label: string; note: string; n: number };
+const noteParts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+const tables = (spotNotes as Note[]).find((n) => n.note.startsWith('[taking out his Tables'))!.note
+  .replace(/^\[/, '').replace(/\. Capell\.$/, '');
+const W = spotQuoted.wiki;
+const S = spotQuoted.slow;
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Macbeth',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: spotSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${spotSource.title}, Project Gutenberg ebook ${spotSource.gutenbergEbook}`,
+    href: spotSource.url,
+    note: 'The scene with its line numbers and stage directions, the later lines on her death, the editors’ notes and their Note IX, and their preface on the first printing. The same volume as the Macbeth quotes page.',
+  },
+  {
+    label: 'The Cambridge Shakespeare, Volume I, the preface (1863), Project Gutenberg ebook 23041',
+    href: 'https://www.gutenberg.org/files/23041/23041-h/23041-h.htm',
+    note: 'The editors’ signs for the four Folios.',
+  },
+  {
+    label: 'Wikipedia, “Sleepwalking scene”',
+    href: 'https://en.wikipedia.org/wiki/Sleepwalking_scene',
+    note: 'Its summary of the scene, and its sentence on Act 5, Scene 5, which says more than the text.',
+  },
+  {
+    label: `Slow Shakespeare, Faculty of English, University of Cambridge, “${S.title}” (${S.date})`,
+    href: 'https://www.english.cam.ac.uk/research/slow-shakespeare/2022/03/22/lady-macbeth-out-damned-spot-5-1-27-35-daggerdrawn-slowshakespeare/',
+    note: 'A reading of her lines. The post numbers the lines it quotes 5.1.27-35. The Cambridge edition counts them 28 to 37.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtOutDamnedSpot)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Lady Macbeth says it in her sleep, watched by a Doctor and a Gentlewoman, in
+        Shakespeare’s Macbeth, Act V, Scene 1, line 31 of the Cambridge edition of 1865.
+      </p>
+    </header>
+
+    <section class="leo-section" id="scene">
+      <h2 class="tp-pair__h">Act V, Scene 1, the whole scene</h2>
+      <p class="tp-pair__note">
+        The edition heads it “Dunsinane. Ante-room in the castle.” It is in prose up to line
+        65, and we let the prose run on to fit the screen. A number in the margin stands
+        where the printed line that carries it begins.
+      </p>
+      <TextPageDrama blocks={spotScene} label="Macbeth, Act V, Scene 1, lines 1 to 74" />
+      <p class="tp-howto sp-after">
+        Line 15 is split by her entry. It begins with “to confirm my speech.” The edition
+        prints the 15 beside the second half, after the entry. The Doctor’s last speech, lines 66 to 74, is
+        verse. Line 74 is shared: the Gentlewoman completes it. Prose is counted as this
+        edition sets it, so other editions number the scene differently.
+      </p>
+    </section>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#who">Who watches her</a></li>
+        <li><a class="leo-jump__link" href="#what">What she says</a></li>
+        <li><a class="leo-jump__link" href="#death">What happens to her</a></li>
+        <li><a class="leo-jump__link" href="#notes">The editors’ notes</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="who">
+      <h2 class="leo-h2">Who watches her</h2>
+      <p class="leo-p">
+        Two people are on stage before she comes: “a Doctor of Physic and a
+        Waiting-Gentlewoman”. The Gentlewoman has seen her walk in her sleep before, rise
+        from bed, write, seal a paper and go back to bed. The Doctor has “two nights watched”
+        with the Gentlewoman and seen nothing to bear her out.
+      </p>
+      <p class="leo-p">
+        Then Lady Macbeth comes in “with a taper”, and the Gentlewoman says “Observe her;
+        stand close.” When she begins to speak, the Doctor says he will “set down what comes
+        from her”. Capell added a direction there, which the editors give only in a note:
+        “{tables}”.
+      </p>
+    </section>
+
+    <section class="leo-section" id="what">
+      <h2 class="leo-h2">What she says</h2>
+      <p class="leo-p">
+        She speaks to no one on stage. She talks as if to her husband: “Fie, my lord, fie! a
+        soldier, and afeard?” Wikipedia sums the scene up: “{W.recalls}” The text names
+        Banquo, and “The thane of Fife” and his wife. The “old man” with “so much blood in
+        him” is not named in the scene.
+      </p>
+      <p class="leo-p">
+        On “Hell is murky” the editors quote Steevens in their Note IX. In his reading she
+        imagines that Macbeth has just said the words, and repeats them “in contempt of his
+        cowardice”.
+      </p>
+      <p class="leo-ours">A reading, not the text</p>
+      <p class="leo-p">
+        A post on Slow Shakespeare, a blog of the University of Cambridge Faculty of English,
+        says of the spot: “{S.spot}” And of her: “{S.reliving}”
+      </p>
+    </section>
+
+    <section class="leo-section" id="death">
+      <h2 class="leo-h2">What happens to her</h2>
+      <p class="leo-p">
+        In Act V, Scene 5 a cry of women is heard, and Seyton
+        comes back to Macbeth with the news: “The queen, my lord, is dead.”
+      </p>
+      <p class="leo-p">
+        How she died comes at the end of the play, from Malcolm, and as what is thought:
+      </p>
+      <h3 class="leo-h3">Act V, Scene 8, lines 69 to 71</h3>
+      <TextPageScene blocks={[{ lines: spotEnd }]} label="Macbeth, Act V, Scene 8, lines 69 to 71" />
+      <p class="leo-p sp-gap">
+        Wikipedia writes that “{W.suicide}” The text of that scene says only that she is
+        dead. The suicide is Malcolm’s “as ’tis thought”.
+      </p>
+    </section>
+
+    <section class="leo-section" id="notes">
+      <h2 class="leo-h2">The first printing and the editors’ notes</h2>
+      <p class="leo-p">
+        Macbeth was first printed in the Folio of 1623. In the entry the Folios call her
+        “Lady”. “Lady Macbeth” is Rowe’s.
+      </p>
+      <p class="leo-p">
+        Their notes record where the Folios and later editors read the scene differently.
+        Two of them: Hunter conjectured “Duncan’s” for “Banquo’s” in line 58, and the Folios
+        set “Go to, go to; you have known what you should not.” as two lines, Pope as prose.
+      </p>
+      <details class="tp-fold">
+        <summary>Their notes on the scene, word for word</summary>
+        <ul class="tp-verbatim">
+          {(spotNotes as Note[]).map((n) => (
+            <li>
+              <span class="sp-lab">{n.label}.</span>{' '}
+              {noteParts(n.note).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+            </li>
+          ))}
+          <li>
+            <span class="sp-lab">Note IX.</span>{' '}
+            {noteParts(spotNoteIX).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+          </li>
+        </ul>
+        <p class="tp-howto sp-key">
+          Their signs: F1 is the Folio of 1623, F2 to F4 the later Folios, Ff the Folios
+          agreeing. om. means left out, and conj. marks a conjecture. Rowe, Pope, Theobald,
+          Capell, Steevens, Warburton, Dyce, Staunton and the other names are later editors
+          and commentators.
+        </p>
+      </details>
+    </section>
+
+    <TextPageMore
+      title="More from Macbeth on this site"
+      links={[
+        { href: `${DOUBLE_PATH}/`, label: '“Double, double toil and trouble”, the witches' },
+        { href: `${MACBETH_QUOTES_PATH}/#out-damned-spot`, label: 'Macbeth quotes' },
+        { href: '/figures/william-shakespeare/quotes/', label: 'Shakespeare quotes' },
+      ]}
+    />
+
+    <TextPageStories page="out_damned_spot" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`The scene and the lines from Act V, Scenes 5 and 8 are the text of ${spotSource.title}, as Project Gutenberg ebook ${spotSource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. Its prose runs on here, its footnote marks are left out, and its line numbers stand where the printed lines begin. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .sp-after {
+    margin: 0.9rem 0 0;
+  }
+  .sp-gap {
+    margin-top: 1.25rem;
+  }
+  /* A label, not a fake bold: the content face has one weight. */
+  .sp-lab {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: 0.92em;
+    color: var(--gold-subtle);
+  }
+  .sp-key {
+    margin-top: 0.8rem;
+  }
+</style>

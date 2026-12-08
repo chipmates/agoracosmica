@@ -1,0 +1,293 @@
+---
+// William Blake, "Auguries of Innocence": the 132 lines of the Pickering Manuscript,
+// whole, with when it was written and printed, the manuscript, and why printed texts
+// differ. A page of its own beside the poem route: its text and source are not the
+// Gutenberg edition the other Blake poem pages share. Rendered from the text module
+// verbatim. English single page, so no hreflang block.
+
+import Public from '../../../../layouts/Public.astro';
+import PlayerHead from '../../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
+import BackLink from '../../../../components/BackLink.astro';
+import LeonardoSources from '../../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../../components/textpage/TextPageStories.astro';
+import TextPageVerse from '../../../../components/textpage/TextPageVerse.astro';
+import TextPageMore from '../../../../components/textpage/TextPageMore.astro';
+import '../../../../components/leonardo/leonardo.css';
+import '../../../../components/textpage/textpage.css';
+import { articleSchema, breadcrumbSchema } from '../../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../../lib/urls';
+import { isStoryCompanionPath } from '../../../../player/pages';
+import {
+  AUGURIES_PATH,
+  auguriesLines,
+  auguriesQuoted,
+  auguriesSampson,
+  auguriesSource,
+} from '../../../../data/texts/auguries-of-innocence.mjs';
+import { isIndexable, poets, readingPages } from '../../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const poet = poets.blake;
+const PAGE_PATH = AUGURIES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Auguries of Innocence';
+const citeTitle = 'Auguries of Innocence';
+const metaTitle = 'Auguries of Innocence by William Blake: The Whole Poem';
+const metaDescription =
+  'Blake’s Auguries of Innocence, all 132 lines transcribed from his manuscript, from “To see a World in a Grain of Sand”, with when it was written and printed.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Line = { text: string; line: number; printed: number | null };
+const lines = auguriesLines as Line[];
+if (lines.length !== 132) throw new Error('auguries: the poem should have 132 lines');
+const fly = lines.find((l) => l.line === 33)!;
+const W = auguriesQuoted.wiki;
+const P4 = auguriesQuoted.p264;
+const P5 = auguriesQuoted.p265;
+const P6 = auguriesQuoted.p266;
+const P7 = auguriesQuoted.p267;
+const S = auguriesQuoted.p289;
+const sampsonName = `${auguriesSampson.title}, edited by ${auguriesSampson.editor} (${auguriesSampson.place}: ${auguriesSampson.publisher}, ${auguriesSampson.year})`;
+
+const blake = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#blake`,
+  name: poet.name,
+  birthDate: poet.birthDate,
+  deathDate: poet.deathDate,
+  sameAs: poet.sameAs,
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: blake,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'CreativeWork',
+      name: 'Auguries of Innocence',
+      author: { '@id': `${PAGE_URL}#blake` },
+      url: auguriesSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: poet.name, url: `${SITE_URL}${poet.figurePath}` },
+    { name: poet.collectionLabel, url: `${SITE_URL}${poet.collectionPath}` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `Wikisource, “${auguriesSource.pageTitle}”`,
+    href: auguriesSource.url,
+    note: 'The text of the poem shown here: a transcription of the manuscript, without punctuation. The page names no printed source and no transcriber.',
+  },
+  {
+    label: `${sampsonName}, page 289, as Wikisource transcribes it`,
+    href: auguriesSampson.page289,
+    note: 'Lines 19 to 52, compared word for word with the text shown: the same words, except line 40, where we take his spelling “Judgment”. He has “&” where the text shown has “and” in lines 19, 44, 47 and 51, and other capitals in 15 lines. His numbers, his punctuation and his notes on lines 22 and 44. Wikisource marks this page as not yet proofread.',
+  },
+  {
+    label: `${auguriesSampson.editor}, the preface to the Pickering MS. in the same edition, pages 264 to 267, as Wikisource transcribes them`,
+    href: 'https://en.wikisource.org/wiki/Page:The_poetical_works_of_William_Blake;_a_new_and_verbatim_text_from_the_manuscript_engraved_and_letterpress_originals_(1905).djvu/310',
+    note: 'What the manuscript is, its history, its date, and Rossetti’s words on how he printed it.',
+  },
+  {
+    label: 'Wikipedia, “Auguries of Innocence”',
+    href: 'https://en.wikipedia.org/wiki/Auguries_of_Innocence',
+    note: 'When the poem is thought to have been written and when it was first printed, its length, the stanza breaks, the word “augury”, and its numbers for lines 33 and 34.',
+  },
+  {
+    label: 'Wikisource, “Auguries of Innocence”, the list of versions',
+    href: 'https://en.wikisource.org/wiki/Auguries_of_Innocence',
+    note: 'The date it gives the manuscript.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtAuguries)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: poet.name, path: poet.figurePath.replace(/\/$/, '') },
+        { label: poet.collectionLabel, path: poet.collectionPath.replace(/\/$/, '') },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href={poet.collectionPath} label="William Blake's poems" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        William Blake’s poem from the Pickering Manuscript, a fair copy in which he wrote no
+        punctuation: 132 lines, first printed in 1863.
+      </p>
+    </header>
+
+    <section class="leo-section" id="poem">
+      <h2 class="tp-pair__h">The whole poem</h2>
+      <p class="tp-pair__note">
+        As the Wikisource transcription of the manuscript gives it, without punctuation. The
+        numbers are ours, at every fourth line.
+      </p>
+      <div class="au-poem">
+        <TextPageVerse lines={lines} label="Auguries of Innocence, lines 1 to 132" />
+      </div>
+      <p class="tp-howto au-after">
+        The Wikisource transcription runs on without stanza breaks, and so does Sampson’s page
+        289. Line 40 is spelt “Judgment”, as in Sampson’s edition of 1905. The transcription
+        has “Judgement”.
+      </p>
+    </section>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#opening">The opening lines</a></li>
+        <li><a class="leo-jump__link" href="#when">When it was written</a></li>
+        <li><a class="leo-jump__link" href="#manuscript">The manuscript</a></li>
+        <li><a class="leo-jump__link" href="#texts">Why texts differ</a></li>
+        <li><a class="leo-jump__link" href="#numbers">Line numbers</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="opening">
+      <h2 class="leo-h2">“To see a World in a Grain of Sand”</h2>
+      <p class="leo-p">
+        These are the poem’s first four lines. On the word in its title, Wikipedia notes:
+        “{W.augury}”
+      </p>
+      <p class="leo-ours">As we read it</p>
+      <p class="leo-p">
+        After the opening, the poem goes on in pairs of lines. Many pairs set a small act
+        against a vast answer: “A Robin Red breast in a Cage / Puts all Heaven in a Rage”.
+      </p>
+    </section>
+
+    <section class="leo-section" id="when">
+      <h2 class="leo-h2">When Blake wrote it, and when it was printed</h2>
+      <p class="leo-p">Wikipedia: “{W.when}”</p>
+      <p class="leo-p">
+        Wikisource dates the manuscript about 1801 to 1803. Sampson, in his edition of 1905,
+        refers it to “Blake's Felpham period”. One of its poems, “Mary”, “was certainly
+        written before August 16, 1803”, he writes, and several of the poems share phrases
+        with Milton and Jerusalem, “both of which were engraved, in whole or part, in 1804.”
+      </p>
+    </section>
+
+    <section class="leo-section" id="manuscript">
+      <h2 class="leo-h2">The manuscript</h2>
+      <p class="leo-p">
+        Sampson describes it: “{P5.volume}” It is “a fair copy of pieces already written in
+        approved form.” “{P6.punct}” And “{P6.undated}”
+      </p>
+      <p class="leo-p">
+        Its story, as he tells it: D. G. Rossetti chose poems from it for the second volume
+        of Gilchrist’s Life of Blake. In 1866 the manuscript “was bought by Basil Montagu
+        Pickering”. Then “{P5.lost}” It came back to light while Sampson’s edition was in
+        proof, and he could print the poems from it “with the literal fidelity observed in
+        the rest of the poems.”
+      </p>
+    </section>
+
+    <section class="leo-section" id="texts">
+      <h2 class="leo-h2">Why printed texts differ</h2>
+      <p class="leo-p">
+        Rossetti did not print the manuscript as it stands. Sampson quotes him: with Blake’s
+        other manuscript it had sometimes been necessary “either to omit, transpose, or
+        combine”, and with this one “{P4.second}”
+      </p>
+      <p class="leo-p">
+        Editors also add punctuation. Sampson’s own page 289 prints line 19 as “{S.line19}”.
+        His notes there show older editions changing words too: every edition before his but
+        Shepherd’s prints “Keep” for “Keeps” in line 22 and “shalt” for “wilt” in line 44.
+        And the poem, Wikipedia adds, “has been published with and without breaks dividing it
+        into stanzas.”
+      </p>
+    </section>
+
+    <section class="leo-section" id="numbers">
+      <h2 class="leo-h2">Line numbers</h2>
+      <p class="leo-p">
+        The count is ours: 132 lines, as Wikipedia counts them too. On his page 289 Sampson
+        prints numbers at lines 21, 25, 29 and on to 49, and they fall on the same lines as
+        ours.
+      </p>
+      <p class="leo-p">
+        Wikipedia labels the couplet “The wanton Boy that kills the Fly / {W.fly}” lines 123
+        to 124. Here it is <a href={`#${(fly as Line & { id?: string }).id}`}>lines 33 and 34</a>,
+        and Sampson prints 33 beside its first line.
+      </p>
+    </section>
+
+    <TextPageMore
+      title="More by William Blake on this site"
+      links={[
+        { href: '/figures/william-blake/poems/the-tyger/', label: 'The Tyger' },
+        { href: poet.collectionPath, label: 'William Blake’s poems' },
+        { href: poet.figurePath, label: 'William Blake' },
+      ]}
+    />
+
+    <TextPageStories page="auguries_innocence" figureId="blake" slug="william-blake" lang="en" life="Blake’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`The poem is in the public domain. The text is the Wikisource transcription of the Pickering Manuscript, with line 40 in the spelling of ${auguriesSampson.editor}’s edition of ${auguriesSampson.year}, against which lines 19 to 52 were checked. The invisible marks the Wikisource page carries before five lines are left out. The numbers, the headings and the lines under them are ours.`}
+    />
+    <BackLink at="end" href={poet.collectionPath} label="William Blake's poems" />
+  </div>
+</Public>
+
+<style>
+  /* The poem set as on the other Blake poem pages: a quiet rule at its left. */
+  .au-poem {
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 30%, transparent);
+    padding-left: 1.5rem;
+    max-width: 34rem;
+  }
+  .au-poem :global(.tp-verse) {
+    --tp-fs: 1.2rem;
+    line-height: 1.75;
+  }
+  .au-poem :global(.tp-line__n) {
+    line-height: calc(var(--tp-fs) * 1.75);
+  }
+  .au-after {
+    margin: 1rem 0 0;
+  }
+  @media (max-width: 560px) {
+    .au-poem {
+      padding-left: 0.85rem;
+    }
+    .au-poem :global(.tp-verse) {
+      --tp-fs: 0.93rem;
+      line-height: 1.7;
+    }
+    .au-poem :global(.tp-line__n) {
+      line-height: calc(var(--tp-fs) * 1.7);
+    }
+  }
+</style>

@@ -226,8 +226,10 @@ for (const page of leonardoPages) {
 // countrymen", the Julius Caesar quotes, "The quality of mercy", the Republic
 // passages, the Othello quotes, "All that glitters is not gold", "To thine own
 // self be true", "Once more unto the breach", "Now is the winter of our
-// discontent" and the St Crispin's Day speech), each in one language only,
-// from its registry line.
+// discontent", the St Crispin's Day speech, "Double, double toil and trouble",
+// "Something is rotten in the state of Denmark", "Brevity is the soul of wit",
+// "Out, damned spot" and Blake's Auguries of Innocence), each in one language
+// only, from its registry line.
 for (const page of textPages) {
   if (!isIndexable(page)) continue;
   NO_HREFLANG_PATHS.add(page.path);

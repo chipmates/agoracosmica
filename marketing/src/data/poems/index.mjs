@@ -64,6 +64,11 @@ import { OWN_SELF_PATH } from '../texts/to-thine-own-self.mjs';
 import { BREACH_PATH } from '../texts/once-more-unto-the-breach.mjs';
 import { WINTER_PATH } from '../texts/winter-of-our-discontent.mjs';
 import { CRISPIN_PATH } from '../texts/st-crispins-day.mjs';
+import { DOUBLE_PATH } from '../texts/double-double.mjs';
+import { ROTTEN_PATH } from '../texts/something-is-rotten.mjs';
+import { BREVITY_PATH } from '../texts/brevity-soul-of-wit.mjs';
+import { SPOT_PATH } from '../texts/out-damned-spot.mjs';
+import { AUGURIES_PATH } from '../texts/auguries-of-innocence.mjs';
 
 /** The master switch for the crawl status of the poem pages and of the other
  *  reading pages that go with them. A page is crawlable only when this is true
@@ -133,6 +138,11 @@ export const readingPages = {
   txtOnceMoreBreach: { path: BREACH_PATH, indexable: true, text: 'once-more-unto-the-breach' },
   txtWinterDiscontent: { path: WINTER_PATH, indexable: true, text: 'winter-of-our-discontent' },
   txtStCrispin: { path: CRISPIN_PATH, indexable: true, text: 'st-crispins-day' },
+  txtDoubleDouble: { path: DOUBLE_PATH, indexable: true, text: 'double-double' },
+  txtSomethingRotten: { path: ROTTEN_PATH, indexable: true, text: 'something-is-rotten' },
+  txtBrevitySoulWit: { path: BREVITY_PATH, indexable: true, text: 'brevity-soul-of-wit' },
+  txtOutDamnedSpot: { path: SPOT_PATH, indexable: true, text: 'out-damned-spot' },
+  txtAuguries: { path: AUGURIES_PATH, indexable: true, text: 'auguries-of-innocence' },
 };
 
 /** The single text pages, in the registry's order. */

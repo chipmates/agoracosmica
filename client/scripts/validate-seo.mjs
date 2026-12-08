@@ -47,6 +47,7 @@ const NO_HREFLANG_PATTERNS = [
   /^figures\/(friedrich-nietzsche\/(god-is-dead|thus-spoke-zarathustra|beyond-good-and-evil)|arthur-schopenhauer\/quotes|jane-austen\/quotes|virginia-woolf\/quotes)$/,
   /^figures\/(william-shakespeare\/(et-tu-brute|friends-romans-countrymen|julius-caesar-quotes|the-quality-of-mercy|othello-quotes)|plato\/republic)$/,
   /^figures\/william-shakespeare\/(all-that-glitters-is-not-gold|to-thine-own-self-be-true|once-more-unto-the-breach|now-is-the-winter-of-our-discontent|st-crispins-day-speech)$/,
+  /^figures\/william-shakespeare\/(double-double-toil-and-trouble|something-is-rotten-in-the-state-of-denmark|brevity-is-the-soul-of-wit|out-damned-spot)$/,
   // German single text pages under a figure, with no English twin.
   /^de\/figures\/johann-wolfgang-von-goethe\/(erlkoenig|zauberlehrling|osterspaziergang|prometheus)$/,
   /^de\/figures\/leonardo-da-vinci\/vitruvianischer-mensch$/,

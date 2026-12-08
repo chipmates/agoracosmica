@@ -1,0 +1,307 @@
+---
+// "Brevity is the soul of wit": Polonius to the King and Queen, Hamlet II.2, lines 85
+// to 105 of the Cambridge edition (1866), with the First Quarto wording beside it on a
+// wide screen, the lines around it, the Queen's answer, "wit" as Wiktionary lists it,
+// and the editors' notes. Rendered from the text module verbatim. English single page,
+// so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageScene from '../../../components/textpage/TextPageScene.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  BREVITY_PATH,
+  brevityAfter,
+  brevityBefore,
+  brevityNotes,
+  brevityQ1,
+  brevityQuoted,
+  brevitySource,
+  brevitySpeech,
+} from '../../../data/texts/brevity-soul-of-wit.mjs';
+import { ROTTEN_PATH } from '../../../data/texts/something-is-rotten.mjs';
+import { OWN_SELF_PATH } from '../../../data/texts/to-thine-own-self.mjs';
+import { HAMLET_QUOTES_PATH } from '../../../data/texts/hamlet-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = BREVITY_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“Brevity is the soul of wit”';
+const citeTitle = 'Brevity is the soul of wit';
+const metaTitle = 'Brevity Is the Soul of Wit: Polonius’s Speech in Full';
+const metaDescription =
+  'Polonius’s “Brevity is the soul of wit” in Hamlet, Act II, Scene 2: the whole speech with line numbers, the Queen’s answer, and the 1603 version without it.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const noteParts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+const T = brevityQuoted.wit;
+const N = brevityQuoted.nss;
+const P = brevityQuoted.pf;
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Hamlet',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: brevitySource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${brevitySource.title}, Project Gutenberg ebook ${brevitySource.gutenbergEbook}`,
+    href: brevitySource.url,
+    note: 'The speech and the lines around it with their line numbers, the First Quarto wording from the editors’ reprint, the list of persons, the editors’ notes and their preface on the early printings. The same volume as the other Hamlet pages.',
+  },
+  {
+    label: 'The Cambridge Shakespeare, Volume I, the preface (1863), Project Gutenberg ebook 23041',
+    href: 'https://www.gutenberg.org/files/23041/23041-h/23041-h.htm',
+    note: 'The editors’ signs for the Folios.',
+  },
+  {
+    label: 'Wiktionary, “wit”',
+    href: 'https://en.wiktionary.org/wiki/wit',
+    note: 'Where the word comes from, and two of the senses it lists.',
+  },
+  {
+    label: 'No Sweat Shakespeare, “Brevity Is The Soul Of Wit” Meaning & Context',
+    href: 'https://nosweatshakespeare.com/quotes/famous/brevity-is-the-soul-of-wit/',
+    note: 'A study site, the weakest kind of source on this page. Its reading of the line as irony.',
+  },
+  {
+    label: 'The Phrase Finder, “Brevity is the soul of wit”',
+    href: 'https://www.phrases.org.uk/meanings/brevity-is-the-soul-of-wit.html',
+    note: 'A phrase site. Its date for the expression.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtBrevitySoulWit)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Polonius, the lord chamberlain, says it to the King and Queen in Shakespeare’s
+        Hamlet, Act II, Scene 2, line 90 of the Cambridge edition of 1866, as he comes to
+        tell them that Hamlet is mad.
+      </p>
+    </header>
+
+    <section class="leo-section" id="speech">
+      <div class="tp-pair">
+        <div>
+          <h2 class="tp-pair__h">Act II, Scene 2, lines 85 to 105</h2>
+          <p class="tp-pair__note">The numbers are the ones the edition prints, at every fifth line.</p>
+          <TextPageScene blocks={brevitySpeech} label="Hamlet, Act II, Scene 2, lines 85 to 105" />
+          <p class="tp-howto bv-after">
+            Lines 85 and 95 are shared. The King’s “Most welcome home!” begins line 85, the
+            ambassadors go out, and Polonius completes it.
+          </p>
+        </div>
+        <div id="first-quarto">
+          <h2 class="tp-pair__h">The First Quarto, 1603</h2>
+          <p class="tp-pair__note">
+            The same moment in the first printing of the play, old spelling, as the Cambridge
+            editors reprint it. Here Polonius is called Corambis.
+          </p>
+          <TextPageScene blocks={[{ lines: brevityQ1 }]} label="The same moment in the First Quarto of 1603" />
+          <p class="tp-howto bv-after">
+            Numbers as the reprint prints them, lines 57 to 64 of its scene. This version has
+            no “brevity” line. The Queen cuts in: “Good my Lord be briefe.”
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#who">Who says it</a></li>
+        <li><a class="leo-jump__link" href="#irony">Why it is called ironic</a></li>
+        <li><a class="leo-jump__link" href="#wit">The word “wit”</a></li>
+        <li><a class="leo-jump__link" href="#quarto">Not in the 1603 Quarto</a></li>
+        <li><a class="leo-jump__link" href="#notes">The editors’ notes</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="who">
+      <h2 class="leo-h2">Who says it, and to whom</h2>
+      <p class="leo-p">
+        The edition heads the scene “A room in the castle.” The play’s list of persons calls
+        Polonius “lord chamberlain”. Earlier in the scene he comes to the King with news:
+      </p>
+      <h3 class="leo-h3">Lines 40 to 52</h3>
+      <TextPageScene blocks={brevityBefore} label="Hamlet, Act II, Scene 2, lines 40 to 52" />
+      <p class="leo-p bv-gap">
+        He asks to let the ambassadors from Norway in first. When they have gone out, he
+        begins, with the King and Queen as his hearers. At line 95 the Queen stops him:
+        “More matter, with less art.” He answers “Madam, I swear I use no art at all.”
+      </p>
+      <h3 class="leo-h3">Lines 106 to 112</h3>
+      <p class="leo-p">Then he turns to a letter of Hamlet’s that Ophelia has given him:</p>
+      <TextPageScene blocks={brevityAfter} label="Hamlet, Act II, Scene 2, lines 106 to 112" />
+      <p class="tp-howto bv-after">
+        Line 109 runs over two lines in the transcription. The edition counts it as one.
+      </p>
+    </section>
+
+    <section class="leo-section" id="irony">
+      <h2 class="leo-h2">Why the line is called ironic</h2>
+      <p class="leo-p">
+        The text gives the Queen’s answer five lines after the praise of brevity: “More
+        matter, with less art.”
+      </p>
+      <p class="leo-ours">A reading, not the text</p>
+      <p class="leo-p">
+        No Sweat Shakespeare, a study site, glosses the line: “{N.other}” And it calls the
+        line ironic: “{N.irony}”
+      </p>
+    </section>
+
+    <section class="leo-section" id="wit">
+      <h2 class="leo-h2">The word “wit”</h2>
+      <p class="leo-p">
+        Wiktionary traces “wit” to Old English witt, “mind, sanity, sense, understanding”.
+        Among its senses it lists “{T.sense}” The quotations for its senses of intellect
+        and intelligence include Shakespeare’s Sonnet 23 of 1609: “{T.sonnet}” It also lists
+        “{T.humour}” Its first quotation for that sense is
+        from 1834. It marks neither sense as old or new.
+      </p>
+    </section>
+
+    <section class="leo-section" id="quarto">
+      <h2 class="leo-h2">Not in the 1603 Quarto</h2>
+      <p class="leo-p">
+        Hamlet was first printed in 1603. In that version the counsellor is Corambis, and the
+        line about brevity is not there. We searched the editors’ reprint for “breuit” and
+        “brevit” and found neither. The Queen tells him instead: “Good my Lord be briefe.”
+      </p>
+      <p class="leo-p">
+        The Phrase Finder dates the expression “{P.date}”. The earliest printed Hamlet is the
+        Quarto of 1603, and the line is not in it.
+      </p>
+    </section>
+
+    <section class="leo-section" id="notes">
+      <h2 class="leo-h2">The editors’ notes</h2>
+      <p class="leo-p">
+        Their note on line 90 says “since” is the Folios’ word, and that the Quartos of 1604
+        to 1637 leave it out. Pope printed “brevity’s”. In line 91 Theobald conjectured
+        “lines” for “limbs”, and withdrew it. In line 85 the Quartos have “well ended”, the
+        Folios “very well ended”.
+      </p>
+      <details class="tp-fold">
+        <summary>Their notes on lines 85 to 105, word for word</summary>
+        <ul class="tp-verbatim">
+          {(brevityNotes as { label: string; note: string }[]).map((n) => (
+            <li>
+              <span class="bv-lab">{n.label}.</span>{' '}
+              {noteParts(n.note).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+            </li>
+          ))}
+        </ul>
+        <p class="tp-howto bv-key">
+          Their signs: Q₂ is the Quarto of 1604, Q₃ to Q₆ the later Quartos, Qq the agreement
+          of Q₂ to Q₆. Q (1676) is a Quarto of 1676. F₂ is the Second Folio, Ff the Folios
+          agreeing. om. means left out, and conj. marks a conjecture. Capell, Pope, Theobald,
+          Hanmer and Maginn are later editors and commentators.
+        </p>
+      </details>
+    </section>
+
+    <TextPageMore
+      title="More from Hamlet on this site"
+      links={[
+        { href: `${ROTTEN_PATH}/`, label: '“Something is rotten in the state of Denmark”' },
+        { href: `${OWN_SELF_PATH}/`, label: '“To thine own self be true”, Polonius to Laertes' },
+        { href: `${HAMLET_QUOTES_PATH}/#brevity-is-the-soul-of-wit`, label: 'Hamlet quotes' },
+      ]}
+    />
+
+    <TextPageStories page="brevity_soul_wit" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`The speech, the lines around it and the 1603 wording are the text of ${brevitySource.title}, as Project Gutenberg ebook ${brevitySource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. The 1603 wording is the editors’ reprint of the First Quarto, not a facsimile, and we have not checked it against one. A line the transcription turns over is joined back, as the edition counts it, and the footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .bv-after {
+    margin: 0.9rem 0 0;
+  }
+  .bv-gap {
+    margin-top: 1.5rem;
+  }
+  /* A label, not a fake bold: the content face has one weight. */
+  .bv-lab {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: 0.92em;
+    color: var(--gold-subtle);
+  }
+  .bv-key {
+    margin-top: 0.8rem;
+  }
+</style>

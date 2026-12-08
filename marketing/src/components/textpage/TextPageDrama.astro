@@ -1,0 +1,138 @@
+---
+// A scene that mixes prose and verse, as an edition sets it: stage directions set in
+// from the left in italics, verse runs one block per line (TextPageVerse), and prose
+// speeches that run on to fit the screen. A prose speech keeps the edition's line
+// numbers: each sits in the right gutter beside the place where that printed line
+// begins. The number travels with the first word of its line, so it cannot be left at
+// the end of the line above.
+import TextPageVerse from './TextPageVerse.astro';
+import './textpage.css';
+
+interface DramaLine {
+  text: string;
+  printed?: number | null;
+  speaker?: string | null;
+  half?: boolean;
+  id?: string;
+}
+interface ProseSpeech {
+  /** As printed; null where a speech goes on after a stage direction. */
+  speaker: string | null;
+  lines: DramaLine[];
+}
+type Block = { lines: DramaLine[] } | { dir: string } | { prose: ProseSpeech };
+
+interface Props {
+  blocks: Block[];
+  label: string;
+}
+
+const { blocks, label } = Astro.props;
+const italic = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+// The first word of a line and the rest, so the number can hold on to the word.
+const firstWord = (text: string) => {
+  const m = text.match(/^(\S+)(.*)$/s);
+  return m ? [m[1], m[2]] : [text, ''];
+};
+---
+<div class="tp-scene tp-drama" role="group" aria-label={label}>
+  {blocks.map((b) => {
+    if ('dir' in b) return <p class="tp-dir">{b.dir}</p>;
+    if ('lines' in b) return <TextPageVerse lines={b.lines} />;
+    const sp = b.prose;
+    return (
+      <div class="tpd-speech">
+        {sp.speaker && <p class="tp-speaker">{sp.speaker}</p>}
+        <p class="tpd-prose">
+          {sp.lines.map((l, i) => {
+            const [w, rest] = firstWord(l.text);
+            return (
+              <>
+                {i > 0 && ' '}
+                {l.printed || l.id ? (
+                  <span class="tpd-at" id={l.id}>
+                    {l.printed && <span class="tpd-n" aria-hidden="true">{l.printed}</span>}
+                    {italic(w).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+                  </span>
+                ) : (
+                  italic(w).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))
+                )}
+                {italic(rest).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+              </>
+            );
+          })}
+        </p>
+      </div>
+    );
+  })}
+</div>
+
+<style>
+  .tp-drama {
+    max-width: 37rem;
+  }
+  /* Verse and prose share one measure: the gutter is kept on both. */
+  .tp-drama :global(.tp-line) {
+    padding-right: 2.75rem;
+  }
+  .tpd-prose {
+    --tp-fs: 1.16rem;
+    position: relative;
+    margin: 0;
+    padding-right: 2.75rem;
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-size: var(--tp-fs);
+    line-height: 1.7;
+    color: var(--text-primary);
+    overflow-wrap: normal;
+    hyphens: manual;
+  }
+  .tpd-at {
+    white-space: nowrap;
+  }
+  .tpd-at[id] {
+    scroll-margin-top: 5.5rem;
+  }
+  /* Out of the flow, so it takes the height of the line its word stands on. */
+  .tpd-n {
+    position: absolute;
+    right: 0;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: 0.74rem;
+    font-style: normal;
+    line-height: calc(var(--tp-fs) * 1.7);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-tertiary);
+  }
+  .tp-dir {
+    margin: 0.35rem 0 0.35rem 3rem;
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+  @media (max-width: 560px) {
+    .tp-drama {
+      margin-right: -0.6rem;
+    }
+    .tp-drama :global(.tp-line),
+    .tpd-prose {
+      padding-right: 1.5rem;
+    }
+    .tpd-prose {
+      --tp-fs: 0.92rem;
+      line-height: 1.65;
+    }
+    .tpd-n {
+      line-height: calc(var(--tp-fs) * 1.65);
+    }
+    .tp-drama :global(.tp-verse .tp-line--half) {
+      text-indent: 2.5em;
+    }
+    .tp-dir {
+      margin-left: 1.5rem;
+      font-size: 0.92rem;
+    }
+  }
+</style>
