@@ -1,0 +1,347 @@
+---
+// "The lady doth protest too much": the Queen to Hamlet, Hamlet III.2, line 220 of the
+// Cambridge edition (1866), with lines 204 to 225 whole and the First Quarto wording
+// beside them on a wide screen, the Player Queen's vow, what "protest" means in a
+// dictionary, the "methinks" form, and the editors' notes. Rendered from the text
+// module verbatim. English single page, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageScene from '../../../components/textpage/TextPageScene.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import { keepBlocks } from '../../../components/textpage/keepHyphens';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  PROTEST_PATH,
+  protestBefore,
+  protestBeforeNotes,
+  protestLead,
+  protestNotes,
+  protestQ1,
+  protestQuoted,
+  protestScene,
+  protestSource,
+} from '../../../data/texts/lady-doth-protest.mjs';
+import { ROTTEN_PATH } from '../../../data/texts/something-is-rotten.mjs';
+import { BREVITY_PATH } from '../../../data/texts/brevity-soul-of-wit.mjs';
+import { TO_BE_PATH } from '../../../data/texts/hamlet-to-be.mjs';
+import { HAMLET_QUOTES_PATH } from '../../../data/texts/hamlet-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = PROTEST_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“The lady doth protest too much”';
+const citeTitle = 'The lady doth protest too much';
+const metaTitle = 'The Lady Doth Protest Too Much: Who Says It in Hamlet';
+const metaDescription =
+  'Who says “The lady doth protest too much, methinks” in Hamlet: Queen Gertrude, to Hamlet, in Act III, Scene 2, with the lines around it and the 1603 wording.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Line = { text: string; line: number; half?: boolean };
+type Block = { lines: Line[] } | { dir: string };
+type Note = { label: string; note: string };
+const noteParts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+// Straight quotation marks in a saved page set as curly ones; the words stay as they are.
+const curly = (s: string) => s.replace(/"([^"]*)"/g, '“$1”');
+const shared = (protestScene as Block[]).flatMap((b) => ('lines' in b ? b.lines : [])).filter((l) => l.half).map((l) => l.line);
+if (shared.join() !== '217') throw new Error('protest: the shared lines moved');
+const L = protestQuoted.wiktLady;
+const P = protestQuoted.wiktProtest;
+const M = protestQuoted.wiktMethinks;
+const W = protestQuoted.wiki;
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Hamlet',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: protestSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${protestSource.title}, Project Gutenberg ebook ${protestSource.gutenbergEbook}`,
+    href: protestSource.url,
+    note: 'The passage and the Player Queen’s vow with their line numbers and stage directions, the First Quarto wording from the editors’ reprint, the list of persons, the editors’ notes and their preface on the early printings. The same volume as the other Hamlet pages.',
+  },
+  {
+    label: 'The Cambridge Shakespeare, Volume I, the preface (1863), Project Gutenberg ebook 23041',
+    href: 'https://www.gutenberg.org/files/23041/23041-h/23041-h.htm',
+    note: 'How the editors record readings, and what “Collier MS.” marks.',
+  },
+  {
+    label: 'Wiktionary, “the lady doth protest too much”',
+    href: 'https://en.wiktionary.org/wiki/the_lady_doth_protest_too_much',
+    note: 'What “protest” means in the play.',
+  },
+  {
+    label: 'Wiktionary, “protest”',
+    href: 'https://en.wiktionary.org/wiki/protest',
+    note: 'The sense “To affirm (something)” and its quotation from Much Ado About Nothing.',
+  },
+  {
+    label: 'Wiktionary, “methinks the lady doth protest too much”',
+    href: 'https://en.wiktionary.org/wiki/methinks_the_lady_doth_protest_too_much',
+    note: 'The form with “methinks” first.',
+  },
+  {
+    label: 'Wikipedia, “The lady doth protest too much, methinks”',
+    href: 'https://en.wikipedia.org/wiki/The_lady_doth_protest_too_much,_methinks',
+    note: 'The misquotation, and the First Folio’s line.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtLadyDothProtest)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Queen Gertrude says it to Hamlet, of the Player Queen in the play they are watching,
+        in Shakespeare’s Hamlet, Act III, Scene 2, line 220 of the Cambridge edition of 1866.
+      </p>
+    </header>
+
+    <div class="lp-lead" id="line">
+      <TextPageScene blocks={keepBlocks([{ lines: protestLead }])} label="Hamlet, Act III, Scene 2, lines 219 to 221" />
+      <p class="tp-where">The Queen, to Hamlet.<br /><cite>Act III, Scene 2, lines 219 to 221</cite></p>
+      <p class="tp-known">In the text the line ends with “methinks”. The whole passage follows.</p>
+    </div>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#scene">The passage</a></li>
+        <li><a class="leo-jump__link" href="#first-quarto">The 1603 wording</a></li>
+        <li><a class="leo-jump__link" href="#who">Who says it</a></li>
+        <li><a class="leo-jump__link" href="#protest">What “protest” means</a></li>
+        <li><a class="leo-jump__link" href="#methinks">“Methinks” first?</a></li>
+        <li><a class="leo-jump__link" href="#notes">The editors’ notes</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="scene">
+      <div class="tp-pair">
+        <div>
+          <h2 class="tp-pair__h">Act III, Scene 2, lines 204 to 225</h2>
+          <p class="tp-pair__note">
+            The numbers are the ones the edition prints, at every fifth line. Lines 222 to 225
+            are prose, set as printed.
+          </p>
+          <TextPageScene blocks={keepBlocks(protestScene)} label="Hamlet, Act III, Scene 2, lines 204 to 225" />
+          <p class="tp-howto lp-after">
+            Line 217 is shared: the Player Queen completes it. The speech prefixes are kept as
+            the edition prints them. Line 204 goes on the Player King’s speech, so the prefix
+            there is ours.
+          </p>
+        </div>
+        <div id="first-quarto">
+          <h2 class="tp-pair__h">The First Quarto, 1603</h2>
+          <p class="tp-pair__note">
+            The same moment in the first printing of the play, old spelling, as the Cambridge
+            editors reprint it.
+          </p>
+          <TextPageScene blocks={keepBlocks(protestQ1)} label="The same moment in the First Quarto of 1603" />
+          <p class="tp-howto lp-after">
+            Numbers as the reprint prints them, lines 124 to 136 of its ninth scene. The
+            players are a Duke and a Duchess here, and the Queen has no “doth” and no
+            “methinks”.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="leo-section" id="who">
+      <h2 class="leo-h2">Who says it, and to whom</h2>
+      <p class="leo-p">
+        The edition heads the scene “A hall in the castle.” The Queen is Gertrude, “queen of
+        Denmark, and mother to Hamlet”, as the play’s list of persons names her. Players act
+        a play in the hall, and while it runs Hamlet asks her how she likes it. Line 220
+        is her answer, and “the lady” is the Player Queen.
+      </p>
+      <p class="leo-p">Earlier in the same play the Player Queen has sworn never to marry again:</p>
+      <h3 class="leo-h3">Lines 163 to 175</h3>
+      <TextPageScene blocks={keepBlocks([{ lines: protestBefore }])} label="Hamlet, Act III, Scene 2, lines 163 to 175" />
+      <p class="tp-howto lp-after">
+        Line 167 is shared. The aside at line 171 is a direction the editors take from Capell.
+      </p>
+      <p class="leo-p lp-gap">
+        In lines 206 to 213 she swears it once more, ending “If, once a widow, ever I be
+        wife!” The Player King sleeps, she goes out, and Hamlet turns to his mother.
+      </p>
+    </section>
+
+    <section class="leo-section" id="protest">
+      <h2 class="leo-h2">What “protest” means here</h2>
+      <p class="leo-p">The edition gives no gloss. Wiktionary, in its entry for the phrase, says:</p>
+      <blockquote class="lp-bq">{curly(L.sense)}</blockquote>
+      <p class="leo-p">
+        Its entry for the verb lists the transitive sense “{P.sense.replace(/\.$/, '')}” and
+        quotes Shakespeare’s Much Ado About Nothing, as the First Folio prints it: “{P.quote}”
+      </p>
+    </section>
+
+    <section class="leo-section" id="methinks">
+      <h2 class="leo-h2">“Methinks the lady doth protest too much”?</h2>
+      <p class="leo-p">
+        The text puts “methinks” at the end of the line: “The lady doth protest too much,
+        methinks.” Wikipedia notes:
+      </p>
+      <blockquote class="lp-bq">{curly(W.misquote)}</blockquote>
+      <p class="leo-p">
+        Wiktionary has the form with “methinks” first under a heading of its own, and says of
+        it: “{M.alt}”
+      </p>
+    </section>
+
+    <section class="leo-section" id="notes">
+      <h2 class="leo-h2">The printings and the editors’ notes</h2>
+      <p class="leo-p">
+        Hamlet was first printed in 1603, the version shown beside the passage above. The
+        editors’ note on line 220 gives “doth protest” as the reading of the Quartos they call
+        Qq, Q₂ to Q₆, of which Q₂ is the Quarto of 1604, and “protests” as the reading of
+        the Folios. The note says nothing of “methinks”.
+      </p>
+      <p class="leo-p">Wikipedia gives the First Folio’s line in its own spelling:</p>
+      <blockquote class="lp-bq">{curly(W.folio)}</blockquote>
+      <details class="tp-fold">
+        <summary>Their notes on both passages, word for word</summary>
+        <ul class="tp-verbatim">
+          {[...(protestBeforeNotes as Note[]), ...(protestNotes as Note[])].map((n) => (
+            <li>
+              <span class="lp-lab">{n.label}.</span>{' '}
+              {noteParts(n.note).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+            </li>
+          ))}
+        </ul>
+        <p class="tp-howto lp-key">
+          Their signs: Q₂ is the Quarto of 1604, Q₃ to Q₆ the later Quartos, Qq the agreement
+          of Q₂ to Q₆. (Q₁) is the Quarto of 1603, and Q (1676) a Quarto of 1676. F₁ is the
+          Folio of 1623, F₂ to F₄ the later Folios, Ff the Folios agreeing. om. means left out,
+          conj. marks a conjecture, and Collier MS. a reading from Collier’s corrected copy of
+          the Second Folio. Rowe, Pope, Theobald, Hanmer, Capell, Steevens and the other names
+          are later editors and commentators.
+        </p>
+      </details>
+    </section>
+
+    <TextPageMore
+      title="More from Hamlet on this site"
+      links={[
+        { href: `${ROTTEN_PATH}/`, label: '“Something is rotten in the state of Denmark”' },
+        { href: `${BREVITY_PATH}/`, label: '“Brevity is the soul of wit”, Polonius’s speech' },
+        { href: `${TO_BE_PATH}/`, label: '“To be, or not to be”, Hamlet’s speech whole' },
+        { href: `${HAMLET_QUOTES_PATH}/#methinks-the-lady-doth-protest-too`, label: 'Hamlet quotes' },
+      ]}
+    />
+
+    <TextPageStories page="lady_doth_protest" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`The passage, the lines before it and the 1603 wording are the text of ${protestSource.title}, as Project Gutenberg ebook ${protestSource.gutenbergEbook} transcribes it, with its spelling, its italics and its speech prefixes. The 1603 wording is the editors’ reprint of the First Quarto, not a facsimile, and we have not checked it against one. Their footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  /* A verse line too long for a phone breaks near its middle, not before its last word. */
+  .leo :global(.tp-line) {
+    text-wrap: balance;
+  }
+  .lp-lead {
+    margin: 0 0 2.25rem;
+    padding: 1rem 0 0.25rem 1.1rem;
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 45%, transparent);
+  }
+  @media (max-width: 560px) {
+    /* Room for the searched line to stand whole on a phone. */
+    .lp-lead {
+      padding-left: 0.75rem;
+    }
+  }
+  .lp-after {
+    margin: 0.9rem 0 0;
+  }
+  .lp-gap {
+    margin-top: 1.5rem;
+  }
+  /* A source's own sentence, set off from our prose. */
+  .lp-bq {
+    margin: 0 0 1.1rem;
+    padding: 0.1rem 0 0.1rem 1rem;
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 45%, transparent);
+    color: var(--text-secondary);
+    line-height: var(--leading-relaxed);
+  }
+  /* A label, not a fake bold: the content face has one weight. */
+  .lp-lab {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: 0.92em;
+    color: var(--gold-subtle);
+  }
+  .lp-key {
+    margin-top: 0.8rem;
+  }
+</style>

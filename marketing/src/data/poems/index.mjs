@@ -74,6 +74,12 @@ import { GALILEO_QUOTES_PATH } from '../texts/galileo-quotes.mjs';
 import { GOETHE_QUOTES_PATH } from '../texts/goethe-quotes.mjs';
 import { MOZART_QUOTES_PATH } from '../texts/mozart-quotes.mjs';
 import { LOVELACE_QUOTES_PATH } from '../texts/lovelace-quotes.mjs';
+import { TOMORROW_PATH } from '../texts/tomorrow-and-tomorrow.mjs';
+import { PROTEST_PATH } from '../texts/lady-doth-protest.mjs';
+import { HELL_PATH } from '../texts/hell-is-empty.mjs';
+import { IDES_PATH } from '../texts/ides-of-march.mjs';
+import { ROSE_PATH } from '../texts/rose-by-any-other-name.mjs';
+import { FAIR_PATH } from '../texts/fair-is-foul.mjs';
 
 /** The master switch for the crawl status of the poem pages and of the other
  *  reading pages that go with them. A page is crawlable only when this is true
@@ -153,6 +159,12 @@ export const readingPages = {
   txtGoetheQuotes: { path: GOETHE_QUOTES_PATH, indexable: true, text: 'goethe-quotes' },
   txtMozartQuotes: { path: MOZART_QUOTES_PATH, indexable: true, text: 'mozart-quotes' },
   txtLovelaceQuotes: { path: LOVELACE_QUOTES_PATH, indexable: true, text: 'lovelace-quotes' },
+  txtTomorrowTomorrow: { path: TOMORROW_PATH, indexable: true, text: 'tomorrow-and-tomorrow' },
+  txtLadyDothProtest: { path: PROTEST_PATH, indexable: true, text: 'lady-doth-protest' },
+  txtHellIsEmpty: { path: HELL_PATH, indexable: true, text: 'hell-is-empty' },
+  txtIdesOfMarch: { path: IDES_PATH, indexable: true, text: 'ides-of-march' },
+  txtRoseByAnyName: { path: ROSE_PATH, indexable: true, text: 'rose-by-any-other-name' },
+  txtFairIsFoul: { path: FAIR_PATH, indexable: true, text: 'fair-is-foul' },
 };
 
 /** The single text pages, in the registry's order. */

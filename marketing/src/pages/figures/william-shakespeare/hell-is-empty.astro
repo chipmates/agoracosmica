@@ -1,0 +1,293 @@
+---
+// "Hell is empty, / And all the devils are here.": Ariel's report to Prospero, The
+// Tempest I.2, lines 189 to 216 of the Cambridge edition, Volume I (1863), whose cry it
+// is, where Ferdinand is, his own first words, and the editors' notes. Rendered from the
+// text module verbatim. English single page, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageScene from '../../../components/textpage/TextPageScene.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import { keepBlocks } from '../../../components/textpage/keepHyphens';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  HELL_PATH,
+  hellAfter,
+  hellFerdinand,
+  hellLead,
+  hellNotes,
+  hellQuoted,
+  hellScene,
+  hellSource,
+} from '../../../data/texts/hell-is-empty.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = HELL_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“Hell is empty and all the devils are here”';
+const citeTitle = 'Hell is empty and all the devils are here';
+const metaTitle = 'Hell Is Empty and All the Devils Are Here: Who Says It';
+const metaDescription =
+  'Who says “Hell is empty and all the devils are here” in The Tempest: Ariel, telling Prospero what Ferdinand cried, in Act I, Scene 2, with the passage whole.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Line = { text: string; line: number; half?: boolean };
+type Block = { lines: Line[] } | { dir: string };
+type Note = { label: string; note: string };
+const noteParts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+const shared = (hellScene as Block[]).flatMap((b) => ('lines' in b ? b.lines : [])).filter((l) => l.half).map((l) => l.line);
+const sharedList = `${shared.slice(0, -1).join(', ')} and ${shared[shared.length - 1]}`;
+const P = hellQuoted.pref;
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'The Tempest',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'John Glover' },
+      ],
+      url: hellSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${hellSource.title}, The Tempest, Project Gutenberg ebook ${hellSource.gutenbergEbook}`,
+    href: hellSource.url,
+    note: 'The passage, the lines after it and Ferdinand’s first speech, with their line numbers and stage directions, the entry of the first scene, and the editors’ notes.',
+  },
+  {
+    label: `The same volume, the title page and the preface, Project Gutenberg ebook ${hellSource.prefaceEbook}`,
+    href: hellSource.prefaceUrl,
+    note: 'The editors’ names, the first printing in the Folio of 1623, how they record readings, and their signs for the four Folios.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtHellIsEmpty)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        The spirit Ariel tells Prospero that Ferdinand, the king’s son, cried it as he leapt
+        from the ship in the storm, in Shakespeare’s The Tempest, Act I, Scene 2, lines 214
+        and 215 of the Cambridge edition of 1863.
+      </p>
+    </header>
+
+    <div class="he-lead" id="line">
+      <TextPageScene blocks={keepBlocks([{ lines: hellLead }])} label="The Tempest, Act I, Scene 2, lines 212 to 215" />
+      <p class="tp-where">Ariel, to Prospero.<br /><cite>Act I, Scene 2, lines 212 to 215</cite></p>
+      <p class="tp-known">The cry is Ferdinand’s, in Ariel’s report. The whole passage follows, from Ariel’s entry.</p>
+    </div>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#scene">The passage</a></li>
+        <li><a class="leo-jump__link" href="#who">Whose words they are</a></li>
+        <li><a class="leo-jump__link" href="#ferdinand">Where Ferdinand is</a></li>
+        <li><a class="leo-jump__link" href="#notes">The editors’ notes</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="scene">
+      <h2 class="tp-pair__h">Act I, Scene 2, lines 189 to 216</h2>
+      <p class="tp-pair__note">
+        The edition heads the scene “The island. Before Prospero’s cell.” It sets Ferdinand’s
+        cry in quotation marks inside Ariel’s speech. The numbers are the ones it prints, at
+        every fifth line.
+      </p>
+      <TextPageScene blocks={keepBlocks(hellScene)} label="The Tempest, Act I, Scene 2, lines 189 to 216" />
+      <p class="tp-howto he-after">
+        Lines {sharedList} are shared: one speaker begins each line, and the next completes
+        it. The speech prefixes are kept as the edition prints them.
+      </p>
+    </section>
+
+    <section class="leo-section" id="who">
+      <h2 class="leo-h2">Whose words they are</h2>
+      <p class="leo-p">
+        Prospero has sent his spirit Ariel to raise the storm, and asks him: “Hast thou,
+        spirit, / Perform’d to point the tempest that I bade thee?” Ariel tells how he flamed
+        in every part of the king’s ship, how all but the mariners plunged into the sea, and
+        how the king’s son, Ferdinand, was the first to leap.
+      </p>
+      <p class="leo-p">
+        So the words “Hell is empty, / And all the devils are here.” are Ferdinand’s cry, as
+        Ariel reports it to Prospero. Prospero answers, “Why, that’s my spirit!”
+      </p>
+      <p class="leo-p">
+        Ferdinand comes on in the first scene, on board the ship, but he speaks no line there.
+        His first words in the play come later in this scene, at line 387. The cry is known
+        only through Ariel.
+      </p>
+    </section>
+
+    <section class="leo-section" id="ferdinand">
+      <h2 class="leo-h2">Where Ferdinand is</h2>
+      <p class="leo-p">
+        Prospero asks whether they are safe. Ariel says not a hair has perished, and that he
+        has brought the king’s son ashore by himself:
+      </p>
+      <h3 class="leo-h3">Lines 217 to 224</h3>
+      <TextPageScene blocks={keepBlocks([{ lines: hellAfter }])} label="The Tempest, Act I, Scene 2, lines 217 to 224" />
+      <p class="tp-howto he-after">Line 217 is shared: Ariel completes it.</p>
+      <p class="leo-p he-gap">Ferdinand speaks for the first time when he follows Ariel’s music:</p>
+      <h3 class="leo-h3">Lines 387 to 395</h3>
+      <TextPageScene blocks={keepBlocks([{ lines: hellFerdinand }])} label="The Tempest, Act I, Scene 2, lines 387 to 395" />
+    </section>
+
+    <section class="leo-section" id="notes">
+      <h2 class="leo-h2">The first printing and the editors’ notes</h2>
+      <p class="leo-p">
+        The Tempest was first printed in the Folio of 1623. This volume of the Cambridge
+        edition, edited by William George Clark and John Glover, holds five plays, and its
+        preface says of them:
+      </p>
+      <blockquote class="he-bq">{P.five}</blockquote>
+      <p class="leo-p">The one exception is The Merry Wives of Windsor.</p>
+      <p class="leo-p">
+        No note stands on lines 213 to 216. The editors record every other reading of a line,
+        apart from differences of spelling and punctuation, so the cry has no other reading
+        beyond those.
+      </p>
+      <p class="leo-p">
+        The note on lines 211 and 212 gives the Folios’ “vessell; Then all a fire with me the
+        King’s sonne”, with the stop after “vessell”. This text has a comma there and a colon
+        after “me”.
+      </p>
+      <details class="tp-fold">
+        <summary>Their notes on lines 189 to 218, word for word</summary>
+        <ul class="tp-verbatim">
+          {(hellNotes as Note[]).map((n) => (
+            <li>
+              <span class="he-lab">{n.label}.</span>{' '}
+              {noteParts(n.note).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+            </li>
+          ))}
+        </ul>
+        <p class="tp-howto he-key">
+          Their signs: F1 is the Folio of 1623, F2 to F4 the later Folios, Ff the Folios
+          agreeing. conj. marks a conjecture. “SCENE III. Pope.” at line 189 means Pope begins
+          a new scene there. Rowe, Pope, Theobald, Hanmer, Johnson, Edwards and Spedding are
+          later editors and commentators.
+        </p>
+      </details>
+    </section>
+
+    <TextPageMore
+      title="More from Shakespeare on this site"
+      links={[
+        { href: '/figures/william-shakespeare/quotes/#hell-is-empty', label: 'Shakespeare quotes' },
+        { href: '/figures/william-shakespeare/sonnets/', label: 'Shakespeare’s sonnets' },
+      ]}
+    />
+
+    <TextPageStories page="hell_is_empty" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`The passage and the lines after it are the text of ${hellSource.title}, as Project Gutenberg ebook ${hellSource.gutenbergEbook} transcribes The Tempest, with its spelling, its quotation marks and its speech prefixes. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  /* A verse line too long for a phone breaks near its middle, not before its last word. */
+  .leo :global(.tp-line) {
+    text-wrap: balance;
+  }
+  .he-lead {
+    margin: 0 0 2.25rem;
+    padding: 1rem 0 0.25rem 1.1rem;
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 45%, transparent);
+  }
+  @media (max-width: 560px) {
+    /* Room for the searched lines to stand whole on a phone. */
+    .he-lead {
+      padding-left: 0.75rem;
+    }
+  }
+  .he-after {
+    margin: 0.9rem 0 0;
+  }
+  .he-gap {
+    margin-top: 1.5rem;
+  }
+  /* A source's own sentence, set off from our prose. */
+  .he-bq {
+    margin: 0 0 1.1rem;
+    padding: 0.1rem 0 0.1rem 1rem;
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 45%, transparent);
+    color: var(--text-secondary);
+    line-height: var(--leading-relaxed);
+  }
+  /* A label, not a fake bold: the content face has one weight. */
+  .he-lab {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: 0.92em;
+    color: var(--gold-subtle);
+  }
+  .he-key {
+    margin-top: 0.8rem;
+  }
+</style>

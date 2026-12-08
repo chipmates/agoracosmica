@@ -49,6 +49,7 @@ const NO_HREFLANG_PATTERNS = [
   /^figures\/william-shakespeare\/(all-that-glitters-is-not-gold|to-thine-own-self-be-true|once-more-unto-the-breach|now-is-the-winter-of-our-discontent|st-crispins-day-speech)$/,
   /^figures\/william-shakespeare\/(double-double-toil-and-trouble|something-is-rotten-in-the-state-of-denmark|brevity-is-the-soul-of-wit|out-damned-spot)$/,
   /^figures\/(galileo-galilei\/(eppur-si-muove|quotes)|johann-wolfgang-von-goethe\/quotes|wolfgang-amadeus-mozart\/quotes|ada-lovelace\/quotes)$/,
+  /^figures\/william-shakespeare\/(tomorrow-and-tomorrow-and-tomorrow|the-lady-doth-protest-too-much|hell-is-empty|beware-the-ides-of-march|a-rose-by-any-other-name|fair-is-foul-and-foul-is-fair)$/,
   // German single text pages under a figure, with no English twin.
   /^de\/figures\/johann-wolfgang-von-goethe\/(erlkoenig|zauberlehrling|osterspaziergang|prometheus)$/,
   /^de\/figures\/leonardo-da-vinci\/vitruvianischer-mensch$/,

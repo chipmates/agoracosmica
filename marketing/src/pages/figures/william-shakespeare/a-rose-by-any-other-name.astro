@@ -1,0 +1,324 @@
+---
+// "A rose by any other name": Juliet at her window, Romeo and Juliet II.2, lines 33 to
+// 51 of the Cambridge edition (1865), with the First Quarto wording beside them on a
+// wide screen, who hears her, what "wherefore" means in a dictionary, the saying set
+// beside the text, "name" or "word", and the editors' notes. Rendered from the text
+// module verbatim. English single page, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageScene from '../../../components/textpage/TextPageScene.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import { keepBlocks } from '../../../components/textpage/keepHyphens';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  ROSE_PATH,
+  roseAfter,
+  roseBefore,
+  roseNotes,
+  roseOtherNotes,
+  roseQ1,
+  roseQuoted,
+  roseSource,
+  roseSpeech,
+} from '../../../data/texts/rose-by-any-other-name.mjs';
+import { ROMEO_JULIET_QUOTES_PATH } from '../../../data/texts/romeo-juliet-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = ROSE_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“A rose by any other name”';
+const citeTitle = 'A rose by any other name';
+const metaTitle = 'A Rose by Any Other Name: Juliet’s Speech in Full';
+const metaDescription =
+  'Juliet’s “What’s in a name? that which we call a rose” from Romeo and Juliet, Act II, Scene 2, whole with line numbers, who hears her, and the 1597 wording.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Note = { label: string; note: string; line?: number };
+type Line = { text: string; line: number; half?: boolean };
+// The two lines of the saying as the edition prints them.
+const roseLines = (roseSpeech as Line[]).filter((l) => (l.line === 43 || l.line === 44) && !l.half);
+if (roseLines.length !== 2) throw new Error('rose: lines 43 and 44 moved');
+const otherNotes = roseOtherNotes as Note[];
+if (otherNotes.some((n) => n.line === undefined || (n.line >= 33 && n.line <= 51))) throw new Error('rose: a note without its line');
+const noteParts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+const curly = (s: string) => s.replace(/"([^"]*)"/g, '“$1”');
+const K = roseQuoted.wikt;
+const W = roseQuoted.wiki;
+const E = roseQuoted.ed;
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Romeo and Juliet',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: roseSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${roseSource.title}, Project Gutenberg ebook ${roseSource.gutenbergEbook}`,
+    href: roseSource.url,
+    note: 'Juliet’s speech and the lines around it with their line numbers and stage directions, the First Quarto wording from the editors’ reprint, the editors’ notes and their preface on the early printings. The same volume as the Romeo and Juliet quotes page.',
+  },
+  {
+    label: 'The Cambridge Shakespeare, Volume I, the preface (1863), Project Gutenberg ebook 23041',
+    href: 'https://www.gutenberg.org/files/23041/23041-h/23041-h.htm',
+    note: 'How the editors record readings, and what “Collier MS.” marks.',
+  },
+  {
+    label: 'Wiktionary, “wherefore”',
+    href: 'https://en.wiktionary.org/wiki/wherefore',
+    note: 'The sense “why” and its usage note on line 33.',
+  },
+  {
+    label: 'Wikipedia, “A rose by any other name would smell as sweet”',
+    href: 'https://en.wikipedia.org/wiki/A_rose_by_any_other_name_would_smell_as_sweet',
+    note: 'The saying as “a popular adage”, the 1599 Quarto’s line, and the sentence on Malone. The article is marked as needing more citations.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtRoseByAnyName)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Juliet says it at her window, not knowing that Romeo is below and hears her, in
+        Shakespeare’s Romeo and Juliet, Act II, Scene 2, lines 43 and 44 of the Cambridge
+        edition of 1865.
+      </p>
+    </header>
+
+    <section class="leo-section" id="speech">
+      <div class="tp-pair">
+        <div>
+          <h2 class="tp-pair__h">Act II, Scene 2, lines 33 to 51</h2>
+          <p class="tp-pair__note">The numbers are the ones the edition prints, at every fifth line.</p>
+          <TextPageScene blocks={keepBlocks([{ lines: roseSpeech }])} label="Romeo and Juliet, Act II, Scene 2, lines 33 to 51" />
+          <p class="tp-howto ro-after">
+            Line 49 is shared: Juliet begins it, and Romeo answers. “Aside” at line 37 is the
+            edition’s direction, after Rowe.
+          </p>
+        </div>
+        <div id="first-quarto">
+          <h2 class="tp-pair__h">The First Quarto, 1597</h2>
+          <p class="tp-pair__note">
+            The same speech in the first printing of the play, old spelling, as the Cambridge
+            editors reprint it.
+          </p>
+          <TextPageScene blocks={keepBlocks([{ lines: roseQ1 }])} label="The same speech in the First Quarto of 1597" />
+          <p class="tp-howto ro-after">
+            Numbers as the reprint prints them, lines 71 to 88 of its sixth scene, and its
+            prefixes with a colon. Line 80 has “name”, the word this edition prints in line 44.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#who">Who hears her</a></li>
+        <li><a class="leo-jump__link" href="#wherefore">“Wherefore art thou Romeo?”</a></li>
+        <li><a class="leo-jump__link" href="#saying">The saying and the text</a></li>
+        <li><a class="leo-jump__link" href="#name-or-word">“Name” or “word”?</a></li>
+        <li><a class="leo-jump__link" href="#notes">The editors’ notes</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="who">
+      <h2 class="leo-h2">Who hears her</h2>
+      <p class="leo-p">
+        The edition heads the scene “Capulet’s orchard.” Juliet appears above at a window,
+        and Romeo, below, watches her:
+      </p>
+      <h3 class="leo-h3">Lines 23 to 32</h3>
+      <TextPageScene blocks={keepBlocks([{ lines: roseBefore }])} label="Romeo and Juliet, Act II, Scene 2, lines 23 to 32" />
+      <p class="tp-howto ro-after">
+        Line 25 has three parts: Romeo begins it, Juliet says “Ay me!” and Romeo completes it.
+        Line 23 goes on his speech, so the prefix there is ours.
+      </p>
+      <p class="leo-p ro-gap">
+        Juliet speaks as if alone. Romeo’s line 37 is spoken aside, and he answers her only
+        at line 49. At line 52 she finds that she was heard:
+      </p>
+      <h3 class="leo-h3">Lines 52 to 57</h3>
+      <TextPageScene blocks={keepBlocks([{ lines: roseAfter }])} label="Romeo and Juliet, Act II, Scene 2, lines 52 to 57" />
+    </section>
+
+    <section class="leo-section" id="wherefore">
+      <h2 class="leo-h2">“Wherefore art thou Romeo?”</h2>
+      <p class="leo-p">
+        In line 33 “wherefore” means why. Wiktionary gives the sense as “Why, for what reason,
+        because of what”, marked archaic, and adds a usage note:
+      </p>
+      <blockquote class="ro-bq">{K.usage}</blockquote>
+    </section>
+
+    <section class="leo-section" id="saying">
+      <h2 class="leo-h2">The saying and the text</h2>
+      <p class="leo-p">
+        The saying runs “A rose by any other name would smell as sweet”, and Wikipedia calls it
+        “a popular adage”. The text has it in two lines, as part of Juliet’s question:
+      </p>
+      <blockquote class="ro-bq ro-verse">{roseLines[0].text}<br />{roseLines[1].text}</blockquote>
+      <p class="leo-p">
+        The saying joins the two lines and leaves out “that which we call”.
+      </p>
+    </section>
+
+    <section class="leo-section" id="name-or-word">
+      <h2 class="leo-h2">“Name” or “word”?</h2>
+      <p class="leo-p">
+        The editors’ note on line 44 gives “name” as the reading of the First Quarto of 1597,
+        which Pope took up. The later Quartos, Q2 to Q5, and the Folios read “word”. Wikipedia
+        prints the 1599 Quarto’s line as “{W.word}”
+      </p>
+      <p class="leo-p">The editors judged the two early Quartos so, in 1865:</p>
+      <blockquote class="ro-bq">{E.q2}</blockquote>
+      <p class="leo-p">Wikipedia writes of the passage:</p>
+      <blockquote class="ro-bq">{curly(W.amalgam)}</blockquote>
+      <p class="leo-p">
+        The notes bear this out for lines 41 and 42, whose arrangement they give to Malone.
+        For “name” in line 44 they give the First Quarto and Pope.
+      </p>
+    </section>
+
+    <section class="leo-section" id="notes">
+      <h2 class="leo-h2">The editors’ notes</h2>
+      <p class="leo-p">
+        Line 43 has a note of its own: the First Folio misprints it “What? in a names”. At
+        lines 41 and 42 the First Quarto has only “nor any other part”, and the later Quartos
+        and the Folios read “O be some other name Belonging to a man”.
+      </p>
+      <details class="tp-fold">
+        <summary>Their notes on lines 23 to 57, word for word</summary>
+        <ul class="tp-verbatim">
+          {[...otherNotes.filter((n) => n.line! < 33), ...(roseNotes as Note[]), ...otherNotes.filter((n) => n.line! > 51)].map((n) => (
+            <li>
+              <span class="ro-lab">{n.label}.</span>{' '}
+              {noteParts(n.note).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+            </li>
+          ))}
+        </ul>
+        <p class="tp-howto ro-key">
+          Their signs: (Q1) is the Quarto of 1597, Q2 to Q5 the later Quartos, Qq their
+          agreement. F1 is the Folio of 1623, F2 to F4 the later Folios, Ff the Folios
+          agreeing. conj. marks a conjecture, and Collier MS. a reading from Collier’s
+          corrected copy of the Second Folio. Rowe, Pope, Theobald, Hanmer, Johnson, Capell,
+          Steevens, Malone and the other names are later editors and commentators.
+        </p>
+      </details>
+    </section>
+
+    <TextPageMore
+      title="More from Romeo and Juliet on this site"
+      links={[
+        { href: `${ROMEO_JULIET_QUOTES_PATH}/#o-romeo-romeo-wherefore-art-thou`, label: 'Romeo and Juliet quotes' },
+        { href: '/figures/william-shakespeare/quotes/#whats-in-a-name', label: 'Shakespeare quotes' },
+      ]}
+    />
+
+    <TextPageStories page="rose_by_any_name" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`The speech, the lines around it and the 1597 wording are the text of ${roseSource.title}, as Project Gutenberg ebook ${roseSource.gutenbergEbook} transcribes it, with its spelling, its italics and its speech prefixes. The 1597 wording is the editors’ reprint of the First Quarto, not a facsimile, and we have not checked it against one. Their footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  /* A verse line too long for a phone breaks near its middle, not before its last word. */
+  .leo :global(.tp-line) {
+    text-wrap: balance;
+  }
+  .ro-after {
+    margin: 0.9rem 0 0;
+  }
+  .ro-gap {
+    margin-top: 1.5rem;
+  }
+  /* A source's own sentence, set off from our prose. */
+  .ro-bq {
+    margin: 0 0 1.1rem;
+    padding: 0.1rem 0 0.1rem 1rem;
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 45%, transparent);
+    color: var(--text-secondary);
+    line-height: var(--leading-relaxed);
+  }
+  .ro-verse {
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+  }
+  /* A label, not a fake bold: the content face has one weight. */
+  .ro-lab {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: 0.92em;
+    color: var(--gold-subtle);
+  }
+  .ro-key {
+    margin-top: 0.8rem;
+  }
+</style>

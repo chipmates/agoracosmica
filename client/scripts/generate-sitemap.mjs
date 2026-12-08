@@ -230,7 +230,8 @@ for (const page of leonardoPages) {
 // "Something is rotten in the state of Denmark", "Brevity is the soul of wit",
 // "Out, damned spot", Blake's Auguries of Innocence, "Eppur si muove" and the
 // Galileo, Goethe, Mozart and Ada Lovelace quotes), each in one language only,
-// from its registry line.
+// from its registry line. The six Shakespeare phrase pages of batch 11
+// ("Tomorrow, and tomorrow, and tomorrow" to "Fair is foul") come the same way.
 for (const page of textPages) {
   if (!isIndexable(page)) continue;
   NO_HREFLANG_PATHS.add(page.path);
