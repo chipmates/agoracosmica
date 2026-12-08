@@ -329,7 +329,7 @@ export const tomorrowNotes = [
     "line": 23
   },
   {
-    "label": "Lines 24 and 26",
+    "label": "Lines 24 to 26",
     "note": "_A poor ... more_:] Omitted by A. Hunter.",
     "n": 4597,
     "line": 24
