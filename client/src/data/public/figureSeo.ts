@@ -101,7 +101,7 @@ export const figureSeo: Record<string, FigureSeoData> = {
       seoTitle: "Emily Dickinson - Poetry & Solitude | Agora Cosmica",
     },
     de: {
-      description: "Wer Emily Dickinson war: fast 1.800 Gedichte, kaum eines veröffentlicht, ein Leben in Amherst. Ihr Leben in zwölf kurzen Geschichten und ihre Gedichte im Original.",
+      description: "Emily Dickinson, die fast 1.800 Gedichte schrieb und kaum eines veröffentlichte: ihr Leben in Amherst in zwölf kurzen Geschichten und ihre Gedichte im Original.",
       teachingsHeading: "Emily Dickinson über Einsamkeit, Wahrnehmung und Mysterium",
       seoTitle: "Emily Dickinson - Dichtung & Einsamkeit | Agora Cosmica",
     },
@@ -192,7 +192,7 @@ export const figureSeo: Record<string, FigureSeoData> = {
   },
   jung: {
     en: {
-      description: "Carl Gustav Jung on depth psychology: shadow work, individuation, archetypes, and the collective unconscious. His life in twelve short stories, to hear or to read.",
+      description: "Carl Jung on depth psychology, shadow work, individuation, archetypes and the collective unconscious, with his life in twelve short stories to hear or read.",
       teachingsHeading: "Jung on the Shadow, Individuation, and the Unconscious",
       seoTitle: "Carl Jung on Shadow Work & Archetypes | Agora Cosmica",
     },
