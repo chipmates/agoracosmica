@@ -1,0 +1,228 @@
+---
+// The sonnets' overview: the woodcut of the 1609 title page, the eight by number and by first line,
+// Sonnet 18 whole, each of the eight with our short note and its lines, then the real pages of the book
+// beside what we say about them. The route passes the page's name, description and structured data.
+import Public from '../../layouts/Public.astro';
+import PlayerHead from '../player/PlayerHead.astro';
+import PlayerDock from '../player/PlayerDock.astro';
+import SonnetPoem from './SonnetPoem.astro';
+import SonnetDoor from './SonnetDoor.astro';
+import SonnetLeaf from './SonnetLeaf.astro';
+import SonnetCite from './SonnetCite.astro';
+import SonnetScale from './SonnetScale.astro';
+import { SONNET_NOTES } from './notes';
+import { READING_SECONDS, readingSrc } from './readings';
+import { QUARTO_MEDIA } from './leaves';
+import { WORDS, curly, type Lang } from './words';
+import { SITE_URL } from '../../lib/urls';
+import { poets, poemsByPoet } from '../../data/poems/index.mjs';
+import { shakespearePoems as POEMS, shakespeareSonnets as SONNETS } from '../../data/poems/shakespeare.mjs';
+import { isStoryCompanionPath } from '../../player/pages';
+import verseFont from './fonts/leaf-roman.woff2?url';
+import './sonnets.css';
+
+interface Props {
+  lang?: Lang;
+  /** A preview address: the page stays out of the index. */
+  preview?: boolean;
+  meta: {
+    title: string;
+    description: string;
+    canonicalPath: string;
+    ogImage?: string;
+    ogImageAlt?: string;
+    schemas?: Array<Record<string, unknown>>;
+  };
+}
+
+const { lang = 'en', preview = false, meta } = Astro.props;
+const W = WORDS[lang];
+const poet = poets.shakespeare;
+// Each sonnet's own page, from the one place its address is made.
+const PAGE: Record<string, string> = Object.fromEntries(poemsByPoet('shakespeare').map((p: { key: string; path: string }) => [p.key, p.path]));
+type Sonnet = { key: string; num: number; firstLine: string; intro: string };
+const ALL = SONNETS as Sonnet[];
+const [first, ...rest] = ALL;
+const nextWords = curly(rest[0].firstLine).split(' ').slice(0, 3).join(' ');
+const cite = `Shakespeare, William. Shake-speares Sonnets. London: Thomas Thorpe, 1609. Text from Project Gutenberg ebook 1041. Agora Cosmica, ${SITE_URL}${poet.collectionPath}`;
+const noteLang = lang === 'en' ? undefined : 'en';
+const storyDoor = preview || isStoryCompanionPath(Astro.url.pathname);
+const lines = (key: string) => POEMS[key].text.split('\n').filter((l: string) => l.trim());
+const TITLE_ALT = 'The title page of 1609: a woodcut band of two winged boys, hares and leaves, then SHAKE-SPEARES SONNETS. Neuer before Imprinted. Under two rules: AT LONDON, By G. Eld for T. T. and are to be solde by Iohn Wright, dwelling at Christ Church gate. 1609.';
+---
+<Public
+  title={meta.title}
+  fullTitle={meta.title}
+  ogTitle={`${meta.title} | Agora Cosmica`}
+  description={meta.description}
+  canonicalPath={meta.canonicalPath}
+  lang={lang}
+  ogType="article"
+  ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
+  noHreflang={true}
+  noindex={preview}
+  robots="noindex, nofollow"
+  stickyCta={false}
+  reading={true}
+  schemas={meta.schemas}
+>
+  {storyDoor && <PlayerHead slot="head" />}
+  <link slot="head" rel="preload" href={verseFont} as="font" type="font/woff2" crossorigin />
+  {storyDoor && <PlayerDock slot="dock" lang={lang} portraits={false} />}
+  <div class:list={['sq', `sq-k-${first.key}`]}>
+    <div class="sq-page sq-ov">
+      <section class="sq-open sq-open--front">
+        <div class="sq-recto">
+          <div class="sq-ov-head">
+            <figure class="sq-band sq-only-phone">
+              <img src={`${QUARTO_MEDIA}/headpiece-1609.webp`} width="687" height="194" fetchpriority="high" decoding="async" alt="A woodcut band: two winged boys among scrolling leaves, with two hares." />
+              <figcaption lang={noteLang}>The woodcut at the head of the title page, London 1609</figcaption>
+            </figure>
+            <h1 lang="en">Shakespeare’s Sonnets</h1>
+            <p class="sq-lede" lang={noteLang}>154 sonnets, first printed in London in 1609. Eight have a page here. Sonnet 18 begins below.</p>
+            <p class="sq-register sq-only-phone" aria-label="The eight sonnets set out here">
+              {ALL.map((s) => <a href={PAGE[s.key]} aria-label={`Sonnet ${s.num}`}>{s.num}</a>)}
+            </p>
+            <ol class="sq-lines sq-only-wide" lang="en">
+              {ALL.map((s) => <li><a href={PAGE[s.key]}><i>{s.num}</i><span>{curly(s.firstLine)}</span></a></li>)}
+            </ol>
+          </div>
+
+          <SonnetPoem poemKey={first.key} text={POEMS[first.key].text} audioSrc={readingSrc(first.key)} seconds={READING_SECONDS[first.key]} words={W} lang={lang}>
+            <h2 class="sq-num" slot="numeral" aria-label={`Sonnet ${first.num}`}>{first.num}.</h2>
+            <p class="sq-catch" slot="catch"><small>{W.nextHere(rest[0].num)}</small><a href={PAGE[rest[0].key]} lang="en">{nextWords}</a></p>
+          </SonnetPoem>
+          <div class="sq-legend">
+            <span>{W.inks[0]}<span class="sq-ink-l">{W.inkLight}</span><span class="sq-ink-d">{W.inkDark}</span>{W.inks[1]}</span>
+            <button type="button" class="sq-txtbtn" data-sq-hide data-hide={W.hide} data-show={W.show} aria-pressed="false">{W.hide}</button>
+          </div>
+          {W.missing && <p class="sq-missing">{W.missing}</p>}
+
+          {storyDoor && <SonnetDoor lang={lang} pickKey="page:sonnets" />}
+
+          <section class="sq-ours">
+            <h2>{W.eight}</h2>
+            <ol class="sq-eight">
+              {ALL.map((s) => (
+                <li>
+                  <a class="sq-eight__line" href={PAGE[s.key]} lang="en"><i>{s.num}</i><span>{curly(s.firstLine)}</span></a>
+                  <p lang={noteLang}>{SONNET_NOTES[s.key]?.note ?? s.intro}</p>
+                  {s.key !== first.key && (
+                    <details class:list={['sq-fold', `sq-k-${s.key}`]}>
+                      <summary>{W.readLines}</summary>
+                      <div class="sq-plainverse" lang="en">{lines(s.key).map((l: string) => <span class:list={[{ 'is-cp': l.startsWith(' ') }]}>{l.trim()}</span>)}</div>
+                    </details>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+        <div class="sq-verso">
+          <figure class="sq-doc">
+            <div class="sq-paper">
+              <img src={`${QUARTO_MEDIA}/title-1609-440.webp`} srcset={`${QUARTO_MEDIA}/title-1609-440.webp 440w, ${QUARTO_MEDIA}/title-1609-880.webp 880w`} sizes="(min-width: 1100px) 440px, 92vw" width="880" height="1290" loading="lazy" decoding="async" alt={TITLE_ALT} />
+            </div>
+            <figcaption lang={noteLang}>
+              The title page of the first printing, London 1609. <span class="sq-his">Neuer before Imprinted</span>:
+              never printed before. At its foot stand the printer, G. Eld, the publisher T. T., who was Thomas
+              Thorpe, and the shop of John Wright at Christ Church gate.
+              <span class="sq-credit">The British Library’s copy, via Wikimedia Commons, public domain.</span>
+            </figcaption>
+          </figure>
+          <SonnetLeaf sonnetKey={first.key} num={first.num} lang={lang} id="leaf" class="sq-only-wide" />
+        </div>
+      </section>
+
+      <section class="sq-open">
+        <div class="sq-recto">
+          <section class="sq-ours">
+            <h2>{W.whatAre}</h2>
+            <p lang={noteLang}>
+              Fourteen lines each, three groups of four and a closing pair. Most speak to a young man, many of the
+              later ones to a dark-haired woman, and nobody knows for certain who either was. Their running argument
+              is a fight with time, and verse is the weapon.
+            </p>
+            <SonnetScale lang={lang} />
+          </section>
+          <section class="sq-ours">
+            <h2>{W.facts}</h2>
+            <ul class="sq-facts" lang={noteLang}>
+              <li>Thomas Thorpe published it in London in 1609 as Shake-speares Sonnets, Never before Imprinted.</li>
+              <li>It was reprinted only once in that century, in 1640, when John Benson put the poems in a different order. The 1609 order came back in 1780.</li>
+              <li>All but three of the 154 have the shape of three quatrains and a couplet. Sonnets 99, 126 and 145 do not.</li>
+            </ul>
+          </section>
+        </div>
+        <div class="sq-verso">
+          <figure class="sq-doc">
+            <div class="sq-paper">
+              <img src={`${QUARTO_MEDIA}/dedication-1609-440.webp`} srcset={`${QUARTO_MEDIA}/dedication-1609-440.webp 440w, ${QUARTO_MEDIA}/dedication-1609-880.webp 875w`} sizes="(min-width: 1100px) 440px, 92vw" width="875" height="1248" loading="lazy" decoding="async"
+                alt="The dedication page of 1609, in spaced capitals with a point after each word: TO THE ONLIE BEGETTER OF THESE INSVING SONNETS Mr. W. H. ALL HAPPINESSE AND THAT ETERNITIE PROMISED BY OVR EVER-LIVING POET WISHETH THE WELL-WISHING ADVENTVRER IN SETTING FORTH. T. T." />
+            </div>
+            <figcaption lang={noteLang}>
+              The dedication of the 1609 Quarto, signed T. T. Nobody knows for certain who{' '}
+              <span class="sq-his">Mr. W. H.</span> was.
+              <span class="sq-credit">The British Library’s copy, via Wikimedia Commons, public domain.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="sq-open sq-open--face">
+        <div class="sq-recto">
+          <section class="sq-ours">
+            <h2>{W.face}</h2>
+            <p lang={noteLang}>
+              The Chandos portrait in the National Portrait Gallery, London, was for a long time the only portrait
+              thought to have a claim to be painted from life. The Cobbe portrait was put forward in 2009 as
+              another possible portrait from life.
+            </p>
+          </section>
+          <SonnetCite cite={cite} words={W} />
+        </div>
+        <div class="sq-verso">
+          <figure class="sq-doc">
+            <div class="sq-paper">
+              <img src={`${QUARTO_MEDIA}/droeshout-1623-480.webp`} srcset={`${QUARTO_MEDIA}/droeshout-1623-480.webp 480w, ${QUARTO_MEDIA}/droeshout-1623-720.webp 720w`} sizes="(min-width: 1100px) 440px, 92vw" width="720" height="720" loading="lazy" decoding="async" alt="An engraved portrait of Shakespeare: a high forehead, a wide stiff collar, a buttoned doublet." />
+            </div>
+            <figcaption lang={noteLang}>
+              Martin Droeshout’s engraving of 1623, from the First Folio, made seven years after his death.
+              <span class="sq-credit">Bodleian Libraries, Oxford, via Wikimedia Commons, public domain.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {lang === 'en' && (
+        <nav class="sq-ways" aria-label={`More on ${poet.name}`}>
+          <a href={poet.figurePath}>{poet.name}</a>
+          <a href="/figures/william-shakespeare/quotes/">Famous Shakespeare quotes</a>
+          <a href="/figures/william-blake/poems/">William Blake’s poems</a>
+          <a href="/figures/">Figures</a>
+        </nav>
+      )}
+
+      <p class="sq-finis" lang="la">{W.finis}</p>
+
+      <footer class="sq-foot" lang={noteLang}>
+        <p>{curly(poet.sourceNote)}</p>
+        <p>
+          The rhyme letters and notes are ours. The 1609 spelling follows the Wikisource transcription of the
+          British Library’s copy of the 1609 Quarto, with the long s set where printers of the time set it. The
+          reading is a synthetic voice, the one his stories use, not a recording of a person.
+        </p>
+        <p>
+          The title page, the leaf and the dedication are from the British Library’s copy of the 1609 Quarto, as
+          Wikimedia Commons holds its scan. They are shown as the scan gives them, cut and resized, with no
+          change of colour. The engraving is from the Bodleian Libraries’ copy of the First Folio.
+        </p>
+        <p>
+          The type is a revival of the Fell types, made in our time and not in 1609, under the SIL Open Font
+          License. The colours are from the Sikkens RIJKS Colors range.
+        </p>
+      </footer>
+    </div>
+  </div>
+</Public>

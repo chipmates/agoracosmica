@@ -1,46 +1,25 @@
 ---
-// Shakespeare: eight sonnets, each with a one-breath introduction. The texts
-// are public domain and are inserted verbatim, by script, from Shakespeare's
-// Sonnets, Project Gutenberg ebook 1041 (modern-spelling text of the 1609
-// Quarto, contractions like ow'st kept). Quoted primary source: original
-// punctuation stands.
+// Shakespeare: eight sonnets, each with a one-breath introduction, Sonnet 18
+// whole on the page and the others folded under their first lines, beside the
+// pages of the 1609 book. The texts are public domain and are inserted
+// verbatim, by script, from Shakespeare's Sonnets, Project Gutenberg ebook
+// 1041 (modern-spelling text of the 1609 Quarto, contractions like ow'st
+// kept). Quoted primary source: original punctuation stands.
 // English single page without a DE twin: hreflang points at itself (the
 // validate-seo allowlist is a shared file this build does not touch).
 
-import Public from '../../../layouts/Public.astro';
-import PlayerHead from '../../../components/player/PlayerHead.astro';
-import PlayerDock from '../../../components/player/PlayerDock.astro';
-import { isStoryCompanionPath } from '../../../player/pages';
-import Breadcrumbs from '../../../components/Breadcrumbs.astro';
-import BackLink from '../../../components/BackLink.astro';
-import { getFigureById } from '@client/data/public/figuresCatalog';
-import EssayStyles from '../../../components/EssayStyles.astro';
-import EssayInvite from '../../../components/EssayInvite.astro';
-import StoryDoor from '../../../components/player/StoryDoor.astro';
-import StoryLead from '../../../components/player/StoryLead.astro';
-import { storyPick } from '../../../data/poems/storyPicks.mjs';
+import SonnetsOverview from '../../../components/sonnets/SonnetsOverview.astro';
 import { figureImage } from '../../../lib/figureImages';
 import { breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
-import { shakespearePoems as POEMS, shakespeareSonnets as SONNETS } from '../../../data/poems/shakespeare.mjs';
-import { poemsByPoet } from '../../../data/poems/index.mjs';
+import { shakespeareSonnets as SONNETS } from '../../../data/poems/shakespeare.mjs';
 
-const lang = 'en' as const;
-// The way back names the figure page by its own heading.
-const parentName = getFigureById('shakespeare', lang)!.name;
 const PAGE_PATH = '/figures/william-shakespeare/sonnets';
 const PAGE_URL = canonicalUrl(PAGE_PATH);
 
 const metaTitle = "Shakespeare's Sonnets: Eight Worth Knowing by Heart";
 const metaDescription =
   "Eight of Shakespeare's sonnets with short introductions: 18, 29, 30, 60, 65, 73, 116, 130. What each one says, and why they still land after 400 years.";
-
-// The texts and the eight sonnets' own data live in the data module, one copy
-// shared with the page each sonnet has of its own, which is also where each
-// sonnet's own URL comes from.
-const OWN_PAGE: Record<string, string> = Object.fromEntries(
-  poemsByPoet('shakespeare').map((poem) => [poem.key, poem.path]),
-);
 
 const shakespeare = {
   '@type': 'Person',
@@ -84,117 +63,14 @@ const schemas = [
     { name: 'Sonnets', url: PAGE_URL },
   ]),
 ];
-// A companion page of a story player figure: the dock keeps playing here.
-const storyDock = isStoryCompanionPath(Astro.url.pathname);
-// The story door's address and button words, the same in the first screen and at the close.
-const DOOR = { href: '/figures/william-shakespeare/', buttonLabel: 'Hear his wisdom in stories', figureId: 'shakespeare' };
-// The story the first screen plays in place, and the door under the first sonnet begins with.
-const pick = storyPick('page:sonnets');
 ---
-<Public
-  title={metaTitle}
-  fullTitle={metaTitle}
-  ogTitle={`${metaTitle} | Agora Cosmica`}
-  description={metaDescription}
-  canonicalPath={PAGE_PATH}
-  lang={lang}
-  ogType="article"
-  ogImage={figureImage('shakespeare', 'main', 1200)}
-  ogImageAlt="AI-generated portrait: William Shakespeare"
-  noHreflang={true}
-  stickyCta={false}
-  reading={true}
-  schemas={schemas}
->
-  {storyDock && <PlayerHead slot="head" />}
-  {storyDock && <PlayerDock slot="dock" lang="en" portraits={true} />}
-  <EssayStyles />
-  <div class="pub-content esy">
-    <Breadcrumbs
-      lang={lang}
-      items={[
-        { label: 'Figures', path: '/figures' },
-        { label: 'William Shakespeare', path: '/figures/william-shakespeare' },
-        { label: 'Sonnets' },
-      ]}
-    />
-    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
-
-    <header class="esy-hero">
-      <p class="esy-hero__eyebrow">In his own words</p>
-      <h1 class="esy-hero__title">Shakespeare's sonnets</h1>
-      {storyDock && pick && <StoryLead figureId="shakespeare" slug="william-shakespeare" lang={lang} pick={pick} />}
-      <p class="esy-hero__lead">
-        1564-1616 · Stratford and London. Alongside the plays, Shakespeare
-        wrote 154 sonnets, first printed together in 1609: fourteen lines
-        each, three quatrains and a closing couplet that turns the whole poem.
-        Most address a young man he loves, many of the rest a dark-haired
-        woman, and nobody knows who either was. Here are eight worth carrying
-        around, each with a short note on what it is doing.
-      </p>
-    </header>
-
-    <section class="esy-section">
-      <h2 class="esy-h2">Eight sonnets, read closely</h2>
-      <p class="esy-p">
-        The running argument of the sequence is a fight with time: it ruins
-        summers, faces, and empires, and verse is the only weapon that has ever
-        won a round. These eight give you that fight, two low moments and their
-        recoveries, and the two most quoted definitions of love in English.
-      </p>
-      <div class="esy-poemlist">
-        {SONNETS.map((s, i) => (
-          <Fragment>
-            <details class="esy-poem" open={i === 0}>
-              <summary class="esy-poem__summary">{s.num} · {s.firstLine}</summary>
-              <p class="esy-poem__intro">{s.intro}</p>
-              <div class="esy-poem__text">{POEMS[s.key].text.split('\n\n').map(stanza => (<div class="esy-poem__stanza">{stanza.split('\n').map(line => (<span class="esy-poem__line">{line}</span>))}</div>))}</div>
-              <p class="esy-poem__own">
-                <a class="pub-textlink" href={OWN_PAGE[s.key]}>Open this sonnet on its own page</a>
-              </p>
-            </details>
-            {/* Under the first sonnet: a reader who came for a poem meets one
-                before the offer of his stories. The player shows no picture,
-                so its label leaves the images out. */}
-            {i === 0 && storyDock && (
-              <StoryDoor figureId="shakespeare" slug="william-shakespeare" lang={lang} portraits={false} start={pick?.n} />
-            )}
-          </Fragment>
-        ))}
-      </div>
-    </section>
-
-    <EssayInvite
-      lang={lang}
-      line="You have just read Shakespeare in his own words. On Agora Cosmica you can hear his life told in short stories, or read them at your own pace, and see where the sonnets came from. The stories are written as a human-AI collaboration from the sources, and read by a synthetic voice. A retelling, never the man himself."
-      href={DOOR.href}
-      buttonLabel={DOOR.buttonLabel}
-      figureId={DOOR.figureId}
-      moreLinks={[
-        { label: 'Famous Shakespeare quotes', href: '/figures/william-shakespeare/quotes/' },
-        { label: "William Blake's poems", href: '/figures/william-blake/poems/' },
-      ]}
-    />
-
-    <footer class="esy-sources">
-      <p>
-        The sonnets are in the public domain. The texts here follow
-        Shakespeare's Sonnets, Project Gutenberg ebook 1041, a modern-spelling
-        text of the 1609 Quarto, reproduced verbatim including its punctuation
-        and contractions. The numbering is the Quarto's. The introductions are
-        ours.
-      </p>
-    </footer>
-    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
-  </div>
-</Public>
-
-<style is:global>
-  /* The one line this page adds to the shared poem layer: the way out to the
-     sonnet's own page. */
-  .esy-poem__own {
-    margin: 1.25rem 0 0;
-    font-size: var(--text-sm);
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-  }
-</style>
+<SonnetsOverview
+  meta={{
+    title: metaTitle,
+    description: metaDescription,
+    canonicalPath: PAGE_PATH,
+    ogImage: figureImage('shakespeare', 'main', 1200),
+    ogImageAlt: 'AI-generated portrait: William Shakespeare',
+    schemas,
+  }}
+/>

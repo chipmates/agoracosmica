@@ -1,0 +1,42 @@
+---
+// The 154 sonnets as a scale: one tick each, the eight set out on these pages in our ink, the four groups
+// told apart by hatching. Drawn in CSS so it is sharp at every width.
+import { SEQUENCE_GROUPS } from './notes';
+import { shakespeareSonnets as SONNETS } from '../../data/poems/shakespeare.mjs';
+import type { Lang } from './words';
+import './sonnets.css';
+
+interface Props {
+  /** The sonnet this page is about, underlined on the scale. */
+  here?: number;
+  lang: Lang;
+}
+
+const { here, lang } = Astro.props;
+const held: number[] = SONNETS.map((s: { num: number }) => s.num);
+// Neighbours share one label, and the labels alternate between two rows so none touches the next.
+const labels: Array<{ at: number; nums: number[] }> = [];
+for (const n of held) {
+  const last = labels[labels.length - 1];
+  if (last && n - last.nums[last.nums.length - 1] === 1) { last.nums.push(n); last.at = (last.nums[0] + n) / 2; }
+  else labels.push({ at: n, nums: [n] });
+}
+const HATCH: Record<string, string> = { heirs: 'sq-h1', youth: '', lady: 'sq-h3', last: 'sq-h4' };
+---
+<div class="sq-scale" role="img" aria-label={`The 154 sonnets as a scale. Marked: ${held.join(', ')}.`}>
+  <div class="sq-scale__labels" aria-hidden="true">
+    {labels.map((l, i) => (
+      <span class:list={[`sq-at-${l.nums.join('-')}`, { 'is-low': i % 2 === 0, 'is-here': here !== undefined && l.nums.includes(here) }]}>{l.nums.join(', ')}</span>
+    ))}
+  </div>
+  <div class="sq-scale__ticks" aria-hidden="true">
+    {Array.from({ length: 154 }, (_, i) => i + 1).map((n) => <i class:list={[{ 'is-held': held.includes(n), 'is-ten': n % 10 === 0 }]}></i>)}
+  </div>
+  <div class="sq-scale__bands" aria-hidden="true">
+    {SEQUENCE_GROUPS.map((g) => <i class:list={[HATCH[g.key], `sq-grp-${g.key}`]}></i>)}
+  </div>
+  <div class="sq-scale__ends" aria-hidden="true"><span>1</span><span>154</span></div>
+</div>
+<ul class="sq-key" lang={lang === 'en' ? undefined : 'en'}>
+  {SEQUENCE_GROUPS.map((g) => <li><i class={HATCH[g.key]} aria-hidden="true"></i><span>{g.label}</span></li>)}
+</ul>

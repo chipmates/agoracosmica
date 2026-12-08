@@ -1,0 +1,34 @@
+---
+// The door to his stories, where the first read ends: the story picked for this text,
+// that story's own first sentence, what it is, and the shared door that starts it in place.
+import StoryDoor from '../player/StoryDoor.astro';
+import { storyPick } from '../../data/poems/storyPicks.mjs';
+import { numberWord } from '../../lib/figureWorld';
+import { playerStrings } from '../../player/strings';
+import storiesEn from '@client/data/public/stories/en/shakespeare.json';
+import storiesDe from '@client/data/public/stories/de/shakespeare.json';
+import { WORDS, firstSentence, type Lang } from './words';
+import './sonnets.css';
+
+interface Props {
+  lang: Lang;
+  /** Key in the story picks, eg 'shakespeare:s18' or 'page:sonnets'. */
+  pickKey: string;
+}
+
+const { lang, pickKey } = Astro.props;
+const W = WORDS[lang];
+const pick = storyPick(pickKey) as { n: number; hook: string; hookDe?: string };
+const stories = (lang === 'de' ? storiesDe : storiesEn) as { chapters: Array<{ segment: number; opening: string }> };
+const chapter = stories.chapters.find((c) => c.segment === pick.n);
+const count = numberWord(stories.chapters.filter((c) => c.segment > 0).length, lang);
+// The story's own line, in the page's language. Without one the shared door's head opens the door.
+const line = lang === 'de' ? pick.hookDe : pick.hook;
+const hook = line ? `${line}.` : null;
+---
+<section class:list={['sq-door', { 'sq-door--own': !hook }]} aria-labelledby={hook ? 'sq-door-h' : undefined}>
+  {hook && <h2 id="sq-door-h">{hook}</h2>}
+  {chapter && <p class="sq-door__first">{W.open}{firstSentence(chapter.opening)}{W.close}</p>}
+  <p class="sq-door__what">{W.begins(pick.n, count)} {playerStrings(lang).retellingNote(false)}</p>
+  <StoryDoor figureId="shakespeare" slug="william-shakespeare" lang={lang} portraits={false} start={pick.n} />
+</section>

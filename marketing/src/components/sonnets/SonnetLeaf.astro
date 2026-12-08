@@ -1,0 +1,63 @@
+---
+// A sonnet's own page of the 1609 Quarto, whole, or the two parts of it where the sonnet runs over a page
+// turn, with the band that lights the line being read. Shown as the scan gives it: cut and resized, nothing else.
+import { LEAVES, QUARTO_MEDIA } from './leaves';
+import type { Lang } from './words';
+import './sonnets.css';
+
+interface Props {
+  /** Key in the Shakespeare data module, eg 's18'. */
+  sonnetKey: string;
+  num: number;
+  lang: Lang;
+  id?: string;
+  class?: string;
+}
+
+const { sonnetKey, num, lang, id, class: cls } = Astro.props;
+const leaf = LEAVES[sonnetKey];
+const noteLang = lang === 'en' ? undefined : 'en';
+const two = leaf.leaf.length > 1;
+const ALT_18 =
+  'A printed page of 1609. Under the running head Shake-speares stand the last twelve lines of Sonnet 17, then the numeral 18 and Sonnet 18 in the old spelling, beginning SHall I compare thee to a Summers day?, then the numeral 19 and the first eight lines of Sonnet 19.';
+const alt = (i: number) =>
+  sonnetKey === 's18'
+    ? ALT_18
+    : two
+      ? i === 0
+        ? `The foot of a printed page of 1609, where Sonnet ${num} begins in the old spelling.`
+        : `The head of the next page, where Sonnet ${num} runs on.`
+      : `A printed page of 1609 with Sonnet ${num} in the old spelling${leaf.printedAs ? `, under the number ${leaf.printedAs}` : ''}.`;
+---
+<figure class:list={['sq-leaf', cls]} id={id}>
+  {leaf.leaf.map((c, i) => (
+    <div class:list={['sq-paper', `sq-cut-${c.file}`]} data-sq-leaf data-from={c.from} data-to={c.to}>
+      <img
+        src={`${QUARTO_MEDIA}/${c.file}-760.webp`}
+        srcset={`${QUARTO_MEDIA}/${c.file}-760.webp 760w, ${QUARTO_MEDIA}/${c.file}-1200.webp 1200w`}
+        sizes="(min-width: 1100px) 440px, 92vw"
+        width={c.width}
+        height={c.height}
+        loading="lazy"
+        decoding="async"
+        alt={alt(i)}
+      />
+      <i class="sq-ruler" aria-hidden="true"></i>
+    </div>
+  ))}
+  <figcaption lang={noteLang}>
+    {sonnetKey === 's18' ? (
+      <Fragment>
+        The first printing: Sonnet 18 on its leaf in the Quarto of 1609, between the end of Sonnet 17 and the
+        start of 19. On it, the long s in <span class="sq-his">ſhake</span> and <span class="sq-his">ſhines</span>,{' '}
+        <span class="sq-his">Maie</span> for May, and summer spelled two ways, <span class="sq-his">Summers</span> in
+        the first line and <span class="sq-his">Sommers</span> in the fourth.{' '}
+      </Fragment>
+    ) : (
+      <Fragment>
+        The first printing: Sonnet {num} in the Quarto of 1609{two && ', where it begins at the foot of one page and ends at the head of the next'}.{leaf.printedAs && ` The number printed over it is ${leaf.printedAs}, a slip of the press.`}{' '}
+      </Fragment>
+    )}
+    <span class="sq-credit">The British Library’s copy, via Wikimedia Commons, public domain.</span>
+  </figcaption>
+</figure>

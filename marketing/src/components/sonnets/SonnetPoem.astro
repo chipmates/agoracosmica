@@ -1,0 +1,209 @@
+---
+// One sonnet's fourteen lines: Listen with the line lit in the setting and on its page of 1609, the old
+// words explained at their line, the rhyme letters, the turn, and the same fourteen rows as printed in 1609.
+// The verse comes from the poem data module, the notes and line times from the files beside this one.
+import { SONNET_NOTES } from './notes';
+import { LINE_TIMES } from './readings';
+import type { Words } from './words';
+import './sonnets.css';
+
+interface Props {
+  /** Key in the Shakespeare data module, eg 's18'. */
+  poemKey: string;
+  /** The sonnet's text as the data module holds it. */
+  text: string;
+  /** The reading's address: no Listen button without it. */
+  audioSrc?: string;
+  /** Length of the reading in whole seconds, shown in the button. */
+  seconds?: number;
+  words: Words;
+  /** The page's language: our notes are English, and say so on a page in another language. */
+  lang: string;
+}
+
+const { poemKey, text, audioSrc, seconds, words, lang } = Astro.props;
+const notes = SONNET_NOTES[poemKey];
+const times = LINE_TIMES[poemKey] ?? [];
+const verse = text.split('\n').filter((l) => l.trim());
+const noted = (n: number) => notes.glosses.some((g) => g.line === n);
+const noteLang = lang === 'en' ? undefined : 'en';
+
+// Printers of 1609 set the long s at the start and inside a word and the round s at its end and before f.
+// The transcription this page follows prints a round s throughout.
+const asPrinted = (t: string) =>
+  t.replace(/s(?=[a-z])/g, (_m, at: number, all: string) => (all[at + 1] === 'f' ? 's' : 'ſ')).replace(/'/g, '’');
+
+type Part = { t: string; old: boolean };
+const rows = verse.map((raw, i) => {
+  const n = i + 1;
+  const glosses = notes.glosses.filter((g) => g.line === n);
+  // Split the line around each old word so it can be marked where it stands.
+  let parts: Part[] = [{ t: raw.trim(), old: false }];
+  for (const g of glosses) {
+    parts = parts.flatMap((p) => {
+      if (p.old) return [p];
+      const at = p.t.toLowerCase().indexOf(g.word.toLowerCase());
+      if (at < 0) return [p];
+      return [
+        { t: p.t.slice(0, at), old: false },
+        { t: p.t.slice(at, at + g.word.length), old: true },
+        { t: p.t.slice(at + g.word.length), old: false },
+      ].filter((x) => x.t);
+    });
+  }
+  return {
+    n,
+    parts,
+    glosses,
+    rhyme: notes.rhyme[i] ?? '',
+    couplet: raw.startsWith(' '),
+    quatrain: i === 4 || i === 8 || i === 12,
+    turn: n === notes.turn,
+    quarto: notes.quarto?.[i] ? asPrinted(notes.quarto[i]) : undefined,
+    start: times[i]?.[0],
+    // Beside the verse, a note grows upward when the next line of its quatrain carries one too.
+    up: glosses.length > 0 && noted(n + 1) && ![4, 8, 12].includes(n) && !noted(n - 1),
+  };
+});
+const length = seconds ? `0:${String(seconds).padStart(2, '0')}` : '';
+---
+<div class="sq-poem" data-sq-poem data-listen={words.listen} data-pause={words.pause} data-as1609={words.as1609} data-astoday={words.asToday}>
+  <div class="sq-ctl">
+    {audioSrc && (
+      <button type="button" class:list={['sq-listen', { 'sq-listen--stack': lang !== 'en' }]} data-sq-listen data-src={audioSrc} aria-pressed="false">
+        <i class="sq-tri" aria-hidden="true"></i>
+        <span class="sq-listen__t"><span data-sq-word>{words.listen}</span><small>{words.voice}{length && `, ${length}`}</small></span>
+      </button>
+    )}
+    {notes.quarto && (
+      <button type="button" class="sq-txtbtn" data-sq-1609 aria-pressed="false">{words.as1609}</button>
+    )}
+  </div>
+  <slot name="numeral" />
+  <ol class:list={['sq-verse', `sq-in-${text.trim()[0].toLowerCase()}`]} lang="en">
+    {rows.map((r) => (
+      <li class:list={[{ 'sq-qt': r.quatrain, 'sq-cp': r.couplet, 'sq-i1': r.n === 1, 'sq-i2': r.n === 2 }]} data-start={r.start}>
+        {r.turn && <span class="sq-turn" lang={lang}>{words.turn}</span>}
+        <span class="sq-l">
+          <span class="sq-m">{r.n === 1 && !r.parts[0].old ? (
+            <Fragment><span class="sq-init">{r.parts[0].t[0]}</span><span class="sq-c2">{r.parts[0].t[1]}</span>{r.parts[0].t.slice(2)}</Fragment>
+          ) : (r.parts[0].old ? <span class="sq-w">{r.parts[0].t}</span> : r.parts[0].t)}{r.parts.slice(1).map((p) => (p.old ? <span class="sq-w">{p.t}</span> : p.t))}</span>{r.quarto && (
+            <span class="sq-q">{r.n === 1 ? (
+              <Fragment><span class="sq-init">{r.quarto[0]}</span><span class="sq-c2">{r.quarto[1]}</span>{r.quarto.slice(2)}</Fragment>
+            ) : r.quarto}</span>
+          )}
+        </span>
+        <i class="sq-r" aria-hidden="true">{r.rhyme}</i>
+        {r.glosses.length > 0 && (
+          <span class:list={['sq-g', { 'is-up': r.up }]} lang={noteLang}>{r.glosses.map((g) => (<span><b>{g.word}</b> {g.note}</span>))}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+  <slot name="catch" />
+</div>
+
+<script>
+  // The line whose start has passed is lit until the next begins: in the setting, on every cut of the
+  // leaf the page shows. The page may arrive through the client router, so a block is set up once.
+  function setUp() {
+    document.querySelectorAll<HTMLElement>('[data-sq-poem]:not([data-sq-ready])').forEach((block) => {
+      block.dataset.sqReady = '1';
+      const page = block.closest<HTMLElement>('.sq') ?? block;
+      const rows = Array.from(block.querySelectorAll<HTMLElement>('.sq-verse li'));
+      const listen = block.querySelector<HTMLButtonElement>('[data-sq-listen]');
+      const word = block.querySelector<HTMLElement>('[data-sq-word]');
+      const cuts = Array.from(page.querySelectorAll<HTMLElement>('[data-sq-leaf]'));
+      let audio: HTMLAudioElement | null = null;
+      let playing = false;
+
+      // Each cut shows a run of the lines: the one that holds the line lights it, the others step back.
+      const onLeaf = (at: number, cls: string) => {
+        cuts.forEach((cut) => {
+          const from = Number(cut.dataset.from ?? 0);
+          const holds = at >= from && at <= Number(cut.dataset.to ?? 13);
+          if (holds) cut.style.setProperty('--i', String(at - from));
+          cut.classList.toggle(cls, holds);
+          if (cls === 'is-reading') cut.classList.toggle('is-away', at >= 0 && !holds);
+        });
+      };
+      const light = (t: number | null) => {
+        let at = -1;
+        if (t !== null) rows.forEach((row, i) => { if (Number(row.dataset.start) <= t + 0.05) at = i; });
+        rows.forEach((row, i) => row.classList.toggle('is-on', i === at));
+        onLeaf(at, 'is-reading');
+        if (at < 0) cuts.forEach((cut) => cut.style.removeProperty('--i'));
+      };
+      const rest = () => {
+        playing = false;
+        page.classList.remove('is-reading');
+        listen?.setAttribute('aria-pressed', 'false');
+        if (word) word.textContent = block.dataset.listen ?? '';
+        light(null);
+      };
+      listen?.addEventListener('click', () => {
+        if (!audio) {
+          audio = new Audio(listen.dataset.src);
+          audio.preload = 'auto';
+          const a = audio;
+          a.addEventListener('timeupdate', () => { if (!a.paused) light(a.currentTime); });
+          a.addEventListener('ended', rest);
+          a.addEventListener('pause', rest);
+        }
+        if (audio.paused) {
+          // The strip of the next page is fetched now, so it is there when the voice reaches it.
+          page.querySelectorAll<HTMLImageElement>('.sq-strip--next img').forEach((img) => { img.loading = 'eager'; });
+          playing = true;
+          void audio.play();
+          page.classList.add('is-reading');
+          listen.setAttribute('aria-pressed', 'true');
+          if (word) word.textContent = block.dataset.pause ?? '';
+          light(audio.currentTime);
+        } else {
+          audio.pause();
+        }
+      });
+      // Pointing at a line shows where it stands on the leaf. The same is shown while the voice reads.
+      rows.forEach((row, i) => {
+        row.addEventListener('mouseenter', () => { if (!playing) onLeaf(i, 'is-pointing'); });
+        row.addEventListener('mouseleave', () => { if (!playing) onLeaf(-1, 'is-pointing'); });
+      });
+
+      const old = block.querySelector<HTMLButtonElement>('[data-sq-1609]');
+      old?.addEventListener('click', () => {
+        const on = !block.classList.contains('is-1609');
+        block.classList.toggle('is-1609', on);
+        old.setAttribute('aria-pressed', String(on));
+        old.textContent = (on ? block.dataset.astoday : block.dataset.as1609) ?? '';
+      });
+    });
+    // "Hide our notes" takes everything of ours around the text away, the note under it too.
+    document.querySelectorAll<HTMLButtonElement>('[data-sq-hide]:not([data-sq-ready])').forEach((hide) => {
+      hide.dataset.sqReady = '1';
+      const page = hide.closest<HTMLElement>('.sq');
+      hide.addEventListener('click', () => {
+        if (!page) return;
+        const on = !page.classList.contains('is-bare');
+        page.classList.toggle('is-bare', on);
+        hide.setAttribute('aria-pressed', String(on));
+        hide.textContent = (on ? hide.dataset.show : hide.dataset.hide) ?? '';
+      });
+    });
+    document.querySelectorAll<HTMLElement>('.sq-cite:not([data-sq-ready])').forEach((box) => {
+      box.dataset.sqReady = '1';
+      box.querySelector('[data-sq-print]')?.addEventListener('click', () => window.print());
+      const copy = box.querySelector<HTMLButtonElement>('[data-sq-copy]');
+      const done = box.querySelector<HTMLElement>('[data-sq-copied]');
+      copy?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(copy.dataset.text ?? '');
+          if (done) done.textContent = done.dataset.ok ?? '';
+        } catch {
+          if (done) done.textContent = done.dataset.fail ?? '';
+        }
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', setUp);
+  setUp();
+</script>

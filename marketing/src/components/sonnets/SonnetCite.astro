@@ -1,0 +1,22 @@
+---
+// A citation students can copy, and a print button, set as one of our notes. Its buttons are bound by the
+// poem block's script, whenever the page appears.
+import type { Words } from './words';
+import './sonnets.css';
+
+interface Props {
+  cite: string;
+  words: Words;
+}
+
+const { cite, words } = Astro.props;
+---
+<section class="sq-ours sq-cite">
+  <h2>{words.cite}</h2>
+  <p class="sq-cite__text" lang="en">{cite}</p>
+  <p class="sq-cite__actions">
+    <button type="button" class="sq-txtbtn" data-sq-copy data-text={cite}>{words.copy}</button>
+    <button type="button" class="sq-txtbtn" data-sq-print>{words.print}</button>
+    <span class="sq-cite__done" data-sq-copied data-ok={words.copied} data-fail={words.copyFailed} role="status"></span>
+  </p>
+</section>

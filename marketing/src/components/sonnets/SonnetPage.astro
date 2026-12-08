@@ -1,0 +1,224 @@
+---
+// One sonnet on its page: the woodcut band and running title of the 1609 book over the poem, the sonnet's
+// own page of 1609 beside it (a strip of it on a phone), and the line being read lit on that page.
+// The verse, the page's name, its address and its description come from the poem data module.
+import Public from '../../layouts/Public.astro';
+import PlayerHead from '../player/PlayerHead.astro';
+import PlayerDock from '../player/PlayerDock.astro';
+import SonnetPoem from './SonnetPoem.astro';
+import SonnetDoor from './SonnetDoor.astro';
+import SonnetLeaf from './SonnetLeaf.astro';
+import SonnetCite from './SonnetCite.astro';
+import SonnetScale from './SonnetScale.astro';
+import { SONNET_NOTES } from './notes';
+import { READING_SECONDS, readingSrc } from './readings';
+import { LEAVES, QUARTO_MEDIA } from './leaves';
+import { WORDS, curly, type Lang } from './words';
+import { figureImage } from '../../lib/figureImages';
+import { breadcrumbSchema } from '../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../lib/urls';
+import { poets, poemsByPoet, isIndexable } from '../../data/poems/index.mjs';
+import { shakespeareSonnets as SONNETS } from '../../data/poems/shakespeare.mjs';
+import { storyPick } from '../../data/poems/storyPicks.mjs';
+import { isStoryCompanionPath } from '../../player/pages';
+import verseFont from './fonts/leaf-roman.woff2?url';
+import './sonnets.css';
+
+interface Props {
+  /** One record from the poem data module. */
+  poem: {
+    poet: string;
+    key: string;
+    slug: string;
+    indexable: boolean;
+    path: string;
+    title: string;
+    metaTitle: string;
+    description: string;
+    firstLine: string;
+    text: string;
+    intro: string;
+  };
+  lang?: Lang;
+  /** A preview address: the page stays out of the index and its way back stays inside the preview. */
+  previewBase?: string;
+}
+
+const { poem, lang = 'en', previewBase } = Astro.props;
+const W = WORDS[lang];
+const poet = poets.shakespeare;
+const num: number = SONNETS.find((s: { key: string }) => s.key === poem.key)!.num;
+const notes = SONNET_NOTES[poem.key];
+const leaf = LEAVES[poem.key];
+const noteLang = lang === 'en' ? undefined : 'en';
+
+const PAGE_PATH = previewBase ? `${previewBase}${poem.slug}` : poem.path.replace(/\/$/, '');
+const PAGE_URL = canonicalUrl(poem.path.replace(/\/$/, ''));
+const collection = previewBase ?? poet.collectionPath;
+// The door needs the player in the head: on the live route only where the figure has the story player.
+const storyDoor = !!previewBase || isStoryCompanionPath(Astro.url.pathname);
+const pickKey = `shakespeare:${poem.key}`;
+
+const siblings = poemsByPoet('shakespeare');
+const at = siblings.findIndex((p: { slug: string }) => p.slug === poem.slug);
+const previous = at > 0 ? siblings[at - 1] : null;
+const next = at < siblings.length - 1 ? siblings[at + 1] : null;
+const numOf = (p: { key: string }) => SONNETS.find((s: { key: string }) => s.key === p.key)!.num;
+// The catchword: the next sonnet's opening words, as the foot of a Quarto page gives the next page's.
+const nextWords = next ? curly(next.firstLine).split(' ').slice(0, 3).join(' ') : '';
+
+// What we say about a sonnet's place in the sequence, where we have a sentence for it.
+const WHERE: Record<string, string> = {
+  s18: 'Sonnet 18 is the first after the seventeen that urge the young man to have children. Here the poem itself is what keeps him alive.',
+};
+const cite = `Shakespeare, William. “Sonnet ${num}.” Shake-speares Sonnets. London: Thomas Thorpe, 1609. Text from Project Gutenberg ebook 1041. Agora Cosmica, ${SITE_URL}${poem.path}`;
+
+const person = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#person`,
+  name: poet.name,
+  birthDate: poet.birthDate,
+  deathDate: poet.deathDate,
+  sameAs: poet.sameAs,
+};
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    '@id': `${PAGE_URL}#poem`,
+    name: poem.title,
+    url: PAGE_URL,
+    inLanguage: 'en',
+    author: person,
+    isPartOf: {
+      '@type': 'CollectionPage',
+      name: `${poet.name}: ${poet.collectionLabel.toLowerCase()}`,
+      url: canonicalUrl(poet.collectionPath.replace(/\/$/, '')),
+    },
+    isAccessibleForFree: true,
+    ...(poem.intro && { description: poem.intro }),
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: poet.name, url: `${SITE_URL}${poet.figurePath}` },
+    { name: poet.collectionLabel, url: `${SITE_URL}${poet.collectionPath}` },
+    { name: poem.title, url: PAGE_URL },
+  ]),
+];
+---
+<Public
+  title={poem.metaTitle}
+  fullTitle={poem.metaTitle}
+  ogTitle={`${poem.metaTitle} | Agora Cosmica`}
+  description={poem.description}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  ogImage={figureImage(poet.id, 'main', 1200)}
+  ogImageAlt={`AI-generated portrait: ${poet.name}`}
+  noHreflang={true}
+  noindex={previewBase ? true : !isIndexable(poem)}
+  robots={previewBase ? 'noindex, nofollow' : 'noindex, follow'}
+  stickyCta={false}
+  reading={true}
+  schemas={previewBase ? undefined : schemas}
+>
+  {storyDoor && <PlayerHead slot="head" />}
+  <link slot="head" rel="preload" href={verseFont} as="font" type="font/woff2" crossorigin />
+  {storyDoor && <PlayerDock slot="dock" lang={lang} portraits={false} />}
+  <div class:list={['sq', `sq-k-${poem.key}`]}>
+    <div class="sq-page sq-one">
+      <header class="sq-head">
+        <figure class="sq-band">
+          <img src={`${QUARTO_MEDIA}/headpiece-1609.webp`} width="687" height="194" fetchpriority="high" decoding="async" alt="A woodcut band: two winged boys among scrolling leaves, with two hares." />
+          <figcaption lang={noteLang}>woodcut from the title page, 1609</figcaption>
+        </figure>
+        <p class="sq-runhead" lang="en">Shake-speares Sonnets.</p>
+        <div class="sq-numrow">
+          <a class="sq-back" href={collection}>{W.back}</a>
+          <h1 lang="en">{poem.title}.</h1>
+          <span></span>
+        </div>
+      </header>
+
+      {leaf.strip.map((c, i) => (
+        <a
+          class:list={['sq-strip', 'sq-only-phone', `sq-cut-${c.file}`, { 'sq-strip--next': i > 0 }]}
+          href="#leaf"
+          data-sq-leaf
+          data-from={c.from}
+          data-to={c.to}
+          aria-label={i === 0 ? W.stripLabel(num) : undefined}
+          aria-hidden={i > 0 ? 'true' : undefined}
+          tabindex={i > 0 ? -1 : undefined}
+        >
+          <img src={`${QUARTO_MEDIA}/${c.file}-${c.width}.webp`} width={c.width} height={c.height} fetchpriority={i === 0 ? 'high' : undefined} loading={i > 0 ? 'lazy' : undefined} decoding="async" alt="" />
+        </a>
+      ))}
+      <p class="sq-stripcap sq-only-phone">{W.stripCap(num, leaf.printedAs)}</p>
+
+      <SonnetPoem poemKey={poem.key} text={poem.text} audioSrc={readingSrc(poem.key)} seconds={READING_SECONDS[poem.key]} words={W} lang={lang}>
+        {next && <p class="sq-catch" slot="catch"><small>{W.next(numOf(next))}</small><a href={next.path} lang="en">{nextWords}</a></p>}
+      </SonnetPoem>
+
+      <div class="sq-legend">
+        <span>{W.inks[0]}<span class="sq-ink-l">{W.inkLight}</span><span class="sq-ink-d">{W.inkDark}</span>{W.inks[1]}</span>
+        <button type="button" class="sq-txtbtn" data-sq-hide data-hide={W.hide} data-show={W.show} aria-pressed="false">{W.hide}</button>
+      </div>
+      {W.missing && <p class="sq-missing">{W.missing}</p>}
+
+      {storyDoor && storyPick(pickKey) && <SonnetDoor lang={lang} pickKey={pickKey} />}
+
+      <section class="sq-ours sq-note">
+        <h2>{W.ourNote}</h2>
+        <p lang={noteLang}>{notes.note ?? poem.intro}</p>
+      </section>
+
+      <SonnetLeaf sonnetKey={poem.key} num={num} lang={lang} id="leaf" />
+
+      <details class="sq-ours sq-plain">
+        <summary>{W.plain}</summary>
+        <p lang={noteLang}>{notes.plain}</p>
+      </details>
+
+      <section class="sq-ours sq-where">
+        <h2>{W.where}</h2>
+        <SonnetScale here={num} lang={lang} />
+        {WHERE[poem.key] && <p lang={noteLang}>{WHERE[poem.key]}</p>}
+      </section>
+
+      <SonnetCite cite={cite} words={W} />
+
+      {lang === 'en' && (
+        <nav class="sq-ways" aria-label={`More by ${poet.name}`}>
+          {previous && <a href={previous.path}><small>{W.previous}</small>Sonnet {numOf(previous)}</a>}
+          {next && <a href={next.path}><small>{W.following}</small>Sonnet {numOf(next)}</a>}
+          <a href={poet.collectionPath}>{poet.moreLabel}</a>
+          <a href={poet.figurePath}>{poet.name}</a>
+          <a href="/figures/">Figures</a>
+        </nav>
+      )}
+
+      <p class="sq-finis" lang="la">{W.finis}</p>
+
+      <footer class="sq-foot" lang={noteLang}>
+        <p>{curly(poet.sourceNote)}</p>
+        <p>
+          The rhyme letters, notes and plain-English version are ours.
+          {notes.quarto && ' The 1609 spelling follows the Wikisource transcription of the British Library’s copy of the 1609 Quarto, with the long s set where printers of the time set it.'}
+          {' '}The reading is a synthetic voice, the one his stories use, not a recording of a person.
+        </p>
+        <p>
+          The page of 1609 and the woodcut band are from the British Library’s copy of the 1609 Quarto, as
+          Wikimedia Commons holds its scan. They are shown as the scan gives them, cut and resized, with no
+          change of colour.
+        </p>
+        <p>
+          The type is a revival of the Fell types, made in our time and not in 1609, under the SIL Open Font
+          License. The colours are from the Sikkens RIJKS Colors range.
+        </p>
+      </footer>
+    </div>
+  </div>
+</Public>
