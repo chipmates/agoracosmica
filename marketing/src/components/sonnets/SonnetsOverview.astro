@@ -47,7 +47,6 @@ const nextWords = curly(rest[0].firstLine).split(' ').slice(0, 3).join(' ');
 const cite = `Shakespeare, William. Shake-speares Sonnets. London: Thomas Thorpe, 1609. Text from Project Gutenberg ebook 1041. Agora Cosmica, ${SITE_URL}${poet.collectionPath}`;
 const noteLang = lang === 'en' ? undefined : 'en';
 const storyDoor = preview || isStoryCompanionPath(Astro.url.pathname);
-const lines = (key: string) => POEMS[key].text.split('\n').filter((l: string) => l.trim());
 const TITLE_ALT = 'The title page of 1609: a woodcut band of two winged boys, hares and leaves, then SHAKE-SPEARES SONNETS. Neuer before Imprinted. Under two rules: AT LONDON, By G. Eld for T. T. and are to be solde by Iohn Wright, dwelling at Christ Church gate. 1609.';
 ---
 <Public
@@ -108,12 +107,6 @@ const TITLE_ALT = 'The title page of 1609: a woodcut band of two winged boys, ha
                 <li>
                   <a class="sq-eight__line" href={PAGE[s.key]} lang="en"><i>{s.num}</i><span>{curly(s.firstLine)}</span></a>
                   <p lang={noteLang}>{SONNET_NOTES[s.key]?.note ?? s.intro}</p>
-                  {s.key !== first.key && (
-                    <details class:list={['sq-fold', `sq-k-${s.key}`]}>
-                      <summary>{W.readLines}</summary>
-                      <div class="sq-plainverse" lang="en">{lines(s.key).map((l: string) => <span class:list={[{ 'is-cp': l.startsWith(' ') }]}>{l.trim()}</span>)}</div>
-                    </details>
-                  )}
                 </li>
               ))}
             </ol>

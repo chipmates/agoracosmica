@@ -571,3 +571,8 @@ details.sq-ours summary::-webkit-details-marker, .sq-fold summary::-webkit-detai
   .sq-ov-head { width: calc(600px + 60px + min(272px, 100vw - 2 * var(--side) - 380px - 600px - 112px)); }
   .sq-ov-head .sq-lines { font-size: 18.5px; }
 }
+
+/* The eight on the overview are doors to their pages (the owner, 8 Dec: links, not a second, poorer reading),
+   so each first line reads as a link. */
+.sq .sq-eight__line span { text-decoration: underline; text-decoration-color: var(--sq-ours); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+.sq .sq-eight__line:hover span { text-decoration-thickness: 2px; }
