@@ -272,7 +272,7 @@ export const partingLead = [
   }
 ];
 
-/** Lines 142 to 157: the first good night, with the directions in place. */
+/** Lines 142 to 157: an earlier good night, with the directions in place. */
 export const partingBefore = [
   {
     "lines": [
@@ -606,10 +606,10 @@ export const partingNotes = [
     "line": 168
   },
   {
-    "label": "Line 158",
+    "label": "Line 168",
     "note": "_o'_] Theobald. _a_ Qq Ff.",
     "n": 512,
-    "line": 158
+    "line": 168
   },
   {
     "label": "Line 169",

@@ -1,7 +1,7 @@
 ---
 // "Parting is such sweet sorrow": Juliet to Romeo, Romeo and Juliet II.2, lines 185 and
 // 186 of the Cambridge edition (1865), with the close of the scene whole and the First
-// Quarto wording beside it on a wide screen, the first good night, who says the line in
+// Quarto wording beside it on a wide screen, an earlier good night, who says the line in
 // the early printings, two readings, the balcony, and the editors' notes. Rendered from
 // the text module verbatim. English single page, so no hreflang block.
 
@@ -92,7 +92,7 @@ const sources = [
   {
     label: `${partingSource.title}, Project Gutenberg ebook ${partingSource.gutenbergEbook}`,
     href: partingSource.url,
-    note: 'The scene’s close and the first good night with their line numbers and stage directions, the First Quarto wording from the editors’ reprint, their Note VI on the early printings, their notes and their preface. The same volume as the other Romeo and Juliet pages.',
+    note: 'The scene’s close and an earlier good night with their line numbers and stage directions, the First Quarto wording from the editors’ reprint, their Note VI on the early printings, their notes and their preface. The same volume as the other Romeo and Juliet pages.',
   },
   {
     label: `Slow Shakespeare (University of Cambridge, Faculty of English), “${S.title}”, ${S.date}`,
@@ -153,7 +153,7 @@ const sources = [
         <li><a class="leo-jump__link" href="#scene">The close of the scene</a></li>
         <li><a class="leo-jump__link" href="#first-quarto">The 1597 wording</a></li>
         <li><a class="leo-jump__link" href="#who">Who says it</a></li>
-        <li><a class="leo-jump__link" href="#before">The first good night</a></li>
+        <li><a class="leo-jump__link" href="#before">An earlier good night</a></li>
         <li><a class="leo-jump__link" href="#printings">Juliet’s line or Romeo’s?</a></li>
         <li><a class="leo-jump__link" href="#meaning">What it means</a></li>
         <li><a class="leo-jump__link" href="#balcony">A balcony?</a></li>
@@ -201,10 +201,11 @@ const sources = [
     </section>
 
     <section class="leo-section" id="before">
-      <h2 class="leo-h2">The first good night, lines 142 to 157</h2>
+      <h2 class="leo-h2">An earlier good night, lines 142 to 157</h2>
       <p class="leo-p">
-        Juliet has said good night once already. The edition has her go out after line 154
-        and come back before line 158, so the two say good night twice.
+        Juliet has said good night before, at lines 120 and 123, and the edition has her go
+        in after line 138. She comes back and takes leave again in these lines. The edition
+        has her go out again after line 154 and come back before line 158.
       </p>
       <TextPageScene blocks={keepBlocks(partingBefore)} label="Romeo and Juliet, Act II, Scene 2, lines 142 to 157" />
       <p class="tp-howto tq-after">
@@ -298,7 +299,7 @@ const sources = [
       sources={sources}
       title={citeTitle}
       path={PAGE_PATH}
-      note={`The scene, the first good night and the early wordings are the text of ${partingSource.title}, as Project Gutenberg ebook ${partingSource.gutenbergEbook} transcribes it, with its spelling, its italics and its speech prefixes. The 1597 wording is the editors’ reprint of the First Quarto, and the 1599 and 1609 wordings are as their Note VI quotes them, not a facsimile, and we have not checked them against one. Their footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
+      note={`The scene, an earlier good night and the early wordings are the text of ${partingSource.title}, as Project Gutenberg ebook ${partingSource.gutenbergEbook} transcribes it, with its spelling, its italics and its speech prefixes. The 1597 wording is the editors’ reprint of the First Quarto, and the 1599 and 1609 wordings are as their Note VI quotes them, not a facsimile, and we have not checked them against one. Their footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
     />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
