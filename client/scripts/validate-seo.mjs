@@ -51,6 +51,7 @@ const NO_HREFLANG_PATTERNS = [
   /^figures\/(galileo-galilei\/(eppur-si-muove|quotes)|johann-wolfgang-von-goethe\/quotes|wolfgang-amadeus-mozart\/quotes|ada-lovelace\/quotes)$/,
   /^figures\/william-shakespeare\/(tomorrow-and-tomorrow-and-tomorrow|the-lady-doth-protest-too-much|hell-is-empty|beware-the-ides-of-march|a-rose-by-any-other-name|fair-is-foul-and-foul-is-fair)$/,
   /^figures\/william-shakespeare\/(parting-is-such-sweet-sorrow|get-thee-to-a-nunnery|cry-havoc-and-let-slip-the-dogs-of-war|alas-poor-yorick|uneasy-lies-the-head-that-wears-a-crown|is-this-a-dagger)$/,
+  /^figures\/(siddhartha-gautama\/four-noble-truths|virginia-woolf\/mrs-dalloway|mahatma-gandhi\/be-the-change|friedrich-nietzsche\/eternal-recurrence|plato\/(death-of-socrates|ring-of-gyges))$/,
   // German single text pages under a figure, with no English twin.
   /^de\/figures\/johann-wolfgang-von-goethe\/(erlkoenig|zauberlehrling|osterspaziergang|prometheus)$/,
   /^de\/figures\/leonardo-da-vinci\/vitruvianischer-mensch$/,

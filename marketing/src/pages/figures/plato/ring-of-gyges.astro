@@ -1,0 +1,257 @@
+---
+// The Ring of Gyges: the story first (Republic II, 359b to 360d, the same cut as the
+// Republic page), then what Glaucon sets out to show, his opening, the two lives, and
+// Socrates' first answer, all in Jowett's third edition (1888) with the transcription's
+// Stephanus marks. Jowett's footnote on a Greek reading is named, not translated.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageRuns from '../../../components/textpage/TextPageRuns.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import type { TextPara, TextRun } from '../../../components/textpage/TextPageRuns.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { GYGES_PATH, gyges } from '../../../data/texts/ring-of-gyges.mjs';
+import { REPUBLIC_PATH } from '../../../data/texts/republic-passages.mjs';
+import { CAVE_PATH } from '../../../data/texts/plato-cave.mjs';
+import { APOLOGY_PATH } from '../../../data/texts/apology.mjs';
+import { SYMPOSIUM_PATH } from '../../../data/texts/symposium.mjs';
+import { PLATO_QUOTES_PATH } from '../../../data/texts/plato-quotes.mjs';
+import { SOCRATES_QUOTES_PATH } from '../../../data/texts/socrates-quotes.mjs';
+import { DEATH_PATH } from '../../../data/texts/death-of-socrates.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('plato', lang)!.name;
+const PAGE_PATH = GYGES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'The Ring of Gyges';
+const metaTitle = 'The Ring of Gyges: Plato’s Story from the Republic in Full';
+const metaDescription =
+  'The ring of Gyges from Plato’s Republic, Book II, whole in Jowett’s English with Stephanus numbers, with what Glaucon means to prove and Socrates’ answer.';
+if (metaDescription.length > 160 || metaTitle.length > 60) throw new Error('gyges: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const S = gyges.source;
+const paras = (p: TextRun[][]): TextPara[] => p.map((parts) => ({ parts }));
+const M = gyges.marginNotes as Record<string, string[]>;
+const parts = [
+  { key: 'ring-of-gyges', runs: gyges.ring },
+  { key: 'frame-before', runs: gyges.before },
+  { key: 'frame-after', runs: gyges.after },
+  { key: 'socrates-reply', runs: gyges.reply },
+];
+if (parts.some((p) => !p.runs.length)) throw new Error('gyges: a passage is empty');
+
+const plato = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#plato`,
+  name: 'Plato',
+  sameAs: ['https://en.wikipedia.org/wiki/Plato'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: { '@type': 'Book', name: 'The Republic', author: { '@id': `${PAGE_URL}#plato` } },
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'The Republic',
+      author: plato,
+      translator: { '@type': 'Person', name: S.translator },
+      inLanguage: 'en',
+      datePublished: '1888',
+      url: S.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/plato/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${S.title}, Project Gutenberg ebook ${S.gutenbergEbook}`,
+    href: S.url,
+    note: `Republic II, 358c to 361d, word for word, with the Stephanus marks as the transcription sets them, Jowett’s notes in the margin and his footnote at 359d. Its title page reads “${S.third}” and “${S.clarendon}”. Jowett lived ${S.translatorDates}, by Project Gutenberg’s record. The same file as the Republic and cave pages.`,
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtRingOfGyges)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/plato' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/plato/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        A story Glaucon tells Socrates in Book II of Plato’s Republic, of a shepherd who finds a ring
+        that makes him invisible. Here it is whole, in Benjamin Jowett’s English of 1888.
+      </p>
+    </header>
+
+    <section class="leo-section rg-first" id="story">
+      <blockquote class="leo-quote rg-quote">
+        <TextPageRuns paras={paras(gyges.ring)} />
+        <p class="tp-where rg-where">
+          Glaucon, to Socrates.<br />
+          <cite>Plato, Republic, Book II, 359b to 360d</cite>, in Jowett’s translation (1888)
+        </p>
+      </blockquote>
+      <p class="tp-known rg-known">
+        The small numbers are the Stephanus pages and sections, where the transcription sets them. At
+        “Gyges, the ancestor of Croesus the Lydian” Jowett notes a variant reading of the Greek.
+      </p>
+    </section>
+
+    <nav class="leo-jump" aria-label="On this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#case">What Glaucon wants to show</a></li>
+        <li><a class="leo-jump__link" href="#before">Before the story</a></li>
+        <li><a class="leo-jump__link" href="#two-lives">The two lives</a></li>
+        <li><a class="leo-jump__link" href="#reply">Socrates answers</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="case">
+      <h2 class="leo-h2">What Glaucon wants to show</h2>
+      <p class="leo-p">
+        The case is not Glaucon’s own. He takes up the argument of Thrasymachus for Socrates to answer:
+        “{gyges.revive}” Then he sets out his plan:
+      </p>
+      <blockquote class="leo-quote">
+        <div class="tp-prose"><p>{gyges.plan.join(' ')}</p></div>
+        <p class="tp-where"><cite>Plato, Republic, Book II, 358c</cite>, in Jowett’s translation (1888)</p>
+      </blockquote>
+      <p class="leo-p rg-gap">
+        The story serves the second step, as its first sentence says. The point he draws from it is in
+        one clause: “{gyges.point}”
+      </p>
+    </section>
+
+    <section class="leo-section" id="before">
+      <h2 class="leo-h2">Before the story: where justice comes from</h2>
+      <p class="leo-p">Glaucon begins with the first step, “the received account” of justice:</p>
+      <blockquote class="leo-quote rg-quote">
+        <TextPageRuns paras={paras(gyges.before)} />
+        <p class="tp-where rg-where">
+          Glaucon, to Socrates.<br />
+          <cite>Plato, Republic, Book II, 358e to 359b</cite>
+        </p>
+      </blockquote>
+    </section>
+
+    <section class="leo-section" id="two-lives">
+      <h2 class="leo-h2">After the story: the two lives</h2>
+      <p class="leo-p">
+        Then the third step. Glaucon sets a perfectly unjust man, thought just, beside a perfectly just
+        man, thought unjust, and asks which is the happier:
+      </p>
+      <blockquote class="leo-quote rg-quote">
+        <TextPageRuns paras={paras(gyges.after)} />
+        <p class="tp-where rg-where">
+          Glaucon, to Socrates.<br />
+          <cite>Plato, Republic, Book II, 360e to 361d</cite>
+        </p>
+      </blockquote>
+    </section>
+
+    <section class="leo-section" id="reply">
+      <h2 class="leo-h2">Socrates answers</h2>
+      <p class="leo-p">Socrates tells the dialogue himself. His first words in reply are praise of the speech:</p>
+      <blockquote class="leo-quote rg-quote">
+        <TextPageRuns paras={paras(gyges.reply)} />
+        <p class="tp-where rg-where"><cite>Plato, Republic, Book II, 361d</cite></p>
+      </blockquote>
+      <p class="leo-p rg-gap">
+        Glaucon goes on to describe the two lives, and when Socrates is about to answer, Glaucon’s brother
+        Adeimantus breaks in with more to say (362d). The rest of Book II is not on this site. <a href={`${REPUBLIC_PATH}/`}>Our page of the Republic</a> has
+        the story with four other passages.
+      </p>
+      <details class="tp-fold rg-fold">
+        <summary>Jowett’s notes in the margin of these passages</summary>
+        <ul class="tp-verbatim">
+          {[...M['frame-before'], ...M['ring-of-gyges'], ...M['frame-after'], ...M['socrates-reply']].map((n) => <li>{n}</li>)}
+        </ul>
+      </details>
+    </section>
+
+    <TextPageMore
+      title="More of Plato on this site"
+      links={[
+        { href: `${REPUBLIC_PATH}/`, label: 'Plato’s Republic: five passages' },
+        { href: `${CAVE_PATH}/`, label: 'The allegory of the cave, Republic VII' },
+        { href: `${APOLOGY_PATH}/`, label: 'The Apology of Socrates' },
+        { href: `${DEATH_PATH}/`, label: 'The death of Socrates, Phaedo' },
+        { href: `${SYMPOSIUM_PATH}/`, label: 'Plato’s Symposium: two speeches' },
+        { href: `${PLATO_QUOTES_PATH}/`, label: 'Plato quotes' },
+        { href: `${SOCRATES_QUOTES_PATH}/`, label: 'Socrates quotes' },
+      ]}
+    />
+
+    <TextPageStories page="ring_of_gyges" figureId="plato" slug="plato" lang="en" life="Plato’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`The passages are the translation by Benjamin Jowett (${S.translatorDates}), third edition, Oxford 1888, now in the public domain, as Project Gutenberg ebook ${S.gutenbergEbook} transcribes it. Nothing inside a passage is cut or reworded. The Stephanus numbers stand where the transcription sets them. Jowett’s long dashes are printed as short ones, and his page numbers, his footnote and his margin notes are left out of the text. His margin notes are given apart. The headings, the lines under them and the notes are ours.`}
+    />
+    <BackLink at="end" href="/figures/plato/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .rg-first {
+    margin-top: 0.5rem;
+  }
+  .rg-where {
+    color: var(--text-secondary);
+    margin-top: 1rem;
+  }
+  .rg-known {
+    margin-top: 1rem;
+  }
+  .rg-gap {
+    margin-top: 1.4rem;
+  }
+  .rg-fold {
+    margin-top: 1.5rem;
+  }
+</style>

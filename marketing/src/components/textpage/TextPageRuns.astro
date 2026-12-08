@@ -1,0 +1,62 @@
+---
+// Prose from an edition, paragraph by paragraph, each paragraph a list of runs:
+// ['t', text] runs on, ['i', text] is the transcription's italic, ['m', page] a
+// Stephanus number where the edition or the transcription sets it, ['a', id, text]
+// a linkable span, ['l', text] a printed line of its own (a list item, a line of
+// verse), which wraps with a hanging indent and never inside a word.
+// A paragraph with `verse` is set in from the left, one line per run.
+import './textpage.css';
+
+export type TextRun = ['t', string] | ['i', string] | ['m', string] | ['a', string, string] | ['l', string];
+export interface TextPara {
+  id?: string;
+  verse?: boolean;
+  parts: TextRun[];
+}
+
+interface Props {
+  paras: TextPara[];
+  lang?: string;
+  class?: string;
+}
+
+const { paras, lang, class: cls } = Astro.props;
+const split = (text: string) =>
+  text.split(/(_[^_]+_)/).filter(Boolean).map((x) => (x.length > 2 && x.startsWith('_') && x.endsWith('_') ? { em: true, t: x.slice(1, -1) } : { em: false, t: x }));
+---
+<div class:list={['tp-prose', 'tpr', cls]} lang={lang}>
+  {paras.map((p) => (
+    <p id={p.id} class:list={[{ 'tpr-verse': p.verse, 'tpr-sec': p.id }]}>
+      {p.parts.map((r) =>
+        r[0] === 'm' ? <span class="tp-steph">{r[1]}</span>
+        : r[0] === 'a' ? <span class="tpr-anchor" id={r[1]}>{r[2]}</span>
+        : r[0] === 'l' ? <span class="tpr-line">{split(r[1]).map((x) => (x.em ? <em>{x.t}</em> : x.t))}</span>
+        : r[0] === 'i' ? <em>{r[1]}</em>
+        : split(r[1]).map((x) => (x.em ? <em>{x.t}</em> : x.t)),
+      )}
+    </p>
+  ))}
+</div>
+
+<style>
+  .tpr-line {
+    display: block;
+    padding-left: 1.25em;
+    text-indent: -1.25em;
+    overflow-wrap: normal;
+  }
+  .tpr-verse {
+    padding-left: 1.5em;
+  }
+  .tpr-verse .tpr-line {
+    font-style: normal;
+  }
+  .tpr-sec,
+  .tpr-anchor {
+    scroll-margin-top: 5.5rem;
+  }
+  .tpr-sec:target,
+  .tpr-anchor:target {
+    color: var(--gold-primary);
+  }
+</style>

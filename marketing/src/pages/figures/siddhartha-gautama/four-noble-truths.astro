@@ -1,0 +1,304 @@
+---
+// The Four Noble Truths: sections 5 to 8 of the sermon first, then the whole sermon in
+// Rhys Davids's numbered sections (SBE XI, 1881), his gloss of the path, the two places
+// in the canon side by side without explaining the difference, and the first-sermon
+// question as the sources put it. No Pali text: no free one was readable.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageRuns from '../../../components/textpage/TextPageRuns.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import type { TextPara } from '../../../components/textpage/TextPageRuns.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { FOUR_TRUTHS_PATH, fourTruths } from '../../../data/texts/four-noble-truths.mjs';
+import { BUDDHA_QUOTES_PATH } from '../../../data/texts/buddha-quotes.mjs';
+import { DHAMMAPADA_PATH } from '../../../data/texts/dhammapada.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const PAGE_PATH = FOUR_TRUTHS_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'The Four Noble Truths';
+const metaTitle = 'The Four Noble Truths: The Buddha’s Sermon in Full';
+const metaDescription =
+  'The four noble truths and the eightfold path in the words of the sermon Buddhists hold to be the Buddha’s first, whole in Rhys Davids’s English of 1881.';
+if (metaDescription.length > 160 || metaTitle.length > 60) throw new Error('four truths: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const S = fourTruths.source;
+const R = fourTruths.rhysDavids;
+const W = fourTruths.wikipedia;
+const lead = fourTruths.lead as TextPara[];
+const sermon = fourTruths.sermon as TextPara[];
+if (sermon.filter((p) => p.id).length !== 29) throw new Error('four truths: 29 numbered sections expected');
+
+const buddha = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#buddha`,
+  name: 'Siddhartha Gautama, the Buddha',
+  sameAs: ['https://en.wikipedia.org/wiki/The_Buddha'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: buddha,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Buddhist Suttas, The Sacred Books of the East, vol. XI',
+      translator: { '@type': 'Person', name: S.translator },
+      inLanguage: 'en',
+      datePublished: String(S.year),
+      url: S.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: 'Siddhartha Gautama', url: `${SITE_URL}/figures/siddhartha-gautama/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: 'T. W. Rhys Davids, Buddhist Suttas, The Sacred Books of the East, vol. XI: the Dhamma-kakka-ppavattana Sutta and its introduction (sacred-texts.com)',
+    href: S.url,
+    note: 'The sermon word for word, in his 29 numbered sections. From his introduction: the manuscript he translated from, the name of the sermon, the word “right”, his fuller rendering of the path, its place in the canon, the earlier translations and his own judgment. His note to section 5 for Dhammapada verse 191.',
+  },
+  {
+    label: 'Buddhist Suttas (SBE 11), index page (sacred-texts.com)',
+    href: S.indexUrl,
+    note: 'The edition: translated from Pâli by T. W. Rhys Davids, Oxford, the Clarendon Press, [1881], volume XI of The Sacred Books of the East.',
+  },
+  {
+    label: 'The Online Books Page, T. W. Rhys Davids',
+    href: S.onlineBooksUrl,
+    note: `His dates, ${S.translatorDates}.`,
+  },
+  {
+    label: 'Wikipedia, “Dhammacakkappavattana Sutta”',
+    href: W.url,
+    note: 'That Buddhists consider it a record of the first sermon, the four truths as its main topic, the references SN 56.11 and Vin Kd 1.6, the setting by tradition, and the caution about the first sermon.',
+  },
+  {
+    label: 'Wikipedia, “Saṃyutta Nikāya”',
+    href: W.samyuttaUrl,
+    note: 'The sermon listed as SN 56.11, in the chapter on the truths.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtFourNobleTruths)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Siddhartha Gautama', path: '/figures/siddhartha-gautama' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/siddhartha-gautama/" label="Siddhartha Gautama" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        The Buddha’s four truths about suffering, from the sermon Buddhists consider a record of
+        his first, in T. W. Rhys Davids’s English of 1881.
+      </p>
+    </header>
+
+    <section class="leo-section nt-first" id="truths">
+      <blockquote class="leo-quote nt-quote">
+        <TextPageRuns paras={lead} />
+        <p class="tp-where nt-where">
+          The Buddha, called the Blessed One, speaks to the five Bhikkhus.<br />
+          <cite>The sermon, sections 5 to 8</cite>, in Rhys Davids’s translation, The Sacred Books
+          of the East, vol. XI (1881)
+        </p>
+      </blockquote>
+      <p class="tp-known nt-known">
+        Rhys Davids writes “suffering” in sections 5 to 7 and “sorrow” from section 8 on. Both words
+        are his.
+      </p>
+    </section>
+
+    <nav class="leo-jump" aria-label="On this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#path">The eightfold path</a></li>
+        <li><a class="leo-jump__link" href="#sermon">The whole sermon</a></li>
+        <li><a class="leo-jump__link" href="#s2">The middle path</a></li>
+        <li><a class="leo-jump__link" href="#canon">Where it stands</a></li>
+        <li><a class="leo-jump__link" href="#first">The first sermon?</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="path">
+      <h2 class="leo-h2">The eightfold path</h2>
+      <p class="leo-p">
+        The fourth truth is “the way which leads to the destruction of sorrow”: the noble eightfold
+        path, named in sections 4 and 8. In the sermon each of its eight parts is “right”. Rhys Davids explains the word in his
+        introduction:
+      </p>
+      <blockquote class="leo-quote nt-quote">
+        <div class="tp-prose"><p>{R.sammaShown}</p></div>
+        <p class="tp-where"><cite>Rhys Davids, introduction to the sermon</cite> (1881)</p>
+      </blockquote>
+      <p class="leo-p nt-gap">
+        He kept the one word “right” in his translation, but says the meaning would come out better
+        in a fuller rendering. In his introduction he gives each part one:
+      </p>
+      <blockquote class="leo-quote nt-quote">
+        <div class="tp-prose"><p class="nt-lines">{fourTruths.gloss.map((l: string) => <span class="nt-line">{l}</span>)}</p></div>
+        <p class="tp-where"><cite>Rhys Davids, introduction to the sermon, p. 144</cite>. His gloss, not part of the sermon.</p>
+      </blockquote>
+    </section>
+
+    <section class="leo-section" id="sermon">
+      <h2 class="leo-h2">The whole sermon</h2>
+      <p class="tp-howto">
+        Rhys Davids divides the sermon into 29 numbered sections. The four truths are sections 5 to 8,
+        the middle path sections 2 to 4, and the “twelvefold manner” of knowing them sections 21 and 22.
+      </p>
+      <TextPageRuns paras={sermon} />
+      <p class="tp-where nt-src">
+        <cite>Dhamma-kakka-ppavattana Sutta</cite>, whole, in Rhys Davids’s translation, Buddhist
+        Suttas, The Sacred Books of the East, vol. XI, pp. {S.pages} (1881)
+      </p>
+    </section>
+
+    <section class="leo-section" id="name">
+      <h2 class="leo-h2">The name of the sermon</h2>
+      <p class="leo-p">
+        Rhys Davids heads it “The Foundation of the Kingdom of Righteousness”. His introduction gives
+        the reason:
+      </p>
+      <blockquote class="leo-quote nt-quote">
+        <div class="tp-prose"><p>{R.titleShown}</p></div>
+        <p class="tp-where"><cite>Rhys Davids, introduction to the sermon</cite> (1881)</p>
+      </blockquote>
+    </section>
+
+    <section class="leo-section" id="canon">
+      <h2 class="leo-h2">Where it stands in the canon</h2>
+      <p class="leo-p">Rhys Davids wrote in 1881: “{R.anguttara}”</p>
+      <p class="leo-p">
+        The references used today, as Wikipedia gives them, place it in the Saṃyutta Nikāya as SN 56.11,
+        and in the Khandhaka of the Vinaya as Vin Kd 1.6.
+      </p>
+      <p class="leo-p">
+        Of the version in the Vinaya Rhys Davids wrote: “{R.oldenberg} {R.vinaya}”
+      </p>
+      <p class="leo-p">We have read no source that explains why his place and today’s differ.</p>
+    </section>
+
+    <section class="leo-section" id="first">
+      <h2 class="leo-h2">Was it the first sermon?</h2>
+      <p class="leo-p">
+        Buddhists consider the sermon a record of the Buddha’s first, the Sermon in the Deer Park at
+        Sarnath, Wikipedia says. It tells the setting by tradition:
+      </p>
+      <blockquote class="leo-quote nt-quote">
+        <div class="tp-prose"><p>{W.traditionShown}</p></div>
+        <p class="tp-where"><cite>Wikipedia, “Dhammacakkappavattana Sutta”</cite></p>
+      </blockquote>
+      <p class="leo-p nt-gap">
+        The text itself says only that the Buddha was staying at Benares, at the hermitage called
+        Migadâya, and spoke to the five Bhikkhus (section 1). Of the five it names only Kondañña
+        (sections 24 and 29).
+      </p>
+      <p class="leo-p">Wikipedia also reports a caution: {W.cousinsShown}</p>
+      <p class="leo-p">Rhys Davids, in 1881, was sure of its value:</p>
+      <blockquote class="leo-quote nt-quote">
+        <div class="tp-prose"><p>{R.judgment}</p></div>
+        <p class="tp-where"><cite>Rhys Davids, introduction to the sermon</cite> (1881)</p>
+      </blockquote>
+    </section>
+
+    <section class="leo-section" id="translation">
+      <h2 class="leo-h2">The translation</h2>
+      <p class="leo-p">
+        Rhys Davids ({S.translatorDates}) says where his text comes from: “{R.msWhole}” In his note he
+        names the manuscript as MS. Egerton 794.
+      </p>
+      <p class="leo-p">He names two translations before his own: “{R.earlier}”</p>
+      <p class="leo-p">
+        His note to section 5 compares the four truths with verse 191 of the Dhammapada,{' '}
+        <a href={`${DHAMMAPADA_PATH}/#v191`}>which is on our Dhammapada page</a>.
+      </p>
+    </section>
+
+    <TextPageMore
+      title="More of the Buddha on this site"
+      links={[
+        { href: `${DHAMMAPADA_PATH}/`, label: 'The Dhammapada, all 423 verses' },
+        { href: `${BUDDHA_QUOTES_PATH}/`, label: 'Buddha quotes, with chapter and verse' },
+        { href: '/figures/siddhartha-gautama/', label: 'Siddhartha Gautama' },
+      ]}
+    />
+
+    <TextPageStories page="four_noble_truths" figureId="gautama" slug="siddhartha-gautama" lang="en" life="the Buddha’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`The sermon is the translation by T. W. Rhys Davids (${S.translatorDates}), printed in 1881 and now in the public domain, copied word for word as the Internet Sacred Text Archive transcribes it. We have not seen the printed page. The section numbers 1 to 29 are Rhys Davids’s, as printed in volume XI of The Sacred Books of the East. SN 56.11 and Vin Kd 1.6 are the references as Wikipedia gives them. His footnotes and the page numbers are left out, his own square brackets in section 27 stay, and his double hyphens are printed as short dashes. The transcription has slips we could not check against the print: “banded down” in section 10, where the other sections have “handed down”, and stray quotation marks in sections 4 and 29. They are printed as the transcription has them. The capitals of the first word of his introduction are set as an ordinary capital. No Pali text of the sermon is given here, because we found no free one we could read. The headings and the notes on this page are ours.`}
+    />
+    <BackLink at="end" href="/figures/siddhartha-gautama/" label="Siddhartha Gautama" />
+  </div>
+</Public>
+
+<style>
+  .nt-first {
+    margin-top: 0.5rem;
+  }
+  .nt-where {
+    color: var(--text-secondary);
+    margin-top: 1rem;
+  }
+  .nt-known {
+    margin-top: 1rem;
+  }
+  .nt-gap {
+    margin-top: 1.4rem;
+  }
+  .nt-src {
+    margin-top: 1rem;
+  }
+  .nt-line {
+    display: block;
+    padding-left: 1.25em;
+    text-indent: -1.25em;
+    overflow-wrap: normal;
+  }
+  .nt-lines {
+    margin: 0;
+  }
+</style>

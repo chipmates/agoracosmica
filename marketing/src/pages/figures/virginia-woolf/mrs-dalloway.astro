@@ -1,0 +1,255 @@
+---
+// Mrs Dalloway, the opening: the first line, then the opening whole (2,661 words, to
+// "this being Mrs. Richard Dalloway."), in the American text first published in 1925
+// in a later Harcourt printing, as English Wikisource transcribes it. Never called the
+// first edition. The two lines in the shop window are named only as lines in a book.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageRuns from '../../../components/textpage/TextPageRuns.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import type { TextPara } from '../../../components/textpage/TextPageRuns.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { DALLOWAY_PATH, dalloway } from '../../../data/texts/mrs-dalloway.mjs';
+import { WOOLF_QUOTES_PATH } from '../../../data/texts/woolf-quotes.mjs';
+import { ROOM_PATH } from '../../../data/texts/room-of-ones-own.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('woolf', lang)!.name;
+const PAGE_PATH = DALLOWAY_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Mrs Dalloway, the opening';
+const metaTitle = 'Mrs Dalloway: The Opening Pages and the First Line';
+const metaDescription =
+  'The first line of Virginia Woolf’s Mrs Dalloway and its opening pages whole, a June morning in London, in the American text first published in 1925.';
+if (metaDescription.length > 160 || metaTitle.length > 60) throw new Error('dalloway: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const S = dalloway.source;
+const P = dalloway.printing;
+const paras = dalloway.paras as TextPara[];
+if (paras.length !== 20 || !paras.some((p) => p.verse)) throw new Error('dalloway: 20 paragraphs with the two lines expected');
+const words = S.words.toLocaleString('en-US');
+
+const woolf = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#woolf`,
+  name: 'Virginia Woolf',
+  sameAs: ['https://en.wikipedia.org/wiki/Virginia_Woolf'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: { '@type': 'Book', name: 'Mrs Dalloway', author: { '@id': `${PAGE_URL}#woolf` } },
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Mrs. Dalloway',
+      author: woolf,
+      publisher: 'Harcourt, Brace & World',
+      inLanguage: 'en',
+      url: S.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/virginia-woolf/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: 'English Wikisource, Mrs. Dalloway, Section 1',
+    href: S.url,
+    note: `The opening word for word, pages ${S.pages} of the printing, from the first line to “this being Mrs. Richard Dalloway.”`,
+  },
+  {
+    label: 'English Wikisource, Mrs. Dalloway (1925), the work page',
+    href: S.workUrl,
+    note: 'The title and copyright pages of the printing, with the renewal line and the printing code, and the notice on the public domain in the United States.',
+  },
+  {
+    label: 'English Wikisource, Index: Mrs. Dalloway - Virginia Woolf.pdf',
+    href: S.indexUrl,
+    note: 'That all pages of the work are validated, in July 2022, and the scan’s publisher, Harcourt, Brace & World, Inc., New York.',
+  },
+  {
+    label: 'Project Gutenberg Australia, Mrs Dalloway',
+    href: S.pgaUrl,
+    note: 'A second text of the novel. Its opening matches the one shown here word for word, by our comparison.',
+  },
+  {
+    label: 'Internet Archive, full text of “Mrs. Dalloway(1925)”, Delhi University Library',
+    href: S.dliUrl,
+    note: 'A scan of the same printing, with the same copyright page. Its machine reading differs from the text shown only where the machine misread the scan.',
+  },
+  {
+    label: 'The Online Books Page, Virginia Woolf',
+    href: S.onlineBooksUrl,
+    note: `Her dates, ${S.authorDates}, and the year of the novel, 1925.`,
+  },
+  {
+    label: 'Directive 2006/116/EC, Article 1 (legislation.gov.uk)',
+    href: S.directiveUrl,
+    note: 'The term of copyright in the EU: the life of the author and 70 years after death.',
+  },
+  {
+    label: 'Cornell University Library, Copyright Term and the Public Domain',
+    href: S.cornellUrl,
+    note: 'Works published in the United States before 1931 are in the public domain.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtMrsDalloway)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/virginia-woolf' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/virginia-woolf/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        The first pages of Virginia Woolf’s novel of 1925, from its first line to Clarissa Dalloway’s
+        walk up Bond Street, here whole.
+      </p>
+    </header>
+
+    <section class="leo-section md-first" id="first-line">
+      <blockquote class="leo-quote">
+        <p class="leo-quote__text md-line">{dalloway.firstLine}</p>
+        <p class="tp-where md-where"><cite>Mrs Dalloway, the first sentence</cite>, page 3 of the printing</p>
+      </blockquote>
+    </section>
+
+    <nav class="leo-jump" aria-label="On this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#opening">The opening</a></li>
+        <li><a class="leo-jump__link" href="#happens">What happens</a></li>
+        <li><a class="leo-jump__link" href="#text">Which text this is</a></li>
+        <li><a class="leo-jump__link" href="#public-domain">Public domain?</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="opening">
+      <h2 class="leo-h2">The opening</h2>
+      <p class="tp-howto">
+        {words} words by our count, pages {S.pages} of the printing. We stop at the end of the
+        paragraph that ends “this being Mrs. Richard Dalloway.”
+      </p>
+      <TextPageRuns paras={paras} />
+      <p class="tp-where md-src">
+        <cite>Virginia Woolf, Mrs. Dalloway</cite>, pages {S.pages}, the American text first
+        published in 1925, in a later Harcourt printing
+      </p>
+    </section>
+
+    <section class="leo-section" id="happens">
+      <h2 class="leo-h2">What happens in these pages</h2>
+      <p class="leo-ours">Our summary</p>
+      <p class="leo-p">
+        It is a morning in the middle of June, in London, and the War is over. Clarissa Dalloway walks
+        out to buy the flowers for the party she gives that night. Big Ben strikes as she crosses
+        Victoria Street. Entering the Park she meets her old friend Hugh Whitbread, and she remembers
+        Bourton, where she was a girl of eighteen, and Peter Walsh, who will be back from India one of
+        these days. In Hatchards’ shop window she reads two lines in a book spread open. The pages end
+        as she walks on up Bond Street.
+      </p>
+    </section>
+
+    <section class="leo-section" id="text">
+      <h2 class="leo-h2">Which text this is</h2>
+      <p class="leo-p">
+        This is the American text first published in 1925, in a later Harcourt printing. Its copyright
+        page reads “{P.copyright}” and “{P.renewed}”, with the printing code “{P.code}”. A renewal
+        cannot have been printed in 1925, so by our reading the copy is a later printing of the 1925
+        text. It is not the first edition.
+      </p>
+      <p class="leo-p">
+        English Wikisource transcribed it from a scan of that printing, and marks all its pages as
+        validated, in July 2022. A second scan of the same printing, at the Internet Archive, shows the
+        same copyright page. The text of Project Gutenberg Australia matches this opening word for word,
+        by our comparison.
+      </p>
+    </section>
+
+    <section class="leo-section" id="public-domain">
+      <h2 class="leo-h2">Is Mrs Dalloway in the public domain?</h2>
+      <p class="leo-p">
+        Virginia Woolf lived from 1882 to 1941. In the EU, copyright lasts for the life of the author and
+        70 years after death, so by our count her novel is free there. For the United States, Wikisource
+        notes of this text: “{dalloway.rights.usNotice}”
+      </p>
+    </section>
+
+    <TextPageMore
+      title="More of Virginia Woolf on this site"
+      links={[
+        { href: `${WOOLF_QUOTES_PATH}/#mrs-dalloway-said-she-would-buy`, label: 'Virginia Woolf quotes, from Mrs Dalloway on' },
+        { href: `${ROOM_PATH}/`, label: 'A Room of One’s Own, chapter 1' },
+        { href: '/figures/virginia-woolf/', label: parentName },
+      ]}
+    />
+
+    <TextPageStories page="mrs_dalloway" figureId="woolf" slug="virginia-woolf" lang="en" life="Virginia Woolf’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="The opening is copied word for word from English Wikisource’s validated transcription, with its paragraphs. Its long dashes are printed as short ones, and its straight quotation marks are kept. The two lines in the shop window stand on lines of their own, as the text sets them. The headings, the summary and the notes on the text are ours."
+    />
+    <BackLink at="end" href="/figures/virginia-woolf/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .md-first {
+    margin-top: 0.5rem;
+  }
+  .md-line {
+    font-size: 1.3rem;
+    line-height: 1.5;
+  }
+  .md-where {
+    color: var(--text-secondary);
+  }
+  .md-src {
+    margin-top: 1rem;
+  }
+</style>

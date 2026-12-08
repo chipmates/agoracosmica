@@ -1,0 +1,271 @@
+---
+// "Be the change you wish to see in the world": who wrote it. Gandhi's passage of 1913
+// quoted whole and unchanged, as Quote Investigator quotes it from the Collected Works
+// (vol. XII, p. 158; the CWMG's licence is CC BY-NC-ND, so never cut or reworded), then
+// the short form year by year as Quote Investigator lists it. The people in its later
+// citations are not named here.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { BE_THE_CHANGE_PATH, beTheChange } from '../../../data/texts/be-the-change.mjs';
+import { GANDHI_QUOTES_PATH } from '../../../data/texts/gandhi-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('gandhi', lang)!.name;
+const PAGE_PATH = BE_THE_CHANGE_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“Be the change you wish to see in the world”';
+const citeTitle = 'Be the change you wish to see in the world';
+const metaTitle = 'Be the Change You Wish to See in the World: Who Said It';
+const metaDescription =
+  'Whether Gandhi said “be the change you wish to see in the world”, what he did write in 1913, and when the short saying first appears in print.';
+if (metaDescription.length > 160 || metaTitle.length > 60) throw new Error('be the change: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const B = beTheChange;
+const C = B.cwmg;
+const Q = B.forms;
+
+const gandhi = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#gandhi`,
+  name: 'Mahatma Gandhi',
+  sameAs: ['https://en.wikipedia.org/wiki/Mahatma_Gandhi'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: gandhi,
+    isAccessibleForFree: true,
+    isBasedOn: [
+      {
+        '@type': 'Book',
+        name: `The Collected Works of Mahatma Gandhi, Volume ${C.volume}`,
+        author: { '@id': `${PAGE_URL}#gandhi` },
+        publisher: C.publisher,
+        inLanguage: 'en',
+        datePublished: String(C.year),
+      },
+      { '@type': 'WebPage', name: B.qi.title, url: B.qi.url },
+    ],
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/mahatma-gandhi/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+// The short form year by year, as Quote Investigator lists it. People named there are not named here.
+const timeline: { year: string; what: string; quote?: string; after?: string }[] = [
+  { year: '1974', what: `A book chapter called “${Q['1974chapter']}”, by a high-school teacher in New York, has the earliest close match Quote Investigator found, without Gandhi’s name:`, quote: Q['1974'] },
+  { year: '1975', what: 'A newspaper in Reno, Nevada prints it in a remark of a local minister, without Gandhi’s name.' },
+  { year: '1976', what: 'A book on grief lists the principles of the Love Project, among them:', quote: Q['1976'] },
+  { year: '1977', what: 'A syndicated advice column reprints the saying, without Gandhi’s name.' },
+  { year: '1978', what: 'The San Diego Union mentions the saying, without Gandhi’s name.' },
+  { year: '1987', what: 'A Santa Fe, New Mexico newspaper gives the saying to Gandhi, the first credit to him in Quote Investigator’s list:', quote: Q['1987'], after: 'Quote Investigator calls the credit implausible.' },
+  { year: '1989', what: 'The Los Angeles Times of 30 July quotes it as Gandhi’s, as The Yale Book of Quotations (2006) records:', quote: Q['1989'] },
+  { year: '1990', what: 'A letter in The Orlando Sentinel gives a variant to Gandhi.' },
+  { year: '2011', what: 'The New York Times writes:', quote: Q.nyt },
+];
+
+const sources = [
+  {
+    label: B.qi.title,
+    href: B.qi.url,
+    note: `Gandhi’s passage of 1913 in the English of the Collected Works, with its place: ${C.citationAsQI.replace(/\.$/, '')}. The dates and places of the short form from 1974 on, the family’s statement as The Yale Book of Quotations reports it, and the one sentence of Quote Investigator’s own that this page quotes.`,
+  },
+  {
+    label: 'Wikiquote, Mahatma Gandhi, the misattributed lines',
+    href: B.wikiquote.url,
+    note: 'That the saying is not found as a direct quotation in the Collected Works.',
+  },
+  {
+    label: 'GandhiServe, The Collected Works of Mahatma Gandhi',
+    href: B.gandhiserve.url,
+    note: `The first edition of the Collected Works, published between 1958 and 1994 by the Publications Division, Government of India, and its licence: “${B.gandhiserve.licence}”`,
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtBeTheChange)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/mahatma-gandhi' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/mahatma-gandhi/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        A saying credited to Gandhi that has not been traced in his writings. What he did write, in
+        1913, comes first below, then the history of the short form.
+      </p>
+    </header>
+
+    <section class="leo-section bc-first" id="what-he-wrote">
+      <h2 class="leo-h2">What Gandhi wrote in 1913</h2>
+      <p class="leo-p">
+        The passage stands in part {C.chapter.match(/XXXII/)![0]} of “General Knowledge About Health”, a
+        piece on accidents and snakebite that Gandhi wrote in Gujarati for Indian Opinion in 1913:
+      </p>
+      <blockquote class="leo-quote">
+        <p class="leo-quote__text">{B.passage}</p>
+        <p class="tp-where bc-where">
+          Gandhi, translated from his Gujarati, as Quote Investigator quotes it from the Collected Works
+          of Mahatma Gandhi, vol. {C.volume}, p. {C.quotePage}<br />
+          <cite>“{C.chapter}” ({C.from})</cite>
+        </p>
+      </blockquote>
+      <p class="leo-p bc-gap">
+        The English is the translation printed in the Collected Works in {C.year}, not Gandhi’s own
+        English. Quote Investigator sums up: “{B.qi.conclusion}”
+      </p>
+    </section>
+
+    <nav class="leo-jump" aria-label="On this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#short-form">The short form, year by year</a></li>
+        <li><a class="leo-jump__link" href="#said-it">Did he ever say it?</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="short-form">
+      <h2 class="leo-h2">The short form, year by year</h2>
+      <p class="leo-p">
+        Gandhi died in 1948. These are the printings Quote Investigator lists, from the earliest close
+        match it found:
+      </p>
+      <ol class="bc-years">
+        {timeline.map((t) => (
+          <li class="bc-year">
+            <span class="bc-year__n">{t.year}</span>
+            <div class="bc-year__body">
+              <p class="leo-p bc-year__what">{t.what}</p>
+              {t.quote && <p class="bc-year__quote">“{t.quote}”</p>}
+              {t.after && <p class="leo-p bc-year__after">{t.after}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="leo-section" id="said-it">
+      <h2 class="leo-h2">Did he ever say it?</h2>
+      <p class="leo-p">
+        No source we have read shows that he did. Wikiquote: “{B.wikiquote.sentence}”
+      </p>
+      <p class="leo-p">
+        The Yale Book of Quotations, as Quote Investigator quotes it, reports that this has not been
+        traced in Gandhi’s writings, and gives a statement of the Gandhi Institute for Nonviolence:
+        “{Q.family}”
+      </p>
+    </section>
+
+    <TextPageMore
+      title="More of Gandhi on this site"
+      links={[
+        { href: `${GANDHI_QUOTES_PATH}/`, label: 'Gandhi quotes, from Hind Swaraj in his own English' },
+        { href: `${GANDHI_QUOTES_PATH}/#not-his`, label: 'Lines Gandhi is not known to have said' },
+        { href: '/figures/mahatma-gandhi/', label: parentName },
+      ]}
+    />
+
+    <TextPageStories page="be_the_change" figureId="gandhi" slug="mahatma-gandhi" lang="en" life="Gandhi’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`Gandhi’s passage is quoted whole and unchanged, as Quote Investigator quotes it from the Collected Works of Mahatma Gandhi, vol. ${C.volume}, p. ${C.quotePage}: the English of the Collected Works, ${C.publisher}, ${C.year}, under the licence GandhiServe states. We have not seen the volume itself. The other quoted lines are given as Quote Investigator quotes them. The people its later citations name are not named here. The headings and the lines between the quotations are ours.`}
+    />
+    <BackLink at="end" href="/figures/mahatma-gandhi/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .bc-first {
+    margin-top: 0.5rem;
+  }
+  .bc-where {
+    color: var(--text-secondary);
+  }
+  .bc-gap {
+    margin-top: 1.4rem;
+  }
+  .bc-years {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    max-width: 40rem;
+  }
+  .bc-year {
+    display: grid;
+    grid-template-columns: 3.4rem 1fr;
+    column-gap: 0.9rem;
+  }
+  .bc-year__n {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-sm);
+    line-height: 1.7;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold-subtle);
+  }
+  .bc-year__what {
+    margin: 0;
+  }
+  .bc-year__after {
+    margin: 0.35rem 0 0;
+  }
+  .bc-year__quote {
+    margin: 0.35rem 0 0;
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-size: 1.08rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+  @media (max-width: 560px) {
+    .bc-year {
+      grid-template-columns: 2.9rem 1fr;
+      column-gap: 0.6rem;
+    }
+  }
+</style>

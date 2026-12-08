@@ -86,6 +86,12 @@ import { HAVOC_PATH } from '../texts/cry-havoc.mjs';
 import { YORICK_PATH } from '../texts/alas-poor-yorick.mjs';
 import { UNEASY_PATH } from '../texts/uneasy-lies-the-head.mjs';
 import { DAGGER_PATH } from '../texts/is-this-a-dagger.mjs';
+import { FOUR_TRUTHS_PATH } from '../texts/four-noble-truths.mjs';
+import { DALLOWAY_PATH } from '../texts/mrs-dalloway.mjs';
+import { BE_THE_CHANGE_PATH } from '../texts/be-the-change.mjs';
+import { RECURRENCE_PATH } from '../texts/eternal-recurrence.mjs';
+import { DEATH_PATH } from '../texts/death-of-socrates.mjs';
+import { GYGES_PATH } from '../texts/ring-of-gyges.mjs';
 
 /** The master switch for the crawl status of the poem pages and of the other
  *  reading pages that go with them. A page is crawlable only when this is true
@@ -177,6 +183,12 @@ export const readingPages = {
   txtAlasPoorYorick: { path: YORICK_PATH, indexable: true, text: 'alas-poor-yorick' },
   txtUneasyHead: { path: UNEASY_PATH, indexable: true, text: 'uneasy-lies-the-head' },
   txtIsThisADagger: { path: DAGGER_PATH, indexable: true, text: 'is-this-a-dagger' },
+  txtFourNobleTruths: { path: FOUR_TRUTHS_PATH, indexable: true, text: 'four-noble-truths' },
+  txtMrsDalloway: { path: DALLOWAY_PATH, indexable: true, text: 'mrs-dalloway' },
+  txtBeTheChange: { path: BE_THE_CHANGE_PATH, indexable: true, text: 'be-the-change' },
+  txtEternalRecurrence: { path: RECURRENCE_PATH, indexable: true, text: 'eternal-recurrence' },
+  txtDeathOfSocrates: { path: DEATH_PATH, indexable: true, text: 'death-of-socrates' },
+  txtRingOfGyges: { path: GYGES_PATH, indexable: true, text: 'ring-of-gyges' },
 };
 
 /** The single text pages, in the registry's order. */

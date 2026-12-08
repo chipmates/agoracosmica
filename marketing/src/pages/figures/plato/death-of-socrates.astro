@@ -1,0 +1,279 @@
+---
+// The death of Socrates: the last words first, then Phaedo 115 to 118 whole in Jowett's
+// third edition (1892) with the Stephanus pages his margin prints (no letters a to e
+// there), who was there by Plato's own text, the poison as the dialogue names it, and
+// David's painting in words only, as Wikipedia gives it. No image.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageRuns from '../../../components/textpage/TextPageRuns.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import type { TextPara, TextRun } from '../../../components/textpage/TextPageRuns.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { DEATH_PATH, death } from '../../../data/texts/death-of-socrates.mjs';
+import { APOLOGY_PATH } from '../../../data/texts/apology.mjs';
+import { CAVE_PATH } from '../../../data/texts/plato-cave.mjs';
+import { SYMPOSIUM_PATH } from '../../../data/texts/symposium.mjs';
+import { REPUBLIC_PATH } from '../../../data/texts/republic-passages.mjs';
+import { PLATO_QUOTES_PATH } from '../../../data/texts/plato-quotes.mjs';
+import { SOCRATES_QUOTES_PATH } from '../../../data/texts/socrates-quotes.mjs';
+import { GYGES_PATH } from '../../../data/texts/ring-of-gyges.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('plato', lang)!.name;
+const PAGE_PATH = DEATH_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'The death of Socrates';
+const metaTitle = 'The Death of Socrates: Plato’s Account in the Phaedo in Full';
+const metaDescription =
+  'How Socrates died, in Plato’s own account at the end of the Phaedo, whole in Jowett’s English, with his last words, who was there and the painting by David.';
+if (metaDescription.length > 160 || metaTitle.length > 60) throw new Error('death: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const S = death.source;
+const D = death.painting;
+const scene: TextPara[] = (death.scene as TextRun[][]).map((parts) => ({ parts }));
+if (scene.length !== 13) throw new Error('death: 13 paragraphs expected');
+
+const plato = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#plato`,
+  name: 'Plato',
+  sameAs: ['https://en.wikipedia.org/wiki/Plato'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: { '@type': 'Book', name: 'Phaedo', author: { '@id': `${PAGE_URL}#plato` } },
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'The Dialogues of Plato, Vol. II',
+      author: plato,
+      translator: { '@type': 'Person', name: S.translator },
+      inLanguage: 'en',
+      datePublished: String(S.year),
+      url: S.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/plato/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${S.title}, Project Gutenberg ebook ${S.gutenbergEbook}`,
+    href: S.url,
+    note: `Phaedo 115 to 118 word for word, with the Stephanus pages the edition prints in its margin, and Jowett’s margin summaries. Also the persons of the dialogue and Phaedo 59, for who was there. Its title page reads “${S.revised}”. Jowett lived ${S.translatorDates}, by Project Gutenberg’s record of his Republic.`,
+  },
+  {
+    label: 'Wikipedia, “The Death of Socrates”',
+    href: D.url,
+    note: 'The painting by Jacques-Louis David: its date, medium and size, the Salon of 1787, the Metropolitan Museum since 1931, Plato and Xanthippe in it, and the words “poison hemlock”. We have not read the museum’s own page.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtDeathOfSocrates)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/plato' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/plato/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Plato tells it at the end of his dialogue Phaedo, where Phaedo describes Socrates’ last hours in
+        prison to Echecrates. The famous painting of the scene is a later picture, by Jacques-Louis David
+        in 1787.
+      </p>
+    </header>
+
+    <section class="leo-section ds-first" id="last-words">
+      <blockquote class="leo-quote">
+        <p class="leo-quote__text ds-line">{death.lastWords}</p>
+        <p class="tp-where ds-where">
+          Socrates, to Crito. Phaedo calls them his last words.<br />
+          <cite>Plato, Phaedo 118</cite>, in Jowett’s translation (1892)
+        </p>
+      </blockquote>
+      <p class="tp-known ds-known">Crito’s answer follows: “{death.answer}” <a href="#cock">The words in the scene</a></p>
+    </section>
+
+    <nav class="leo-jump" aria-label="On this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#scene">The scene, Phaedo 115 to 118</a></li>
+        <li><a class="leo-jump__link" href="#who">Who was there</a></li>
+        <li><a class="leo-jump__link" href="#poison">The poison</a></li>
+        <li><a class="leo-jump__link" href="#painting">The painting</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="scene">
+      <h2 class="leo-h2">The scene, Phaedo 115 to 118</h2>
+      <p class="tp-howto">
+        Phaedo tells it to Echecrates. Socrates, Crito and the jailer speak inside his story. The small
+        numbers are the Stephanus pages: Jowett’s edition prints them in its margin, without the letters
+        a to e, and each stands here where that line of the edition ends.
+      </p>
+      <TextPageRuns paras={scene} />
+      <p class="tp-where ds-src">
+        <cite>Plato, Phaedo 115 to 118</cite>, the end of the dialogue, in Jowett’s translation, The
+        Dialogues of Plato, Vol. II (1892)
+      </p>
+      <details class="tp-fold ds-fold">
+        <summary>Jowett’s summaries in the margin of these pages</summary>
+        <ul class="tp-verbatim">
+          {death.marginNotes.map((n: string) => <li>{n}</li>)}
+        </ul>
+      </details>
+    </section>
+
+    <section class="leo-section" id="who">
+      <h2 class="leo-h2">Who was there</h2>
+      <p class="leo-p">
+        The dialogue’s list of persons begins: “{death.persons}” It names Socrates, the attendant of the
+        prison, Apollodorus, Simmias, Cebes and Crito, and the place of the telling, Phlius.
+      </p>
+      <p class="leo-p">
+        Was Plato there? Early in the dialogue Echecrates asks who was present. Phaedo lists the friends
+        who came, and ends with Plato:
+      </p>
+      <blockquote class="leo-quote">
+        <div class="tp-prose"><p>{death.present}</p></div>
+        <p class="tp-where"><cite>Plato, Phaedo 59</cite>, in Jowett’s translation (1892)</p>
+      </blockquote>
+      <p class="leo-p ds-gap">
+        After his bath his children are brought to him, “(he had two young sons and an elder one)”, and
+        the women of his family come too. He talks to them, then sends them away.
+      </p>
+    </section>
+
+    <section class="leo-section" id="poison">
+      <h2 class="leo-h2">The poison</h2>
+      <p class="leo-p">
+        The scene in this translation says only “the poison” and “the cup of poison”. The word hemlock is
+        nowhere in it. Wikipedia, in its article on the painting, says Socrates was sentenced “to die by
+        drinking poison hemlock”. Sunset is near: “Now the hour of sunset was near”, and Crito says
+        “the sun is still upon the hill-tops”.
+      </p>
+    </section>
+
+    <section class="leo-section" id="painting">
+      <h2 class="leo-h2">The painting</h2>
+      <p class="leo-p">The painting that shares the name is described in Wikipedia’s words:</p>
+      <blockquote class="leo-quote">
+        <div class="tp-prose">
+          <p>{D.what} {D.salon} {D.met}</p>
+          <p>{D.plato} {D.xanthippe}</p>
+        </div>
+        <p class="tp-where"><cite>Wikipedia, “The Death of Socrates”</cite>, sentences from its article. It gives the size as {D.size}.</p>
+      </blockquote>
+      <p class="leo-p ds-gap">
+        So the painting puts Plato at the bedside, though in the dialogue Phaedo says he was ill. It also
+        shows Xanthippe, whom the scene on this page does not name. We have not read the museum’s own
+        description.
+      </p>
+    </section>
+
+    <section class="leo-section" id="before">
+      <h2 class="leo-h2">Before the prison</h2>
+      <p class="leo-p">
+        The trial that led here is told in Plato’s Apology. Its closing speeches, from the verdict to the
+        last line, are on <a href={`${APOLOGY_PATH}/`}>our page of the Apology of Socrates</a>.
+      </p>
+    </section>
+
+    <TextPageMore
+      title="More of Plato on this site"
+      links={[
+        { href: `${APOLOGY_PATH}/`, label: 'The Apology of Socrates' },
+        { href: `${CAVE_PATH}/`, label: 'The allegory of the cave, Republic VII' },
+        { href: `${REPUBLIC_PATH}/`, label: 'Plato’s Republic: five passages' },
+        { href: `${GYGES_PATH}/`, label: 'The Ring of Gyges, Republic II' },
+        { href: `${SYMPOSIUM_PATH}/`, label: 'Plato’s Symposium: two speeches' },
+        { href: `${PLATO_QUOTES_PATH}/`, label: 'Plato quotes' },
+        { href: `${SOCRATES_QUOTES_PATH}/#phaedo-118-cock`, label: 'Socrates quotes' },
+      ]}
+    />
+
+    <TextPageStories page="death_of_socrates" figureId="plato" slug="plato" lang="en" life="Plato’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`The scene is the translation by Benjamin Jowett (${S.translatorDates}), third edition, 1892, now in the public domain, copied word for word as Project Gutenberg transcribes it. It runs without a gap from “When he had done speaking” to the end of the dialogue. Jowett’s margin summaries are given apart, his page numbers are left out, and his long dashes are printed as short ones. The Stephanus pages are as his margin prints them, without letters. The usual reference with letters, 115b to 118a, is not printed in this edition. The headings and the notes on this page are ours.`}
+    />
+    <BackLink at="end" href="/figures/plato/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .ds-first {
+    margin-top: 0.5rem;
+  }
+  .ds-line {
+    font-size: 1.3rem;
+    line-height: 1.5;
+  }
+  .ds-where {
+    color: var(--text-secondary);
+  }
+  .ds-known {
+    margin-top: 0.9rem;
+  }
+  .ds-known a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--gold-primary);
+    text-underline-offset: 0.2em;
+  }
+  .ds-src {
+    margin-top: 1rem;
+  }
+  .ds-fold {
+    margin-top: 1.25rem;
+  }
+  .ds-gap {
+    margin-top: 1.4rem;
+  }
+</style>

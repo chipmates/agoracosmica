@@ -1,0 +1,230 @@
+---
+// Eternal recurrence: The Gay Science 341 whole in Thomas Common's English (1910), then
+// the animals' words in Zarathustra's "The Convalescent" and the gateway "This Moment" in
+// "The Vision and the Enigma". English only: no free German text was readable, and the
+// page says so. No later translation is quoted.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPagePassage from '../../../components/textpage/TextPagePassage.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { RECURRENCE_PATH, recurrence } from '../../../data/texts/eternal-recurrence.mjs';
+import { AMOR_FATI_PATH } from '../../../data/texts/amor-fati.mjs';
+import { GOD_IS_DEAD_PATH } from '../../../data/texts/god-is-dead.mjs';
+import { ZARATHUSTRA_PATH } from '../../../data/texts/zarathustra-prologue.mjs';
+import { BGE_PATH } from '../../../data/texts/beyond-good-and-evil.mjs';
+import { NIETZSCHE_QUOTES_PATH } from '../../../data/texts/nietzsche-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const PAGE_PATH = RECURRENCE_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Eternal recurrence';
+const metaTitle = 'Eternal Recurrence: Nietzsche’s Gay Science 341 in Full';
+const metaDescription =
+  'Nietzsche’s thought of eternal recurrence in his own words, section 341 of The Gay Science whole and two passages of Zarathustra, in Thomas Common’s English.';
+if (metaDescription.length > 160 || metaTitle.length > 60) throw new Error('recurrence: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const G = recurrence.gs;
+const Z = recurrence.z;
+
+const nietzsche = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#nietzsche`,
+  name: 'Friedrich Nietzsche',
+  sameAs: ['https://en.wikipedia.org/wiki/Friedrich_Nietzsche'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: nietzsche,
+    isAccessibleForFree: true,
+    isBasedOn: [
+      { '@type': 'Book', name: 'The Joyful Wisdom', author: { '@id': `${PAGE_URL}#nietzsche` }, translator: { '@type': 'Person', name: G.translator }, inLanguage: 'en', datePublished: '1910', url: G.url },
+      { '@type': 'Book', name: 'Thus Spake Zarathustra', author: { '@id': `${PAGE_URL}#nietzsche` }, translator: { '@type': 'Person', name: G.translator }, inLanguage: 'en', url: Z.url },
+    ],
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: 'Friedrich Nietzsche', url: `${SITE_URL}/figures/friedrich-nietzsche/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `The Joyful Wisdom, translated by Thomas Common, Project Gutenberg ebook ${G.gutenbergEbook}`,
+    href: G.url,
+    note: `Section 341 word for word, its place in Book Fourth, “Sanctus Januarius”, and section 342 after it. From the editor’s introduction, the date of Book Fifth and the Preface. The volume names Common as translator, with poetry rendered by Paul V. Cohn and Maude D. Petre. Common lived ${G.translatorDates}, by Project Gutenberg’s record.`,
+  },
+  {
+    label: `Thus Spake Zarathustra, translated by Thomas Common, Project Gutenberg ebook ${Z.gutenbergEbook}`,
+    href: Z.url,
+    note: 'The two passages word for word, and the order of the chapters in the Third Part.',
+  },
+  {
+    label: 'Wikipedia, “Thus Spoke Zarathustra”',
+    href: Z.wikipediaUrl,
+    note: 'The year of Common’s translation of Zarathustra, 1909.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtEternalRecurrence)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Friedrich Nietzsche', path: '/figures/friedrich-nietzsche' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/friedrich-nietzsche/" label="Friedrich Nietzsche" />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Nietzsche’s thought of a life lived again, the same in every detail, innumerable times. Here is
+        section 341 of The Gay Science, where a demon brings it, whole in Thomas Common’s English of 1910.
+      </p>
+    </header>
+
+    <section class="leo-section er-first" id="gs-341">
+      <TextPagePassage
+        id="text-341"
+        paras={[G.text341]}
+        cite="The Gay Science, Book Fourth, 341, in Thomas Common’s translation, The Joyful Wisdom (1910)"
+      />
+      <p class="tp-known er-known">
+        Common heads the section “The Heaviest Burden”, not “The Greatest Weight”. The German text is
+        not on this page yet.
+      </p>
+    </section>
+
+    <nav class="leo-jump" aria-label="On this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#question">The question in it</a></li>
+        <li><a class="leo-jump__link" href="#zarathustra">In Zarathustra</a></li>
+        <li><a class="leo-jump__link" href="#gateway">The gateway “This Moment”</a></li>
+        <li><a class="leo-jump__link" href="#where">Where 341 stands</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="question">
+      <h2 class="leo-h2">The question in it</h2>
+      <p class="leo-ours">Our summary, his words in quotation marks</p>
+      <p class="leo-p">
+        The section opens with “What if”. The demon says this life must be lived “once more, and also
+        innumerable times”, with “nothing new in it”. Two answers follow: to curse him, or to say “Thou
+        art a God, and never did I hear aught more divine!” Then the section says what the thought would
+        do: “it would transform thee, and perhaps crush thee”. The question “Dost thou want this once
+        more, and also for innumerable times?” would lie “as the heaviest burden upon thy activity”.
+      </p>
+    </section>
+
+    <section class="leo-section" id="zarathustra">
+      <h2 class="leo-h2">In Zarathustra: the teacher of the eternal return</h2>
+      <p class="leo-p">
+        In the Third Part of Thus Spake Zarathustra, in the chapter “The Convalescent”, his animals tell
+        Zarathustra who he is:
+      </p>
+      <TextPagePassage
+        id="convalescent"
+        paras={Z.convalescent}
+        who="Zarathustra’s animals, to Zarathustra."
+        cite="Thus Spake Zarathustra, Third Part, “The Convalescent”, section 2, in Thomas Common’s translation"
+      />
+    </section>
+
+    <section class="leo-section" id="gateway">
+      <h2 class="leo-h2">The gateway “This Moment”</h2>
+      <p class="leo-p">
+        Earlier in the Third Part, in “The Vision and the Enigma”, Zarathustra stands with a dwarf at a
+        gateway called This Moment. A spider and the moonlight stand here too, as in section 341:
+      </p>
+      <TextPagePassage
+        id="vision"
+        paras={Z.vision}
+        who="Zarathustra, to the dwarf. His speech begins before this passage, so only its closing quotation mark stands here."
+        cite="Thus Spake Zarathustra, Third Part, “The Vision and the Enigma”, section 2, in Thomas Common’s translation"
+      />
+    </section>
+
+    <section class="leo-section" id="where">
+      <h2 class="leo-h2">Where 341 stands</h2>
+      <p class="leo-p">
+        Section 341 is in Book Fourth of The Gay Science, “Sanctus Januarius”. The next section, 342,
+        is headed “Incipit Tragœdia” and opens “When Zarathustra was thirty years old”. The editor’s
+        introduction to Common’s volume says: “{G.added}” So by our reading 341 was already in the book
+        before 1887, as its next-to-last section.
+      </p>
+      <p class="leo-p">
+        Common’s Gay Science is titled The Joyful Wisdom. His Zarathustra came out in 1909, Wikipedia
+        says, based on an earlier attempt by Alexander Tille.
+      </p>
+      <p class="leo-p">
+        Section 276 of the same book, where Nietzsche uses the phrase{' '}
+        <a href={`${AMOR_FATI_PATH}/`}>amor fati</a>, has a page of its own.
+      </p>
+    </section>
+
+    <TextPageMore
+      title="More of Nietzsche on this site"
+      links={[
+        { href: `${AMOR_FATI_PATH}/`, label: 'Amor fati, The Gay Science 276' },
+        { href: `${GOD_IS_DEAD_PATH}/`, label: '“God is dead”, The Gay Science 125' },
+        { href: `${ZARATHUSTRA_PATH}/`, label: 'Thus Spoke Zarathustra, the prologue' },
+        { href: `${BGE_PATH}/`, label: 'Beyond Good and Evil' },
+        { href: `${NIETZSCHE_QUOTES_PATH}/#gs-341`, label: 'Nietzsche quotes' },
+      ]}
+    />
+
+    <TextPageStories page="eternal_recurrence" figureId="nietzsche" slug="friedrich-nietzsche" lang="en" life="Nietzsche’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`Every passage is copied word for word from the translations by Thomas Common (${G.translatorDates}), now in the public domain, as Project Gutenberg transcribes them. Words in italics in section 341 are italic in that transcription. Words in capitals in Zarathustra are capitals in its transcription, its way of marking emphasis. Long dashes are printed as short ones, and the dash after the last word of section 341 and of the gateway passage is left out. The German text is not given, because we found no free edition we could read. The headings, the lines over each passage and the notes are ours.`}
+    />
+    <BackLink at="end" href="/figures/friedrich-nietzsche/" label="Friedrich Nietzsche" />
+  </div>
+</Public>
+
+<style>
+  .er-first {
+    margin-top: 0.5rem;
+  }
+  .er-known {
+    margin-top: 1rem;
+  }
+</style>
