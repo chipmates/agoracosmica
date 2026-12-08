@@ -1,0 +1,337 @@
+---
+// "Parting is such sweet sorrow": Juliet to Romeo, Romeo and Juliet II.2, lines 185 and
+// 186 of the Cambridge edition (1865), with the close of the scene whole and the First
+// Quarto wording beside it on a wide screen, the first good night, who says the line in
+// the early printings, two readings, the balcony, and the editors' notes. Rendered from
+// the text module verbatim. English single page, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageScene from '../../../components/textpage/TextPageScene.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import TextPageNoteFold from '../../../components/textpage/TextPageNoteFold.astro';
+import { keepBlocks } from '../../../components/textpage/keepHyphens';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  PARTING_PATH,
+  partingBefore,
+  partingBeforeNotes,
+  partingLead,
+  partingNotes,
+  partingQ1,
+  partingQ2,
+  partingQ3,
+  partingQuoted,
+  partingScene,
+  partingSource,
+} from '../../../data/texts/parting-sweet-sorrow.mjs';
+import { ROSE_PATH } from '../../../data/texts/rose-by-any-other-name.mjs';
+import { ROMEO_JULIET_QUOTES_PATH } from '../../../data/texts/romeo-juliet-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = PARTING_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“Parting is such sweet sorrow”';
+const citeTitle = 'Parting is such sweet sorrow';
+const metaTitle = 'Parting Is Such Sweet Sorrow: Who Says It, and to Whom';
+const metaDescription =
+  'Who says “Parting is such sweet sorrow” in Romeo and Juliet: Juliet, to Romeo, in Act II, Scene 2, with the end of the scene and the early printings.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Line = { text: string; line: number; half?: boolean };
+type Block = { lines: Line[] } | { dir: string };
+const shared = [...new Set((partingScene as Block[]).flatMap((b) => ('lines' in b ? b.lines : [])).filter((l) => l.half).map((l) => l.line))];
+if (shared.join() !== '168,169,183') throw new Error('parting: the shared lines moved');
+const E = partingQuoted.ed;
+const S = partingQuoted.slow;
+const N = partingQuoted.nss;
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Romeo and Juliet',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: partingSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${partingSource.title}, Project Gutenberg ebook ${partingSource.gutenbergEbook}`,
+    href: partingSource.url,
+    note: 'The scene’s close and the first good night with their line numbers and stage directions, the First Quarto wording from the editors’ reprint, their Note VI on the early printings, their notes and their preface. The same volume as the other Romeo and Juliet pages.',
+  },
+  {
+    label: `Slow Shakespeare (University of Cambridge, Faculty of English), “${S.title}”, ${S.date}`,
+    href: 'https://www.english.cam.ac.uk/research/slow-shakespeare/2018/04/12/sweet-sorrow-2-2-184-189/',
+    note: 'A reading of the oxymoron and of Romeo’s answer.',
+  },
+  {
+    label: 'No Sweat Shakespeare, “‘Parting Is Such Sweet Sorrow’, Meaning & Context”',
+    href: 'https://nosweatshakespeare.com/quotes/famous/parting-is-such-sweet-sorrow/',
+    note: 'A study site’s reading of the phrase, and its word “balcony”.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtPartingSweetSorrow)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Juliet says it to Romeo from her window as she bids him good night, in Shakespeare’s
+        Romeo and Juliet, Act II, Scene 2, lines 185 and 186 of the Cambridge edition of 1865.
+      </p>
+    </header>
+
+    <div class="tq-lead" id="line">
+      <TextPageScene blocks={keepBlocks([{ lines: partingLead }])} label="Romeo and Juliet, Act II, Scene 2, lines 183 to 186" />
+      <p class="tp-where">Juliet, to Romeo.<br /><cite>Act II, Scene 2, lines 183 to 186</cite></p>
+      <p class="tp-known">Romeo ends the scene with four lines of his own. The whole close of the scene follows.</p>
+    </div>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#scene">The close of the scene</a></li>
+        <li><a class="leo-jump__link" href="#first-quarto">The 1597 wording</a></li>
+        <li><a class="leo-jump__link" href="#who">Who says it</a></li>
+        <li><a class="leo-jump__link" href="#before">The first good night</a></li>
+        <li><a class="leo-jump__link" href="#printings">Juliet’s line or Romeo’s?</a></li>
+        <li><a class="leo-jump__link" href="#meaning">What it means</a></li>
+        <li><a class="leo-jump__link" href="#balcony">A balcony?</a></li>
+        <li><a class="leo-jump__link" href="#notes">The editors’ notes</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="scene">
+      <div class="tp-pair">
+        <div>
+          <h2 class="tp-pair__h">Act II, Scene 2, lines 158 to 190</h2>
+          <p class="tp-pair__note">The numbers are the ones the edition prints, at every fifth line.</p>
+          <TextPageScene blocks={keepBlocks(partingScene)} label="Romeo and Juliet, Act II, Scene 2, lines 158 to 190" />
+          <p class="tp-howto tq-after">
+            Lines 168, 169 and 183 are shared between the two. The speech prefixes are kept as
+            the edition prints them.
+          </p>
+        </div>
+        <div id="first-quarto">
+          <h2 class="tp-pair__h">The First Quarto, 1597</h2>
+          <p class="tp-pair__note">
+            The end of the same scene in the first printing of the play, old spelling, as the
+            Cambridge editors reprint it.
+          </p>
+          <TextPageScene blocks={keepBlocks([{ lines: partingQ1 }])} label="The same lines in the First Quarto of 1597" />
+          <p class="tp-howto tq-after">
+            Numbers as the reprint prints them, lines 190 to 208 of its sixth scene. Here too
+            the words are Juliet’s.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="leo-section" id="who">
+      <h2 class="leo-h2">Who says it, and to whom</h2>
+      <p class="leo-p">
+        The edition heads the scene “Capulet's orchard.” Juliet “appears above at a window”,
+        and Romeo is below in the orchard. Lines 185 and 186 are hers, spoken to him, and the
+        four lines after them are Romeo’s. They end the scene.
+      </p>
+      <p class="leo-p">
+        The exit after line 186 is Pope’s direction. The Quartos Q2 to Q5 and the First Folio
+        have none there, the editors note.
+      </p>
+    </section>
+
+    <section class="leo-section" id="before">
+      <h2 class="leo-h2">The first good night, lines 142 to 157</h2>
+      <p class="leo-p">
+        Juliet has said good night once already. The edition has her go out after line 154
+        and come back before line 158, so the two say good night twice.
+      </p>
+      <TextPageScene blocks={keepBlocks(partingBefore)} label="Romeo and Juliet, Act II, Scene 2, lines 142 to 157" />
+      <p class="tp-howto tq-after">
+        The Nurse calls from within at lines 149 and 151. The exit after line 154 is the
+        Folios’ direction, and “Retiring slowly” is Malone’s.
+      </p>
+    </section>
+
+    <section class="leo-section" id="printings">
+      <h2 class="leo-h2">Juliet’s line or Romeo’s?</h2>
+      <p class="leo-p">The editors tell the story of these lines in their Note VI:</p>
+      <blockquote class="tq-bq">{E.right} {E.q2} {E.q3}</blockquote>
+      <p class="leo-p">
+        In the 1599 Quarto, as the note quotes it, “Parting is such sweete sorrow,” stands as
+        a line of its own, and Romeo’s first line, “Sleep dwel vpon thine eyes”, has Juliet’s
+        prefix:
+      </p>
+      <h3 class="leo-h3">The Quarto of 1599</h3>
+      <TextPageScene blocks={keepBlocks([{ lines: partingQ2 }])} label="The Quarto of 1599, as Note VI quotes it" />
+      <p class="leo-p tq-gap">In the 1609 Quarto the words are Romeo’s:</p>
+      <h3 class="leo-h3">The Quarto of 1609</h3>
+      <TextPageScene blocks={keepBlocks([{ lines: partingQ3 }])} label="The Quarto of 1609, as Note VI quotes it" />
+      <p class="leo-p tq-gap">The editors go on:</p>
+      <blockquote class="tq-bq">{E.q4} {E.error}</blockquote>
+      <p class="leo-p">Of the First Folio they say:</p>
+      <blockquote class="tq-bq">{E.folio}</blockquote>
+      <p class="leo-p">
+        So by their account the First Folio, like the 1609 Quarto, gives the words to Romeo.
+        We have not checked the Folio itself. And of Pope:
+      </p>
+      <blockquote class="tq-bq">{E.pope}</blockquote>
+    </section>
+
+    <section class="leo-section" id="meaning">
+      <h2 class="leo-h2">What it means</h2>
+      <p class="leo-p">The edition gives no gloss.</p>
+      <p class="leo-ours">A reading, not the text</p>
+      <p class="leo-p">
+        Slow Shakespeare, a blog of the Faculty of English at the University of Cambridge,
+        wrote on {S.date}:
+      </p>
+      <blockquote class="tq-bq">{S.oxymoron}</blockquote>
+      <p class="leo-p">And of Romeo’s answer:</p>
+      <blockquote class="tq-bq">{S.romeo}</blockquote>
+      <p class="leo-p">
+        The post numbers the lines 2.2.184-189, after another edition. The Cambridge edition
+        counts them 185 to 190.
+      </p>
+      <p class="leo-p">No Sweat Shakespeare, a study site, calls the phrase an oxymoron too:</p>
+      <blockquote class="tq-bq">{N.oxymoron}</blockquote>
+      <p class="leo-p">And it says of Juliet:</p>
+      <blockquote class="tq-bq">{N.joy}</blockquote>
+    </section>
+
+    <section class="leo-section" id="balcony">
+      <h2 class="leo-h2">A balcony?</h2>
+      <p class="leo-p">
+        The text puts Juliet “above at a window”. The word “balcony” appears nowhere in the
+        Project Gutenberg text of this volume of the edition. No Sweat Shakespeare places the
+        scene on one:
+      </p>
+      <blockquote class="tq-bq">{N.balcony}</blockquote>
+      <p class="leo-p">“Balcony” is the site’s word, not the text’s.</p>
+    </section>
+
+    <section class="leo-section" id="notes">
+      <h2 class="leo-h2">The first printing and the editors’ notes</h2>
+      <p class="leo-p">
+        Romeo and Juliet was first published in 1597, in the Quarto shown beside the scene
+        above. The editors’ note on lines 185 to 190 points to their Note VI, quoted above.
+      </p>
+      <TextPageNoteFold
+        summary="Their notes on lines 142 to 190, word for word"
+        notes={[...partingBeforeNotes, ...partingNotes]}
+        signs="Their signs: (Q1) is the Quarto of 1597, Q2 to Q5 the later Quartos, Qq their agreement. F1 is the Folio of 1623, F2 to F4 the later Folios, Ff the Folios agreeing. om. means left out, and conj. marks a conjecture. Rowe, Pope, Theobald, Hanmer, Capell, Malone, Steevens, Collier and the other names are later editors and commentators."
+      />
+    </section>
+
+    <TextPageMore
+      title="More from Romeo and Juliet on this site"
+      links={[
+        { href: `${ROSE_PATH}/`, label: '“A rose by any other name”, Juliet’s speech in the same scene' },
+        { href: `${ROMEO_JULIET_QUOTES_PATH}/#parting-is-such-sweet-sorrow`, label: 'Romeo and Juliet quotes' },
+        { href: '/figures/william-shakespeare/quotes/', label: 'Shakespeare quotes' },
+      ]}
+    />
+
+    <TextPageStories page="parting_sweet_sorrow" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`The scene, the first good night and the early wordings are the text of ${partingSource.title}, as Project Gutenberg ebook ${partingSource.gutenbergEbook} transcribes it, with its spelling, its italics and its speech prefixes. The 1597 wording is the editors’ reprint of the First Quarto, and the 1599 and 1609 wordings are as their Note VI quotes them, not a facsimile, and we have not checked them against one. Their footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  /* A verse line too long for a phone breaks near its middle, not before its last word. */
+  .leo :global(.tp-line) {
+    text-wrap: balance;
+  }
+  .tq-lead {
+    margin: 0 0 2.25rem;
+    padding: 1rem 0 0.25rem 1.1rem;
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 45%, transparent);
+  }
+  @media (max-width: 560px) {
+    /* Room for the searched lines to stand whole on a phone. */
+    .tq-lead {
+      padding-left: 0.75rem;
+    }
+  }
+  .tq-after {
+    margin: 0.9rem 0 0;
+  }
+  .tq-gap {
+    margin-top: 1.5rem;
+  }
+  /* A source's own sentence, set off from our prose. */
+  .tq-bq {
+    margin: 0 0 1.1rem;
+    padding: 0.1rem 0 0.1rem 1rem;
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 45%, transparent);
+    color: var(--text-secondary);
+    line-height: var(--leading-relaxed);
+  }
+</style>

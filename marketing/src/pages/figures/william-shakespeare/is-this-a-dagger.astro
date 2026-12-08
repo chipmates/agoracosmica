@@ -1,0 +1,288 @@
+---
+// "Is this a dagger which I see before me": Macbeth alone, Macbeth II.1, line 33 of the
+// Cambridge edition (1865), with the speech whole, who is on stage, the dagger of the
+// mind, the bell, one reading, and the editors' notes. Rendered from the text module
+// verbatim. English single page, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageScene from '../../../components/textpage/TextPageScene.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import TextPageNoteFold from '../../../components/textpage/TextPageNoteFold.astro';
+import { keepBlocks } from '../../../components/textpage/keepHyphens';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  DAGGER_PATH,
+  daggerBefore,
+  daggerBeforeNotes,
+  daggerLead,
+  daggerNotes,
+  daggerQuoted,
+  daggerScene,
+  daggerSource,
+} from '../../../data/texts/is-this-a-dagger.mjs';
+import { TOMORROW_PATH } from '../../../data/texts/tomorrow-and-tomorrow.mjs';
+import { FAIR_PATH } from '../../../data/texts/fair-is-foul.mjs';
+import { DOUBLE_PATH } from '../../../data/texts/double-double.mjs';
+import { SPOT_PATH } from '../../../data/texts/out-damned-spot.mjs';
+import { MACBETH_QUOTES_PATH } from '../../../data/texts/macbeth-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = DAGGER_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“Is this a dagger which I see before me”';
+const citeTitle = 'Is this a dagger which I see before me';
+const metaTitle = 'Is This a Dagger Which I See Before Me: Macbeth’s Speech';
+const metaDescription =
+  'Macbeth’s “Is this a dagger which I see before me” from Act II, Scene 1, whole with line numbers, who is on stage, and the editors’ notes.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Line = { text: string; line: number; half?: boolean };
+type Block = { lines: Line[] } | { dir: string };
+const halves = [...new Set((daggerBefore as Block[]).flatMap((b) => ('lines' in b ? b.lines : [])).filter((l) => l.half).map((l) => l.line))];
+if (halves.join() !== '3,9,17,19,21,24,26,29') throw new Error('dagger: the shared lines moved');
+const S = daggerQuoted.slow;
+const E = daggerQuoted.ed;
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Macbeth',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: daggerSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${daggerSource.title}, Project Gutenberg ebook ${daggerSource.gutenbergEbook}`,
+    href: daggerSource.url,
+    note: 'The speech and the lines before it with their line numbers and stage directions, the editors’ notes and their preface on the first printing. The same volume as the other Macbeth pages.',
+  },
+  {
+    label: `Slow Shakespeare (University of Cambridge, Faculty of English), “${S.title}”, ${S.date}`,
+    href: 'https://www.english.cam.ac.uk/research/slow-shakespeare/2021/10/28/macbeth-is-this-a-dagger-2-1-31-39-daggerdrawn-slowshakespeare/',
+    note: 'A reading of the dagger, the Servant and the bell.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtIsThisADagger)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Macbeth says it alone, just after sending his servant to bed, in Shakespeare’s
+        Macbeth, Act II, Scene 1, line 33 of the Cambridge edition of 1865.
+      </p>
+    </header>
+
+    <div class="tq-lead" id="line">
+      <TextPageScene blocks={keepBlocks([{ lines: daggerLead }])} label="Macbeth, Act II, Scene 1, lines 33 to 35" />
+      <p class="tp-where">Macbeth, alone.<br /><cite>Act II, Scene 1, lines 33 to 35</cite></p>
+      <p class="tp-known">The speech runs on to the end of the scene, line 64. It follows whole.</p>
+    </div>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#speech">The speech</a></li>
+        <li><a class="leo-jump__link" href="#who">Who is on stage</a></li>
+        <li><a class="leo-jump__link" href="#mind">A dagger of the mind</a></li>
+        <li><a class="leo-jump__link" href="#bell">The bell</a></li>
+        <li><a class="leo-jump__link" href="#notes">The editors’ notes</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="speech">
+      <h2 class="tp-pair__h">Act II, Scene 1, lines 31 to 64</h2>
+      <p class="tp-pair__note">
+        The numbers are the ones the edition prints, at every fifth line. Lines 31 and 32 are
+        Macbeth’s order to the Servant.
+      </p>
+      <TextPageScene blocks={keepBlocks(daggerScene)} label="Macbeth, Act II, Scene 1, lines 31 to 64" />
+    </section>
+
+    <section class="leo-section" id="who">
+      <h2 class="leo-h2">Who is on stage</h2>
+      <p class="leo-p">
+        The edition heads the scene “Inverness. Court of Macbeth's Castle.” It is night:
+        Banquo comes in with Fleance, who carries a torch, and Fleance says “The moon is
+        down”. Macbeth joins them with a Servant:
+      </p>
+      <h3 class="leo-h3">Lines 1 to 30</h3>
+      <TextPageScene blocks={keepBlocks(daggerBefore)} label="Macbeth, Act II, Scene 1, lines 1 to 30" />
+      <p class="tp-howto tq-after">
+        Lines 3, 17, 19, 21, 24, 26 and 29 are shared. Line 9 is split by the direction that
+        brings Macbeth in.
+      </p>
+      <p class="leo-p tq-gap">
+        Banquo and Fleance go out after line 30. The direction is Theobald’s, and the Folios
+        have “Exit Banquo.” Macbeth sends the Servant to his mistress and then to bed, in lines
+        31 and 32, and the Servant goes out by Rowe’s direction, where the Folios have “Exit.”
+        From line 33 to the end of the scene Macbeth is alone.
+      </p>
+    </section>
+
+    <section class="leo-section" id="mind">
+      <h2 class="leo-h2">“A dagger of the mind”</h2>
+      <p class="leo-p">
+        Macbeth asks whether the dagger is real, or “A dagger of the mind, a false creation, /
+        Proceeding from the heat-oppressed brain?”, in <a href="#line-38">lines 38 and 39</a>.
+        Then he sees blood on it, “on thy blade and dudgeon gouts of blood” in line 46, and
+        says “There's no such thing:” in line 47.
+      </p>
+      <p class="leo-ours">A reading, not the text</p>
+      <p class="leo-p">
+        Slow Shakespeare, a blog of the Faculty of English at the University of Cambridge,
+        wrote on {S.date}, numbering the lines 2.1.31-39 as this edition does:
+      </p>
+      <blockquote class="tq-bq">{S.mind}</blockquote>
+    </section>
+
+    <section class="leo-section" id="bell">
+      <h2 class="leo-h2">The bell</h2>
+      <p class="leo-p">
+        In lines 31 and 32 Macbeth tells the Servant that his mistress is to “strike upon the
+        bell” when his drink is ready. The bell rings after line 61, and he ends: “I go, and it
+        is done: the bell invites me. / Hear it not, Duncan, for it is a knell / That summons
+        thee to heaven, or to hell.” Beyond these lines the text does not say what the bell
+        means.
+      </p>
+      <p class="leo-ours">A reading, not the text</p>
+      <p class="leo-p">The same post says of the Servant:</p>
+      <blockquote class="tq-bq">{S.bed}</blockquote>
+      <p class="leo-p">And of the bell:</p>
+      <blockquote class="tq-bq">{S.bell}</blockquote>
+    </section>
+
+    <section class="leo-section" id="notes">
+      <h2 class="leo-h2">The first printing and the editors’ notes</h2>
+      <p class="leo-p">
+        Macbeth was first printed in the Folio of 1623, and the editors call it “{E.worst}”.
+      </p>
+      <p class="leo-p">
+        In this speech “strides”, in line 55, is Pope’s reading, where the Folios have
+        “sides”. “Sure”, in line 56, is Capell’s, after a conjecture of Pope’s, where the
+        First Folio has “sowre”. “Which way they”, in line 57, is Rowe’s, where the Folios
+        have “which they may”. Pope put line 61, “Words to the heat of deeds too cold breath
+        gives.”, in the margin.
+      </p>
+      <TextPageNoteFold
+        summary="Their notes on lines 1 to 64, word for word"
+        notes={[...daggerBeforeNotes, ...daggerNotes]}
+        signs="Their signs: F1 is the Folio of 1623, F2 to F4 the later Folios, Ff the Folios agreeing. conj. marks a conjecture. “SCENE II. Pope.” after line 30 means Pope begins a new scene there. Rowe, Pope, Theobald, Hanmer, Capell, Collier, Dyce and the other names are later editors and commentators."
+      />
+    </section>
+
+    <TextPageMore
+      title="More from Macbeth on this site"
+      links={[
+        { href: `${FAIR_PATH}/`, label: '“Fair is foul, and foul is fair”, the first scene' },
+        { href: `${DOUBLE_PATH}/`, label: '“Double, double toil and trouble”, the witches’ chant' },
+        { href: `${SPOT_PATH}/`, label: '“Out, damned spot”, the sleepwalking scene' },
+        { href: `${TOMORROW_PATH}/`, label: '“Tomorrow, and tomorrow, and tomorrow”, Macbeth’s speech' },
+        { href: `${MACBETH_QUOTES_PATH}/#is-this-a-dagger`, label: 'Macbeth quotes' },
+      ]}
+    />
+
+    <TextPageStories page="is_this_a_dagger" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`The speech and the lines before it are the text of ${daggerSource.title}, as Project Gutenberg ebook ${daggerSource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. Its footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  /* A verse line too long for a phone breaks near its middle, not before its last word. */
+  .leo :global(.tp-line) {
+    text-wrap: balance;
+  }
+  .tq-lead {
+    margin: 0 0 2.25rem;
+    padding: 1rem 0 0.25rem 1.1rem;
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 45%, transparent);
+  }
+  @media (max-width: 560px) {
+    /* Room for the searched lines to stand whole on a phone. */
+    .tq-lead {
+      padding-left: 0.75rem;
+    }
+  }
+  .tq-after {
+    margin: 0.9rem 0 0;
+  }
+  .tq-gap {
+    margin-top: 1.5rem;
+  }
+  /* A source's own sentence, set off from our prose. */
+  .tq-bq {
+    margin: 0 0 1.1rem;
+    padding: 0.1rem 0 0.1rem 1rem;
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 45%, transparent);
+    color: var(--text-secondary);
+    line-height: var(--leading-relaxed);
+  }
+</style>

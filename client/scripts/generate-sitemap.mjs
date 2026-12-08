@@ -232,6 +232,7 @@ for (const page of leonardoPages) {
 // Galileo, Goethe, Mozart and Ada Lovelace quotes), each in one language only,
 // from its registry line. The six Shakespeare phrase pages of batch 11
 // ("Tomorrow, and tomorrow, and tomorrow" to "Fair is foul") come the same way.
+// So do the six of batch 12 ("Parting is such sweet sorrow" to "Is this a dagger").
 for (const page of textPages) {
   if (!isIndexable(page)) continue;
   NO_HREFLANG_PATHS.add(page.path);

@@ -1,0 +1,43 @@
+---
+// The editors' notes in a fold, word for word, each with the line it is about, and a
+// key to their signs under the list. `_word_` in a note is the edition's italic. The
+// label is set in the UI face, not as a fake bold: the content face has one weight.
+import './textpage.css';
+
+interface Note {
+  label: string;
+  note: string;
+}
+
+interface Props {
+  summary: string;
+  notes: Note[];
+  signs: string;
+}
+
+const { summary, notes, signs } = Astro.props;
+const parts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+---
+<details class="tp-fold">
+  <summary>{summary}</summary>
+  <ul class="tp-verbatim">
+    {notes.map((n) => (
+      <li>
+        <span class="tpn-lab">{n.label}.</span>{' '}
+        {parts(n.note).map((p) => (p.length > 2 && p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+      </li>
+    ))}
+  </ul>
+  <p class="tp-howto tpn-key">{signs}</p>
+</details>
+
+<style>
+  .tpn-lab {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: 0.92em;
+    color: var(--gold-subtle);
+  }
+  .tpn-key {
+    margin-top: 0.8rem;
+  }
+</style>

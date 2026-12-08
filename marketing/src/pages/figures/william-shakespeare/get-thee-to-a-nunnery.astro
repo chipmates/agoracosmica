@@ -1,0 +1,338 @@
+---
+// "Get thee to a nunnery": Hamlet to Ophelia, Hamlet III.1, line 121 of the Cambridge
+// edition (1866), with lines 88 to 149 whole and the First Quarto wording beside them on
+// a wide screen, who is listening, the five times the word comes, what "nunnery" means
+// in a dictionary, one reading, what is said after Hamlet goes, and the editors' notes.
+// Rendered from the text module verbatim. English single page, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageScene from '../../../components/textpage/TextPageScene.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import TextPageNoteFold from '../../../components/textpage/TextPageNoteFold.astro';
+import { keepBlocks } from '../../../components/textpage/keepHyphens';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  NUNNERY_PATH,
+  nunneryAfter,
+  nunneryBefore,
+  nunneryLead,
+  nunneryNotes,
+  nunneryOtherNotes,
+  nunneryQ1,
+  nunneryQuoted,
+  nunneryScene,
+  nunnerySource,
+} from '../../../data/texts/get-thee-to-a-nunnery.mjs';
+import { YORICK_PATH } from '../../../data/texts/alas-poor-yorick.mjs';
+import { TO_BE_PATH } from '../../../data/texts/hamlet-to-be.mjs';
+import { OWN_SELF_PATH } from '../../../data/texts/to-thine-own-self.mjs';
+import { ROTTEN_PATH } from '../../../data/texts/something-is-rotten.mjs';
+import { BREVITY_PATH } from '../../../data/texts/brevity-soul-of-wit.mjs';
+import { PROTEST_PATH } from '../../../data/texts/lady-doth-protest.mjs';
+import { HAMLET_QUOTES_PATH } from '../../../data/texts/hamlet-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = NUNNERY_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“Get thee to a nunnery”';
+const citeTitle = 'Get thee to a nunnery';
+const metaTitle = 'Get Thee to a Nunnery: Hamlet’s Words to Ophelia';
+const metaDescription =
+  'Hamlet’s “Get thee to a nunnery” to Ophelia in Act III, Scene 1, the exchange with line numbers, who is listening, and what “nunnery” means.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Line = { text: string; line: number; half?: boolean };
+type Block = { lines: Line[] } | { dir: string };
+type Note = { label: string; note: string; n: number };
+const halves = (blocks: Block[]) => [...new Set(blocks.flatMap((b) => ('lines' in b ? b.lines : [])).filter((l) => l.half).map((l) => l.line))].join();
+if (halves(nunneryScene as Block[]) !== '90,95') throw new Error('nunnery: the shared lines moved');
+if (halves(nunneryBefore as Block[]) !== '28,37,42,49') throw new Error('nunnery: the shared lines before moved');
+if (halves([{ lines: nunneryAfter }] as Block[]) !== '187') throw new Error('nunnery: the shared line after moved');
+const other = nunneryOtherNotes as Note[];
+const foldNotes = [...other.filter((n) => n.n < 1064), ...(nunneryNotes as Note[]), ...other.filter((n) => n.n > 1101)];
+const K = nunneryQuoted.wikt;
+const S = nunneryQuoted.slow;
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Hamlet',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: nunnerySource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${nunnerySource.title}, Project Gutenberg ebook ${nunnerySource.gutenbergEbook}`,
+    href: nunnerySource.url,
+    note: 'The exchange and the lines before and after it with their line numbers and stage directions, the First Quarto wording from the editors’ reprint, their notes and their preface on the early printings. The same volume as the other Hamlet pages.',
+  },
+  {
+    label: 'Wiktionary, “nunnery”',
+    href: 'https://en.wiktionary.org/wiki/nunnery',
+    note: 'The convent sense with this line under it, and the slang sense.',
+  },
+  {
+    label: `Slow Shakespeare (University of Cambridge, Faculty of English), “${S.title}”, ${S.date}`,
+    href: 'https://www.english.cam.ac.uk/research/slow-shakespeare/2025/03/31/hamlet-im-not-a-bad-person-actually-im-a-terrible-person-get-thee-to-a-nunnery-3-1-120-129-inkycloak-slowshakespeare/',
+    note: 'A reading of the line.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtGetTheeNunnery)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Hamlet says it to Ophelia while the King and her father listen in hiding, in
+        Shakespeare’s Hamlet, Act III, Scene 1, line 121 of the Cambridge edition of 1866.
+      </p>
+    </header>
+
+    <div class="tq-lead" id="line">
+      <TextPageScene blocks={[{ lines: nunneryLead }]} label="Hamlet, Act III, Scene 1, lines 120 to 122" />
+      <p class="tp-where">Ophelia, then Hamlet.<br /><cite>Act III, Scene 1, lines 120 to 122</cite></p>
+      <p class="tp-known">
+        Hamlet’s sentence is prose and runs on from line 121 into line 122. The whole exchange
+        follows, from the moment he sees her.
+      </p>
+    </div>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#scene">The exchange</a></li>
+        <li><a class="leo-jump__link" href="#first-quarto">The 1603 wording</a></li>
+        <li><a class="leo-jump__link" href="#who">Who is listening</a></li>
+        <li><a class="leo-jump__link" href="#five">Five times</a></li>
+        <li><a class="leo-jump__link" href="#nunnery">What “nunnery” means</a></li>
+        <li><a class="leo-jump__link" href="#after">After he goes</a></li>
+        <li><a class="leo-jump__link" href="#notes">The editors’ notes</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="scene">
+      <div class="tp-pair">
+        <div>
+          <h2 class="tp-pair__h">Act III, Scene 1, lines 88 to 149</h2>
+          <p class="tp-pair__note">
+            The numbers are the ones the edition prints, at every fifth line. Lines 103 to 149
+            are prose, set as printed.
+          </p>
+          <TextPageScene blocks={keepBlocks(nunneryScene)} label="Hamlet, Act III, Scene 1, lines 88 to 149" />
+          <p class="tp-howto tq-after">
+            Lines 90 and 95 are shared. The speech prefixes are kept as the edition prints
+            them. Line 88 goes on the speech that begins “To be, or not to be”, so the
+            prefix there is ours.
+          </p>
+        </div>
+        <div id="first-quarto">
+          <h2 class="tp-pair__h">The First Quarto, 1603</h2>
+          <p class="tp-pair__note">
+            The same exchange in the first printing of the play, old spelling, as the Cambridge
+            editors reprint it.
+          </p>
+          <TextPageScene blocks={keepBlocks(nunneryQ1)} label="The same exchange in the First Quarto of 1603" />
+          <p class="tp-howto tq-after">
+            Numbers as the reprint prints them, lines 162 to 200 of its sixth scene. Here
+            Hamlet says “Go to a Nunnery goe”, and “Get thee to a nunnery” does not occur in
+            the scene.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="leo-section" id="who">
+      <h2 class="leo-h2">Who is listening</h2>
+      <p class="leo-p">
+        The edition heads the scene “A room in the castle.” Before Hamlet comes in, the King
+        and Polonius, Ophelia’s father, agree to watch the meeting unseen:
+      </p>
+      <h3 class="leo-h3">Lines 28 to 55</h3>
+      <TextPageScene blocks={keepBlocks(nunneryBefore)} label="Hamlet, Act III, Scene 1, lines 28 to 55" />
+      <p class="tp-howto tq-after">
+        Lines 28, 37, 42 and 49 are shared. “Lawful espials” in line 32 is not in the
+        Quartos, the editors note.
+      </p>
+      <p class="leo-p tq-gap">
+        So the King and Polonius are hidden through the whole exchange. No line in the scene
+        has Hamlet say that he knows they are there. He asks Ophelia “Where's your father?”
+        (line 130), and she answers “At home, my lord.”
+      </p>
+    </section>
+
+    <section class="leo-section" id="five">
+      <h2 class="leo-h2">Five times</h2>
+      <p class="leo-p">
+        “Nunnery” comes five times in Hamlet’s lines:
+        “Get thee to a nunnery” at <a href="#line-121">line 121</a>,
+        “Go thy ways to a nunnery.” at <a href="#line-129">129</a>,
+        “Get thee to a nunnery, go: farewell.” at <a href="#line-137">137</a>,
+        “To a nunnery, go; and quickly too.” at <a href="#line-140">140</a>,
+        and “To a nunnery, go.” at <a href="#line-149">149</a>, his last words before he goes out.
+      </p>
+    </section>
+
+    <section class="leo-section" id="nunnery">
+      <h2 class="leo-h2">What “nunnery” means</h2>
+      <p class="leo-p">The edition gives no gloss. Wiktionary gives this sense of the word:</p>
+      <blockquote class="tq-bq">{K.convent}</blockquote>
+      <p class="leo-p">
+        Under it, it quotes Hamlet’s line as the First Folio prints it: “{K.line}” It gives a
+        second sense as well, with a quotation from Thomas Nashe of 1593:
+      </p>
+      <blockquote class="tq-bq">{K.brothel}</blockquote>
+      <p class="leo-p">Hamlet’s line stands under the convent sense, not under the slang one.</p>
+      <p class="leo-ours">A reading, not the text</p>
+      <p class="leo-p">
+        Slow Shakespeare, a blog of the Faculty of English at the University of Cambridge,
+        wrote on {S.date}:
+      </p>
+      <blockquote class="tq-bq">{S.either}</blockquote>
+      <p class="leo-p">It goes on:</p>
+      <blockquote class="tq-bq">{S.incline}</blockquote>
+      <p class="leo-p">The post numbers its passage 3.1.120-129, after another edition.</p>
+    </section>
+
+    <section class="leo-section" id="after">
+      <h2 class="leo-h2">After he goes, lines 176 to 188</h2>
+      <p class="leo-p">
+        Ophelia speaks alone in lines 150 to 161, beginning “O, what a noble mind is here
+        o'erthrown!” Then the King and Polonius come back, and Polonius tells her:
+      </p>
+      <TextPageScene blocks={keepBlocks([{ lines: nunneryAfter }])} label="Hamlet, Act III, Scene 1, lines 176 to 188" />
+      <p class="tp-howto tq-after">Line 187 is shared.</p>
+    </section>
+
+    <section class="leo-section" id="notes">
+      <h2 class="leo-h2">The printings and the editors’ notes</h2>
+      <p class="leo-p">
+        Hamlet was first printed in 1603, the version shown beside the exchange above. The
+        editors’ note on line 121 gives the “to” as the reading of the Folios and says that
+        the Quartos of 1604 to 1637 leave it out. The “go” in line 137 is the Folios’ only.
+        In the 1603 text Hamlet says “Go to a Nunnery goe” at line 165 of the reprint, and
+        “a Nunnery” comes back in seven more lines.
+      </p>
+      <TextPageNoteFold
+        summary="Their notes on lines 28 to 55, 88 to 149 and 176 to 188, word for word"
+        notes={foldNotes}
+        signs="Their signs: Q₂ is the Quarto of 1604, Q₃ to Q₆ the later Quartos to 1637, Qq the agreement of Q₂ to Q₆. (Q₁) is the Quarto of 1603, and Q (1676) a Quarto of 1676. F₁ is the Folio of 1623, F₂ to F₄ the later Folios, Ff the Folios agreeing. om. means left out, conj. marks a conjecture, and Collier MS. a reading from Collier’s corrected copy of the Second Folio. Rowe, Pope, Theobald, Hanmer, Johnson, Capell, Warburton, Elze and the other names are later editors and commentators."
+      />
+    </section>
+
+    <TextPageMore
+      title="More from Hamlet on this site"
+      links={[
+        { href: `${YORICK_PATH}/`, label: '“Alas, poor Yorick”, Hamlet with the skull' },
+        { href: `${TO_BE_PATH}/`, label: '“To be, or not to be”, the speech just before' },
+        { href: `${PROTEST_PATH}/`, label: '“The lady doth protest too much”, the next scene' },
+        { href: `${OWN_SELF_PATH}/`, label: '“To thine own self be true”, Polonius’s advice' },
+        { href: `${ROTTEN_PATH}/`, label: '“Something is rotten in the state of Denmark”' },
+        { href: `${BREVITY_PATH}/`, label: '“Brevity is the soul of wit”, Polonius’s speech' },
+        { href: `${HAMLET_QUOTES_PATH}/#get-thee-to-a-nunnery`, label: 'Hamlet quotes' },
+      ]}
+    />
+
+    <TextPageStories page="get_thee_nunnery" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`The exchange, the lines before and after it and the 1603 wording are the text of ${nunnerySource.title}, as Project Gutenberg ebook ${nunnerySource.gutenbergEbook} transcribes it, with its spelling, its italics and its speech prefixes. The 1603 wording is the editors’ reprint of the First Quarto, not a facsimile, and we have not checked it against one. Their footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  /* A verse line too long for a phone breaks near its middle, not before its last word. */
+  .leo :global(.tp-line) {
+    text-wrap: balance;
+  }
+  .tq-lead {
+    margin: 0 0 2.25rem;
+    padding: 1rem 0 0.25rem 1.1rem;
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 45%, transparent);
+  }
+  @media (max-width: 560px) {
+    /* Room for the searched lines to stand whole on a phone. */
+    .tq-lead {
+      padding-left: 0.75rem;
+    }
+  }
+  .tq-after {
+    margin: 0.9rem 0 0;
+  }
+  .tq-gap {
+    margin-top: 1.5rem;
+  }
+  /* A source's own sentence, set off from our prose. */
+  .tq-bq {
+    margin: 0 0 1.1rem;
+    padding: 0.1rem 0 0.1rem 1rem;
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 45%, transparent);
+    color: var(--text-secondary);
+    line-height: var(--leading-relaxed);
+  }
+</style>

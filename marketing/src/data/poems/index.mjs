@@ -80,6 +80,12 @@ import { HELL_PATH } from '../texts/hell-is-empty.mjs';
 import { IDES_PATH } from '../texts/ides-of-march.mjs';
 import { ROSE_PATH } from '../texts/rose-by-any-other-name.mjs';
 import { FAIR_PATH } from '../texts/fair-is-foul.mjs';
+import { PARTING_PATH } from '../texts/parting-sweet-sorrow.mjs';
+import { NUNNERY_PATH } from '../texts/get-thee-to-a-nunnery.mjs';
+import { HAVOC_PATH } from '../texts/cry-havoc.mjs';
+import { YORICK_PATH } from '../texts/alas-poor-yorick.mjs';
+import { UNEASY_PATH } from '../texts/uneasy-lies-the-head.mjs';
+import { DAGGER_PATH } from '../texts/is-this-a-dagger.mjs';
 
 /** The master switch for the crawl status of the poem pages and of the other
  *  reading pages that go with them. A page is crawlable only when this is true
@@ -165,6 +171,12 @@ export const readingPages = {
   txtIdesOfMarch: { path: IDES_PATH, indexable: true, text: 'ides-of-march' },
   txtRoseByAnyName: { path: ROSE_PATH, indexable: true, text: 'rose-by-any-other-name' },
   txtFairIsFoul: { path: FAIR_PATH, indexable: true, text: 'fair-is-foul' },
+  txtPartingSweetSorrow: { path: PARTING_PATH, indexable: true, text: 'parting-sweet-sorrow' },
+  txtGetTheeNunnery: { path: NUNNERY_PATH, indexable: true, text: 'get-thee-to-a-nunnery' },
+  txtCryHavoc: { path: HAVOC_PATH, indexable: true, text: 'cry-havoc' },
+  txtAlasPoorYorick: { path: YORICK_PATH, indexable: true, text: 'alas-poor-yorick' },
+  txtUneasyHead: { path: UNEASY_PATH, indexable: true, text: 'uneasy-lies-the-head' },
+  txtIsThisADagger: { path: DAGGER_PATH, indexable: true, text: 'is-this-a-dagger' },
 };
 
 /** The single text pages, in the registry's order. */

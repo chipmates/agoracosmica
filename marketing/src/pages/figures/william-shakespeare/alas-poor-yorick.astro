@@ -1,0 +1,345 @@
+---
+// "Alas, poor Yorick": Hamlet to Horatio, Hamlet V.1, lines 173 and 174 of the Cambridge
+// edition (1866), with lines 159 to 184 whole and the First Quarto wording beside them on
+// a wide screen, who is on stage, whose skull it is, "I knew him well", what follows, one
+// reading, and the editors' notes. Rendered from the text module verbatim. English
+// single page, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageScene from '../../../components/textpage/TextPageScene.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import TextPageNoteFold from '../../../components/textpage/TextPageNoteFold.astro';
+import { keepBlocks } from '../../../components/textpage/keepHyphens';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  YORICK_PATH,
+  yorickAfter,
+  yorickLead,
+  yorickNotes,
+  yorickOpening,
+  yorickOtherNotes,
+  yorickQ1,
+  yorickQuoted,
+  yorickScene,
+  yorickSource,
+} from '../../../data/texts/alas-poor-yorick.mjs';
+import { NUNNERY_PATH } from '../../../data/texts/get-thee-to-a-nunnery.mjs';
+import { TO_BE_PATH } from '../../../data/texts/hamlet-to-be.mjs';
+import { OWN_SELF_PATH } from '../../../data/texts/to-thine-own-self.mjs';
+import { ROTTEN_PATH } from '../../../data/texts/something-is-rotten.mjs';
+import { BREVITY_PATH } from '../../../data/texts/brevity-soul-of-wit.mjs';
+import { PROTEST_PATH } from '../../../data/texts/lady-doth-protest.mjs';
+import { HAMLET_QUOTES_PATH } from '../../../data/texts/hamlet-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = YORICK_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“Alas, poor Yorick”';
+const citeTitle = 'Alas, poor Yorick';
+const metaTitle = 'Alas, Poor Yorick! I Knew Him, Horatio: The Speech in Full';
+const metaDescription =
+  'Hamlet’s “Alas, poor Yorick! I knew him, Horatio” from Act V, Scene 1, whole with line numbers, who Yorick was, and the words “I knew him well”.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Note = { label: string; note: string; n: number };
+const other = yorickOtherNotes as Note[];
+const foldNotes = [...other.filter((n) => n.n < 2053), ...(yorickNotes as Note[]), ...other.filter((n) => n.n > 2069)];
+const F = yorickQuoted.pf;
+const W = yorickQuoted.wiki;
+const S = yorickQuoted.slow;
+// Straight quotation marks in a saved page set as curly ones; the words stay as they are.
+const curly = (s: string) => s.replace(/"([^"]*)"/g, '“$1”');
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Hamlet',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: yorickSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${yorickSource.title}, Project Gutenberg ebook ${yorickSource.gutenbergEbook}`,
+    href: yorickSource.url,
+    note: 'The passage and the lines around it with their line numbers and stage directions, Laertes’s line in Act IV, the First Quarto wording from the editors’ reprint, their notes and their preface on the early printings. The same volume as the other Hamlet pages.',
+  },
+  {
+    label: 'The Phrase Finder, “Alas, poor Yorick! I knew him, Horatio”',
+    href: 'https://www.phrases.org.uk/meanings/alas-poor-yorick-i-knew-him-horatio.html',
+    note: 'The misquotation “I knew him well”. The same source as the Hamlet quotes page.',
+  },
+  {
+    label: 'Wikipedia, “Phrases from Hamlet in common English”',
+    href: 'https://en.wikipedia.org/wiki/Phrases_from_Hamlet_in_common_English',
+    note: 'The same point, and Laertes’s line.',
+  },
+  {
+    label: `Slow Shakespeare (University of Cambridge, Faculty of English), “${S.title}”, ${S.date}`,
+    href: 'https://www.english.cam.ac.uk/research/slow-shakespeare/2025/09/13/hamlet-alas-poor-yorick-5-1-174-184-inkycloak-slowshakespeare/',
+    note: 'A reading of the speech.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtAlasPoorYorick)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Hamlet says it to Horatio over the skull of Yorick, the king’s jester, in
+        Shakespeare’s Hamlet, Act V, Scene 1, lines 173 and 174 of the Cambridge edition of 1866.
+      </p>
+    </header>
+
+    <div class="tq-lead" id="line">
+      <TextPageScene blocks={[{ lines: yorickLead }]} label="Hamlet, Act V, Scene 1, lines 173 to 177" />
+      <p class="tp-where">Hamlet, to Horatio.<br /><cite>Act V, Scene 1, lines 173 to 177</cite></p>
+      <p class="tp-known">
+        The text has “I knew him, Horatio”, not “I knew him well”. The whole passage follows,
+        prose as the edition prints it.
+      </p>
+    </div>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#scene">The passage</a></li>
+        <li><a class="leo-jump__link" href="#first-quarto">The 1603 wording</a></li>
+        <li><a class="leo-jump__link" href="#who">Who is there</a></li>
+        <li><a class="leo-jump__link" href="#skull">Whose skull</a></li>
+        <li><a class="leo-jump__link" href="#well">“I knew him well”?</a></li>
+        <li><a class="leo-jump__link" href="#after">After the skull</a></li>
+        <li><a class="leo-jump__link" href="#reading">A reading</a></li>
+        <li><a class="leo-jump__link" href="#notes">The editors’ notes</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="scene">
+      <div class="tp-pair">
+        <div>
+          <h2 class="tp-pair__h">Act V, Scene 1, lines 159 to 184</h2>
+          <p class="tp-pair__note">
+            The numbers are the ones the edition prints, at every fifth line. The passage is
+            prose, set as printed.
+          </p>
+          <TextPageScene blocks={keepBlocks([{ lines: yorickScene }])} label="Hamlet, Act V, Scene 1, lines 159 to 184" />
+          <p class="tp-howto tq-after">
+            “Takes the skull” in line 173 is a direction: Capell set it at line 170, and Dyce
+            moved it here. The speech prefixes are kept as the edition prints them.
+          </p>
+        </div>
+        <div id="first-quarto">
+          <h2 class="tp-pair__h">The First Quarto, 1603</h2>
+          <p class="tp-pair__note">
+            The same moment in the first printing of the play, old spelling, as the Cambridge
+            editors reprint it.
+          </p>
+          <TextPageScene blocks={keepBlocks([{ lines: yorickQ1 }])} label="The same moment in the First Quarto of 1603" />
+          <p class="tp-howto tq-after">
+            Numbers as the reprint prints them, lines 102 to 115 of its sixteenth scene. Here
+            too Hamlet says “I knew him Horatio”, and Yorick is “A fellow of infinite mirth”.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="leo-section" id="who">
+      <h2 class="leo-h2">Who is there</h2>
+      <p class="leo-p">The edition heads the scene “A churchyard.” It opens with two Clowns:</p>
+      <h3 class="leo-h3">Lines 1 to 5</h3>
+      <TextPageScene blocks={keepBlocks(yorickOpening)} label="Hamlet, Act V, Scene 1, lines 1 to 5" />
+      <p class="leo-p tq-gap">
+        The Second Clown tells the First to make the grave “straight”, and a direction of
+        Rowe’s later has the First dig and sing. Hamlet and Horatio come in “afar off”, as the
+        Folios have it. The Quartos bring them in after line 62. The Second Clown is sent to
+        fetch “a stoup of liquor”, and his exit is Rowe’s direction. So at the skull the
+        stage holds Hamlet, Horatio and the First Clown.
+      </p>
+    </section>
+
+    <section class="leo-section" id="skull">
+      <h2 class="leo-h2">Whose skull</h2>
+      <p class="leo-p">
+        The First Clown says the skull “has lain in the earth three and twenty years”,
+        at <a href="#line-163">line 163</a>, and names it at <a href="#line-170">line 170</a>:
+        “Yorick's skull, the king's jester.” Where the text has “three and twenty”, most of
+        the Quartos print “23.”, and where it has “Yorick's”, the Quartos read “sir Yoricks”,
+        the editors note.
+      </p>
+    </section>
+
+    <section class="leo-section" id="well">
+      <h2 class="leo-h2">“Alas, poor Yorick, I knew him well”?</h2>
+      <p class="leo-p">
+        The text has “Alas, poor Yorick! I knew him, Horatio”, over lines 173 and 174. The
+        Phrase Finder, a reference site, says:
+      </p>
+      <blockquote class="tq-bq">{F.mis}</blockquote>
+      <p class="leo-p">Wikipedia’s list of phrases from Hamlet in common English makes the same point:</p>
+      <blockquote class="tq-bq">{curly(W.mis)}</blockquote>
+      <p class="leo-p">
+        The text bears out the last part. In Act IV, Scene 7, at line 94, Laertes says of
+        Lamond: “I know him well: he is the brooch indeed / And gem of all the nation.”
+        Neither source says that this line is where the “well” came from.
+      </p>
+    </section>
+
+    <section class="leo-section" id="after">
+      <h2 class="leo-h2">After the skull, lines 185 to 205</h2>
+      <p class="leo-p">Hamlet asks Horatio one thing, and the talk turns to Alexander and Caesar:</p>
+      <TextPageScene blocks={keepBlocks(yorickAfter)} label="Hamlet, Act V, Scene 1, lines 185 to 205" />
+      <p class="tp-howto tq-after">
+        “Puts down the skull” after line 189 is Collier’s direction, the editors note. After
+        line 205 a funeral procession comes in, with Ophelia’s body, Laertes, the King and the
+        Queen.
+      </p>
+    </section>
+
+    <section class="leo-section" id="reading">
+      <h2 class="leo-h2">A reading</h2>
+      <p class="leo-ours">A reading, not the text</p>
+      <p class="leo-p">
+        Slow Shakespeare, a blog of the Faculty of English at the University of Cambridge,
+        wrote on the speech on {S.date}. Its post opens: “{S.prize}” Of the speech’s end it
+        asks:
+      </p>
+      <blockquote class="tq-bq">{S.mother}</blockquote>
+      <p class="leo-p">And it adds:</p>
+      <blockquote class="tq-bq">{S.memento}</blockquote>
+      <p class="leo-p">
+        The post numbers the speech 5.1.174-184, after another edition. The Cambridge edition
+        counts it 173 to 184.
+      </p>
+    </section>
+
+    <section class="leo-section" id="notes">
+      <h2 class="leo-h2">The printings and the editors’ notes</h2>
+      <p class="leo-p">
+        Hamlet was first printed in 1603, the version shown beside the passage above. In the
+        speech, “Let me see” is the Folios’ reading only. Where the text has “grinning”, in
+        line 181, the Folios read “jeering”. “Chamber”, in line 182, is the reading of the
+        Folios and of the 1603 text, and the Quartos of 1604 to 1637 read “table”.
+      </p>
+      <TextPageNoteFold
+        summary="Their notes on lines 1 to 5 and 159 to 205, word for word"
+        notes={foldNotes}
+        signs="Their signs: Q₂ is the Quarto of 1604, Q₃ to Q₆ the later Quartos to 1637, Qq the agreement of Q₂ to Q₆. (Q₁) is the Quarto of 1603, and Q (1676) a Quarto of 1676. F₁ is the Folio of 1623, F₂ to F₄ the later Folios, Ff the Folios agreeing. om. means left out, conj. marks a conjecture, and Collier MS. a reading from Collier’s corrected copy of the Second Folio. Rowe, Pope, Capell, Dyce, Collier, Warburton, Seymour and the other names are later editors and commentators."
+      />
+    </section>
+
+    <TextPageMore
+      title="More from Hamlet on this site"
+      links={[
+        { href: `${NUNNERY_PATH}/`, label: '“Get thee to a nunnery”, Hamlet and Ophelia' },
+        { href: `${TO_BE_PATH}/`, label: '“To be, or not to be”, Hamlet’s speech whole' },
+        { href: `${PROTEST_PATH}/`, label: '“The lady doth protest too much”, the play scene' },
+        { href: `${OWN_SELF_PATH}/`, label: '“To thine own self be true”, Polonius’s advice' },
+        { href: `${ROTTEN_PATH}/`, label: '“Something is rotten in the state of Denmark”' },
+        { href: `${BREVITY_PATH}/`, label: '“Brevity is the soul of wit”, Polonius’s speech' },
+        { href: `${HAMLET_QUOTES_PATH}/#alas-poor-yorick-i-knew-him`, label: 'Hamlet quotes' },
+      ]}
+    />
+
+    <TextPageStories page="alas_poor_yorick" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`The passage, the lines around it and the 1603 wording are the text of ${yorickSource.title}, as Project Gutenberg ebook ${yorickSource.gutenbergEbook} transcribes it, with its spelling, its italics and its speech prefixes. The 1603 wording is the editors’ reprint of the First Quarto, not a facsimile, and we have not checked it against one. Their footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  /* A verse line too long for a phone breaks near its middle, not before its last word. */
+  .leo :global(.tp-line) {
+    text-wrap: balance;
+  }
+  .tq-lead {
+    margin: 0 0 2.25rem;
+    padding: 1rem 0 0.25rem 1.1rem;
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 45%, transparent);
+  }
+  @media (max-width: 560px) {
+    /* Room for the searched lines to stand whole on a phone. */
+    .tq-lead {
+      padding-left: 0.75rem;
+    }
+  }
+  .tq-after {
+    margin: 0.9rem 0 0;
+  }
+  .tq-gap {
+    margin-top: 1.5rem;
+  }
+  /* A source's own sentence, set off from our prose. */
+  .tq-bq {
+    margin: 0 0 1.1rem;
+    padding: 0.1rem 0 0.1rem 1rem;
+    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 45%, transparent);
+    color: var(--text-secondary);
+    line-height: var(--leading-relaxed);
+  }
+</style>
