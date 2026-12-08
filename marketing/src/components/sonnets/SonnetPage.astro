@@ -65,7 +65,15 @@ const previous = at > 0 ? siblings[at - 1] : null;
 const next = at < siblings.length - 1 ? siblings[at + 1] : null;
 const numOf = (p: { key: string }) => SONNETS.find((s: { key: string }) => s.key === p.key)!.num;
 // The catchword: the next sonnet's opening words, as the foot of a Quarto page gives the next page's.
-const nextWords = next ? curly(next.firstLine).split(' ').slice(0, 3).join(' ') : '';
+// Three words, longer while the last is a small word ("When to the" becomes "When to the sessions"), no comma at the end.
+const SMALL_WORDS = new Set(['a', 'an', 'the', 'of', 'to', 'as', 'nor', 'and', 'or', 'in', 'on', 'my', 'thy', 'with', 'for', 'by']);
+const catchword = (line: string) => {
+  const words = line.split(' ');
+  let n = Math.min(3, words.length);
+  while (n < words.length && n < 6 && SMALL_WORDS.has(words[n - 1].toLowerCase().replace(/[^a-z']/g, ''))) n++;
+  return words.slice(0, n).join(' ').replace(/[,;:]$/, '');
+};
+const nextWords = next ? catchword(curly(next.firstLine)) : '';
 
 // What we say about a sonnet's place in the sequence, where we have a sentence for it.
 const WHERE: Record<string, string> = {
