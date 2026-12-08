@@ -145,6 +145,10 @@ const length = seconds ? `0:${String(seconds).padStart(2, '0')}` : '';
         if (!audio) {
           audio = new Audio(listen.dataset.src);
           audio.preload = 'auto';
+          // In the page, hidden, so the site's anonymous play count (agc-public.js listens for an <audio> in the
+          // document) sees a reading start, once per page load.
+          audio.hidden = true;
+          document.body.appendChild(audio);
           const a = audio;
           a.addEventListener('timeupdate', () => { if (!a.paused) light(a.currentTime); });
           a.addEventListener('ended', rest);
