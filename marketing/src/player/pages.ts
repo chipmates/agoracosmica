@@ -47,6 +47,7 @@ export const STORY_PLAYER_COMPANIONS: Readonly<Record<string, readonly string[]>
     '/de/figures/johann-wolfgang-von-goethe/zauberlehrling/',
     '/de/figures/johann-wolfgang-von-goethe/osterspaziergang/',
     '/de/figures/johann-wolfgang-von-goethe/prometheus/',
+    '/figures/johann-wolfgang-von-goethe/quotes/',
   ],
   'friedrich-nietzsche': ['/figures/friedrich-nietzsche/amor-fati/', '/figures/friedrich-nietzsche/quotes/', '/figures/friedrich-nietzsche/god-is-dead/', '/figures/friedrich-nietzsche/thus-spoke-zarathustra/', '/figures/friedrich-nietzsche/beyond-good-and-evil/'],
   'virginia-woolf': ['/figures/virginia-woolf/a-room-of-ones-own/', '/figures/virginia-woolf/quotes/'],
@@ -59,6 +60,9 @@ export const STORY_PLAYER_COMPANIONS: Readonly<Record<string, readonly string[]>
   'siddhartha-gautama': ['/figures/siddhartha-gautama/quotes/', '/figures/siddhartha-gautama/dhammapada/'],
   'jane-austen': ['/figures/jane-austen/pride-and-prejudice-quotes/', '/figures/jane-austen/quotes/'],
   'arthur-schopenhauer': ['/figures/arthur-schopenhauer/quotes/'],
+  'galileo-galilei': ['/figures/galileo-galilei/eppur-si-muove/', '/figures/galileo-galilei/quotes/'],
+  'wolfgang-amadeus-mozart': ['/figures/wolfgang-amadeus-mozart/quotes/'],
+  'ada-lovelace': ['/figures/ada-lovelace/quotes/'],
   'leonardo-da-vinci': [...leonardoPages.map((page: { path: string }) => `${page.path}/`), '/de/figures/leonardo-da-vinci/vitruvianischer-mensch/'],
 };
 

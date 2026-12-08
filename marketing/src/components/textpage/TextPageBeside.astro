@@ -1,0 +1,76 @@
+---
+// A second text under a quoted one: the original language beside a translation,
+// or our own plain English beside an original. A label names whose words these
+// are. Verse keeps one block per line with a hanging indent; prose runs on.
+import './textpage.css';
+
+interface Props {
+  label: string;
+  lines?: string[];
+  paras?: string[];
+  lang?: string;
+  /** Our own words, set quieter than the figure's. */
+  ours?: boolean;
+}
+
+const { label, lines, paras, lang, ours = false } = Astro.props;
+---
+<div class:list={['tpb', { 'tpb--ours': ours }]}>
+  <p class="tpb-label">{label}</p>
+  <div class="tpb-text" lang={lang}>
+    {lines && <p class="tpb-verse">{lines.map((l) => <span class="tpb-line">{l}</span>)}</p>}
+    {paras && paras.map((p) => <p>{p}</p>)}
+  </div>
+</div>
+
+<style>
+  .tpb {
+    margin: 0.9rem 0 0;
+    padding-left: 1rem;
+    border-left: 1px solid color-mix(in srgb, var(--gold-subtle) 35%, transparent);
+    max-width: 37rem;
+  }
+  .tpb-label {
+    margin: 0 0 0.3rem;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-subtle);
+  }
+  .tpb-text {
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    font-style: normal;
+  }
+  .tpb-text p {
+    margin: 0 0 0.6em;
+  }
+  .tpb-text p:last-child {
+    margin-bottom: 0;
+  }
+  .tpb--ours .tpb-text {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--text-tertiary);
+  }
+  /* A long verse line wraps with a hanging indent, never inside a word. */
+  .tpb-line {
+    display: block;
+    padding-left: 1.25em;
+    text-indent: -1.25em;
+    overflow-wrap: normal;
+  }
+  @media (max-width: 560px) {
+    .tpb {
+      padding-left: 0.7rem;
+    }
+    .tpb-text {
+      font-size: 0.9rem;
+    }
+  }
+</style>

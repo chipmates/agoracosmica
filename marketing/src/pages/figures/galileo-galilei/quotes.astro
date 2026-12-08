@@ -1,0 +1,305 @@
+---
+// Galileo quotes: twenty-one passages from his own works, the English ones with
+// their translators, the Italian ones with our plain English marked as ours, and
+// eight popular lines that are not his, or not in his words.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPagePassage from '../../../components/textpage/TextPagePassage.astro';
+import TextPageBeside from '../../../components/textpage/TextPageBeside.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  GALILEO_QUOTES_PATH,
+  galileoDrake,
+  galileoQuotes,
+  galileoSources,
+  galileoWikiquote,
+  notByGalileo,
+} from '../../../data/texts/galileo-quotes.mjs';
+import { EPPUR_PATH } from '../../../data/texts/eppur-si-muove.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('galilei', lang)!.name;
+const PAGE_PATH = GALILEO_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const NOT_ID = 'not-his';
+const heading = 'Galileo quotes';
+const metaTitle = 'Galileo Quotes: His Own Words, With Work and Place, Sourced';
+const metaDescription =
+  'Twenty-one passages from Galileo’s works, each with work and place, and its translator or our own English named, plus eight popular lines traced or in doubt.';
+if (metaDescription.length > 160 || metaTitle.length > 60) throw new Error('galileo: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Quote = { id: string; work: string; where: string; nationalPage: number | null; who: string | null; lang: string; text: string; english?: string };
+const quotes = galileoQuotes as Quote[];
+if (quotes.length !== 21) throw new Error(`galileo: ${quotes.length} passages, the fact line says twenty-one`);
+type Src = { work: string; year: number; title: string; url: string; translator?: string; translatorDates?: string; gutenbergEbook?: number; brackets?: string };
+const S = galileoSources as Record<string, Src>;
+const WQ = galileoWikiquote;
+const ASSAYER = quotes.find((q) => q.work === 'assayer')!.id;
+const CHURCHMAN = quotes.find((q) => q.text.startsWith('Io qui direi'))!.id;
+
+const cite = (q: Quote) => {
+  const w = S[q.work];
+  if (q.work === 'messenger') return `${w.work}, ${q.where}`;
+  if (q.work === 'twoNew') return `${w.work}, ${q.where}${q.nationalPage ? `, National Edition page ${q.nationalPage}` : ''}`;
+  if (q.work === 'christina') return `${w.work} (${w.year})`;
+  return `Il Saggiatore (The Assayer, ${w.year}), National Edition volume VI`;
+};
+const WHO: Record<string, string> = {
+  Salviati: 'Salviati',
+  Sagredo: 'Sagredo',
+  'The Author (the Latin treatise read aloud)': 'The treatise read in the dialogue, Theorem II, Proposition II',
+};
+
+const NOT: Record<string, { verdict: string; body: string; links: { href: string; label: string; external?: boolean }[] }> = {
+  'eppur-si-muove': {
+    verdict: 'A legend',
+    body: `Wikiquote lists it as misattributed: “${WQ.baretti}” It cites They Never Said It (1990), a book that lists the line as a misattribution. The story and its sources are on our page on the phrase.`,
+    links: [{ href: `${EPPUR_PATH}/`, label: 'Eppur si muove, the story' }],
+  },
+  'refuge-of-a-miracle': {
+    verdict: 'Not in the Dialogue',
+    body: `Wikiquote: “${WQ.santillana} ${WQ.miracleSimilar}” It adds that “${WQ.miracleBrowne}”.`,
+    links: [],
+  },
+  'key-and-door': {
+    verdict: 'Roger Bacon’s words',
+    body: `Wikiquote: in fact a line of Roger Bacon’s, from his Opus Majus (1267): “${WQ.bacon}”.`,
+    links: [],
+  },
+  'measure-what-is-measurable': {
+    verdict: 'Not his',
+    body: `Wikiquote: “${WQ.measureWhole}” It cites a study of 2009.`,
+    links: [],
+  },
+  'authority-of-a-thousand': {
+    verdict: 'His thought, in a later wording',
+    body: `Wikiquote places the thought in his third letter on sunspots (December 1612) and prints his Italian: “${WQ.thousandItWhole}” This English wording is the variant it cites from François Arago’s Biographies of Distinguished Scientific Men (1859). We have not read the Italian in an edition.`,
+    links: [],
+  },
+  'all-truths-are-easy': {
+    verdict: 'Attributed',
+    body: 'Wikiquote gives no place in his works for it, only a book of 1999 that quotes it.',
+    links: [],
+  },
+  'never-met-a-man': {
+    verdict: 'Attributed',
+    body: 'Wikiquote gives no place in his works for it, only Will Durant’s The Story of Civilization (1935), page 605.',
+    links: [],
+  },
+  'language-of-god': {
+    verdict: 'A loose form',
+    body: 'As we read it, this compresses the passage from The Assayer above, which speaks of philosophy, the universe and mathematics, not of God. We have not found where this wording first appears.',
+    links: [{ href: `#${ASSAYER}`, label: 'The Assayer passage' }],
+  },
+};
+type Not = { id: string; line: string; lead: boolean };
+const nots = notByGalileo as Not[];
+for (const n of nots) if (!NOT[n.id]) throw new Error(`galileo: no account for ${n.id}`);
+
+const galileo = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#galileo`,
+  name: 'Galileo Galilei',
+  sameAs: ['https://en.wikipedia.org/wiki/Galileo_Galilei'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: galileo,
+    isAccessibleForFree: true,
+    isBasedOn: Object.values(S).map((w) => ({
+      '@type': 'Book',
+      name: w.work,
+      author: { '@id': `${PAGE_URL}#galileo` },
+      ...(w.translator ? { translator: { '@type': 'Person', name: w.translator } } : {}),
+      inLanguage: w.translator ? 'en' : 'it',
+      url: w.url,
+    })),
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/galileo-galilei/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${S.messenger.title}, Project Gutenberg ebook ${S.messenger.gutenbergEbook}`,
+    href: S.messenger.url,
+    note: `The ten lines from The Sidereal Messenger, word for word. Carlos’s dates, ${S.messenger.translatorDates}, as Gutenberg’s record gives them.`,
+  },
+  {
+    label: S.twoNew.title,
+    href: S.twoNew.url,
+    note: `The eight lines from the First and Third Day, with the National Edition pages the translation prints: “${S.twoNew.brackets}” The translators’ dates, ${S.twoNew.translatorDates}, from their Wikisource author pages.`,
+  },
+  {
+    label: 'Internet Archive, its record of Dialogues concerning two new sciences (1914)',
+    href: 'https://archive.org/details/dialoguesconcern00gali_0',
+    note: 'The imprint named above, “New York : Macmillan Co.”, as this record of the 1914 book gives it.',
+  },
+  { label: S.christina.title, href: S.christina.url, note: 'The two passages of the letter, in Italian.' },
+  { label: S.assayer.title, href: S.assayer.url, note: 'The passage on the book of the universe, in Italian.' },
+  {
+    label: 'English Wikisource, Author: Galileo Galilei',
+    href: 'https://en.wikisource.org/wiki/Author:Galileo_Galilei',
+    note: `Its only English of the Letter to Christina, Stillman Drake’s, marked “${galileoDrake}”.`,
+  },
+  { label: 'Wikipedia, “And yet it moves”', href: 'https://en.wikipedia.org/wiki/And_yet_it_moves', note: 'The years of the four works, as its list of his works gives them.' },
+  { label: WQ.title, href: WQ.url, note: 'The eight lines that are not his, or in doubt.' },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtGalileoQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/galileo-galilei' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/galileo-galilei/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Twenty-one passages from four of Galileo Galilei’s works, eighteen in English
+        translations of 1880 and 1914 and three in his Italian with our plain English.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#messenger">The Sidereal Messenger</a></li>
+        <li><a class="leo-jump__link" href="#two-new-sciences">Two New Sciences</a></li>
+        <li><a class="leo-jump__link" href="#italian">In his Italian</a></li>
+        <li><a class="leo-jump__link" href={`#${NOT_ID}`}>Not his, or in doubt</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="messenger">
+      <h2 class="leo-h2">The Sidereal Messenger</h2>
+      <p class="tp-howto">
+        Sidereus Nuncius ({S.messenger.year}), in the English of Edward Stafford Carlos (1880).
+      </p>
+      <div class="gq-list">
+        {quotes.filter((q) => q.work === 'messenger').map((q) => (
+          <TextPagePassage id={q.id} paras={[q.text]} cite={cite(q)} />
+        ))}
+      </div>
+    </section>
+
+    <section class="leo-section" id="two-new-sciences">
+      <h2 class="leo-h2">Two New Sciences</h2>
+      <p class="tp-howto">
+        A dialogue of {S.twoNew.year}, in the English of Henry Crew and Alfonso de Salvio (1914).
+        Each passage names its speaker. The page numbers are those of the National Edition of
+        his works, which the translation prints in brackets.
+      </p>
+      <div class="gq-list">
+        {quotes.filter((q) => q.work === 'twoNew').map((q) => (
+          <TextPagePassage id={q.id} paras={[q.text]} who={q.who ? WHO[q.who] : null} cite={cite(q)} />
+        ))}
+      </div>
+    </section>
+
+    <section class="leo-section" id="italian">
+      <h2 class="leo-h2">In his Italian</h2>
+      <p class="tp-howto">
+        Two passages from the Letter to the Grand Duchess Christina ({S.christina.year}) and one
+        from The Assayer ({S.assayer.year}), as Italian Wikisource gives them. The English under
+        each is ours, not a published translation.
+      </p>
+      <div class="gq-list">
+        {quotes.filter((q) => q.work === 'christina' || q.work === 'assayer').map((q) => (
+          <TextPagePassage id={q.id} paras={[q.text]} lang="it" cite={cite(q)}>
+            <TextPageBeside label="Our plain English" paras={[q.english!]} ours />
+            {q.id === CHURCHMAN && (
+              <p class="tp-known">Galileo gives the thought as one he heard from a churchman of the most eminent rank.</p>
+            )}
+          </TextPagePassage>
+        ))}
+      </div>
+    </section>
+
+    <section class="leo-section" id={NOT_ID}>
+      <h2 class="leo-h2">Lines that are not his, or in doubt</h2>
+      <p class="leo-p">
+        These travel under his name. Wikiquote traces four to other writers or to a legend and
+        one to a later English wording of his own thought. Two it lists only as attributed, and
+        the last is our own reading. We mark those three as leads.
+      </p>
+      <TextPageMyths
+        items={nots.map((n) => ({
+          id: n.id,
+          line: n.line,
+          lead: n.lead,
+          verdict: NOT[n.id].verdict,
+          body: NOT[n.id].body,
+          links: [...NOT[n.id].links, ...(n.id === 'language-of-god' ? [] : [{ href: WQ.url, label: 'Wikiquote', external: true }])],
+        }))}
+      />
+    </section>
+
+    <TextPageMore
+      title="More of Galileo on this site"
+      links={[
+        { href: `${EPPUR_PATH}/`, label: '“Eppur si muove”, the legend and its sources' },
+        { href: '/figures/galileo-galilei/', label: parentName },
+      ]}
+    />
+
+    <TextPageStories page="galileo_quotes" figureId="galilei" slug="galileo-galilei" lang="en" life="Galileo’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="The English passages are copied word for word from Carlos’s translation of 1880 and Crew and de Salvio’s of 1914, both now in the public domain, as Project Gutenberg and Wikisource transcribe them. Carlos’s capital opening “IN” is set as “In”, and long dashes are printed as short ones. The Italian passages are as Italian Wikisource gives them, with curly apostrophes for straight ones. Our plain English under them is not a published translation. The headings, the places named under each passage and the notes are ours."
+    />
+    <BackLink at="end" href="/figures/galileo-galilei/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .gq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+</style>

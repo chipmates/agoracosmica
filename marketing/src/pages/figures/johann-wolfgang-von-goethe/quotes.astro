@@ -1,0 +1,342 @@
+---
+// Goethe quotes: Faust, Part One in Bayard Taylor's English with the German under
+// each passage, Wilhelm Meister in Carlyle's English, the maxims in Saunders's,
+// and the famous lines that are not his. The German pages of this figure live
+// under /de/ and are linked. English page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPagePassage from '../../../components/textpage/TextPagePassage.astro';
+import TextPageQuote from '../../../components/textpage/TextPageQuote.astro';
+import TextPageVerse from '../../../components/textpage/TextPageVerse.astro';
+import TextPageBeside from '../../../components/textpage/TextPageBeside.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  GOETHE_QUOTES_PATH,
+  goetheQI,
+  goetheQuotes,
+  goetheSources,
+  goetheWikiquote,
+  notByGoethe,
+} from '../../../data/texts/goethe-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('goethe', lang)!.name;
+const PAGE_PATH = GOETHE_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const NOT_ID = 'not-his';
+const heading = 'Goethe quotes';
+const metaTitle = 'Goethe Quotes: Faust, Wilhelm Meister and Maxims, Sourced';
+const metaDescription =
+  'Thirty-two passages from Goethe in English, from Faust with his German beside it, Wilhelm Meister and the maxims, and the famous lines that are not his.';
+if (metaDescription.length > 160 || metaTitle.length > 60) throw new Error('goethe: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Quote = {
+  id: string; work: 'faust' | 'meister' | 'maxims'; scene?: string; who?: string; lines?: string[] | null;
+  german?: string[]; english?: string; extended?: boolean; book?: string; chapter?: string; verse?: boolean;
+  text?: string; section?: string; number?: number; popular?: string;
+};
+const quotes = goetheQuotes as Quote[];
+if (quotes.length !== 32) throw new Error(`goethe: ${quotes.length} passages, the fact line says thirty-two`);
+const S = goetheSources as Record<string, { work?: string; title: string; url: string; gutenbergEbook: number; translator?: string; translatorDates?: string }>;
+const QI = goetheQI;
+const WQ = goetheWikiquote;
+const faust = quotes.filter((q) => q.work === 'faust');
+const meister = quotes.filter((q) => q.work === 'meister');
+const maxims = quotes.filter((q) => q.work === 'maxims');
+const PRELUDE = faust.find((q) => q.extended)!.id;
+const LANGUAGES = maxims.find((q) => q.number === 414)!.id;
+const TRUST = faust.find((q) => q.lines === null)!.id;
+const WHO: Record<string, string> = {
+  'The Manager': 'The Manager.',
+  'The Lord': 'The Lord, to Mephistopheles.',
+  Faust: 'Faust.',
+  Mephistopheles: 'Mephistopheles.',
+  'Margaret, at the spinning-wheel': 'Margaret, alone at the spinning-wheel.',
+};
+const whoFaust = (q: Quote) => {
+  if (q.who === 'Mephistopheles' && q.scene === 'The Study' && q.lines && q.lines[0].startsWith('My worthy friend')) return 'Mephistopheles, to the Student.';
+  if (q.who === 'Faust' && q.scene === 'Martha’s Garden') return 'Faust, to Margaret.';
+  return WHO[q.who!] ?? `${q.who}.`;
+};
+
+const NOT: Record<string, { verdict: string; body: string; links: { href: string; label: string; external?: boolean }[] }> = {
+  'whatever-you-can-do': {
+    verdict: 'John Anster’s English, 1835',
+    body: `Quote Investigator: “${QI.anster1835}” of Faust. His lines read: “${QI.ansterLines}” And: “${QI.whatNotWhatever}” Wikiquote adds that the lines were given to Goethe by the novelist ${WQ.corelliEssay.replace('"The Spirit of Work"', '“The Spirit of Work”')}. Quote Investigator names the passage of the Prelude above as the closest match it found in Goethe’s German. It also traces a longer passage, parts of which are sometimes given to Goethe: in his book The Scottish Himalayan Expedition (1951), W. H. Murray wrote a passage of his own on beginning a task and put the couplet in it, credited to Goethe. Its verdict: “${QI.noneGoethe}”`,
+    links: [{ href: QI.url, label: 'Quote Investigator', external: true }, { href: `#${PRELUDE}`, label: 'The Prelude passage' }],
+  },
+  'talking-listening': {
+    verdict: 'An invention',
+    body: `Wikiquote, after a German blog on false quotations: “${WQ.invention}”`,
+    links: [{ href: WQ.url, label: 'Wikiquote', external: true }],
+  },
+  'many-languages': {
+    verdict: 'A proverb',
+    body: `Wikiquote: “${WQ.turkish}”. His own maxim on foreign languages stands above.`,
+    links: [{ href: WQ.url, label: 'Wikiquote', external: true }, { href: `#${LANGUAGES}`, label: 'Maxim 414' }],
+  },
+  'achieving-goals': {
+    verdict: 'Not his',
+    body: `Wikiquote: “${WQ.ziglar}”.`,
+    links: [{ href: WQ.url, label: 'Wikiquote', external: true }],
+  },
+  'treat-people': {
+    verdict: 'Disputed',
+    body: `Wikiquote: “${WQ.ginott}”`,
+    links: [{ href: WQ.url, label: 'Wikiquote', external: true }],
+  },
+  'encourage-the-beautiful': {
+    verdict: 'Disputed',
+    body: `Wikiquote: “${WQ.beautiful}”.`,
+    links: [{ href: WQ.url, label: 'Wikiquote', external: true }],
+  },
+  'love-and-marriage': {
+    verdict: 'Disputed',
+    body: `Wikiquote: “${WQ.love}”`,
+    links: [{ href: WQ.url, label: 'Wikiquote', external: true }],
+  },
+};
+type Not = { id: string; line: string; lead: boolean };
+const nots = notByGoethe as Not[];
+for (const n of nots) if (!NOT[n.id]) throw new Error(`goethe: no account for ${n.id}`);
+
+const goethe = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#goethe`,
+  name: 'Johann Wolfgang von Goethe',
+  sameAs: ['https://en.wikipedia.org/wiki/Johann_Wolfgang_von_Goethe'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: goethe,
+    isAccessibleForFree: true,
+    isBasedOn: ['faust', 'meister', 'maxims'].map((k) => ({
+      '@type': 'Book',
+      name: S[k].work,
+      author: { '@id': `${PAGE_URL}#goethe` },
+      translator: { '@type': 'Person', name: S[k].translator },
+      inLanguage: 'en',
+      url: S[k].url,
+    })),
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/johann-wolfgang-von-goethe/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${S.faust.title}, Project Gutenberg ebook ${S.faust.gutenbergEbook}`,
+    href: S.faust.url,
+    note: `The fifteen Faust passages in English, word for word, with the scene headings and speakers. Taylor’s dates, ${S.faust.translatorDates}, as Gutenberg’s record gives them.`,
+  },
+  { label: S.faustDe.title, href: S.faustDe.url, note: 'The German under each Faust passage, and the couplet given only in German.' },
+  {
+    label: `${S.meister.title}, Project Gutenberg ebook ${S.meister.gutenbergEbook}`,
+    href: S.meister.url,
+    note: `The two passages from Wilhelm Meister, with their book and chapter. Carlyle’s dates, ${S.meister.translatorDates}.`,
+  },
+  {
+    label: `${S.maxims.title}, Project Gutenberg ebook ${S.maxims.gutenbergEbook}`,
+    href: S.maxims.url,
+    note: `The fourteen maxims with Saunders’s sections and numbers. His dates, ${S.maxims.translatorDates}, as Gutenberg’s record gives them. His German text was von Loeper’s edition of the Sprüche in Prosa (Berlin, 1870), as his preface says.`,
+  },
+  { label: QI.title, href: QI.url, note: 'The “begin it” lines: Anster’s version of 1835, Murray’s book of 1951, and the German passage closest to Anster’s.' },
+  {
+    label: 'The Online Books Page, John Anster',
+    href: 'https://onlinebooks.library.upenn.edu/webbin/who/Anster%2C%20John%2C%201793-1867',
+    note: 'Anster’s dates, 1793-1867, and his Faustus of 1835.',
+  },
+  { label: WQ.title, href: WQ.url, note: 'The lines that are misattributed or disputed, and Marie Corelli’s essay.' },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtGoetheQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/johann-wolfgang-von-goethe' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/johann-wolfgang-von-goethe/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Thirty-two passages from Faust, Wilhelm Meister’s Apprenticeship and the maxims of
+        Johann Wolfgang von Goethe, with his German beside every passage of Faust.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#faust">Faust, Part One</a></li>
+        <li><a class="leo-jump__link" href="#wilhelm-meister">Wilhelm Meister</a></li>
+        <li><a class="leo-jump__link" href="#maxims">Maxims and Reflections</a></li>
+        <li><a class="leo-jump__link" href={`#${NOT_ID}`}>Not his, or in doubt</a></li>
+        <li><a class="leo-jump__link" href="#in-german">In German</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="faust">
+      <h2 class="leo-h2">Faust, Part One</h2>
+      <p class="tp-howto">
+        In the order of the play. The English is Bayard Taylor’s verse translation. Under each
+        passage stands Goethe’s German, in the modern spelling of Project Gutenberg’s text.
+      </p>
+      <div class="gq-list">
+        {faust.map((q) => (
+          q.lines ? (
+            <TextPageQuote id={q.id} speeches={[{ lines: q.lines }]} who={whoFaust(q)} cite={`Faust, Part One, ${q.scene}`}>
+              <TextPageBeside label="Goethe’s German" lines={q.german} lang="de" />
+              {q.extended && (
+                <p class="tp-known">
+                  Quote Investigator names this passage as the closest match it found for John
+                  Anster’s English of 1835, “What you can do, or dream you can, begin it”.
+                  See the lines below that are not his.
+                </p>
+              )}
+            </TextPageQuote>
+          ) : (
+            <blockquote class="leo-quote gq-de" id={q.id}>
+              <TextPageVerse lines={q.german!.map((text) => ({ text }))} lang="de" label="Faust, Part One, in German" />
+              <p class="tp-where">Mephistopheles, to Faust.<br /><cite>Faust, Part One, {q.scene}, in German</cite></p>
+              <TextPageBeside label="Our plain English, not a published translation" paras={[q.english!]} ours />
+              <p class="tp-known">
+                Wikiquote lists “{WQ.trust}” among lines in doubt. They are these words of
+                Mephistopheles. We did not find Taylor’s English for the couplet.
+              </p>
+            </blockquote>
+          )
+        ))}
+      </div>
+    </section>
+
+    <section class="leo-section" id="wilhelm-meister">
+      <h2 class="leo-h2">Wilhelm Meister’s Apprenticeship</h2>
+      <p class="tp-howto">In the English of Thomas Carlyle.</p>
+      <div class="gq-list">
+        {meister.map((q) => (
+          q.verse ? (
+            <TextPageQuote id={q.id} speeches={[{ lines: q.lines! }]} who={`${q.who}.`} cite={`Wilhelm Meister’s Apprenticeship, Book ${q.book}, Chapter ${q.chapter}`} />
+          ) : (
+            <TextPagePassage id={q.id} paras={[q.text!]} who={`${q.who}.`} cite={`Wilhelm Meister’s Apprenticeship, Book ${q.book}, Chapter ${q.chapter}`} />
+          )
+        ))}
+      </div>
+    </section>
+
+    <section class="leo-section" id="maxims">
+      <h2 class="leo-h2">Maxims and Reflections</h2>
+      <p class="tp-howto">
+        In the English of Bailey Saunders, with the section and number his edition gives each
+        maxim.
+      </p>
+      <div class="gq-list">
+        {maxims.map((q) => (
+          <TextPagePassage id={q.id} paras={[q.text!]} cite={`Maxims and Reflections, ${q.section}, no. ${q.number}`}>
+            {q.popular && (
+              <p class="tp-known">As we read it, the popular “{q.popular}” is a later rewording of this maxim.</p>
+            )}
+          </TextPagePassage>
+        ))}
+      </div>
+    </section>
+
+    <section class="leo-section" id={NOT_ID}>
+      <h2 class="leo-h2">Famous lines that are not his, or in doubt</h2>
+      <p class="leo-p">
+        These travel under his name. Quote Investigator and Wikiquote trace four of them to other
+        writers or sources. Wikiquote lists three as disputed or without a source in his works,
+        and we mark those as leads.
+      </p>
+      <TextPageMyths
+        items={nots.map((n) => ({
+          id: n.id,
+          line: n.line,
+          lead: n.lead,
+          verdict: NOT[n.id].verdict,
+          body: NOT[n.id].body,
+          links: NOT[n.id].links,
+        }))}
+      />
+    </section>
+
+    <TextPageMore
+      id="in-german"
+      title="Goethe in German on this site"
+      intro="These pages give his German text, with notes in German."
+      links={[
+        { href: '/de/figures/johann-wolfgang-von-goethe/erlkoenig/', label: 'Erlkönig' },
+        { href: '/de/figures/johann-wolfgang-von-goethe/zauberlehrling/', label: 'Der Zauberlehrling' },
+        { href: '/de/figures/johann-wolfgang-von-goethe/osterspaziergang/', label: 'Osterspaziergang, from Faust' },
+        { href: '/de/figures/johann-wolfgang-von-goethe/prometheus/', label: 'Prometheus' },
+        { href: '/figures/johann-wolfgang-von-goethe/', label: `${parentName}, his page in English` },
+      ]}
+    />
+
+    <TextPageStories page="goethe_quotes" figureId="goethe" slug="johann-wolfgang-von-goethe" lang="en" life="Goethe’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="Every English passage is copied word for word from the translations of Bayard Taylor, Thomas Carlyle and Bailey Saunders, now in the public domain, as Project Gutenberg transcribes them. The first Faust passage runs on to the end of Taylor’s sentence, so that it covers the six German lines beside it. Long dashes are printed as short ones and straight quotation marks as curly ones. Serlo’s words start inside his speech, so an opening mark is put back. The German of Faust is Project Gutenberg’s modern-spelling text. The English of the couplet given only in German, the headings and the notes are ours."
+    />
+    <BackLink at="end" href="/figures/johann-wolfgang-von-goethe/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .gq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  .gq-de {
+    scroll-margin-top: 5.5rem;
+  }
+  /* Taylor's lines are long: a little smaller on a phone, so fewer of them wrap. */
+  @media (max-width: 560px) {
+    .gq-list :global(.leo-quote .tpq-verse) {
+      font-size: 0.84em;
+    }
+  }
+</style>

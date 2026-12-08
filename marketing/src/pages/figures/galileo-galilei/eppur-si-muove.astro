@@ -1,0 +1,273 @@
+---
+// "Eppur si muove": what the words mean, the legend as Wikipedia tells it, the
+// oldest known print (Baretti 1757, named, never quoted: his words were read only
+// in a machine reading of a scan), the painting, and the abjuration of 1633 whole.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPagePassage from '../../../components/textpage/TextPagePassage.astro';
+import TextPageBeside from '../../../components/textpage/TextPageBeside.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { EPPUR_PATH, eppur } from '../../../data/texts/eppur-si-muove.mjs';
+import { GALILEO_QUOTES_PATH } from '../../../data/texts/galileo-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('galilei', lang)!.name;
+const PAGE_PATH = EPPUR_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“Eppur si muove”';
+const citeTitle = 'Eppur si muove';
+const metaTitle = 'Eppur Si Muove: What It Means and Where the Story Comes From';
+const metaDescription =
+  'What “Eppur si muove” means, the legend of Galileo’s words after his trial of 1633, the oldest known print of the story, and his abjuration in full.';
+if (metaDescription.length > 160 || metaTitle.length > 60) throw new Error('eppur: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const W = eppur.wikipedia;
+const F = eppur.fumagalli;
+const A = eppur.abjuration;
+const B = eppur.baretti;
+const painting = [W.painting1911, W.paintingDated, W.paintingSignature, W.paintingSeem, W.paintingDoubt].join(' ');
+
+const galileo = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#galileo`,
+  name: 'Galileo Galilei',
+  sameAs: ['https://en.wikipedia.org/wiki/Galileo_Galilei'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: galileo,
+    isAccessibleForFree: true,
+    isBasedOn: [
+      { '@type': 'Book', name: 'Le opere di Galileo Galilei, vol. XIX', author: { '@id': `${PAGE_URL}#galileo` }, editor: { '@type': 'Person', name: 'Antonio Favaro' }, inLanguage: 'it', url: A.url },
+      { '@type': 'Book', name: 'Chi l’ha detto?', author: { '@type': 'Person', name: 'Giuseppe Fumagalli' }, inLanguage: 'it', url: F.url },
+    ],
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/galileo-galilei/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${A.title}, Italian Wikisource`,
+    href: A.url,
+    note: 'The abjuration of 22 June 1633, whole, without the transcription’s page mark.',
+  },
+  {
+    label: 'Italian Wikisource, Le opere di Galileo Galilei XIX, index page',
+    href: A.indexUrl,
+    note: `The edition: “a cura di Antonio Favaro, Firenze, Tipografia di G. Barbera, 1907”. Favaro’s dates, ${A.editorDates}, as the Internet Archive’s record of the 1914 Two New Sciences gives them.`,
+  },
+  {
+    label: `${F.author}, ${F.title}, ${F.entry}, Italian Wikisource`,
+    href: F.url,
+    note: 'His two sentences on Baretti’s page and on the painting, quoted in Italian.',
+  },
+  {
+    label: 'Italian Wikisource, Chi l’ha detto?, index page, and the author page',
+    href: F.indexUrl,
+    note: `The edition, “Tutte le pagine sono state rilette e controllate” (every page reread and checked), and Fumagalli’s dates, ${F.dates}.`,
+  },
+  {
+    label: W.title,
+    href: W.url,
+    note: `The meaning, the legend, Viviani’s silence, Baretti’s book with its imprint and page (“${W.imprint}”), the painting, and the reading of where it might have happened.`,
+  },
+  {
+    label: eppur.wikiquote.title,
+    href: eppur.wikiquote.url,
+    note: 'The phrase under Misattributed, and Baretti as apparently the first to record the story.',
+  },
+  {
+    label: `${B.title}, scan at the Internet Archive`,
+    href: B.itemUrl,
+    note: `The book itself, its index entry “${B.index}”. Read only in the machine reading of the scan, so not quoted.`,
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtEppurSiMuove)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/galileo-galilei' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/galileo-galilei/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Italian for “and yet it moves”: words Galileo is said to have spoken of the Earth after
+        his trial in 1633, first known in print in 1757.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#meaning">What it means</a></li>
+        <li><a class="leo-jump__link" href="#legend">The legend</a></li>
+        <li><a class="leo-jump__link" href="#earliest">The oldest print</a></li>
+        <li><a class="leo-jump__link" href="#painting">The painting</a></li>
+        <li><a class="leo-jump__link" href="#abjuration">The abjuration of 1633</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="meaning">
+      <h2 class="leo-h2">What it means</h2>
+      <p class="leo-p">
+        The words are Italian. Wikipedia gives them in English as {W.meaning}.
+      </p>
+      <p class="leo-p">
+        The “it” is the Earth. In Wikipedia’s words: “{W.copernican}”
+      </p>
+    </section>
+
+    <section class="leo-section" id="legend">
+      <h2 class="leo-h2">The legend</h2>
+      <p class="leo-p">Wikipedia tells the story in one sentence: “{W.legend}”</p>
+      <p class="leo-p">It also notes: “{W.viviani}” And: “{W.imprudent}”</p>
+      <p class="leo-p">
+        The abjuration Galileo signed in 1633, given whole below, does not contain the words
+        either.
+      </p>
+    </section>
+
+    <section class="leo-section" id="earliest">
+      <h2 class="leo-h2">The oldest print</h2>
+      <p class="leo-p">
+        The oldest known telling in print is in Giuseppe Baretti’s The Italian Library,
+        published in London in {B.year}, on page {B.page}, more than a hundred years after the
+        trial. Giuseppe Fumagalli’s book of quotations Chi l’ha detto? (1921) says so in its entry
+        on the phrase:
+      </p>
+      <TextPagePassage
+        id="fumagalli-baretti"
+        paras={[F.earliest.italian]}
+        lang="it"
+        cite={`Giuseppe Fumagalli, Chi l’ha detto? (1921), ${F.entry}`}
+      >
+        <TextPageBeside label="Our plain English" paras={[F.earliest.english]} ours />
+      </TextPagePassage>
+      <p class="leo-p tpe-gap">
+        Wikipedia says the event “{W.firstEnglish}”, and Wikiquote: “{eppur.wikiquote.first}”
+      </p>
+      <p class="leo-p">
+        We do not quote Baretti’s own words. We have read his book only in a machine reading of a
+        scanned copy, in which one word of the phrase cannot be read, and not on an image of the
+        page. Wikipedia quotes the passage, in a wording that differs from that reading. The book’s
+        own index has “{B.index}”.
+      </p>
+    </section>
+
+    <section class="leo-section" id="painting">
+      <h2 class="leo-h2">The painting</h2>
+      <p class="leo-p">
+        Fumagalli goes on to report a view of Antonio Favaro, the editor of the National Edition
+        of Galileo’s works, from 1911:
+      </p>
+      <TextPagePassage
+        id="fumagalli-painting"
+        paras={[F.painting.italian]}
+        lang="it"
+        cite={`Giuseppe Fumagalli, Chi l’ha detto? (1921), ${F.entry}`}
+      >
+        <TextPageBeside label="Our plain English" paras={[F.painting.english]} ours />
+      </TextPagePassage>
+      <p class="leo-p tpe-gap">Wikipedia gives a later account of the same painting:</p>
+      <blockquote class="leo-quote">
+        <div class="tp-prose"><p>{painting}</p></div>
+        <p class="tp-where"><cite>Wikipedia, “And yet it moves”</cite></p>
+      </blockquote>
+      <p class="leo-p tpe-gap">We have not read the sources Wikipedia cites for the painting.</p>
+    </section>
+
+    <section class="leo-section" id="abjuration">
+      <h2 class="leo-h2">The abjuration of 22 June 1633</h2>
+      <p class="leo-p">
+        In the convent of the Minerva in Rome, Galileo read out and signed this abjuration of
+        the opinion that the sun is the centre of the world and the earth moves. The text is the
+        Italian of the National Edition of his works, edited by Antonio Favaro (volume XIX, 1907,
+        pages 406 to 407), as Italian Wikisource transcribes it.
+      </p>
+      <TextPagePassage
+        id="abjuration-text"
+        paras={[A.italian]}
+        lang="it"
+        cite="Abiura di Galileo Galilei, Rome, 22 June 1633. Le opere di Galileo Galilei XIX, pages 406 to 407"
+      >
+        <TextPageBeside label="Our plain English of three places, not a published translation" paras={A.english} ours />
+      </TextPagePassage>
+      <p class="leo-p tpe-gap">
+        The words “eppur si muove” are not in it, but the verb is: what he abjures includes the
+        opinion “<span lang="it">{A.siMuova}</span>”, in our English “{A.siMuovaEnglish}”.
+      </p>
+    </section>
+
+    <section class="leo-section" id="where">
+      <h2 class="leo-h2">Where it might have happened</h2>
+      <p class="leo-p">Wikipedia reports one reading: “{W.hawking}” “{W.gioiello}”</p>
+    </section>
+
+    <TextPageMore
+      title="More of Galileo on this site"
+      links={[
+        { href: `${GALILEO_QUOTES_PATH}/`, label: 'Galileo quotes, his own words with work and place' },
+        { href: '/figures/galileo-galilei/', label: parentName },
+      ]}
+    />
+
+    <TextPageStories page="eppur_si_muove" figureId="galilei" slug="galileo-galilei" lang="en" life="Galileo’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title="Eppur si muove: the legend and the sources"
+      path={PAGE_PATH}
+      note="The abjuration and Fumagalli’s two sentences are quoted word for word in Italian as Italian Wikisource transcribes them, with curly apostrophes for straight ones. The English beside them is our own plain reading, not a published translation. Wikipedia’s and Wikiquote’s sentences are quoted whole, apart from short wordings set inside our own sentences. Baretti’s words are not given, for the reason stated above. The headings and the lines between the quotations are ours."
+    />
+    <BackLink at="end" href="/figures/galileo-galilei/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .tpe-gap {
+    margin-top: 1.4rem;
+  }
+</style>

@@ -69,6 +69,11 @@ import { ROTTEN_PATH } from '../texts/something-is-rotten.mjs';
 import { BREVITY_PATH } from '../texts/brevity-soul-of-wit.mjs';
 import { SPOT_PATH } from '../texts/out-damned-spot.mjs';
 import { AUGURIES_PATH } from '../texts/auguries-of-innocence.mjs';
+import { EPPUR_PATH } from '../texts/eppur-si-muove.mjs';
+import { GALILEO_QUOTES_PATH } from '../texts/galileo-quotes.mjs';
+import { GOETHE_QUOTES_PATH } from '../texts/goethe-quotes.mjs';
+import { MOZART_QUOTES_PATH } from '../texts/mozart-quotes.mjs';
+import { LOVELACE_QUOTES_PATH } from '../texts/lovelace-quotes.mjs';
 
 /** The master switch for the crawl status of the poem pages and of the other
  *  reading pages that go with them. A page is crawlable only when this is true
@@ -143,6 +148,11 @@ export const readingPages = {
   txtBrevitySoulWit: { path: BREVITY_PATH, indexable: true, text: 'brevity-soul-of-wit' },
   txtOutDamnedSpot: { path: SPOT_PATH, indexable: true, text: 'out-damned-spot' },
   txtAuguries: { path: AUGURIES_PATH, indexable: true, text: 'auguries-of-innocence' },
+  txtEppurSiMuove: { path: EPPUR_PATH, indexable: true, text: 'eppur-si-muove' },
+  txtGalileoQuotes: { path: GALILEO_QUOTES_PATH, indexable: true, text: 'galileo-quotes' },
+  txtGoetheQuotes: { path: GOETHE_QUOTES_PATH, indexable: true, text: 'goethe-quotes' },
+  txtMozartQuotes: { path: MOZART_QUOTES_PATH, indexable: true, text: 'mozart-quotes' },
+  txtLovelaceQuotes: { path: LOVELACE_QUOTES_PATH, indexable: true, text: 'lovelace-quotes' },
 };
 
 /** The single text pages, in the registry's order. */

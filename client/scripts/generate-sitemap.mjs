@@ -228,8 +228,9 @@ for (const page of leonardoPages) {
 // self be true", "Once more unto the breach", "Now is the winter of our
 // discontent", the St Crispin's Day speech, "Double, double toil and trouble",
 // "Something is rotten in the state of Denmark", "Brevity is the soul of wit",
-// "Out, damned spot" and Blake's Auguries of Innocence), each in one language
-// only, from its registry line.
+// "Out, damned spot", Blake's Auguries of Innocence, "Eppur si muove" and the
+// Galileo, Goethe, Mozart and Ada Lovelace quotes), each in one language only,
+// from its registry line.
 for (const page of textPages) {
   if (!isIndexable(page)) continue;
   NO_HREFLANG_PATHS.add(page.path);

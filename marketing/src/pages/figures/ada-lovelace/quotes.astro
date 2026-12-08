@@ -1,0 +1,211 @@
+---
+// Ada Lovelace quotes: seventeen passages from her Notes on Menabrea's Sketch of
+// the Analytical Engine, each with its Note letter and the page of the 1843
+// offprint as printed; Turing's loose wording traced, one lead. Her own English.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPagePassage from '../../../components/textpage/TextPagePassage.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  LOVELACE_QUOTES_PATH,
+  lovelaceQuotes,
+  lovelaceSource,
+  lovelaceWikiquote,
+  notByLovelace,
+} from '../../../data/texts/lovelace-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('lovelace', lang)!.name;
+const PAGE_PATH = LOVELACE_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const NOT_ID = 'not-hers';
+const heading = 'Ada Lovelace quotes';
+const metaTitle = 'Ada Lovelace Quotes From Her 1843 Notes, With Note and Page';
+const metaDescription =
+  'Seventeen passages from the Notes Ada Lovelace added to her 1843 translation on the Analytical Engine, each with its Note and page, and a loose wording traced.';
+if (metaDescription.length > 160 || metaTitle.length > 60) throw new Error('lovelace: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Quote = { id: string; note: 'A' | 'G'; page: string; text: string };
+const quotes = lovelaceQuotes as Quote[];
+if (quotes.length !== 17) throw new Error(`lovelace: ${quotes.length} passages, the fact line says seventeen`);
+const S = lovelaceSource;
+const WQ = lovelaceWikiquote;
+const ORIGINATE = quotes.find((q) => q.text.startsWith('The Analytical Engine has no pretensions'))!.id;
+const pageLabel = (p: string) => (p.includes(' to ') ? `pages ${p}` : `page ${p}`);
+
+const NOT: Record<string, { verdict: string; body: string; links: { href: string; label: string; external?: boolean }[] }> = {
+  'no-pretensions-to-originate-anything': {
+    verdict: 'A loose wording',
+    body: `Alan Turing quoted her in his paper Computing Machinery and Intelligence of 1950, as Wikiquote gives it: “${WQ.turing}”. Her printed words have “no pretensions whatever”.`,
+    links: [{ href: `#${ORIGINATE}`, label: 'Her words in Note G' }, { href: WQ.url, label: 'Wikiquote', external: true }],
+  },
+  'enchantress-of-numbers': {
+    verdict: 'Unsourced',
+    body: 'We have read no source that says who first wrote this phrase, or that she used it of herself. On Wikiquote it is the title of a book of 1998.',
+    links: [{ href: WQ.url, label: 'Wikiquote', external: true }],
+  },
+};
+type Not = { id: string; line: string; lead: boolean };
+const nots = notByLovelace as Not[];
+for (const n of nots) if (!NOT[n.id]) throw new Error(`lovelace: no account for ${n.id}`);
+
+const lovelace = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#lovelace`,
+  name: 'Ada Lovelace',
+  sameAs: ['https://en.wikipedia.org/wiki/Ada_Lovelace'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: lovelace,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Sketch of the Analytical Engine invented by Charles Babbage, with notes by the translator',
+      author: { '@id': `${PAGE_URL}#lovelace` },
+      inLanguage: 'en',
+      datePublished: '1843',
+      url: S.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/ada-lovelace/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${S.title}, Project Gutenberg ebook ${S.gutenbergEbook}`,
+    href: S.url,
+    note: `The seventeen passages, word for word, with the Note each stands in and the offprint’s page marks. Its record gives her dates as ${S.dates} and the imprint as “${S.imprint}”`,
+  },
+  {
+    label: 'English Wikisource, Scientific Memoirs vol. 3, Sketch of the Analytical Engine',
+    href: S.wikisource,
+    note: 'The same text in the Scientific Memoirs, with the translation credited to her and her Notes as “Notes by the Translator”.',
+  },
+  { label: WQ.title, href: WQ.url, note: 'Turing’s quotation of 1950, and the book title.' },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtLovelaceQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/ada-lovelace' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/ada-lovelace/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Seventeen passages from the Notes Ada Lovelace added to her translation of L. F.
+        Menabrea’s Sketch of the Analytical Engine, printed in 1843, each with its Note and page.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#note-a">Note A</a></li>
+        <li><a class="leo-jump__link" href="#note-g">Note G</a></li>
+        <li><a class="leo-jump__link" href={`#${NOT_ID}`}>A loose wording and a lead</a></li>
+      </ul>
+    </nav>
+
+    <p class="tp-howto">
+      Her own English, in Notes signed “{S.signed}” The page numbers are those of the 1843
+      offprint from the Scientific Memoirs, as Project Gutenberg transcribes it with its page
+      marks.
+    </p>
+
+    {(['A', 'G'] as const).map((n) => (
+      <section class="leo-section" id={`note-${n.toLowerCase()}`}>
+        <h2 class="leo-h2">Note {n}</h2>
+        <div class="lq-list">
+          {quotes.filter((q) => q.note === n).map((q) => (
+            <TextPagePassage id={q.id} paras={[q.text]} cite={`Note ${q.note}, ${pageLabel(q.page)} of the 1843 offprint`} />
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="leo-section" id={NOT_ID}>
+      <h2 class="leo-h2">A loose wording and a lead</h2>
+      <p class="leo-p">
+        Her letters are not on this page: we have not read a free printed edition of them.
+      </p>
+      <TextPageMyths
+        items={nots.map((n) => ({
+          id: n.id,
+          line: n.line,
+          lead: n.lead,
+          verdict: NOT[n.id].verdict,
+          body: NOT[n.id].body,
+          links: NOT[n.id].links,
+        }))}
+      />
+    </section>
+
+    <TextPageMore
+      title="More of Ada Lovelace on this site"
+      links={[{ href: '/figures/ada-lovelace/', label: parentName }]}
+    />
+
+    <TextPageStories page="lovelace_quotes" figureId="lovelace" slug="ada-lovelace" lang="en" life="Ada Lovelace’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="Every passage is copied word for word from the 1843 offprint as Project Gutenberg transcribes it, without its page marks. Where a passage runs over two pages, both are named. The headings and the notes are ours."
+    />
+    <BackLink at="end" href="/figures/ada-lovelace/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .lq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+</style>

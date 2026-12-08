@@ -1,0 +1,251 @@
+---
+// Mozart quotes: twenty passages of his own words, with date, place and addressee
+// where known: sixteen letters in Lady Wallace's English (1866), four later passages
+// in Krehbiel's English of Kerst's book (1905), with Kerst's notes left out; and
+// three lines that are not his. English page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPagePassage from '../../../components/textpage/TextPagePassage.astro';
+import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  MOZART_QUOTES_PATH,
+  mozartNanette,
+  mozartQuotes,
+  mozartSources,
+  mozartWikiquote,
+  notByMozart,
+} from '../../../data/texts/mozart-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('mozart', lang)!.name;
+const PAGE_PATH = MOZART_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const NOT_ID = 'not-his';
+const heading = 'Mozart quotes';
+const metaTitle = 'Mozart Quotes From His Letters, With Date and Addressee';
+const metaDescription =
+  'Twenty passages of Mozart’s own words, from letters and as others reported them, with date, place and addressee where known, and three lines traced or in doubt.';
+if (metaDescription.length > 160 || metaTitle.length > 60) throw new Error('mozart: title or description too long');
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Quote = {
+  id: string; source: 'wallace' | 'kerst'; letter?: number; heading?: string; place: string | null; date: string | null;
+  to: string | null; reported?: boolean; context?: string; headPutBack?: boolean; text: string;
+};
+const quotes = mozartQuotes as Quote[];
+if (quotes.length !== 20) throw new Error(`mozart: ${quotes.length} passages, the fact line says twenty`);
+const S = mozartSources;
+const WQ = mozartWikiquote;
+const groups = [
+  {
+    id: 'augsburg-mannheim',
+    title: 'Augsburg and Mannheim, 1777 to 1778',
+    howto: 'Letters to his father, in Lady Wallace’s English of 1866 from Ludwig Nohl’s collection. Each date is read from the heading of the letter as she prints it.',
+    items: quotes.filter((q) => q.source === 'wallace' && (q.place === 'Augsburg' || q.place === 'Mannheim')),
+  },
+  {
+    id: 'paris',
+    title: 'Paris, 1778',
+    howto: 'Letters from Paris, in the same translation.',
+    items: quotes.filter((q) => q.source === 'wallace' && q.place === 'Paris'),
+  },
+  {
+    id: 'vienna',
+    title: 'Vienna, 1781 and 1782',
+    howto: 'Two later letters to his father, which are not in the volume of Wallace’s translation on Project Gutenberg, in H. E. Krehbiel’s English of 1905.',
+    items: quotes.filter((q) => q.source === 'kerst' && q.place === 'Vienna'),
+  },
+  {
+    id: 'reported',
+    title: 'As others reported his words',
+    howto: 'In the same translation of 1905.',
+    items: quotes.filter((q) => q.source === 'kerst' && q.place !== 'Vienna'),
+  },
+];
+if (groups.reduce((n, g) => n + g.items.length, 0) !== 20) throw new Error('mozart: a passage is in no group');
+const BULLINGER = quotes.find((q) => q.letter === 106)!.id;
+const NANETTE = quotes.find((q) => q.letter === 68)!.id;
+const STEIN = quotes.find((q) => q.letter === 67)!.id;
+
+const who = (q: Quote) => {
+  // The context is our own wording of the facts in Kerst's source line, never his words.
+  if (q.source === 'kerst' && q.context) return `${q.context[0].toUpperCase()}${q.context.slice(1)}.`;
+  if (q.to === 'Abbé Bullinger') return 'To Abbé Bullinger, tutor in Count Lodron’s family in Salzburg, as Wallace’s edition introduces him.';
+  if (q.id === STEIN) return 'To his father. He tells what the piano maker Stein said, and his answer.';
+  return 'To his father.';
+};
+const cite = (q: Quote) => {
+  const when = q.place ? `${q.place}, ${q.date}` : 'No date given';
+  return q.source === 'wallace' ? `${when}. Wallace, vol. I, letter ${q.letter}` : `${when}. ${S.kerst.short}`;
+};
+
+const NOT: Record<string, { verdict: string; body: string }> = {
+  'love-soul-of-genius': {
+    verdict: 'Another man’s words',
+    body: `Wikiquote gives its source as “${WQ.jacquin}”, that is, von Jacquin’s entry of 11 April 1787 in Mozart’s album.`,
+  },
+  'completely-myself': {
+    verdict: 'A forgery',
+    body: `Wikiquote: “${WQ.rochlitz}”.`,
+  },
+  'praise-or-blame': {
+    verdict: 'Unsourced',
+    body: 'Wikiquote: unsourced, in a book of 1996, the Musician’s Little Book of Wisdom.',
+  },
+};
+type Not = { id: string; line: string; lead: boolean };
+const nots = notByMozart as Not[];
+for (const n of nots) if (!NOT[n.id]) throw new Error(`mozart: no account for ${n.id}`);
+
+const mozart = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#mozart`,
+  name: 'Wolfgang Amadeus Mozart',
+  sameAs: ['https://en.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: mozart,
+    isAccessibleForFree: true,
+    isBasedOn: [
+      { '@type': 'Book', name: 'The Letters of Wolfgang Amadeus Mozart, vol. I', author: { '@id': `${PAGE_URL}#mozart` }, translator: { '@type': 'Person', name: 'Lady Wallace' }, inLanguage: 'en', url: S.wallace.url },
+      { '@type': 'Book', name: 'Mozart: The Man and the Artist', translator: { '@type': 'Person', name: 'Henry Edward Krehbiel' }, inLanguage: 'en', url: S.kerst.url },
+    ],
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/wolfgang-amadeus-mozart/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${S.wallace.title}, Project Gutenberg ebook ${S.wallace.gutenbergEbook}`,
+    href: S.wallace.url,
+    note: `The sixteen letters, word for word, with their numbers and headings, the note that introduces the letter to Bullinger, and the footnote on Nanette Stein. Lady Wallace’s dates, ${S.wallace.translatorDates}, and Nohl’s, ${S.wallace.nohlDates}, as Gutenberg’s record gives them. The second volume is not on Project Gutenberg.`,
+  },
+  {
+    label: `${S.kerst.short}, Project Gutenberg ebook ${S.kerst.gutenbergEbook}`,
+    href: S.kerst.url,
+    note: `Four passages of Mozart’s own words in Krehbiel’s English, with the date, place and addressee the book gives. Krehbiel’s preface is signed “${S.kerst.preface}”. His dates, ${S.kerst.translatorDates}. Kerst’s headings, notes and order are not used.`,
+  },
+  { label: WQ.title, href: WQ.url, note: 'The three lines that are not his, or in doubt.' },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtMozartQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/wolfgang-amadeus-mozart' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/wolfgang-amadeus-mozart/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Twenty passages of Wolfgang Amadeus Mozart’s own words, eighteen from his letters and
+        two as others reported them, each with its date, place and addressee where known.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        {groups.map((g) => <li><a class="leo-jump__link" href={`#${g.id}`}>{g.title}</a></li>)}
+        <li><a class="leo-jump__link" href={`#${NOT_ID}`}>Not his, or in doubt</a></li>
+      </ul>
+    </nav>
+
+    {groups.map((g) => (
+      <section class="leo-section" id={g.id}>
+        <h2 class="leo-h2">{g.title}</h2>
+        <p class="tp-howto">{g.howto}</p>
+        <div class="mq-list">
+          {g.items.map((q) => (
+            <TextPagePassage id={q.id} paras={[q.text]} who={who(q)} cite={cite(q)}>
+              {q.id === NANETTE && <p class="tp-known">The footnote in Wallace’s edition names the girl: “{mozartNanette}”.</p>}
+              {q.id === BULLINGER && <p class="tp-known">Wallace’s edition dates this letter and letter 107, to his father, the same day.</p>}
+            </TextPagePassage>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="leo-section" id={NOT_ID}>
+      <h2 class="leo-h2">Lines that are not his, or in doubt</h2>
+      <p class="leo-p">
+        Wikiquote traces one of these to another man and one to a forged letter. For the third
+        it finds no source, and we mark it as a lead.
+      </p>
+      <TextPageMyths
+        items={nots.map((n) => ({
+          id: n.id,
+          line: n.line,
+          lead: n.lead,
+          verdict: NOT[n.id].verdict,
+          body: NOT[n.id].body,
+          links: [{ href: WQ.url, label: 'Wikiquote', external: true }],
+        }))}
+      />
+    </section>
+
+    <TextPageMore
+      title="More of Mozart on this site"
+      links={[{ href: '/figures/wolfgang-amadeus-mozart/', label: parentName }]}
+    />
+
+    <TextPageStories page="mozart_quotes" figureId="mozart" slug="wolfgang-amadeus-mozart" lang="en" life="Mozart’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note="Every passage is copied word for word from Lady Wallace’s translation of 1866 or Henry Edward Krehbiel’s of 1905, both now in the public domain, as Project Gutenberg transcribes them. Capitals for emphasis are kept as printed. Double hyphens and long dashes are printed as short dashes, and straight quotation marks as curly ones. The passage on the French language starts at the beginning of its sentence, before the dash where a shorter cut would start. Dates, places and addressees are given in our words, from the letter headings and the lines the books print with each passage. The headings and the notes are ours."
+    />
+    <BackLink at="end" href="/figures/wolfgang-amadeus-mozart/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .mq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+</style>
