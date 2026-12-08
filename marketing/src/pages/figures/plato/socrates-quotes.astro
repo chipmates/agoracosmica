@@ -38,7 +38,7 @@ if (count !== 28) throw new Error(`socrates quotes: ${count} passages, the fact 
 const heading = 'Socrates quotes';
 const metaTitle = 'Socrates Quotes: His Words in Plato and Xenophon, Sourced';
 const metaDescription =
-  'What Socrates says in Plato and Xenophon, each line with its place in the book, from the unexamined life to his last words, and eleven popular quotes that are not his.';
+  'What Socrates says in Plato and Xenophon, each line with its place in the book, from the unexamined life to his last words, and eleven popular quotes not his.';
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
 
 type Quote = { id: string; theme: string; where: string; who: string | null; text: string; onApology: boolean };

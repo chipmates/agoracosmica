@@ -1,0 +1,263 @@
+---
+// "Once more unto the breach": King Henry before Harfleur, Henry V III.1, lines 1
+// to 34 of the Cambridge edition (1864), where and to whom, the 1600 Quarto that
+// lacks it, the siege as Wikipedia gives it, and the editors' notes. Rendered from
+// the text module verbatim. English single page, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageScene from '../../../components/textpage/TextPageScene.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  BREACH_PATH,
+  breachNotes,
+  breachQuoted,
+  breachSource,
+  breachSpeech,
+  breachStage,
+} from '../../../data/texts/once-more-unto-the-breach.mjs';
+import { CRISPIN_PATH } from '../../../data/texts/st-crispins-day.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = BREACH_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“Once more unto the breach”';
+const citeTitle = 'Once more unto the breach';
+const metaTitle = 'Once More Unto the Breach: Henry V’s Speech in Full';
+const metaDescription =
+  'King Henry’s “Once more unto the breach” from Henry V, Act III, Scene 1, whole with line numbers, where it is spoken, and the 1600 Quarto without it.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const noteParts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+const W = breachQuoted.wiki;
+const folioDir = (breachNotes as { note: string }[]).find((n) => n.note.startsWith('France ... scaling-ladders.]'))!.note
+  .replace('France ... scaling-ladders.] ', '').replace(/ Ff\.$/, '');
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Henry V',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: breachSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${breachSource.title}, Project Gutenberg ebook ${breachSource.gutenbergEbook}`,
+    href: breachSource.url,
+    note: 'The speech with its line numbers, the scene heading and stage directions, the Chorus before and the scenes after, the editors’ notes, their preface on the first printing, and their reprint of the 1600 Quarto.',
+  },
+  {
+    label: 'The Cambridge Shakespeare, Volume I, the preface (1863), Project Gutenberg ebook 23041',
+    href: 'https://www.gutenberg.org/files/23041/23041-h/23041-h.htm',
+    note: 'The editors’ signs for the four Folios.',
+  },
+  {
+    label: 'Wikipedia, “Siege of Harfleur”',
+    href: 'https://en.wikipedia.org/wiki/Siege_of_Harfleur',
+    note: 'The dates of the siege, the landing, the surrender on terms and the use of guns.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtOnceMoreBreach)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        King Henry speaks it to his soldiers at the walls of Harfleur, in Shakespeare’s
+        Henry V, Act III, Scene 1, lines 1 to 34 of the Cambridge edition of 1864.
+      </p>
+    </header>
+
+    <section class="leo-section" id="speech">
+      <h2 class="tp-pair__h">Act III, Scene 1, lines 1 to 34</h2>
+      <p class="tp-pair__note">The numbers are the ones the edition prints, at every fifth line.</p>
+      <TextPageScene blocks={[{ lines: breachSpeech }]} label="Henry V, Act III, Scene 1, lines 1 to 34" />
+      <p class="tp-howto ob-after">
+        Line 1 runs over two lines in the transcription. The edition counts it as one, and
+        its note says the Folios print it as two.
+      </p>
+    </section>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#where">Where, to whom</a></li>
+        <li><a class="leo-jump__link" href="#quarto">Not in the 1600 Quarto</a></li>
+        <li><a class="leo-jump__link" href="#siege">The siege in history</a></li>
+        <li><a class="leo-jump__link" href="#notes">The editors’ notes</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="where">
+      <h2 class="leo-h2">Where it is spoken, and to whom</h2>
+      <p class="leo-p">
+        The edition heads the scene “{breachStage.heading}” and opens it with an alarum:
+        King Henry, Exeter, Bedford, Gloucester and soldiers come on “with scaling-ladders”.
+        The Folios have instead “{folioDir}”, the editors’ note says. They spell the town
+        “Harflew” throughout. “Harfleur” is Rowe’s spelling.
+      </p>
+      <p class="leo-p">
+        The Chorus before the scene has brought the fleet to Harfleur and the guns to its
+        walls, “With fatal mouths gaping on girded Harfleur”. Near its end: “the nimble gunner
+        / With linstock now the devilish cannon touches, … And down goes all before them.”
+      </p>
+      <p class="leo-p">
+        The King turns to the men around him: “dear friends”, then “you noblest English”,
+        then “you, good yeomen”. When he ends they go off, and the direction reads “{breachStage.exit}”
+        The next scene opens with Bardolph: “On, on, on, on, on! to the breach, to the
+        breach!” Two scenes later Harfleur yields, and Henry tells Exeter “Go you and enter
+        Harfleur; there remain”.
+      </p>
+    </section>
+
+    <section class="leo-section" id="quarto">
+      <h2 class="leo-h2">Not in the 1600 Quarto</h2>
+      <p class="leo-p">
+        Henry V “appears in its present form for the first time in the Folio of 1623”, the
+        editors write. “An imperfect edition in quarto was printed surreptitiously in 1600”,
+        and reprinted in 1602 and 1608. They print its text “literatim” at the end of their
+        volume.
+      </p>
+      <p class="leo-p">
+        That Quarto has no “Once more unto the breach”. We searched the editors’ reprint for
+        the speech’s lines and found none. Its scene at Harfleur, their scene VI, begins with
+        Nim, Bardolfe, Pistoll and the Boy, and Flewellen drives them on: “Godes plud vp to
+        the breaches / You rascals, will you not vp to the breaches?”
+      </p>
+      <p class="leo-p">
+        In 1864 the editors were “inclined to agree with Mr Collier and others” that the
+        Quarto’s text was “hastily made up from notes taken at the theatre during the
+        performance, subsequently patched together.” That is their reading of it.
+      </p>
+    </section>
+
+    <section class="leo-section" id="siege">
+      <h2 class="leo-h2">The siege in history</h2>
+      <p class="leo-p">
+        Wikipedia dates the siege of Harfleur from 18 August to 22 September 1415. Henry had
+        landed on 13 August at Chef-en-Caux, in the Seine estuary. The end, in Wikipedia’s
+        words: “{W.terms}”. And on the guns: “{W.artillery}”
+      </p>
+    </section>
+
+    <section class="leo-section" id="notes">
+      <h2 class="leo-h2">The editors’ notes</h2>
+      <p class="leo-p">
+        Their notes record where the Folios and later editors read this scene differently.
+        Line 1 is one place: the Folios set it as two lines, Johnson supposed a line had
+        dropped out after it, and Keightley conjectured “once more in, in;”.
+      </p>
+      <details class="tp-fold">
+        <summary>Their notes on the scene, word for word</summary>
+        <ul class="tp-verbatim">
+          {(breachNotes as { label: string; note: string }[]).map((n) => (
+            <li>
+              <span class="ob-lab">{n.label}.</span>{' '}
+              {noteParts(n.note).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+            </li>
+          ))}
+        </ul>
+        <p class="tp-howto ob-key">
+          Their signs: F₁ is the Folio of 1623, F₂ to F₄ the later Folios, Ff the Folios
+          agreeing. conj. marks a conjecture. Hanmer, Pope, Rowe, Theobald, Johnson, Reed,
+          Malone, Knight, Keightley, Warburton and Delius are later editors and commentators.
+        </p>
+      </details>
+    </section>
+
+    <TextPageMore
+      title="More of Shakespeare on this site"
+      links={[
+        { href: `${CRISPIN_PATH}/`, label: 'The St Crispin’s Day speech, Henry V' },
+        { href: '/figures/william-shakespeare/to-be-or-not-to-be/', label: '“To be, or not to be”, Hamlet’s speech whole' },
+        { href: '/figures/william-shakespeare/quotes/', label: 'Shakespeare quotes' },
+      ]}
+    />
+
+    <TextPageStories page="once_more_breach" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`The speech is the text of ${breachSource.title}, as Project Gutenberg ebook ${breachSource.gutenbergEbook} transcribes it, with its spelling and its speech prefix. A first line the transcription turns over is joined back, as the edition counts it, and its footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .ob-after {
+    margin: 0.9rem 0 0;
+  }
+  /* A label, not a fake bold: the content face has one weight. */
+  .ob-lab {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: 0.92em;
+    color: var(--gold-subtle);
+  }
+  .ob-key {
+    margin-top: 0.8rem;
+  }
+</style>

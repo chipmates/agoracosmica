@@ -1,0 +1,317 @@
+---
+// The St Crispin's Day speech: King Henry, Henry V IV.3, lines 18 to 67 of the
+// Cambridge edition (1864), with the 1600 Quarto version beside it on a wide screen,
+// the lines around it, "band of brothers", who Crispin was, and the editors' notes.
+// Rendered from the text module verbatim. English single page, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageScene from '../../../components/textpage/TextPageScene.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  CRISPIN_PATH,
+  crispinAfter,
+  crispinBefore,
+  crispinHeadNotes,
+  crispinNotes,
+  crispinQuarto,
+  crispinQuartoNotes,
+  crispinQuoted,
+  crispinSource,
+  crispinSpeech,
+} from '../../../data/texts/st-crispins-day.mjs';
+import { BREACH_PATH } from '../../../data/texts/once-more-unto-the-breach.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = CRISPIN_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'The St Crispin’s Day speech';
+const citeTitle = 'The St Crispin’s Day speech';
+const metaTitle = 'St Crispin’s Day Speech: Henry V in Full, Band of Brothers';
+const metaDescription =
+  'King Henry’s St Crispin’s Day speech from Henry V, Act IV, Scene 3, whole with line numbers: “We few, we happy few, we band of brothers”, and who Crispin was.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Line = { text: string; line: number };
+const speech = crispinSpeech as Line[];
+const at = (n: number) => speech.find((l) => l.line === n)!.text;
+const quartoBond = (crispinQuarto as { text: string; line: number }[]).find((l) => l.line === 38)!.text.replace(/,$/, '');
+if (!at(60).includes('band of brothers') || !quartoBond.includes('bond of brothers')) throw new Error('crispin: line 60 or the Quarto line moved');
+const noteParts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+// A line quoted in our prose: its apostrophes curly, its inner quotation in single curly marks.
+const inProse = (t: string) => t.replace(/(^|\s)'/g, '$1‘').replace(/'(\s|$)/g, '’$1').replace(/'/g, '’');
+const line48 = inProse(at(48));
+if (line48 !== 'And say ‘These wounds I had on Crispin’s day.’') throw new Error(`crispin: line 48 reads ${line48}`);
+const W = crispinQuoted.wiki;
+const F = crispinQuoted.folger;
+const bandQuote = W.band.replace(/^it /, '').replace(/"([^"]+)"/, '‘$1’');
+const headNote = (crispinHeadNotes as { label: string; note: string }[]).find((n) => n.label === 'Scene heading')!;
+if (!headNote.note.endsWith('Theobald.')) throw new Error('crispin: the heading note should credit Theobald');
+const quartoQ3 = (crispinQuartoNotes as { note: string }[])[0].note;
+const q3Reading = quartoQ3.match(/_(They were not there, when any speakes)_/)![1];
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Henry V',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: crispinSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${crispinSource.title}, Project Gutenberg ebook ${crispinSource.gutenbergEbook}`,
+    href: crispinSource.url,
+    note: 'The speech and the lines around it with their line numbers, the scene heading and stage directions, Act IV, Scene 7, the editors’ notes, their preface on the first printing, and their reprint of the 1600 Quarto.',
+  },
+  {
+    label: 'The Cambridge Shakespeare, Volume I, the preface (1863), Project Gutenberg ebook 23041',
+    href: 'https://www.gutenberg.org/files/23041/23041-h/23041-h.htm',
+    note: 'The editors’ signs, and why some Quartos stand in brackets in the notes.',
+  },
+  {
+    label: 'Wikipedia, “St Crispin’s Day Speech”',
+    href: 'https://en.wikipedia.org/wiki/St_Crispin%27s_Day_Speech',
+    note: 'The two films, the phrase “band of brothers”, and Household Words.',
+  },
+  {
+    label: 'Folger Shakespeare Library, Shakespeare & Beyond, “Saint Crispin’s Day Speech from Henry V”',
+    href: 'https://www.folger.edu/blogs/shakespeare-and-beyond/saint-crispins-day-speech-henry-v/',
+    note: 'Saint Crispin and Saint Crispinian, their feast day, and the date of Agincourt.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtStCrispin)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        King Henry speaks it to Westmoreland and his lords before the battle of Agincourt,
+        in Shakespeare’s Henry V, Act IV, Scene 3, lines 18 to 67 of the Cambridge edition
+        of 1864.
+      </p>
+    </header>
+
+    <section class="leo-section" id="speech">
+      <div class="tp-pair">
+        <div>
+          <h2 class="tp-pair__h">Act IV, Scene 3, lines 18 to 67</h2>
+          <p class="tp-pair__note">The numbers are the ones the edition prints, at every fifth line.</p>
+          <TextPageScene blocks={[{ lines: speech }]} label="Henry V, Act IV, Scene 3, lines 18 to 67" />
+          <p class="tp-howto sc-after">Line 18 is shared: Westmoreland begins it, and the King completes it.</p>
+        </div>
+        <div id="quarto">
+          <h2 class="tp-pair__h">The Quarto of 1600</h2>
+          <p class="tp-pair__note">
+            The same speech in the first printing of the play, old spelling, as the Cambridge
+            editors print it at the end of their volume. Here Warwick makes the wish.
+          </p>
+          <TextPageScene blocks={[{ lines: crispinQuarto }]} label="The speech in the Quarto of 1600" />
+          <p class="tp-howto sc-after">Numbers as they print them, lines 10 to 48 of their scene XIV.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#who">Who speaks, to whom</a></li>
+        <li><a class="leo-jump__link" href="#band">Band of brothers</a></li>
+        <li><a class="leo-jump__link" href="#crispin">Crispin and Crispian</a></li>
+        <li><a class="leo-jump__link" href="#notes">The printings and notes</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="who">
+      <h2 class="leo-h2">Who speaks it, and to whom</h2>
+      <p class="leo-p">
+        The edition heads the scene “The English camp.”, a heading its note credits to
+        Theobald. The lords count the odds, and Westmoreland says “Of fighting men they have
+        full three score thousand.”
+      </p>
+      <h3 class="leo-h3">Lines 4 to 18</h3>
+      <p class="leo-p">Salisbury takes his leave, the King comes in, and Westmoreland makes a wish:</p>
+      <TextPageScene blocks={crispinBefore} label="Henry V, Act IV, Scene 3, lines 4 to 18" />
+      <p class="leo-p sc-gap">
+        The speech answers that wish. The King turns to “My cousin Westmoreland” and has him
+        tell the army: “Rather proclaim it, Westmoreland, through my host”.
+      </p>
+      <h3 class="leo-h3">Lines 68 to 77</h3>
+      <p class="leo-p">Salisbury comes back to say the French are ready, and Westmoreland wishes for no more men:</p>
+      <TextPageScene blocks={crispinAfter} label="Henry V, Act IV, Scene 3, lines 68 to 77" />
+      <p class="tp-howto sc-after">
+        Line 16 is shared: Bedford begins it, and Westmoreland completes it. The speech
+        prefixes are kept as the edition prints them.
+      </p>
+    </section>
+
+    <section class="leo-section" id="band">
+      <h2 class="leo-h2">“We few, we happy few, we band of brothers”</h2>
+      <p class="leo-p">
+        Line 60. In the 1600 Quarto the line reads “{quartoBond}”.
+      </p>
+      <p class="leo-p">
+        Wikipedia says the speech “{bandQuote}”. It names Laurence Olivier’s film of 1944,
+        made “to raise British spirits during the Second World War”, and Kenneth Branagh’s of
+        1989. Charles Dickens’s magazine Household Words, it says, “took its name from the
+        speech”. The words stand in line 52: “{at(52).replace(/,$/, '')}”.
+      </p>
+      <p class="leo-p">
+        One line of the speech is not in the Folios, line 48: “{line48}” The editors’ note
+        says Malone took it from the Quartos.
+      </p>
+    </section>
+
+    <section class="leo-section" id="crispin">
+      <h2 class="leo-h2">Who were Crispin and Crispian?</h2>
+      <p class="leo-p">
+        The Folger Shakespeare Library’s blog: “{F.feast}” “{F.shoemakers}” “{F.executed}”
+      </p>
+      <p class="leo-p">
+        The battle fell on that day. “October 25, 1415 is the date” of Agincourt, the blog
+        says. In the play the speech names the day, “{inProse(at(40)).replace(/:$/, '')}”, and after
+        the battle Henry names the field: “Then call we this the field of Agincourt, / Fought
+        on the day of Crispin Crispianus.” (Act IV, Scene 7.)
+      </p>
+    </section>
+
+    <section class="leo-section" id="notes">
+      <h2 class="leo-h2">The first printing and the editors’ notes</h2>
+      <p class="leo-p">
+        Henry V “appears in its present form for the first time in the Folio of 1623”, the
+        editors write. The 1600 Quarto shown with the speech above is the “imperfect edition”,
+        in their view of 1864 made up from notes taken at performances. Its printing of 1608
+        reads “{q3Reading}” where the first two have “And hold their manhood cheape, While
+        any speake”.
+      </p>
+      <details class="tp-fold">
+        <summary>Their notes on the scene heading and lines 18 to 67, word for word</summary>
+        <ul class="tp-verbatim">
+          {[...(crispinHeadNotes as { label: string; note: string }[]), ...(crispinNotes as { label: string; note: string }[])].map((n) => (
+            <li>
+              <span class="sc-lab">{n.label}.</span>{' '}
+              {noteParts(n.note).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+            </li>
+          ))}
+        </ul>
+        <p class="tp-howto sc-key">
+          Their signs: F₁ is the Folio of 1623, F₂ to F₄ the later Folios, Ff the Folios
+          agreeing. (Qq) stands for the Quartos, put in brackets because they differ too
+          widely from the Folio for a full collation. conj. marks a conjecture. Capell, Pope,
+          Hanmer, Theobald, Rowe, Malone, Warburton, Steevens, Keightley and Ritson are later
+          editors and commentators. “See note (XIX)” points to a longer note of theirs, not
+          given here.
+        </p>
+      </details>
+      <details class="tp-fold">
+        <summary>Their notes on the 1600 text, word for word</summary>
+        <ul class="tp-verbatim">
+          {(crispinQuartoNotes as { label: string; note: string }[]).map((n) => (
+            <li>
+              <span class="sc-lab">{n.label}.</span>{' '}
+              {noteParts(n.note).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+            </li>
+          ))}
+        </ul>
+        <p class="tp-howto sc-key">Q₁ to Q₃ are the Quartos of 1600, 1602 and 1608.</p>
+      </details>
+    </section>
+
+    <TextPageMore
+      title="More of Shakespeare on this site"
+      links={[
+        { href: `${BREACH_PATH}/`, label: '“Once more unto the breach”, Henry V' },
+        { href: '/figures/william-shakespeare/friends-romans-countrymen/', label: '“Friends, Romans, countrymen”' },
+        { href: '/figures/william-shakespeare/quotes/', label: 'Shakespeare quotes' },
+      ]}
+    />
+
+    <TextPageStories page="st_crispins_day" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`The speech, the lines around it and the 1600 version are the text of ${crispinSource.title}, as Project Gutenberg ebook ${crispinSource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. The 1600 version is the editors’ literal reprint of the Quarto, not a facsimile, and we have not checked it against one. Their footnote marks are left out. The notes in the folds are the editors’, word for word, each with the line it is about. One mark, on Pope’s “Crispian’s”, stands on the stage direction after line 67 in the transcription, and we give it to line 67, the line with that word. The headings and the lines under them are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .sc-after {
+    margin: 0.9rem 0 0;
+  }
+  .sc-gap {
+    margin-top: 1.5rem;
+  }
+  /* A label, not a fake bold: the content face has one weight. */
+  .sc-lab {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: 0.92em;
+    color: var(--gold-subtle);
+  }
+  .sc-key {
+    margin-top: 0.8rem;
+  }
+</style>

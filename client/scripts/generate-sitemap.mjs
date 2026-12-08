@@ -224,8 +224,10 @@ for (const page of leonardoPages) {
 // Symposium, "God is dead", the Zarathustra prologue, Beyond Good and Evil and
 // the Schopenhauer, Austen and Woolf quotes, "Et tu, Brute?", "Friends, Romans,
 // countrymen", the Julius Caesar quotes, "The quality of mercy", the Republic
-// passages and the Othello quotes), each in one language only, from its
-// registry line.
+// passages, the Othello quotes, "All that glitters is not gold", "To thine own
+// self be true", "Once more unto the breach", "Now is the winter of our
+// discontent" and the St Crispin's Day speech), each in one language only,
+// from its registry line.
 for (const page of textPages) {
   if (!isIndexable(page)) continue;
   NO_HREFLANG_PATHS.add(page.path);

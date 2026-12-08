@@ -59,6 +59,11 @@ import { JULIUS_CAESAR_QUOTES_PATH } from '../texts/julius-caesar-quotes.mjs';
 import { MERCY_PATH } from '../texts/quality-of-mercy.mjs';
 import { REPUBLIC_PATH } from '../texts/republic-passages.mjs';
 import { OTHELLO_QUOTES_PATH } from '../texts/othello-quotes.mjs';
+import { GLITTERS_PATH } from '../texts/all-that-glitters.mjs';
+import { OWN_SELF_PATH } from '../texts/to-thine-own-self.mjs';
+import { BREACH_PATH } from '../texts/once-more-unto-the-breach.mjs';
+import { WINTER_PATH } from '../texts/winter-of-our-discontent.mjs';
+import { CRISPIN_PATH } from '../texts/st-crispins-day.mjs';
 
 /** The master switch for the crawl status of the poem pages and of the other
  *  reading pages that go with them. A page is crawlable only when this is true
@@ -123,6 +128,11 @@ export const readingPages = {
   txtQualityOfMercy: { path: MERCY_PATH, indexable: true, text: 'quality-of-mercy' },
   txtRepublic: { path: REPUBLIC_PATH, indexable: true, text: 'republic-passages' },
   txtOthelloQuotes: { path: OTHELLO_QUOTES_PATH, indexable: true, text: 'othello-quotes' },
+  txtAllThatGlitters: { path: GLITTERS_PATH, indexable: true, text: 'all-that-glitters' },
+  txtToThineOwnSelf: { path: OWN_SELF_PATH, indexable: true, text: 'to-thine-own-self' },
+  txtOnceMoreBreach: { path: BREACH_PATH, indexable: true, text: 'once-more-unto-the-breach' },
+  txtWinterDiscontent: { path: WINTER_PATH, indexable: true, text: 'winter-of-our-discontent' },
+  txtStCrispin: { path: CRISPIN_PATH, indexable: true, text: 'st-crispins-day' },
 };
 
 /** The single text pages, in the registry's order. */

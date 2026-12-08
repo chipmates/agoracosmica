@@ -1,0 +1,61 @@
+---
+// A stretch of a play as the edition sets it: runs of verse lines with the stage
+// directions between them, a direction set in from the left in italics. When any
+// run carries a line number, every run keeps the numbers' gutter, so all lines
+// share one measure and wrap alike.
+import TextPageVerse from './TextPageVerse.astro';
+import './textpage.css';
+
+interface SceneLine {
+  text: string;
+  printed?: number | null;
+  speaker?: string | null;
+  half?: boolean;
+  id?: string;
+}
+type Block = { lines: SceneLine[] } | { dir: string };
+
+interface Props {
+  blocks: Block[];
+  label: string;
+}
+
+const { blocks, label } = Astro.props;
+const numbered = blocks.some((b) => 'lines' in b && b.lines.some((l) => l.printed));
+---
+<div class:list={['tp-scene', { 'tp-scene--numbered': numbered }]} role="group" aria-label={label}>
+  {blocks.map((b) => ('dir' in b ? <p class="tp-dir">{b.dir}</p> : <TextPageVerse lines={b.lines} />))}
+</div>
+
+<style>
+  .tp-scene {
+    max-width: 37rem;
+  }
+  .tp-scene--numbered :global(.tp-line) {
+    padding-right: 2.75rem;
+  }
+  .tp-dir {
+    margin: 0.35rem 0 0.35rem 3rem;
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+  @media (max-width: 560px) {
+    .tp-scene--numbered :global(.tp-verse) {
+      margin-right: -0.6rem;
+    }
+    .tp-scene--numbered :global(.tp-line) {
+      padding-right: 1.5rem;
+    }
+    /* The second half of a shared line is set in less, so it seldom wraps. */
+    .tp-scene :global(.tp-verse .tp-line--half) {
+      text-indent: 2.5em;
+    }
+    .tp-dir {
+      margin-left: 1.5rem;
+      font-size: 0.92rem;
+    }
+  }
+</style>

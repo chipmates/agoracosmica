@@ -1,0 +1,332 @@
+---
+// "All that glitters is not gold": the scroll in the gold casket, The Merchant of
+// Venice II.7, lines 65 to 73 of the Cambridge edition (1863), with the First Folio
+// wording beside it on a wide screen, the scene around it, the "timber" reading,
+// and the older forms of the saying as the read sources give them. Rendered from
+// the text module verbatim. English single page, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageVerse from '../../../components/textpage/TextPageVerse.astro';
+import TextPageScene from '../../../components/textpage/TextPageScene.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  GLITTERS_PATH,
+  glittersAfter,
+  glittersBefore,
+  glittersCaskets,
+  glittersFolio,
+  glittersNotes,
+  glittersQuoted,
+  glittersScroll,
+  glittersSource,
+} from '../../../data/texts/all-that-glitters.mjs';
+import { MERCY_PATH } from '../../../data/texts/quality-of-mercy.mjs';
+import { OWN_SELF_PATH } from '../../../data/texts/to-thine-own-self.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = GLITTERS_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“All that glitters is not gold”';
+const citeTitle = 'All that glitters is not gold';
+const metaTitle = 'All That Glitters Is Not Gold: Shakespeare’s Scroll in Full';
+const metaDescription =
+  'Where “All that glitters is not gold” comes from: the gold casket’s scroll in The Merchant of Venice, Act II, Scene 7, whole, “glisters” and the older forms.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const noteParts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+// Straight inner quotation marks of a quoted sentence as single curly ones.
+const inner = (s: string) => s.replace(/"([^"]+)"/g, '‘$1’');
+const W = glittersQuoted.wiki;
+const tombs = glittersScroll.find((l: { line: number }) => l.line === 69)!.text;
+const folioTimber = glittersFolio.lines[4].text;
+if (!folioTimber.startsWith('Guilded timber')) throw new Error('glitters: the Folio line 5 should read "Guilded timber"');
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'The Merchant of Venice',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: glittersSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${glittersSource.title}, Project Gutenberg ebook ${glittersSource.gutenbergEbook}`,
+    href: glittersSource.url,
+    note: 'The scroll and the lines around it with their line numbers, the scene heading, the stage directions, the editors’ notes, and their preface on the Quartos and the Folio. The same volume as the “All the world’s a stage” and “The quality of mercy” pages.',
+  },
+  {
+    label: `Wikisource, “${glittersFolio.pageTitle}”`,
+    href: glittersFolio.url,
+    note: 'The scroll in the wording of the First Folio of 1623: a transcription of the 1910 facsimile, not checked against the scan.',
+  },
+  {
+    label: 'Wikisource, “Merchant of Venice (Shakespeare)”',
+    href: 'https://en.wikisource.org/wiki/Merchant_of_Venice_(Shakespeare)',
+    note: 'Lists that text as “from a facsimile copy of the First Folio (1623) (transcription project)”.',
+  },
+  {
+    label: 'Wikipedia, “All that glitters is not gold”',
+    href: 'https://en.wikipedia.org/wiki/All_that_glitters_is_not_gold',
+    note: '“Glisters” as a synonym of “glitters”, the popular form traced to this line, the older forms, the Florio claim, Dryden, and the play’s date.',
+  },
+  {
+    label: 'The Phrase Finder, “All that glitters is not gold”',
+    href: 'https://www.phrases.org.uk/meanings/all-that-glitters-is-not-gold.html',
+    note: 'Dryden, the “glitters” form, and its spelling of the House of Fame line. The weakest kind of source on this page.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtAllThatGlitters)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        In Shakespeare’s The Merchant of Venice the line reads “All that glisters is not
+        gold”. It opens the scroll the Prince of Morocco finds in the gold casket and reads
+        aloud: Act II, Scene 7, lines 65 to 73 of the Cambridge edition of 1863.
+      </p>
+    </header>
+
+    <section class="leo-section" id="scroll">
+      <div class="tp-pair">
+        <div>
+          <h2 class="tp-pair__h">Act II, Scene 7, lines 65 to 73</h2>
+          <p class="tp-pair__note">The scroll, as Morocco reads it. The numbers are the ones the edition prints.</p>
+          <TextPageScene blocks={[{ lines: glittersScroll }]} label="The Merchant of Venice, Act II, Scene 7, lines 65 to 73" />
+        </div>
+        <div id="folio">
+          <h2 class="tp-pair__h">The First Folio, 1623</h2>
+          <p class="tp-pair__note">
+            The same lines in a transcription of the 1910 facsimile, not checked against the
+            scan. Old spelling.
+          </p>
+          <TextPageVerse lines={glittersFolio.lines} label="The scroll in the First Folio of 1623" />
+          <p class="tp-howto ag-after">The transcription gives no line numbers. It sets “Fareyouwell” as one word.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#who">Who reads it</a></li>
+        <li><a class="leo-jump__link" href="#glisters">Glisters or glitters</a></li>
+        <li><a class="leo-jump__link" href="#timber">Tombs or timber</a></li>
+        <li><a class="leo-jump__link" href="#older">Older than the play</a></li>
+        <li><a class="leo-jump__link" href="#printings">The printings</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="who">
+      <h2 class="leo-h2">Who reads it, and to whom</h2>
+      <p class="leo-p">
+        The edition heads the scene “Belmont. A room in Portia’s house.” Portia comes in
+        with the Prince of Morocco and both their trains, and has the curtains drawn from
+        the caskets. Morocco reads out what each one says:
+      </p>
+      <h3 class="leo-h3">Lines 4 to 9</h3>
+      <TextPageScene blocks={[{ lines: glittersCaskets }]} label="The Merchant of Venice, Act II, Scene 7, lines 4 to 9" />
+      <p class="leo-p ag-gap">
+        He chooses gold, the casket that promises “what many men desire”, and opens it:
+      </p>
+      <h3 class="leo-h3">Lines 60 to 64</h3>
+      <TextPageScene blocks={glittersBefore} label="The Merchant of Venice, Act II, Scene 7, lines 60 to 64" />
+      <p class="leo-p ag-gap">
+        So the words are the scroll’s, read aloud by Morocco. They speak to the suitor who
+        chose gold. When he has read them, he answers:
+      </p>
+      <h3 class="leo-h3">Lines 74 to 79</h3>
+      <TextPageScene blocks={glittersAfter} label="The Merchant of Venice, Act II, Scene 7, lines 74 to 79" />
+      <p class="tp-howto ag-after">
+        Line 62 is shared: Portia begins it, and Morocco completes it. Line 74 has no speech
+        prefix in the edition, since Morocco speaks on after reading. The editors’ note says
+        the direction “He unlocks the golden casket” is not in the Quartos or the Folios.
+      </p>
+    </section>
+
+    <section class="leo-section" id="glisters">
+      <h2 class="leo-h2">Glisters or glitters?</h2>
+      <p class="leo-p">
+        The play has “glisters”. The Cambridge text prints it, and so does the First Folio
+        as Wikisource transcribes it. In Wikipedia’s words, “{inner(W.glisters)}”.
+      </p>
+      <p class="leo-p">
+        For “glitter” in the saying, Wikipedia and the Phrase Finder both name an early use:
+        John Dryden’s poem The Hind and the Panther, of 1687. The Phrase Finder calls the
+        “glitters” form “{glittersQuoted.pf.acceptable}”.
+      </p>
+    </section>
+
+    <section class="leo-section" id="timber">
+      <h2 class="leo-h2">Gilded tombs or gilded timber?</h2>
+      <p class="leo-p">
+        The edition prints line 69 as “{tombs}” Its note gives the early printings: the four
+        Quartos and the First, Second and Fourth Folios read “timber”, not “tombs”. “Tombs”
+        is the text of the editor Capell, from a conjecture of Johnson’s, and Pope printed
+        “wood may”.
+      </p>
+      <p class="leo-p">
+        The First Folio as Wikisource transcribes it agrees: “{folioTimber}”
+      </p>
+      <p class="leo-p">
+        The note on line 72 adds that Holt White would repeat line 65, “All ... gold”, at
+        that point.
+      </p>
+    </section>
+
+    <section class="leo-section" id="older">
+      <h2 class="leo-h2">Is the saying Shakespeare’s?</h2>
+      <p class="leo-p">
+        The scroll itself calls it an old saying: “Often have you heard that told.” That is
+        our reading of line 66.
+      </p>
+      <p class="leo-p">Wikipedia gives older forms. We have not read them at their sources.</p>
+      <ul class="leo-list">
+        <li>The Latin: <span lang="la">“{W.latin}”</span>.</li>
+        <li>The French monk Alain de Lille, in 1175, as Wikipedia gives it in English: “{W.alain}”.</li>
+        <li>Chaucer, The Canon’s Yeoman’s Tale: “{W.canon}”.</li>
+        <li>Chaucer, The House of Fame: “{W.fame}”. The Phrase Finder spells it “Hit is not al gold, that glareth”.</li>
+        <li>John Heywood, 1546: “{W.heywood}”.</li>
+        <li>Arthur Golding, 1577: “{W.golding}”.</li>
+        <li>John Florio, Firste Fruites, 1578: “{W.florioLine}”</li>
+      </ul>
+      <p class="leo-p">
+        Wikipedia says the line “{W.florio}”, and cites a 2025 article on the website
+        Resolute John Florio for it. That is a claim, not a record.
+      </p>
+      <p class="leo-p">
+        So the idea is older than the play. Wikipedia traces the popular form of the saying
+        to this line of the scroll.
+      </p>
+    </section>
+
+    <section class="leo-section" id="printings">
+      <h2 class="leo-h2">The first printings and the editors’ notes</h2>
+      <p class="leo-p">
+        The Merchant of Venice was first printed in two Quartos dated 1600: the one “Printed
+        by J. Roberts”, which the editors call Q1, and the Heyes Quarto, their Q2. They
+        concluded “that neither was printed from the other”, and they write that “The First
+        Folio text is a reprint of the Heyes Quarto”. A third Quarto came out in 1637.
+        Wikipedia dates the play c. 1596 to 1598.
+      </p>
+      <details class="tp-fold">
+        <summary>Their notes on the lines shown, word for word</summary>
+        <ul class="tp-verbatim">
+          {(glittersNotes as { label: string; note: string }[]).map((n) => (
+            <li>
+              <span class="ag-lab">{n.label}.</span>{' '}
+              {noteParts(n.note).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+            </li>
+          ))}
+        </ul>
+        <p class="tp-howto ag-key">
+          Their signs: Q1 is the Roberts Quarto, Q2 the Heyes Quarto, Q3 and Q4 two later
+          Quartos, the first of them dated 1637. Qq stands for the Quartos, without the volume
+          saying which. F1 is the Folio of 1623, F2 to F4 the later Folios, Ff the Folios. om.
+          means left out, conj. a conjecture. Capell, Pope, Johnson, Dyce and Holt White are
+          later editors and commentators. “See note (IV)” points to a longer note of theirs,
+          not given here.
+        </p>
+      </details>
+    </section>
+
+    <TextPageMore
+      title="More of Shakespeare on this site"
+      links={[
+        { href: `${MERCY_PATH}/`, label: '“The quality of mercy”, from the same play' },
+        { href: `${OWN_SELF_PATH}/`, label: '“To thine own self be true”, Polonius’s advice' },
+        { href: '/figures/william-shakespeare/quotes/', label: 'Shakespeare quotes' },
+      ]}
+    />
+
+    <TextPageStories page="all_that_glitters" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`The scroll and the lines around it are the text of ${glittersSource.title}, as Project Gutenberg ebook ${glittersSource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. Its stage directions are set on lines of their own. The Folio wording is Wikisource’s transcription, line for line, in its old spelling. The notes in the fold are the editors’, word for word. The headings and the lines under them are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .ag-after {
+    margin: 0.9rem 0 0;
+  }
+  .ag-gap {
+    margin-top: 1.5rem;
+  }
+  /* A label, not a fake bold: the content face has one weight. */
+  .ag-lab {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: 0.92em;
+    color: var(--gold-subtle);
+  }
+  .ag-key {
+    margin-top: 0.8rem;
+  }
+</style>

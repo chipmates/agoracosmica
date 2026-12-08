@@ -46,6 +46,7 @@ const NO_HREFLANG_PATTERNS = [
   /^figures\/(william-shakespeare\/(romeo-and-juliet-quotes|hamlet-quotes)|jane-austen\/pride-and-prejudice-quotes|siddhartha-gautama\/dhammapada|plato\/symposium)$/,
   /^figures\/(friedrich-nietzsche\/(god-is-dead|thus-spoke-zarathustra|beyond-good-and-evil)|arthur-schopenhauer\/quotes|jane-austen\/quotes|virginia-woolf\/quotes)$/,
   /^figures\/(william-shakespeare\/(et-tu-brute|friends-romans-countrymen|julius-caesar-quotes|the-quality-of-mercy|othello-quotes)|plato\/republic)$/,
+  /^figures\/william-shakespeare\/(all-that-glitters-is-not-gold|to-thine-own-self-be-true|once-more-unto-the-breach|now-is-the-winter-of-our-discontent|st-crispins-day-speech)$/,
   // German single text pages under a figure, with no English twin.
   /^de\/figures\/johann-wolfgang-von-goethe\/(erlkoenig|zauberlehrling|osterspaziergang|prometheus)$/,
   /^de\/figures\/leonardo-da-vinci\/vitruvianischer-mensch$/,
@@ -116,6 +117,8 @@ for (const f of files) {
   else {
     const d = decode(dm[1]);
     if (d.length > 160) hard.push(`${rel}: meta description ${d.length} chars (>160)`);
+    // BaseHead clamps a source description over 160 chars with an ellipsis: rewrite the source.
+    if (/(…|\.\.\.)$/.test(d.trim())) warn.push(`${rel}: meta description cut, ends in an ellipsis`);
     if (descs.has(d)) warn.push(`${rel}: duplicate meta description (shared with ${descs.get(d)})`);
     else descs.set(d, rel);
   }
