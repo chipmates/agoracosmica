@@ -53,6 +53,12 @@ import { BGE_PATH } from '../texts/beyond-good-and-evil.mjs';
 import { SCHOPENHAUER_QUOTES_PATH } from '../texts/schopenhauer-quotes.mjs';
 import { AUSTEN_QUOTES_PATH } from '../texts/austen-quotes.mjs';
 import { WOOLF_QUOTES_PATH } from '../texts/woolf-quotes.mjs';
+import { ET_TU_PATH } from '../texts/et-tu-brute.mjs';
+import { FRIENDS_PATH } from '../texts/friends-romans-countrymen.mjs';
+import { JULIUS_CAESAR_QUOTES_PATH } from '../texts/julius-caesar-quotes.mjs';
+import { MERCY_PATH } from '../texts/quality-of-mercy.mjs';
+import { REPUBLIC_PATH } from '../texts/republic-passages.mjs';
+import { OTHELLO_QUOTES_PATH } from '../texts/othello-quotes.mjs';
 
 /** The master switch for the crawl status of the poem pages and of the other
  *  reading pages that go with them. A page is crawlable only when this is true
@@ -111,6 +117,12 @@ export const readingPages = {
   txtSchopenhauerQuotes: { path: SCHOPENHAUER_QUOTES_PATH, indexable: true, text: 'schopenhauer-quotes' },
   txtAustenQuotes: { path: AUSTEN_QUOTES_PATH, indexable: true, text: 'austen-quotes' },
   txtWoolfQuotes: { path: WOOLF_QUOTES_PATH, indexable: true, text: 'woolf-quotes' },
+  txtEtTuBrute: { path: ET_TU_PATH, indexable: true, text: 'et-tu-brute' },
+  txtFriendsRomans: { path: FRIENDS_PATH, indexable: true, text: 'friends-romans-countrymen' },
+  txtJuliusCaesarQuotes: { path: JULIUS_CAESAR_QUOTES_PATH, indexable: true, text: 'julius-caesar-quotes' },
+  txtQualityOfMercy: { path: MERCY_PATH, indexable: true, text: 'quality-of-mercy' },
+  txtRepublic: { path: REPUBLIC_PATH, indexable: true, text: 'republic-passages' },
+  txtOthelloQuotes: { path: OTHELLO_QUOTES_PATH, indexable: true, text: 'othello-quotes' },
 };
 
 /** The single text pages, in the registry's order. */

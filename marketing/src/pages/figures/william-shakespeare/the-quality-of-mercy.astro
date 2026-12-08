@@ -1,0 +1,260 @@
+---
+// Portia's "The quality of mercy" whole (The Merchant of Venice IV.1, lines 179 to
+// 200) with the Cambridge edition's line numbers (1863), the lines before and
+// after, who speaks to whom, the first printings and the editors' notes. Rendered
+// from the text module verbatim. English single page, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageVerse from '../../../components/textpage/TextPageVerse.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  MERCY_PATH,
+  mercyAfter,
+  mercyBefore,
+  mercyLines,
+  mercyNotes,
+  mercyQuoted,
+  mercySource,
+} from '../../../data/texts/quality-of-mercy.mjs';
+import { STAGE_PATH } from '../../../data/texts/all-the-worlds-a-stage.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = MERCY_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“The quality of mercy”';
+const citeTitle = 'The quality of mercy';
+const metaTitle = 'The Quality of Mercy Is Not Strained: Portia’s Full Speech';
+const metaDescription =
+  'Portia’s “The quality of mercy is not strain’d” from The Merchant of Venice, Act IV, Scene 1, whole with line numbers, the lines around it and the two Quartos.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Line = { text: string; printed: number | null; line: number; speaker?: string; half?: boolean };
+const speech = (mercyLines as Line[]).map((l, i) => (i === 0 ? { ...l, speaker: 'Por.' } : l));
+const noteParts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+const WK = mercyQuoted.wiki;
+const RS = mercyQuoted.rsc;
+const rscName = RS.balthasar.match(/'([^']+)'/)![1];
+if (speech.length !== 22) throw new Error('The quality of mercy: 22 lines expected');
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'The Merchant of Venice',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: mercySource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${mercySource.title}, Project Gutenberg ebook ${mercySource.gutenbergEbook}`,
+    href: mercySource.url,
+    note: 'The speech and the lines around it with their line numbers, the scene heading, the note on Portia’s entrance, the editors’ notes on the speech, and their preface on the Quartos of 1600. The same volume as the “All the world’s a stage” page.',
+  },
+  {
+    label: 'Wikipedia, “The quality of mercy”',
+    href: 'https://en.wikipedia.org/wiki/The_quality_of_mercy',
+    note: 'Portia disguised as Balthazar, and Harold Fisch’s reading of Deuteronomy 32:2.',
+  },
+  {
+    label: 'Royal Shakespeare Company, Shakespeare Learning Zone, The Merchant of Venice, Act 4 Scene 1',
+    href: 'https://www.rsc.org.uk/shakespeare-learning-zone/the-merchant-of-venice/language/the-quality-of-mercy',
+    note: 'The court room in Venice and the spelling “Balthasar”.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtQualityOfMercy)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo qm-page">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Portia speaks it to Shylock in Shakespeare’s The Merchant of Venice, Act IV,
+        Scene 1, lines 179 to 200 of the Cambridge edition of 1863.
+      </p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#speech">The speech</a></li>
+        <li><a class="leo-jump__link" href="#who">Who speaks, to whom</a></li>
+        <li><a class="leo-jump__link" href="#around">Before and after</a></li>
+        <li><a class="leo-jump__link" href="#printings">The printings</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="speech">
+      <h2 class="tp-pair__h">Act IV, Scene 1, lines 179 to 200</h2>
+      <p class="tp-pair__note">The numbers are the ones the edition prints, at every fifth line.</p>
+      <TextPageVerse lines={speech} label="The Merchant of Venice, Act IV, Scene 1, lines 179 to 200" />
+      <p class="tp-howto qm-after">“Strain’d” is “strained” as the edition spells it.</p>
+    </section>
+
+    <section class="leo-section" id="who">
+      <h2 class="leo-h2">Who speaks it, and to whom</h2>
+      <p class="leo-p">
+        The edition heads the scene “Venice. A court of justice.” The Duke, Antonio,
+        Bassanio and Gratiano are there when Shylock is called in. In the words of the
+        Royal Shakespeare Company’s school page, “{RS.court.replace('In this scene ', '').replace(/^a/, 'A')}”
+      </p>
+      <p class="leo-p">
+        Portia comes in disguised. The editors’ note on her entrance gives the stage
+        direction of the Quartos and Folios as “Enter P. for Balthazer” (spelled Balthazar or
+        Balthasar in some of them), and Rowe’s as
+        “dressed like a doctor of laws”. Wikipedia calls her “{WK.disguise.replace('Portia, ', '')}”.
+        The Royal Shakespeare Company spells the name “{rscName}”.
+      </p>
+      <p class="leo-p">
+        She speaks to Shylock. Her speech answers his question just before it, “On what
+        compulsion must I? tell me that.”
+      </p>
+      <p class="leo-ours">A reading, not the text</p>
+      <p class="leo-p">
+        Wikipedia reports that Harold Fisch argued that the first words of the speech echo
+        Deuteronomy 32:2: “{WK.deut.replace(/,$/, '')}”.
+      </p>
+    </section>
+
+    <section class="leo-section" id="around">
+      <h2 class="leo-h2">Before and after</h2>
+      <h3 class="leo-h3">Lines 173 to 178</h3>
+      <p class="leo-p">Portia asks Antonio whether he confesses the bond.</p>
+      <TextPageVerse lines={mercyBefore} label="The Merchant of Venice, Act IV, Scene 1, lines 173 to 178" />
+      <h3 class="leo-h3 qm-h3">Lines 201 to 206</h3>
+      <p class="leo-p">Shylock holds to the law, and Bassanio offers to pay.</p>
+      <TextPageVerse lines={mercyAfter} label="The Merchant of Venice, Act IV, Scene 1, lines 201 to 206" />
+      <p class="tp-howto qm-after">
+        Lines 176 and 177 are shared: Portia completes each line Antonio begins. The
+        speech prefixes are kept as the edition prints them.
+      </p>
+    </section>
+
+    <section class="leo-section" id="printings">
+      <h2 class="leo-h2">The first printings and the editors’ notes</h2>
+      <p class="leo-p">
+        The Merchant of Venice was first printed in two Quartos dated 1600: the one
+        “Printed by J. Roberts”, which the editors call Q1, and the Heyes Quarto, their Q2.
+        They came “to the conclusion that neither was printed from the other”, and they
+        write that “The First Folio text is a reprint of the Heyes Quarto”.
+      </p>
+      <details class="tp-fold">
+        <summary>Their notes on the speech, word for word</summary>
+        <ul class="tp-verbatim">
+          {(mercyNotes as { line: number; note: string }[]).map((n) => (
+            <li>
+              <span class="qm-lab">Line {n.line}.</span>{' '}
+              {noteParts(n.note).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+            </li>
+          ))}
+        </ul>
+        <p class="tp-howto qm-key">
+          Their signs: Q1 is the Roberts Quarto, Qq the Quartos agreeing, Ff the Folios,
+          conj. a conjecture, here Seymour’s, not the reading of any printing.
+        </p>
+      </details>
+    </section>
+
+    <TextPageMore
+      title="More of Shakespeare on this site"
+      links={[
+        { href: '/figures/william-shakespeare/quotes/', label: 'Shakespeare quotes' },
+        { href: `${STAGE_PATH}/`, label: '“All the world’s a stage”, Jaques’s speech whole' },
+      ]}
+    />
+
+    <TextPageStories page="quality_of_mercy" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={citeTitle}
+      path={PAGE_PATH}
+      note={`Every line is the text of ${mercySource.title}, as Project Gutenberg ebook ${mercySource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. Its footnote marks are left out. The notes are the editors’, word for word. The headings and the lines under them are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .qm-after {
+    margin: 0.9rem 0 0;
+  }
+  .qm-h3 {
+    margin-top: 2.25rem;
+  }
+  /* On a phone the second half of a shared line is set in less, so it seldom wraps. */
+  @media (max-width: 560px) {
+    .qm-page :global(.tp-verse .tp-line--half) {
+      text-indent: 2.5em;
+    }
+  }
+
+  /* A label, not a fake bold: the content face has one weight. */
+  .qm-lab {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: 0.92em;
+    color: var(--gold-subtle);
+  }
+  .qm-key {
+    margin-top: 0.8rem;
+  }
+</style>

@@ -1,0 +1,372 @@
+---
+// "Et tu, Brute?": the line in Julius Caesar III.1 with the scene around it in
+// the Cambridge edition (1865), what Suetonius reports in Rolfe's English and the
+// Latin, and what the read sources say of the phrase before the play. Rendered
+// from the text module verbatim. English single page, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageVerse from '../../../components/textpage/TextPageVerse.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  ET_TU_PATH,
+  etTuNotes,
+  etTuQuoted,
+  etTuScene,
+  etTuSceneHeading,
+  etTuSource,
+  etTuSuetonius,
+} from '../../../data/texts/et-tu-brute.mjs';
+import { FRIENDS_PATH } from '../../../data/texts/friends-romans-countrymen.mjs';
+import { JULIUS_CAESAR_QUOTES_PATH } from '../../../data/texts/julius-caesar-quotes.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = ET_TU_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = '“Et tu, Brute?”';
+const citeTitle = 'Et tu, Brute?';
+const metaTitle = 'Et Tu, Brute? Meaning, the Scene and What Suetonius Says';
+const metaDescription =
+  'Where “Et tu, Brute?” stands in Shakespeare’s Julius Caesar, Act III, Scene 1, what the Latin means, and what Suetonius reports instead.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const noteParts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+const curly = (s: string) => s.replace(/"([^"]+)"/g, '“$1”').replace(/'/g, '’');
+const W = etTuQuoted.wikiEtTu;
+const L = etTuQuoted.wikiLastWords;
+const literal = W.literal.match(/"([^"]+)"/)![1];
+const notAncient = L.notAncient.match(/(is not found in ancient sources)/)![1];
+// The Latin of 82.2 with Caesar's reported words, which are Greek.
+const [latinBefore, latinAfter] = etTuSuetonius.latin.split(etTuSuetonius.greek);
+if (latinAfter !== '') throw new Error('Et tu: the Latin should end with the Greek words');
+// The fold names the lines its notes stand on, so its heading follows the notes kept.
+const noteLines = (etTuNotes as { line: number }[]).map((n) => n.line);
+const notesFrom = Math.min(...noteLines);
+const notesTo = Math.max(...noteLines);
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: citeTitle, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Julius Caesar',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: etTuSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: citeTitle, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${etTuSource.title}, Project Gutenberg ebook ${etTuSource.gutenbergEbook}`,
+    href: etTuSource.url,
+    note: 'The line and the scene with their line numbers, the scene heading, the stage directions, the editors’ notes, and their preface on the first printing.',
+  },
+  {
+    label: 'Suetonius, The Lives of the Caesars, The Life of Julius Caesar, translated by J. C. Rolfe (Loeb Classical Library, 1913), LacusCurtius',
+    href: etTuSuetonius.englishUrl,
+    note: 'Chapter 82 in Rolfe’s English.',
+  },
+  {
+    label: 'Suetonius, Divus Julius, the Latin text of the same Loeb edition, LacusCurtius',
+    href: etTuSuetonius.latinUrl,
+    note: 'Chapter 82.2 in Latin, with Caesar’s reported words in Greek.',
+  },
+  {
+    label: 'LacusCurtius, Suetonius’ Twelve Caesars',
+    href: etTuSuetonius.indexUrl,
+    note: `On the Loeb text and Rolfe’s translation: “${etTuQuoted.lacus.pd}”`,
+  },
+  {
+    label: 'The Online Books Page, John Carew Rolfe',
+    href: etTuSuetonius.booksUrl,
+    note: `Rolfe’s dates, ${etTuSuetonius.translatorDates}.`,
+  },
+  {
+    label: 'Wikipedia, “Et tu, Brute?”',
+    href: 'https://en.wikipedia.org/wiki/Et_tu,_Brute',
+    note: 'The literal meaning, the vocative “Brute”, the play’s date, and the two earlier uses: Malone’s claim for 1582 and the play of 1595.',
+  },
+  {
+    label: 'Wikipedia, “Last words of Julius Caesar”',
+    href: 'https://en.wikipedia.org/wiki/Last_words_of_Julius_Caesar',
+    note: 'The two common accounts of his last words, Cassius Dio beside Suetonius, and that the Latin line is not in the ancient sources.',
+  },
+  {
+    label: 'Wikipedia, “Julius Caesar (play)”',
+    href: 'https://en.wikipedia.org/wiki/Julius_Caesar_(play)',
+    note: 'That the Latin words were not devised for this play.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtEtTuBrute)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: citeTitle },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Caesar says it as the conspirators stab him, Brutus among them, in
+        Shakespeare’s Julius Caesar, Act III, Scene 1, line 77 of the Cambridge
+        edition of 1865.
+      </p>
+    </header>
+
+    <blockquote class="leo-quote et-line" id="line">
+      <div class="leo-quote__text"><p>{etTuScene.line.text}</p></div>
+      <p class="tp-where">Caesar, to Brutus.<br /><cite>Act III, Scene 1, line 77</cite></p>
+      <p class="tp-known">“Then fall, Cæsar!” follows in the same line, and the stage direction reads “{etTuScene.dies}”</p>
+    </blockquote>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        <li><a class="leo-jump__link" href="#scene">The scene</a></li>
+        <li><a class="leo-jump__link" href="#meaning">What the Latin means</a></li>
+        <li><a class="leo-jump__link" href="#suetonius">What Suetonius says</a></li>
+        <li><a class="leo-jump__link" href="#earlier">Before Shakespeare</a></li>
+        <li><a class="leo-jump__link" href="#notes">The editors’ notes</a></li>
+      </ul>
+    </nav>
+
+    <section class="leo-section" id="scene">
+      <h2 class="leo-h2">The scene, lines 74 to 81</h2>
+      <p class="leo-p">
+        The edition heads the scene “{etTuSceneHeading}” These are its lines from the
+        last petition to the cry of liberty.
+      </p>
+      <div class="et-scene">
+        <TextPageVerse lines={etTuScene.before} label="Julius Caesar, Act III, Scene 1, lines 74 to 76" />
+        <p class="et-dir">{etTuScene.direction}</p>
+        <TextPageVerse lines={[{ ...etTuScene.line, id: 'line-77' }]} label="Act III, Scene 1, line 77" />
+        <p class="et-dir">{etTuScene.dies}</p>
+        <TextPageVerse lines={etTuScene.after} label="Act III, Scene 1, lines 78 to 81" />
+      </div>
+      <p class="tp-howto et-after">
+        The numbers are the ones the edition prints, at every fifth line. Lines 74 and
+        75 are shared: Caesar completes each line another speaker begins. The stage
+        directions are set in italics.
+      </p>
+      <p class="leo-p">
+        The long direction is the editors’ wording. The Folios have only “They stab
+        Cæsar.”, their note says, and the First Folio prints “Dyes.” where the later
+        Folios have no direction at all.
+      </p>
+    </section>
+
+    <section class="leo-section" id="meaning">
+      <h2 class="leo-h2">What the Latin means</h2>
+      <p class="leo-p">
+        The words are Latin. Wikipedia gives their literal meaning as “{literal}”
+      </p>
+      <p class="leo-p">
+        “Brute” is Brutus with a different ending. In Wikipedia’s words, the name
+        “{W.vocative}”
+      </p>
+    </section>
+
+    <section class="leo-section" id="suetonius">
+      <h2 class="leo-h2">What Suetonius says Caesar said</h2>
+      <p class="leo-p">
+        Suetonius tells the murder in The Lives of the Caesars, in his life of Julius
+        Caesar, chapter 82. In J. C. Rolfe’s English:
+      </p>
+      <blockquote class="leo-quote">
+        <div class="tp-prose"><p>{curly(etTuSuetonius.english)}</p></div>
+        <p class="tp-where"><cite>Suetonius, The Life of Julius Caesar, {etTuSuetonius.englishRef}, translated by J. C. Rolfe</cite></p>
+      </blockquote>
+      <p class="leo-p et-gap">The end of the passage in Suetonius’ Latin. Caesar’s reported words are Greek:</p>
+      <blockquote class="leo-quote" lang="la">
+        <div class="tp-prose"><p>{latinBefore}<span lang="grc">{etTuSuetonius.greek}</span></p></div>
+        <p class="tp-where" lang="en"><cite>Suetonius, Divus Julius {etTuSuetonius.latinRef}, the Latin as the Loeb edition prints it</cite></p>
+      </blockquote>
+      <p class="leo-p et-gap">
+        So Suetonius has no Latin “Et tu, Brute”. He says Caesar died with a groan and
+        no word, and he reports the Greek “You too, my child?” only as what “some have
+        written”.
+      </p>
+      <p class="leo-p">
+        Wikipedia’s article on Caesar’s last words says the two most common accounts,
+        “prevalent as early as the second century AD”, are that he said nothing or that
+        he said the Greek words. It reports that Cassius Dio, like Suetonius, gives the
+        Greek as what others said. We have not read Dio. Of Shakespeare’s Latin line
+        the article says it “{notAncient}”.
+      </p>
+    </section>
+
+    <section class="leo-section" id="earlier">
+      <h2 class="leo-h2">Did the words exist before Shakespeare?</h2>
+      <p class="leo-p">
+        Wikipedia’s article on the play says the Latin words “{etTuQuoted.wikiPlay.notDevised}”.
+        Its article on the phrase names two.
+      </p>
+      <ul class="leo-list">
+        <li>
+          Edmond Malone claimed that the words stood in Richard Edes’s Latin play Caesar
+          Interfectus of 1582. That play is lost, so the claim cannot be checked against
+          its text.
+        </li>
+        <li>
+          The phrase occurs in The True Tragedie of Richard Duke of Yorke of 1595,
+          which Wikipedia calls the earliest printed version of Henry VI, Part 3, and
+          another play by Shakespeare. We have not read it.
+        </li>
+      </ul>
+      <p class="leo-p">
+        So the 1595 use is older than Julius Caesar, which Wikipedia dates to 1599, but
+        it is not older than Shakespeare. The one earlier claim, for 1582, rests on a play
+        nobody can read now.
+      </p>
+    </section>
+
+    <section class="leo-section" id="notes">
+      <h2 class="leo-h2">The first printing and the editors’ notes</h2>
+      <p class="leo-p">
+        Julius Caesar was first printed in the Folio of 1623. The Cambridge editors call
+        it “more correctly printed than any other play”. Their notes record where the
+        Folios and later editors read these lines differently.
+      </p>
+      <details class="tp-fold">
+        <summary>Their notes on lines {notesFrom} to {notesTo}, word for word</summary>
+        <ul class="tp-verbatim">
+          {(etTuNotes as { line: number; note: string }[]).map((n) => (
+            <li>
+              <span class="et-lab">Line {n.line}.</span>{' '}
+              {noteParts(n.note).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+            </li>
+          ))}
+        </ul>
+        <p class="tp-howto et-key">
+          Their signs: F1 is the Folio of 1623, F2 to F4 the later Folios, Ff the Folios
+          agreeing, om. left out. Edd. (Globe ed.) points to the Globe edition. Rowe,
+          Capell and the other names are later editors.
+        </p>
+      </details>
+    </section>
+
+    <TextPageMore
+      title="More from Julius Caesar on this site"
+      links={[
+        { href: `${FRIENDS_PATH}/`, label: '“Friends, Romans, countrymen”, Antony’s speech whole' },
+        { href: `${JULIUS_CAESAR_QUOTES_PATH}/`, label: 'Julius Caesar quotes' },
+        { href: '/figures/william-shakespeare/quotes/', label: 'Shakespeare quotes' },
+      ]}
+    />
+
+    <TextPageStories page="et_tu_brute" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title="Et tu, Brute? The scene and the sources"
+      path={PAGE_PATH}
+      note={`The line and the scene are the text of ${etTuSource.title}, as Project Gutenberg ebook ${etTuSource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. Its long dashes are printed as short ones and its footnote marks are left out. Suetonius is quoted in Rolfe’s translation (${etTuSuetonius.translatorDates}) and in Maximilian Ihm’s Latin of 1907 as the Loeb edition prints it, both as LacusCurtius transcribes them, without Rolfe’s section numbers and note marks, and with curly quotation marks for straight ones in his English. The notes in the fold are the editors’, word for word. The headings and the lines under them are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .et-line {
+    margin-bottom: 2.25rem;
+  }
+  .et-line .leo-quote__text {
+    font-size: 1.5rem;
+  }
+  .et-scene {
+    max-width: 37rem;
+  }
+  /* A stage direction: set in from the left, in italics, quieter than the text. */
+  .et-dir {
+    margin: 0.35rem 0 0.35rem 3rem;
+    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+  .et-after {
+    margin: 0.9rem 0 1.25rem;
+  }
+  .et-gap {
+    margin-top: 1.25rem;
+  }
+  /* A label, not a fake bold: the content face has one weight. */
+  .et-lab {
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    font-size: 0.92em;
+    color: var(--gold-subtle);
+  }
+  .et-key {
+    margin-top: 0.8rem;
+  }
+  /* On a phone the second half of a shared line is set in less, so it seldom wraps. */
+  @media (max-width: 560px) {
+    .et-scene :global(.tp-verse .tp-line--half) {
+      text-indent: 2.5em;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .et-line .leo-quote__text {
+      font-size: 1.3rem;
+    }
+    .et-dir {
+      margin-left: 1.5rem;
+      font-size: 0.92rem;
+    }
+  }
+</style>

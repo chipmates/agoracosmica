@@ -222,8 +222,10 @@ for (const page of leonardoPages) {
 // Socrates, Nietzsche, Einstein, Gandhi, Plato and Lao Tzu quotes, the Romeo
 // and Juliet, Pride and Prejudice and Hamlet quotes, the Dhammapada, the
 // Symposium, "God is dead", the Zarathustra prologue, Beyond Good and Evil and
-// the Schopenhauer, Austen and Woolf quotes), each in one language only, from
-// its registry line.
+// the Schopenhauer, Austen and Woolf quotes, "Et tu, Brute?", "Friends, Romans,
+// countrymen", the Julius Caesar quotes, "The quality of mercy", the Republic
+// passages and the Othello quotes), each in one language only, from its
+// registry line.
 for (const page of textPages) {
   if (!isIndexable(page)) continue;
   NO_HREFLANG_PATHS.add(page.path);

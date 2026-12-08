@@ -1,0 +1,238 @@
+---
+// Plato's Republic, the passages people look for: the ring of Gyges, the noble
+// lie, the philosopher kings, the ship of state and the myth of Er, each whole in
+// Jowett's third edition (1888) with the Stephanus marks of the transcription.
+// The cave has its own page and is linked, never repeated. Rendered from the
+// text module verbatim. English single page, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageMore from '../../../components/textpage/TextPageMore.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import { REPUBLIC_PATH, republicPassages, republicQuoted, republicSource } from '../../../data/texts/republic-passages.mjs';
+import { CAVE_PATH } from '../../../data/texts/plato-cave.mjs';
+import { PLATO_QUOTES_PATH } from '../../../data/texts/plato-quotes.mjs';
+import { SOCRATES_QUOTES_PATH } from '../../../data/texts/socrates-quotes.mjs';
+import { SYMPOSIUM_PATH } from '../../../data/texts/symposium.mjs';
+import { APOLOGY_PATH } from '../../../data/texts/apology.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('plato', lang)!.name;
+const PAGE_PATH = REPUBLIC_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Plato’s Republic: five famous passages';
+const metaTitle = 'Plato’s Republic: The Ring of Gyges, Myth of Er and More';
+const metaDescription =
+  'The ring of Gyges, the noble lie, the philosopher kings, the ship of state and the myth of Er from Plato’s Republic, each whole in Jowett’s 1888 translation.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Run = ['t' | 'm', string];
+type Passage = {
+  id: string; title: string; book: string; from: string; to: string; speaker: string; toWhom: string;
+  words: number; paras: Run[][]; marginNotes: string[];
+};
+const passages = republicPassages as Passage[];
+if (passages.length !== 5) throw new Error('Republic: five passages expected');
+const Q = republicQuoted;
+// Who tells each passage to whom, and our line on what it is.
+const SHOW: Record<string, { who: string; lead: string }> = {
+  'ring-of-gyges': {
+    who: 'Glaucon tells it to Socrates.',
+    lead: `Glaucon tells the story to make a case: that “${Q.gygesCase}”. Gyges, in the tale, is a shepherd who finds a ring that makes him invisible.`,
+  },
+  'noble-lie': {
+    who: 'Socrates tells it, and Glaucon answers.',
+    lead: `The passage known today as the noble lie. Jowett’s words for it are “${Q.royalLie}” and “${Q.fiction}”.`,
+  },
+  'philosopher-kings': {
+    who: 'Socrates tells it, and Glaucon answers.',
+    lead: '',
+  },
+  'ship-of-state': {
+    who: 'Socrates tells it to Adeimantus. The passage starts inside a sentence.',
+    lead: '',
+  },
+  'myth-of-er': {
+    who: 'Socrates tells it to Glaucon. With this tale the Republic ends.',
+    lead: '',
+  },
+};
+for (const p of passages) if (!SHOW[p.id]) throw new Error(`Republic: no lines for ${p.id}`);
+const steph = (s: string) => s;
+
+const plato = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#plato`,
+  name: 'Plato',
+  sameAs: ['https://en.wikipedia.org/wiki/Plato', 'https://www.wikidata.org/wiki/Q859'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: plato,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'The Republic',
+      author: { '@id': `${PAGE_URL}#plato` },
+      translator: { '@type': 'Person', name: republicSource.translator },
+      datePublished: '1888',
+      url: republicSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/plato/` },
+    { name: 'The Republic', url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${republicSource.title}, Project Gutenberg ebook ${republicSource.gutenbergEbook}`,
+    href: republicSource.url,
+    note: `All five passages word for word, with the Stephanus numbers as the transcription sets them, and Jowett’s notes in the margin. Its title page reads “THE THIRD EDITION” and “AT THE CLARENDON PRESS”. Jowett lived ${republicSource.translatorDates}, by Project Gutenberg’s record. The same file as the cave page.`,
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtRepublic)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/plato' },
+        { label: 'The Republic' },
+      ]}
+    />
+    <BackLink at="top" href="/figures/plato/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Five passages of Plato’s Republic, each whole, in Benjamin Jowett’s English of
+        1888 with the Stephanus numbers.
+      </p>
+      <p class="tp-where rp-own"><a href={`${CAVE_PATH}/`}>The allegory of the cave, Book VII, has a page of its own</a></p>
+    </header>
+
+    <nav class="leo-jump" aria-label="The passages">
+      <ul class="leo-jump__list">
+        {passages.map((p) => (
+          <li><a class="leo-jump__link" href={`#${p.id}`}>{p.title.replace(/^The (philosopher)/, 'Philosopher')}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    {passages.map((p) => (
+      <section class="leo-section rp-passage" id={p.id}>
+        <h2 class="leo-h2">{p.title}</h2>
+        <p class="tp-where rp-where">{SHOW[p.id].who}<br /><cite>Republic, Book {p.book}, {steph(p.from)} to {steph(p.to)}</cite></p>
+        <div class="tp-prose">
+          {p.paras.map((runs) => (
+            <p>{runs.map(([kind, v]) => (kind === 'm' ? <span class="tp-steph">{v}</span> : v))}</p>
+          ))}
+        </div>
+        {SHOW[p.id].lead && <p class="leo-p rp-lead">{SHOW[p.id].lead}</p>}
+        {p.id === 'ring-of-gyges' && (
+          <p class="tp-known rp-note">
+            The small numbers are the Stephanus pages and sections, where the transcription
+            sets them.
+          </p>
+        )}
+        {p.id === 'philosopher-kings' && (
+          <p class="tp-where rp-note"><a href={`${SOCRATES_QUOTES_PATH}/`}>The central sentence also stands on the Socrates quotes page</a></p>
+        )}
+        {p.id === 'ship-of-state' && (
+          <div class="rp-margin">
+            <p class="leo-ours">Jowett’s reading, in his margin</p>
+            <p class="leo-p">“{Q.shipNote}”</p>
+          </div>
+        )}
+        {p.id === 'myth-of-er' && (
+          <p class="tp-where rp-note"><a href={`${PLATO_QUOTES_PATH}/`}>Two short lines of it, 617e and 621c, also stand on the Plato quotes page</a></p>
+        )}
+        {p.marginNotes.length > 0 && (
+          <details class="tp-fold rp-fold">
+            <summary>Jowett’s notes in the margin of this passage</summary>
+            <ul class="tp-verbatim">
+              {p.marginNotes.map((n) => <li>{n.replace(/\s*--\s*/g, ' – ')}</li>)}
+            </ul>
+          </details>
+        )}
+      </section>
+    ))}
+
+    <TextPageMore
+      title="More of Plato on this site"
+      links={[
+        { href: `${CAVE_PATH}/`, label: 'The allegory of the cave, Republic VII' },
+        { href: `${PLATO_QUOTES_PATH}/`, label: 'Plato quotes' },
+        { href: `${SOCRATES_QUOTES_PATH}/`, label: 'Socrates quotes' },
+        { href: `${SYMPOSIUM_PATH}/`, label: 'Plato’s Symposium: two speeches' },
+        { href: `${APOLOGY_PATH}/`, label: 'The Apology of Socrates' },
+      ]}
+    />
+
+    <TextPageStories page="republic" figureId="plato" slug="plato" lang="en" life="Plato’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`The passages are the translation by Benjamin Jowett (${republicSource.translatorDates}), third edition, Oxford 1888, now in the public domain, as Project Gutenberg ebook ${republicSource.gutenbergEbook} transcribes it. Nothing inside a passage is cut or reworded. The Stephanus numbers stand where the transcription sets them. Jowett’s long dashes are printed as short ones, and his page numbers, footnotes and margin notes are left out of the text. His margin notes are given apart, under each passage. The headings, the lines under them and the notes are ours.`}
+    />
+    <BackLink at="end" href="/figures/plato/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .rp-own {
+    margin-top: 0.4rem;
+  }
+  .rp-where {
+    margin: -0.4rem 0 1rem;
+    color: var(--text-secondary);
+  }
+  .rp-lead {
+    margin-top: 1.25rem;
+  }
+  .rp-note {
+    margin-top: 1rem;
+  }
+  .rp-margin {
+    margin-top: 1.5rem;
+    max-width: 38rem;
+  }
+  .rp-fold {
+    margin-top: 1.25rem;
+  }
+</style>

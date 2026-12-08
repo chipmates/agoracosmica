@@ -45,6 +45,7 @@ const NO_HREFLANG_PATTERNS = [
   /^figures\/(albert-einstein\/quotes|mahatma-gandhi\/quotes|plato\/quotes|laozi\/quotes)$/,
   /^figures\/(william-shakespeare\/(romeo-and-juliet-quotes|hamlet-quotes)|jane-austen\/pride-and-prejudice-quotes|siddhartha-gautama\/dhammapada|plato\/symposium)$/,
   /^figures\/(friedrich-nietzsche\/(god-is-dead|thus-spoke-zarathustra|beyond-good-and-evil)|arthur-schopenhauer\/quotes|jane-austen\/quotes|virginia-woolf\/quotes)$/,
+  /^figures\/(william-shakespeare\/(et-tu-brute|friends-romans-countrymen|julius-caesar-quotes|the-quality-of-mercy|othello-quotes)|plato\/republic)$/,
   // German single text pages under a figure, with no English twin.
   /^de\/figures\/johann-wolfgang-von-goethe\/(erlkoenig|zauberlehrling|osterspaziergang|prometheus)$/,
   /^de\/figures\/leonardo-da-vinci\/vitruvianischer-mensch$/,

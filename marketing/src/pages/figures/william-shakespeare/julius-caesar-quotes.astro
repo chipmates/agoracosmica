@@ -1,0 +1,281 @@
+---
+// Julius Caesar quotes in the play's order, each with who speaks to whom and its
+// act, scene and line in the Cambridge edition (1865), the editors' notes, the
+// soothsayer in Suetonius, and where "Greek to me" was used before. No misquote
+// section: no source read traces one. Rendered from the text module verbatim.
+// English single page without a DE twin, so no hreflang block.
+
+import Public from '../../../layouts/Public.astro';
+import PlayerHead from '../../../components/player/PlayerHead.astro';
+import PlayerDock from '../../../components/player/PlayerDock.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BackLink from '../../../components/BackLink.astro';
+import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import TextPageQuote from '../../../components/textpage/TextPageQuote.astro';
+import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/textpage.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { isStoryCompanionPath } from '../../../player/pages';
+import {
+  JULIUS_CAESAR_QUOTES_PATH,
+  juliusCaesarActs,
+  juliusCaesarQuoted,
+  juliusCaesarQuotes,
+  juliusCaesarSource,
+  juliusCaesarSpurinna,
+} from '../../../data/texts/julius-caesar-quotes.mjs';
+import { ET_TU_PATH, etTuSuetonius } from '../../../data/texts/et-tu-brute.mjs';
+import { FRIENDS_PATH } from '../../../data/texts/friends-romans-countrymen.mjs';
+import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+
+const lang = 'en' as const;
+const parentName = getFigureById('shakespeare', lang)!.name;
+const PAGE_PATH = JULIUS_CAESAR_QUOTES_PATH;
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+const heading = 'Julius Caesar quotes';
+const metaTitle = 'Julius Caesar Quotes with Act, Scene and Line, Sourced';
+const metaDescription =
+  'Twenty-eight lines from Shakespeare’s Julius Caesar in the play’s order, each with who speaks to whom and its act, scene and line in the Cambridge edition.';
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+type Quote = {
+  id: string; act: number; scene: number; first: number; last: number; speaker: string; toWhom: string;
+  prose: boolean; speeches: { who: string | null; lines: string[] }[]; notes: string[]; link: string | null;
+};
+const quotes = juliusCaesarQuotes as Quote[];
+const acts = juliusCaesarActs as { act: number; label: string }[];
+if (quotes.length !== 28) throw new Error(`Julius Caesar quotes: ${quotes.length} lines, the fact line says twenty-eight`);
+const linesWord = (q: Quote) =>
+  q.first === q.last ? `line ${q.first}` : q.last === q.first + 1 ? `lines ${q.first} and ${q.last}` : `lines ${q.first} to ${q.last}`;
+const where = (q: Quote) => `${acts.find((a) => a.act === q.act)!.label}, Scene ${q.scene}, ${linesWord(q)}`;
+const curly = (s: string) => s.replace(/"([^"]+)"/g, '“$1”').replace(/'/g, '’');
+// A line spoken over someone, not to them, carries "over" in its toWhom.
+const who = (q: Quote) =>
+  q.toWhom.startsWith('over ') ? `${q.speaker}, ${curly(q.toWhom)}.` : `${q.speaker}, to ${curly(q.toWhom)}.`;
+const noteParts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+const withNotes = quotes.filter((q) => q.notes.length);
+const byId = (id: string) => {
+  const q = quotes.find((x) => x.id === id);
+  if (!q) throw new Error(`Julius Caesar quotes: no line ${id}`);
+  return q;
+};
+const LINK: Record<string, { href: string; label: string }> = {
+  'et-tu': { href: `${ET_TU_PATH}/`, label: 'The scene and what Suetonius says, on its own page' },
+  friends: { href: `${FRIENDS_PATH}/`, label: 'Antony’s speech whole, on its own page' },
+};
+
+// Our notes under a line, each resting on a source in the list below.
+const WH = juliusCaesarQuoted.wordhistories;
+const WG = juliusCaesarQuoted.wikiGreek;
+const [spur81, spur84] = juliusCaesarSpurinna as { ref: string; text: string; cut: boolean }[];
+const NOTES: Record<string, string[]> = {
+  'beware-the-ides-of-march': [
+    `Suetonius tells it of a soothsayer named Spurinna. In J. C. Rolfe’s English (The Life of Julius Caesar, ${spur81.ref}): “${spur81.text} …”`,
+  ],
+  'the-ides-of-march-are-come': [
+    `Suetonius gives the same exchange on the day of the murder (${spur84.ref}): “${spur84.text}”`,
+  ],
+  'cowards-die-many-times-before-their': ['Caesar’s answer to Calpurnia’s two lines above.'],
+  'its-all-greek-to-me': [
+    'Casca means it literally. Cassius has asked “Did Cicero say any thing?”, and Casca answered “Ay, he spoke Greek.”',
+    `The phrase is older than the play. The Word Histories blog finds “Tis Greeke to mee” in Robert Greene’s James the Fourth (1598), and an earlier use by George Gascoigne in Supposes, presented in 1566. It takes the phrase to come, probably, from the medieval Latin “${WH.latin}”. Wikipedia gives a similar Latin form, “${WG.latin}”, and adds Thomas Dekker’s Patient Grissel of 1603.`,
+  ],
+};
+for (const id of Object.keys(NOTES)) byId(id);
+if (!WH.greene.includes('(1598)') || !WH.supposes.includes('1566') || !WG.dekker.includes('1603')) {
+  throw new Error('Julius Caesar quotes: a year in the Greek note is not in the quoted source');
+}
+
+const shakespeare = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#shakespeare`,
+  name: 'William Shakespeare',
+  sameAs: ['https://en.wikipedia.org/wiki/William_Shakespeare', 'https://www.wikidata.org/wiki/Q692'],
+};
+const schemas = [
+  {
+    ...articleSchema({ title: heading, description: metaDescription, url: PAGE_URL, lang, datePublished: '2026-12-08' }),
+    about: shakespeare,
+    isAccessibleForFree: true,
+    isBasedOn: {
+      '@type': 'Book',
+      name: 'Julius Caesar',
+      author: { '@id': `${PAGE_URL}#shakespeare` },
+      editor: [
+        { '@type': 'Person', name: 'William George Clark' },
+        { '@type': 'Person', name: 'William Aldis Wright' },
+      ],
+      url: juliusCaesarSource.url,
+    },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: parentName, url: `${SITE_URL}/figures/william-shakespeare/` },
+    { name: heading, url: PAGE_URL },
+  ]),
+];
+
+const sources = [
+  {
+    label: `${juliusCaesarSource.title}, Project Gutenberg ebook ${juliusCaesarSource.gutenbergEbook}`,
+    href: juliusCaesarSource.url,
+    note: 'Every line on this page with its act, scene and line, the editors’ collation notes, and their preface on the first printing.',
+  },
+  {
+    label: 'Suetonius, The Lives of the Caesars, The Life of Julius Caesar, translated by J. C. Rolfe (Loeb Classical Library, 1913), LacusCurtius',
+    href: etTuSuetonius.englishUrl,
+    note: `The soothsayer Spurinna, chapter 81. Rolfe lived ${etTuSuetonius.translatorDates}.`,
+  },
+  {
+    label: 'Word Histories, “origin of the phrase ‘it’s Greek to me’” (14 January 2017)',
+    href: 'https://wordhistories.net/2017/01/14/greek-to-me-origin/',
+    note: 'Greene’s play of 1598, Gascoigne’s Supposes of 1566, and a medieval Latin form. A blog by one author.',
+  },
+  {
+    label: 'Wikipedia, “Greek to me”',
+    href: 'https://en.wikipedia.org/wiki/Greek_to_me',
+    note: 'Dekker’s Patient Grissel of 1603 and the Latin “Graecum est, non legitur”.',
+  },
+];
+---
+<Public
+  title={metaTitle}
+  fullTitle={metaTitle}
+  ogTitle={`${metaTitle} | Agora Cosmica`}
+  description={metaDescription}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  noHreflang={true}
+  noindex={!isIndexable(readingPages.txtJuliusCaesarQuotes)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
+  <div class="pub-content leo">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: parentName, path: '/figures/william-shakespeare' },
+        { label: heading },
+      ]}
+    />
+    <BackLink at="top" href="/figures/william-shakespeare/" label={parentName} />
+
+    <header class="leo-hero">
+      <h1 class="leo-hero__title">{heading}</h1>
+      <p class="leo-hero__fact">
+        Twenty-eight lines from Shakespeare’s Julius Caesar in the play’s order, each with
+        who speaks to whom and its act, scene and line in the Cambridge edition of 1865.
+      </p>
+      <p class="tp-where jq-own"><a href={`${ET_TU_PATH}/`}>“Et tu, Brute?” has a page of its own</a></p>
+      <p class="tp-where jq-own2"><a href={`${FRIENDS_PATH}/`}>“Friends, Romans, countrymen” has a page of its own</a></p>
+    </header>
+
+    <nav class="leo-jump" aria-label="Acts of the play">
+      <ul class="leo-jump__list">
+        {acts.map((a) => (
+          <li><a class="leo-jump__link" href={`#act-${a.act}`}>{a.label}</a></li>
+        ))}
+        <li><a class="leo-jump__link" href="#printing">The editors’ notes</a></li>
+      </ul>
+    </nav>
+
+    {acts.map((a) => (
+      <section class="leo-section" id={`act-${a.act}`}>
+        <h2 class="leo-h2">{a.label}</h2>
+        <div class="jq-list">
+          {quotes.filter((q) => q.act === a.act).map((q) => (
+            <TextPageQuote id={q.id} speeches={q.speeches} prose={q.prose} who={who(q)} cite={where(q)}>
+              {(NOTES[q.id] ?? []).map((n) => <p class="tp-known">{n}</p>)}
+              {q.link && <p class="tp-where jq-link"><a href={LINK[q.link].href}>{LINK[q.link].label}</a></p>}
+            </TextPageQuote>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="leo-section" id="printing">
+      <h2 class="leo-h2">The first printing and the editors’ notes</h2>
+      <p class="leo-p">
+        Julius Caesar was first printed in the Folio of 1623. The Cambridge editors call it
+        “more correctly printed than any other play”. Their notes record where the Folios
+        and later editors read these words differently.
+      </p>
+      <details class="tp-fold">
+        <summary>Their notes on these lines, word for word</summary>
+        <ul class="tp-verbatim">
+          {withNotes.map((q) => (
+            <li>
+              <a class="jq-ref" href={`#${q.id}`}>{where(q)}</a>
+              {q.notes.map((n, i) => (
+                <>
+                  {i > 0 && ' '}
+                  {noteParts(n).map((p) => (p.startsWith('_') && p.endsWith('_') ? <em>{p.slice(1, -1)}</em> : p))}
+                </>
+              ))}
+            </li>
+          ))}
+        </ul>
+        <p class="tp-howto jq-key">
+          Their signs: F1 is the Folio of 1623, F2 to F4 the later Folios, Ff the Folios
+          agreeing, om. left out, conj. a conjecture. Rowe, Pope, Capell and the other names
+          are later editors and commentators.
+        </p>
+      </details>
+      <p class="tp-howto">
+        Act, scene and line are the Cambridge edition’s. It prints a number at every fifth
+        line. Prose is counted as this edition sets it, so other editions number prose
+        lines differently.
+      </p>
+    </section>
+
+    <TextPageStories page="julius_caesar_quotes" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+
+    <LeonardoSources
+      sources={sources}
+      title={heading}
+      path={PAGE_PATH}
+      note={`Every line is the text of ${juliusCaesarSource.title}, as Project Gutenberg ebook ${juliusCaesarSource.gutenbergEbook} transcribes it, with its spelling. Each verse line stands on a line of its own, and a quote that starts or ends inside a line is cut there. Its long dashes are printed as short ones and its footnote marks are left out. The notes are the editors’, word for word, kept where the words they discuss stand in the quote. Suetonius is quoted in Rolfe’s translation as LacusCurtius transcribes it. The headings, the lines under each quote and the notes under them are ours.`}
+    />
+    <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
+  </div>
+</Public>
+
+<style>
+  .jq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  .jq-link a {
+    min-height: 44px;
+  }
+  .jq-own {
+    margin-top: 0.4rem;
+  }
+  .jq-own2 {
+    margin-top: 0;
+  }
+  /* The place a note is on: its own line and a full touch target. */
+  .jq-ref {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    width: fit-content;
+    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
+    color: var(--gold-primary);
+    text-underline-offset: 0.2em;
+  }
+  .jq-key {
+    margin-top: 0.8rem;
+  }
+</style>
