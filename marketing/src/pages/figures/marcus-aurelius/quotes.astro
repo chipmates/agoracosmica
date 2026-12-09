@@ -2,7 +2,8 @@
 // Marcus Aurelius quotes: passages from the Meditations in George Long's
 // translation (rendered from the text module verbatim), grouped by what they
 // are about, each linked to its place on the Meditations page where it is
-// there. Then three popular lines Wikiquote lists as misattributed.
+// there. Then three popular lines Wikiquote lists as misattributed. In his own
+// look (looks/aurelius/): the reading page's head and its door to story 1.
 // English single page without a DE twin, so no hreflang block.
 
 import Public from '../../../layouts/Public.astro';
@@ -10,9 +11,18 @@ import PlayerDock from '../../../components/player/PlayerDock.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BackLink from '../../../components/BackLink.astro';
 import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
-import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import AureliusHead from '../../../components/prose-page/AureliusHead.astro';
+import Cap from '../../../components/prose-page/Cap.astro';
+import ProseDoor from '../../../components/prose-page/ProseDoor.astro';
+import { BUST_RA61B, FIRST_PRINTING, MED, SCAN_NOTE } from '../../../components/prose-page/prose';
+// The dock's stylesheet came with the house's stories door, and the citation lines' rules with textpage.css. Both
+// stay as they were bundled for every other page: the player's here, the two citation rules in aurelius-quotes.css.
+import '../../../player/player.css';
 import '../../../components/leonardo/leonardo.css';
-import '../../../components/textpage/textpage.css';
+import '../../../looks/aurelius/look.css';
+import '../../../looks/base.css';
+import '../../../components/prose-page/prose.css';
+import '../../../components/prose-page/aurelius-quotes.css';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -121,6 +131,7 @@ const sources = [
 ];
 ---
 <Public
+  look="aurelius"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -136,7 +147,10 @@ const sources = [
   schemas={schemas}
 >
   <PlayerDock slot="dock" lang="en" persist={false} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo pz-aur">
+    <AureliusHead photo class="qm-hd">
+      <h1 class="leo-hero__title">{heading}</h1>
+    </AureliusHead>
     <Breadcrumbs
       lang={lang}
       items={[
@@ -148,7 +162,6 @@ const sources = [
     <BackLink at="top" href="/figures/marcus-aurelius/" label={parentName} />
 
     <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
       <p class="leo-hero__fact">
         {countWord} passages from his Meditations in George Long’s translation,
         first published in 1862, each with its book and section. At the end, three
@@ -208,7 +221,9 @@ const sources = [
       </div>
     </section>
 
-    <TextPageStories page="aurelius_quotes" figureId="aurelius" slug="marcus-aurelius" lang="en" life="his life" />
+    <div class="pz pz-aur qm-door">
+      <ProseDoor figureId="aurelius" slug="marcus-aurelius" pickKey="page:meditations" tie={MED.doorTie} count="txt_aurelius_quotes" />
+    </div>
 
     <LeonardoSources
       sources={sources}
@@ -216,6 +231,15 @@ const sources = [
       path={PAGE_PATH}
       note={`Every passage is the translation by George Long (${aureliusQuotesSource.translatorDates}), first published in 1862 and now in the public domain, from Project Gutenberg ebook ${aureliusQuotesSource.gutenbergEbook}. Roman numerals give the book, the number gives the section. “In part” marks whole sentences taken from a longer section. In III. 7 we stop inside the sentence, marked …, and in XI. 18 the full stop after “vexed” is ours, where Long goes on with a cross-reference. Square brackets are Long’s own, around words he supplied, and small references such as (viii. 29) are his pointers to related sections. His long dashes are printed as short ones and his footnote letters are left out. The “often quoted as” lines show how a passage circulates today, in modern wording. The group titles, the lines under them and the notes on the false quotes are ours.`}
     />
+    {(BUST_RA61B || FIRST_PRINTING) && (
+      <div class="pz pz-aur qm-pics">
+        <section class="pz-pics" id="pictures">
+          <h2>{MED.picturesHead}</h2>
+          {BUST_RA61B && <p><Cap parts={BUST_RA61B.credit} /></p>}
+          {FIRST_PRINTING && <p>{FIRST_PRINTING.greekTitle.picture}{FIRST_PRINTING.greekTitle.credit} <span class="pz-ink-l">{SCAN_NOTE.light}</span><span class="pz-ink-d">{SCAN_NOTE.dark}</span></p>}
+        </section>
+      </div>
+    )}
     <BackLink at="end" href="/figures/marcus-aurelius/" label={parentName} />
   </div>
 </Public>

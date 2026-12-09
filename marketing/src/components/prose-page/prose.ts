@@ -5,7 +5,7 @@ import { COLOPHON as AURELIUS_COLOPHON } from '../../looks/aurelius/look';
 import { COLOPHON as PLATO_COLOPHON } from '../../looks/plato/look';
 
 /* Each figure's pictures, with their rights switches, and its colophon stand in its look (looks/<slug>/look.ts). */
-export { SHOW_TITLE_1558, SHOW_AUREUS_174, TITLE_1558, AUREUS_174 } from '../../looks/aurelius/look';
+export { BUST_RA61B, FIRST_PRINTING, TITLE_1558, AUREUS_174, SCAN_NOTE, INK_WORD, LISTEN } from '../../looks/aurelius/look';
 export { SHOW_ESTIENNE_TITLE, SHOW_ESTIENNE_TIMAEUS, ESTIENNE_TITLE, ESTIENNE_TIMAEUS } from '../../looks/plato/look';
 
 export interface Pic {
@@ -36,41 +36,23 @@ export const MED = {
   book: 'Meditations',
   headLine: (translator: string, year: number) => `in ${translator}’s English of ${year}`,
   allLink: (countWord: string) => `All ${countWord} passages`,
-  headCapBand: 'Title of the first printing, 1558 or 1559. ',
-  headCapCoin: 'A gold coin of AD 174.',
-  headCapCoinAlone: 'His face on a gold coin of AD 174.',
-  coinCap: 'His face on a gold coin struck at Rome in AD 174.',
-  coinBigCap: [
-    'The same coin, front and back. Round his head, in the letters of his own mint: ',
-    ['M ANTONINVS AVG TR P XXVIII'],
-    ', his name and his titles. On the back, under ',
-    ['IMP VI COS III'],
-    ', he sits on a horse and raises his right hand. It was struck at Rome in AD 174, in the years when he kept these notes for himself.',
-  ] as Part[],
-  pageCap: [
-    'The title page of the first printing. Its Latin names the author, ',
-    ['M. Antonini Imperatoris Romani, et Philosophi'],
-    ', Marcus Antoninus, Roman emperor and philosopher, and the work, ',
-    ['De seipso seu vita sua Libri XII'],
-    ', twelve books on himself or his own life, in Greek and Latin, now published for the first time. The year 1558 is written into this copy by hand, and some accounts give 1559. The scan is black and white, so the paper shows white.',
-  ] as Part[],
-  imprintCap: [
-    'The foot of the same title page: ',
-    ['Tiguri apud Andream Gesnerum F.'],
-    ', at Zürich, at the press of Andreas Gesner, and the year added by hand. Notes he kept partly on campaign first reached print in a Swiss town, almost fourteen hundred years later.',
-  ] as Part[],
-  reachHeadCap: 'The head of the title page of the first printing, Zürich, 1558 or 1559.',
   nav: { mornings: 'Mornings', power: 'Judgment', people: 'People', mind: 'The mind', time: 'Time' } as Record<string, string>,
   navLabel: 'The five themes',
   more: (countWord: string, themesWord: string) => `${countWord} more, in ${themesWord} themes`,
   pointer: (countWord: string, label: string) => `The first of the ${countWord}, ${label}, opens this page.`,
   key: ['The words are his, in Long’s English, and one sentence in his Greek. Whatever is ', ' or in italics is ours.'],
-  grcLabel: 'It begins, in his Greek:',
+  grcNote: 'The passage opens with its first sentence in his Greek.',
+  /** The door on the quotes page, after passages from his whole book. */
   doorTie: 'He wrote these as a grown man and an emperor. His stories begin when he was twelve.',
+  /** The door on this page, after the morning passage. */
+  doorTieFirst: 'The man who argues with himself here about getting up was once a boy of twelve. His stories begin there.',
   noteHead: 'Our note.',
   // Set between the third and the fourth sentence of the live lead.
   noteOwn: 'So the thou in them is Marcus: the man he orders out of bed is himself.',
   reachHead: 'How the notes reached us',
+  picturesHead: 'The pictures',
+  picturesCoin: 'The coin. ',
+  credits: 'Credits',
   reach: 'The text rests almost entirely on two manuscripts. One, of the fourteenth century, is in the Vatican Library. The other was the copy the first edition was printed from, at Zürich in 1558 or 1559, in Greek with Wilhelm Xylander’s Latin translation. It has been lost since. The title page says the text came from the library of the most illustrious prince Otto Heinrich.',
   /** The old words of each passage, glossed at their first place in it. The last field marks the gloss that carries
    *  the Greek of the three words. */

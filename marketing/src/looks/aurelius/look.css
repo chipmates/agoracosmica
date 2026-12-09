@@ -1,6 +1,32 @@
-/* Aurelius's look: its faces. Its colours stand in client/src/index.css under [data-look="aurelius"]. Values only: no
-   layout here. Libre Caslon Text is the house's own face; the Greek (Prose Greek, a cut of GFS Didot) is declared
-   once for both prose pages in components/prose-page/prose.css, its file and licence in public/fonts/. */
+/* Aurelius's look: its face. Its colours stand in client/src/index.css under [data-look="aurelius"]. Values only: no
+   layout here. One family for his English, his Greek and our notes: EB Garamond, the roman cut from the variable file
+   pinned at weight 400 (it carries the small capitals and the Greek of his pages), the italic Latin only. The cut
+   files and their licence stand in ./fonts/. */
+/* type:start */
+@font-face {
+  font-family: 'Aurelius Garamond';
+  src: url('./fonts/aur-garamond-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Aurelius Garamond';
+  src: url('./fonts/aur-garamond-400i.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */
+/* Until the cut arrives, Georgia scaled to the roman's width and line, so the text does not jump when it swaps. */
+@font-face {
+  font-family: 'Aurelius Garamond Fallback';
+  src: local('Georgia');
+  size-adjust: 86.26%;
+  ascent-override: 116.73%;
+  descent-override: 34.55%;
+  line-gap-override: 0%;
+}
 [data-look="aurelius"] {
-  --look-face: 'Libre Caslon Text', 'Prose Greek', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --look-face: 'Aurelius Garamond', 'Aurelius Garamond Fallback', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
 }

@@ -1,0 +1,65 @@
+/* Marcus Aurelius's quotes page in his look: the house's text page (classes leo-, tp-, aq-) dressed by his look's values
+   and face, with the reading page's head, its door and its list of pictures (.pz-aur, prose.css). Every rule hangs on
+   .leo.pz-aur, so it outweighs the house's text page rules and the prose variant's. Sizes fit the face's small
+   x-height. */
+.leo.pz-aur { font-family: var(--look-face); font-variant-numeric: oldstyle-nums; font-synthesis: none; max-width: 41rem; margin: 0 auto; padding: 0 16px 72px; color: var(--look-ink); }
+.leo.pz-aur .pub-breadcrumbs { margin: 4px 0 0; font-size: 15.5px; font-family: var(--look-face); }
+.leo.pz-aur .pub-breadcrumbs a, .leo.pz-aur .pub-breadcrumbs span { color: var(--look-ink); font-family: var(--look-face); font-size: 15.5px; }
+.leo.pz-aur .pub-breadcrumbs a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+.leo.pz-aur .pub-back--top { display: none; }
+.leo.pz-aur .pz-mtitle { justify-content: flex-start; }
+.leo.pz-aur .leo-hero { margin: 0; padding: 0; text-align: left; border: 0; }
+.leo.pz-aur .leo-hero__title { font-family: var(--look-face); font-weight: 400; font-size: min(8.2vw, 44px); line-height: 1.04; letter-spacing: 0; color: var(--look-ink); margin: 10px 0 0; text-align: left; }
+.leo.pz-aur .leo-hero__fact { font-family: var(--look-face); font-style: italic; color: var(--look-ours); font-size: 17.5px; line-height: 23px; margin: 0; max-width: 34rem; text-align: left; }
+.leo.pz-aur .leo-jump { margin: 12px 0 0; padding: 4px 0 0; border-top: 3px double var(--look-ink); border-bottom: 0; }
+.leo.pz-aur .leo-jump__list { display: flex; flex-wrap: wrap; gap: 0 15px; list-style: none; margin: 0; padding: 0; }
+.leo.pz-aur .leo-jump__link { font-family: var(--look-face); font-style: italic; font-size: 17px; color: var(--look-ours); background: none; border: 0; padding: 0; min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.leo.pz-aur .leo-section { margin-top: 20px; }
+.leo.pz-aur .leo-h2 { font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 26px; line-height: 1.2; color: var(--look-ours); margin: 0; padding-top: 12px; border-top: 3px double var(--look-ink); }
+.leo.pz-aur .aq-framing { font-family: var(--look-face); font-style: italic; font-size: 17.5px; line-height: 23px; color: var(--look-ours); margin: 6px 0 0; }
+.leo.pz-aur .leo-quote { margin: 22px 0 0; padding: 0; border: 0; background: none; }
+.leo.pz-aur .leo-quote__text p { font-family: var(--look-face); font-style: normal; font-size: 19.5px; line-height: 26px; color: var(--look-ink); margin: 0; }
+.leo.pz-aur .tp-known, .leo.pz-aur .tp-where { font-family: var(--look-face); font-size: 17px; line-height: 23px; color: var(--look-ours); font-style: italic; margin: 4px 0 0; }
+.leo.pz-aur .tp-where cite { color: var(--look-ink); font-style: normal; font-size: 16px; letter-spacing: 0.05em; }
+.leo.pz-aur .tp-where a { color: var(--look-ours); display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 0.2em; }
+.leo.pz-aur .tp-known { max-width: 34rem; }
+
+/* The door and the list of pictures are the reading page's own, set in the page's column. */
+.leo.pz-aur .qm-door, .leo.pz-aur .qm-pics { padding: 0; margin: 44px 0 0; max-width: none; background: none; }
+.leo.pz-aur .qm-door .pz-door { margin: 0; }
+.leo.pz-aur .qm-pics { margin-top: 0; }
+.leo.pz-aur .qm-pics .pz-pics { margin-top: 14px; }
+
+/* The house's smallest lines and shortest targets on this page, brought to the look's floor. */
+.leo.pz-aur .leo-sources a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* The page's end in the look: the lines he never wrote, the sources and the way back lose the house's tracked
+   capitals, its side rule and its rounded plate. What is ours stands in the second ink, as on the reading page. */
+.leo.pz-aur .aq-myth { border-left: 0; padding-left: 0; margin: 24px 0 0; }
+.leo.pz-aur .aq-myth__line { font-family: var(--look-face); font-size: 19.5px; line-height: 26px; color: var(--look-ink); }
+.leo.pz-aur .aq-myth__verdict { font-family: var(--look-face); font-size: 17px; line-height: 23px; font-weight: 400; font-style: italic; letter-spacing: 0; text-transform: none; color: var(--look-ours); margin: 3px 0 0; }
+.leo.pz-aur .aq-myth__body { font-family: var(--look-face); font-style: italic; font-size: 17px; line-height: 23px; color: var(--look-ours); margin: 2px 0 0; max-width: none; }
+.leo.pz-aur .leo-sources { margin: 44px 0 0; padding-top: 12px; border-top: 3px double var(--look-ink); }
+.leo.pz-aur .leo-sources__title { font-family: var(--look-face); font-size: 26px; line-height: 1.2; font-weight: 400; font-style: italic; letter-spacing: 0; text-transform: none; color: var(--look-ours); margin: 0 0 6px; }
+.leo.pz-aur .leo-sources__cite-label { font-family: var(--look-face); font-size: 17.5px; line-height: 24px; font-style: italic; letter-spacing: 0; text-transform: none; color: var(--look-ours); margin: 0; }
+.leo.pz-aur :is(.leo-sources__list, .leo-sources__text, .leo-sources__cite) { font-family: var(--look-face); font-size: 17.5px; line-height: 24px; color: var(--look-ours); max-width: none; }
+.leo.pz-aur .leo-sources__list { list-style: none; padding-left: 0; gap: 8px; }
+.leo.pz-aur .leo-sources__list a { color: var(--look-ink); display: inline; min-height: 0; padding: 12px 0; }
+.leo.pz-aur .leo-sources__cite { color: var(--look-ink); }
+.leo.pz-aur .pub-back--end { display: block; margin: 14px 0 0; text-align: left; }
+.leo.pz-aur .pub-back__link { border: 0; border-radius: 0; background: none; padding: 0; min-height: 44px; max-width: none; flex: none; justify-content: flex-start; font-family: var(--look-face); font-size: 17.5px; font-weight: 400; font-style: italic; color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.leo.pz-aur .pub-back__link::before { display: none; }
+
+@media (min-width: 1100px) {
+  .leo.pz-aur { max-width: 46rem; }
+  .leo.pz-aur .pz-mhd { grid-template-columns: 300px minmax(0, 1fr); column-gap: 28px; margin: 0; }
+  .leo.pz-aur .pz-niche { padding: 16px 0 0; }
+  .leo.pz-aur .pz-face-img { width: 270px; }
+  .leo.pz-aur .pz-mface figcaption { margin-left: 0; }
+  .leo.pz-aur .pz-mtitle { padding-top: 22px; }
+  .leo.pz-aur .pz-mrun img { width: 226px; }
+  .leo.pz-aur .leo-hero__title { font-size: 58px; margin-top: 14px; }
+  .leo.pz-aur .leo-hero__fact { font-size: 19px; line-height: 26px; }
+  .leo.pz-aur .leo-quote__text p { font-size: 24px; line-height: 34px; }
+  .leo.pz-aur .aq-myth__line { font-size: 24px; line-height: 34px; }
+}

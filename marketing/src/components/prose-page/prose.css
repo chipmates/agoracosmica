@@ -3,7 +3,7 @@
    gold on the dark one) or italics. Latin letters in the house's Libre Caslon Text, Greek in a subset of GFS Didot.
    Every rule hangs on .pz, a page without it is untouched. The colours and the faces are the figure's look
    (data-look="aurelius" or "plato": client/src/index.css and looks/), the house's bar, footer and dock are dressed
-   by looks/base.css. */
+   by looks/base.css. Marcus Aurelius's pages add his own variant (.pz-aur, near the end), in his own face. */
 
 /* The Greek letters the pages set, and only those (tools: port greek-font.py writes the file and this range). */
 @font-face {
@@ -301,6 +301,203 @@
   .pz-p { grid-template-columns: 56px minmax(0, 580px) 216px; }
   .pz-notes { padding-left: 28px; }
 }
+
+/* Marcus Aurelius's variant (.pz-aur, his pages only): his bust and the Greek title of the first printing at the head,
+   his first Greek sentence opened by that printing's woodcut O, the page of 1558 beside the passage, the printer's mark
+   at the end. Sizes fit a face with a small x-height. The two materials that do not change with the mode come from
+   his look's optional pair: --look-leaf the stone, --look-leaf-ink the purple. */
+.pz.pz-aur { font-size: 19.5px; line-height: 26px; font-variant-numeric: oldstyle-nums; }
+.pz-aur .pz-grc { font-family: var(--look-face); }
+
+/* The scans hold only black and white. On the stone wall their black prints on the wall. On the dark wall each stands
+   as scanned, dimmed so it is never the brightest block, on a mat of the stone. Never inverted. The mat is an
+   outline, so no line moves between the modes. */
+.pz-aur .pz-scan { mix-blend-mode: multiply; }
+@media (prefers-color-scheme: dark) {
+  .pz-aur .pz-scan { mix-blend-mode: normal; filter: brightness(0.72); outline: 7px solid var(--look-leaf); }
+  .pz-aur .pz-minit .pz-scan { outline-width: 3px; }
+  .pz-aur .pz-mrun .pz-scan { outline-width: 6px; }
+}
+
+/* The head: his face in a niche of the purple that hangs from the bar, and beside it the Greek title over the name and
+   the book. The niche is the purple deepened with the ink by day and the purple itself by night. */
+.pz-aur .pz-mhd { display: grid; grid-template-columns: min(48.7vw, 250px) minmax(0, 1fr); column-gap: 12px; margin: 0 0 0 -16px; align-items: stretch; }
+.pz-aur .pz-mface { display: flex; flex-direction: column; margin: 0; }
+.pz-aur .pz-niche { flex: 1; display: flex; align-items: flex-end; justify-content: center; background: color-mix(in srgb, var(--look-leaf-ink) 58%, var(--look-ink)); padding: 10px 3px 0; }
+@media (prefers-color-scheme: dark) { .pz-aur .pz-niche { background: color-mix(in srgb, var(--look-leaf-ink) 90%, var(--look-wall)); } }
+.pz-aur .pz-face-img { display: block; width: 100%; height: auto; }
+.pz-aur .pz-mface figcaption { font-family: var(--look-face); font-style: italic; font-size: 14.5px; line-height: 18px; margin: 5px 0 0 16px; color: var(--look-ink); }
+.pz-aur .pz-mface .pz-credit { display: inline; font-size: 14.5px; line-height: 18px; margin: 0; }
+.pz-aur .pz-mface .pz-credit a { color: inherit; display: inline-block; min-width: 44px; padding: 14px 0; margin: -14px 0; }
+.pz-aur .pz-mtitle { display: flex; flex-direction: column; min-width: 0; padding-top: 12px; }
+.pz-aur .pz-mrun { margin: 0 7px 0 0; }
+.pz-aur .pz-mrun img { display: block; width: 93%; max-width: 250px; height: auto; }
+.pz-aur .pz-hd-t { margin-top: 6px; }
+.pz-aur .pz-who { font-size: 19px; line-height: 22px; }
+.pz-aur .pz-book { font-size: min(9.1vw, 48px); line-height: 1; margin: 0 0 3px; }
+.pz-aur .pz-hd-line { font-size: 15.5px; line-height: 18px; text-wrap: balance; }
+.pz-aur .pz-mside { display: none; }
+
+/* Listen, as it will stand: a control that says a synthetic voice reads, and that the reading is still to come. */
+.pz-aur .pz-listen { margin: auto 0 0; padding: 2px 10px 3px; border: 1px solid var(--look-ink); min-height: 40px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 9px; }
+.pz-aur .pz-listen-btn { min-width: 0; min-height: 0; padding: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 18px; line-height: 19px; font-style: normal; color: var(--look-ink); text-decoration: none; cursor: default; }
+.pz-aur .pz-listen-what { font-style: italic; color: var(--look-ours); font-size: 14.5px; line-height: 16px; }
+
+/* The first passage: his Greek opens it after the first printing's woodcut O, then Long's English with its first line
+   in small capitals, as a book of that century sets the words after an initial. */
+.pz-aur .pz-p--first .pz-p-head { margin: -5px 0 -7px; }
+.pz-aur .pz-p--first .pz-ref a { padding-top: 11px; padding-bottom: 11px; margin-bottom: 0; }
+.pz-aur .pz-mgrc { font-size: 19px; line-height: 25px; margin: 0 0 5px; overflow: hidden; }
+.pz-aur .pz-minit { float: left; width: 71px; margin: 4px 10px 0 0; }
+.pz-aur .pz-minit img { display: block; width: 100%; height: auto; }
+/* Every passage starts at the head of its section, so each opens the same way. */
+.pz-aur .pz-mlead::first-line, .pz-aur .pz-p:not(.pz-p--first) .pz-text > p:first-child::first-line { font-variant-caps: small-caps; letter-spacing: 0.04em; }
+
+/* The small lines, raised for this face. */
+.pz-aur .pz-credit { font-size: 14.5px; line-height: 19px; }
+.pz-aur figcaption { font-size: 15.5px; line-height: 20px; }
+.pz-aur .pz-ref { font-size: 16px; }
+.pz-aur .pz-all { font-size: 17.5px; padding-top: 11px; padding-bottom: 11px; }
+.pz-aur .pz-intro { order: -1; font-size: 19px; line-height: 25px; margin: 2px 0 6px; }
+.pz-aur .pz-p:not(.pz-p--first) .pz-intro { order: 2; font-size: 17.5px; line-height: 23px; margin: 3px 0 0; }
+.pz-aur .pz-gl { font-size: 17.5px; line-height: 23px; }
+.pz-aur .pz-grc-l { font-size: 17.5px; line-height: 23px; }
+.pz-aur .pz-grc-b { margin-top: 14px; }
+.pz-aur .pz-cite { font-size: 16.5px; }
+.pz-aur .pz-url { font-size: 15px; }
+.pz-aur .pz-key { font-size: 17.5px; line-height: 23px; }
+.pz-aur .pz-door-tie, .pz-aur .pz-door-what { font-size: 17px; line-height: 22px; }
+.pz-aur .pz-door-h { font-size: 26px; }
+.pz-aur .pz-door-first { font-size: 19.5px; line-height: 26px; }
+.pz-aur .pz-label { font-size: 15.5px; }
+.pz-aur .pz-door-btn { font-size: 19.5px; }
+.pz-aur .pz-door-min { font-size: 16.5px; }
+.pz-aur .pz-door-alt { font-size: 17.5px; }
+.pz-aur .pz-note p { font-size: 18px; line-height: 25px; }
+.pz-aur .pz-themes-l { font-size: 17.5px; }
+.pz-aur .pz-themes a { font-size: 18px; }
+.pz-aur .pz-th-head h2 { font-size: 26px; }
+.pz-aur .pz-th-head p { font-size: 17.5px; line-height: 23px; }
+.pz-aur .pz-f-ref { font-size: 16px; }
+.pz-aur .pz-f-words { font-size: 18.5px; }
+.pz-aur .pz-ends h2 { font-size: 17.5px; }
+.pz-aur .pz-ends p { font-size: 17.5px; line-height: 24px; }
+.pz-aur .pz-reach p { font-size: 18px; line-height: 25px; }
+.pz-aur .pz-copied { font-size: 16px; }
+
+/* The page of 1558 and the other pages of the first printing. */
+.pz-aur .pz-fig-leaf--wide { display: none; }
+.pz-aur .pz-fig-leaf--phone { display: block; margin: 26px 0 0; }
+.pz-aur .pz-fig-leaf img { width: 100%; }
+.pz-aur .pz-mreach { margin-top: 18px; }
+.pz-aur .pz-fig-tp { display: block; margin-top: 0; }
+.pz-aur .pz-fig-tp img { width: 100%; }
+.pz-aur .pz-fig-latin img { width: 86%; }
+.pz-aur .pz-pics { margin-top: 30px; padding-top: 10px; border-top: 1px solid var(--look-rule); }
+.pz-aur .pz-pics h2 { font-style: italic; color: var(--look-ours); font-size: 17.5px; margin: 0 0 4px; }
+.pz-aur .pz-pics p { font-style: italic; font-size: 16px; line-height: 22px; margin: 0 0 8px; }
+.pz-aur .pz-pics a { display: inline-block; min-width: 44px; padding: 14px 0; margin: -14px 0; }
+/* The printer's mark closes the page, as a book of the time ends on its device. */
+.pz-aur .pz-mfinis { margin: 44px 0 0; text-align: center; }
+.pz-aur .pz-mfinis img { width: 128px; margin: 0 auto; }
+.pz-aur .pz-mfinis figcaption { max-width: 22em; margin: 14px auto 0; }
+
+@media (max-width: 359px) {
+  .pz-aur .pz-who { font-size: 17px; line-height: 20px; }
+  .pz-aur .pz-hd-line { font-size: 14.5px; line-height: 17px; }
+}
+/* Between a phone and the three columns the page is one column of a book's width, so no line runs across a tablet. */
+@media (min-width: 600px) and (max-width: 1099px) {
+  .pz.pz-aur { max-width: 672px; margin-left: auto; margin-right: auto; font-size: 21px; line-height: 29px; }
+  .pz-aur .pz-mtitle { padding-left: 10px; }
+  .pz-aur .pz-listen { align-self: flex-start; margin-top: 10px; }
+  .pz-aur .pz-mgrc { font-size: 20px; line-height: 28px; }
+  .pz-aur .pz-minit { width: 50px; }
+}
+
+@media (min-width: 1100px) {
+  .pz.pz-aur { font-size: 24px; line-height: 34px; }
+  /* The head spans the page: the niche over the left column, the titles over the text, the captions over the notes. */
+  .pz-aur .pz-op--first > .pz-mhd { grid-column: 1 / -1; grid-template-columns: 340px 92px 580px 268px; column-gap: 0; margin: -22px 0 0; }
+  .pz-aur .pz-mface { grid-column: 1; }
+  .pz-aur .pz-op--first .pz-mface figcaption { display: none; }
+  .pz-aur .pz-niche { padding: 16px 0 0; }
+  .pz-aur .pz-face-img { width: 296px; }
+  .pz-aur .pz-op--first .pz-mtitle { grid-column: 3; padding: 22px 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: 20px; align-items: end; }
+  .pz-aur .pz-op--first .pz-mrun { grid-column: 1; grid-row: 1; margin: 0; }
+  .pz-aur .pz-mrun img { width: 226px; }
+  .pz-aur .pz-op--first .pz-hd-t { grid-column: 1; grid-row: 2; margin-top: 12px; }
+  .pz-aur .pz-listen { grid-column: 2; grid-row: 2; margin: 0 0 8px; max-width: 190px; }
+  .pz-aur .pz-mside { display: flex; flex-direction: column; justify-content: flex-end; grid-column: 4; padding: 0 0 4px 44px; font-size: 15.5px; line-height: 20px; }
+  .pz-aur .pz-mside .pz-credit { font-size: 14.5px; }
+  .pz-aur .pz-mside .pz-all { font-size: 18px; padding: 11px 0; margin: 0 0 -11px; align-self: flex-start; }
+  .pz-aur .pz-who { font-size: 24px; line-height: 28px; }
+  .pz-aur .pz-book { font-size: 64px; margin: 0 0 6px; }
+  .pz-aur .pz-hd-line { font-size: 19px; line-height: 23px; }
+  .pz-aur .pz-p--first { margin-top: 20px; }
+  .pz-aur .pz-mgrc { font-size: 23px; line-height: 33px; margin: 0 0 6px; }
+  .pz-aur .pz-minit { width: 62px; margin: 4px 12px 0 0; }
+  /* The whole page 45 stands beside the passage it prints. A column that carries a scan carries the wall. */
+  .pz-aur .pz-op--first .pz-left { position: static; background: var(--look-wall); padding-top: 16px; }
+  .pz-aur .pz-p--first .pz-p-head { margin: 0; }
+  .pz-aur .pz-fig-leaf--wide { display: block; }
+  .pz-aur .pz-fig-leaf--wide img { width: 310px; margin: 0 auto; }
+  .pz-aur .pz-fig-leaf--phone { display: none; }
+  .pz-aur figcaption { font-size: 16px; line-height: 21px; }
+  .pz-aur .pz-fig-leaf--wide figcaption { margin-top: 16px; }
+  .pz-aur .pz-ref { font-size: 17px; }
+  .pz-aur .pz-ref .pz-ours { font-size: 15.5px; }
+  .pz-aur .pz-intro, .pz-aur .pz-p:not(.pz-p--first) .pz-intro { order: 0; font-size: 17.5px; line-height: 23px; margin: 0 0 8px; }
+  .pz-aur .pz-gl, .pz-aur .pz-grc-l { font-size: 17.5px; line-height: 23px; }
+  .pz-aur .pz-grc-b { margin: 0 0 14px; }
+  .pz-aur .pz-key { font-size: 18px; line-height: 24px; }
+  .pz-aur .pz-door-h { font-size: 30px; }
+  .pz-aur .pz-door-first { font-size: 21.5px; line-height: 28px; }
+  .pz-aur .pz-door-tie, .pz-aur .pz-door-what { font-size: 17.5px; line-height: 23px; }
+  .pz-aur .pz-note p { font-size: 18.5px; line-height: 26px; }
+  .pz-aur .pz-themes a { font-size: 19px; }
+  .pz-aur .pz-themes-l { font-size: 18px; }
+  .pz-aur .pz-th-head h2 { font-size: 29px; }
+  .pz-aur .pz-th-head p { font-size: 18px; line-height: 24px; }
+  .pz-aur .pz-f-words { font-size: 20.5px; }
+  .pz-aur .pz-ends h2, .pz-aur .pz-ends p { font-size: 18px; line-height: 25px; }
+  .pz-aur .pz-reach p { font-size: 19px; line-height: 27px; }
+  /* How the notes reached us: the title page stands in the text's own column, with what it says and the Latin of the
+     same morning beside it, so no column runs empty. */
+  .pz-aur .pz-main > .pz-mreach { max-width: 848px; margin-top: 26px; display: grid; grid-template-columns: 330px minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "tp cap" "tp latin"; column-gap: 32px; }
+  .pz-aur .pz-fig-tp { display: contents; }
+  .pz-aur .pz-fig-tp img { grid-area: tp; width: 330px; }
+  .pz-aur .pz-fig-tp figcaption { grid-area: cap; margin-top: 0; }
+  .pz-aur .pz-fig-latin { grid-area: latin; align-self: end; margin-top: 22px; }
+  .pz-aur .pz-fig-latin img { width: 100%; }
+  .pz-aur .pz-pics { margin-top: 40px; }
+  .pz-aur .pz-mfinis { margin-top: 64px; }
+  .pz-aur .pz-mfinis img { width: 150px; }
+}
+
+/* From 1100 to 1379 px every column narrows, so the notes stand beside the text at 1100 too, and the notes column
+   takes what is left, so the page ends where the bar ends. */
+@media (min-width: 1100px) and (max-width: 1379.98px) {
+  .pz.pz-aur { font-size: 21px; line-height: 30px; padding-left: 32px; padding-right: 32px; }
+  .pz-aur .pz-op { grid-template-columns: 272px minmax(0, 1fr); }
+  .pz-aur .pz-p { grid-template-columns: 56px minmax(0, 580px) minmax(216px, 1fr); }
+  .pz-aur .pz-notes { padding-left: 28px; }
+  .pz-aur .pz-main > :not(.pz-p) { margin-left: 56px; max-width: min(580px, calc(100% - 272px)); }
+  .pz-aur .pz-themes--med { margin-left: 344px; max-width: min(580px, calc(100% - 560px)); }
+  .pz-aur .pz-op--first > .pz-mhd { grid-template-columns: 272px 72px minmax(0, 580px) minmax(216px, 1fr); }
+  .pz-aur .pz-mside { padding-left: 28px; font-size: 15px; line-height: 19px; }
+  .pz-aur .pz-face-img { width: 240px; }
+  .pz-aur .pz-mrun img { width: 200px; }
+  .pz-aur .pz-book { font-size: 54px; }
+  .pz-aur .pz-listen { max-width: 176px; }
+  .pz-aur .pz-mgrc { font-size: 20.5px; line-height: 29px; }
+  .pz-aur .pz-minit { width: 54px; }
+  .pz-aur .pz-fig-leaf--wide img { width: 256px; }
+  .pz-aur .pz-main > .pz-mreach { max-width: calc(100% - 56px); grid-template-columns: 250px minmax(0, 1fr); column-gap: 24px; }
+  .pz-aur .pz-fig-tp img { width: 250px; }
+}
+/* With our notes hidden, the head's caption goes with them and the credit link stays. */
+.pz.is-bare .pz-mside .pz-cap { display: none; }
 
 @media print {
   .pz-themes, .pz-door, .pz-key .pz-hide, .pz-ways, .pz-all, .pz-cite button, .pz-cite-line button { display: none; }

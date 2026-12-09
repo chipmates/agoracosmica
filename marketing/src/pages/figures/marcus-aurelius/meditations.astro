@@ -3,8 +3,9 @@
 // are about. The text is George Long's 1862 translation, public domain, cut
 // from Project Gutenberg ebook 15877 by script and rendered from the data
 // module verbatim, never edited here. The page is the prose reading page
-// (components/prose-page/): the first printing's title page and a coin of his
-// reign on the house's wall, each passage alone with its place in the margin.
+// (components/prose-page/) in his own look (looks/aurelius/): his bust and the
+// first printing of 1558 at the head, each passage alone with its place in the
+// margin.
 // English single page without a DE twin: hreflang points at itself (the
 // validate-seo allowlist is a shared file this build does not touch).
 
@@ -18,6 +19,7 @@ import { breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
 import { MEDITATIONS_PATH, meditationsPassages } from '../../../data/texts/aurelius.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import romanFont from '../../../looks/aurelius/fonts/aur-garamond-400.woff2?url';
 
 const lang = 'en' as const;
 const PAGE_PATH = MEDITATIONS_PATH;
@@ -74,7 +76,7 @@ const INTROS: Record<string, string> = {
   'V. 16': 'Thoughts as dye.',
   'VII. 59': 'Two sentences about digging.',
   'II. 17': 'How small a life is, and what can still steer it.',
-  'X. 16': 'The shortest instruction in the book.',
+  'X. 16': 'One of the shortest instructions in the book.',
 };
 
 // The live lead, set after the first read as our note, and the note on the translation.
@@ -149,7 +151,7 @@ const storyDock = isStoryCompanionPath(Astro.url.pathname);
   schemas={schemas}
 >
   {storyDock && <PlayerHead slot="head" />}
-  <link slot="head" rel="preload" href="/fonts/libre-caslon-text-v5-latin-italic.woff2" as="font" type="font/woff2" crossorigin />
+  <link slot="head" rel="preload" href={romanFont} as="font" type="font/woff2" crossorigin />
   {storyDock && <PlayerDock slot="dock" lang="en" portraits={false} />}
   <MeditationsPage path={PAGE_PATH} name="Marcus Aurelius" themes={THEMES} intros={INTROS} lead={LEAD} sourceNote={SOURCE_NOTE} door={storyDock} />
 </Public>

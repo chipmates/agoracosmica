@@ -575,25 +575,31 @@ button {
 }
 /* look:end dickinson */
 
-/* look:aurelius (Sikkens RIJKS, as the sonnet pages) */
+/* look:aurelius (the stone of his bust, the black of the 1558 printing, the purple of his office, the gold of his coin).
+   The optional pair carries two materials that stay the same in both modes: --look-leaf is the stone (the wall by
+   day, the mat under each printed page by night), --look-leaf-ink the purple behind his face. */
 [data-look="aurelius"] {
-  --look-wall: #d3d2c8;
-  --look-ink: #433d3f;
-  --look-prose: #433d3f;
-  --look-ours: #813f31;
-  --look-mark: #813f31;
-  --look-rule: #7a7371;
-  --look-faint: #a8a49b;
+  --look-wall: #c8bcad;  /* the stone base of his bust, lifted for reading */
+  --look-ink: #1d1917;   /* the black of the 1558 printing */
+  --look-prose: #1d1917;
+  --look-ours: #5b173d;  /* the purple of the emperor's robe */
+  --look-mark: #5b173d;
+  --look-rule: #685240;  /* marble in deep shade */
+  --look-faint: #917d6b; /* marble in shade */
+  --look-leaf: #c8bcad;
+  --look-leaf-ink: #5b173d;
 }
 @media (prefers-color-scheme: dark) {
   [data-look="aurelius"] {
-    --look-wall: #433d3f;
-    --look-ink: #f0eed7;
-    --look-prose: #f0eed7;
-    --look-ours: #ccad59;
-    --look-mark: #ccad59;
-    --look-rule: #a8a49b;
-    --look-faint: #7a7371;
+    --look-wall: #1d1917;  /* the printing's black */
+    --look-ink: #e0cdb9;   /* his marble in the light */
+    --look-prose: #e0cdb9;
+    --look-ours: #d8b26a;  /* the gold of his aureus */
+    --look-mark: #d8b26a;
+    --look-rule: #917d6b;
+    --look-faint: #685240;
+    --look-leaf: #c8bcad;
+    --look-leaf-ink: #5b173d;
   }
 }
 /* look:end aurelius */

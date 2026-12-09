@@ -9,7 +9,7 @@ export const AURELIUS_QUOTES_PATH = '/figures/marcus-aurelius/quotes';
 export const aureliusQuotesSource = {
   "title": "Thoughts of Marcus Aurelius Antoninus, translated by George Long (first published 1862)",
   "translator": "George Long",
-  "translatorDates": "1812-1879",
+  "translatorDates": "1800 to 1879",
   "firstPublished": 1862,
   "gutenbergEbook": 15877,
   "url": "https://www.gutenberg.org/ebooks/15877",

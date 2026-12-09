@@ -1,0 +1,31 @@
+---
+// The head of Marcus Aurelius's pages: his bust in a niche of the purple that hangs from the bar, and beside it the
+// Greek title of the first printing over the page's own title (the default slot). A picture whose switch is off
+// leaves with its caption. The full credits stand in the page's own "The pictures" (#pictures).
+import { BUST_RA61B, FIRST_PRINTING, MED } from './prose';
+
+interface Props {
+  /** Say the photographer at the picture at every width, not only from 1100 px. */
+  photo?: boolean;
+  /** The class the page's own head layout hangs on. */
+  class?: string;
+}
+
+const { photo = false, class: cls } = Astro.props;
+const cap = [BUST_RA61B?.cap, FIRST_PRINTING?.greekTitle.cap].filter(Boolean).join(' ');
+---
+<header class:list={['pz-hd', 'pz-mhd', cls]}>
+  {BUST_RA61B && (
+    <figure class="pz-mface">
+      <div class="pz-niche"><img class="pz-face-img" src={BUST_RA61B.face.src} width={BUST_RA61B.face.width} height={BUST_RA61B.face.height} alt={BUST_RA61B.face.alt} fetchpriority="high" decoding="async" /></div>
+      <figcaption><span class="pz-cap">{cap}</span> <span class="pz-credit">{photo && `${BUST_RA61B.creditShort} `}<a href="#pictures">{MED.credits}</a></span></figcaption>
+    </figure>
+  )}
+  <div class="pz-mtitle">
+    {FIRST_PRINTING && (
+      <figure class="pz-mrun"><img class="pz-scan" src={FIRST_PRINTING.greekTitle.src} width={FIRST_PRINTING.greekTitle.width} height={FIRST_PRINTING.greekTitle.height} alt={FIRST_PRINTING.greekTitle.alt} fetchpriority="high" decoding="async" /></figure>
+    )}
+    <slot />
+  </div>
+  <slot name="side" />
+</header>

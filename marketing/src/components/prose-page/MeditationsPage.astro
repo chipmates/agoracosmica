@@ -1,12 +1,14 @@
 ---
-// The Meditations as a notebook on the house's wall: the first printing's title page and a coin of his reign beside
-// the first entry, each passage alone with its book and section in the margin, our words in the second ink beside
-// or after it, the door into story 1 after the first read. His words, his Greek and the live headings, intros, lead
-// and source note come from the data module and the route; ours from prose.ts.
+// The Meditations in his own look: his bust and the Greek title of the first printing at the head, his first sentence
+// in Greek opened by that printing's woodcut O, its page 45 beside the passage, each passage alone with its book and
+// section in the margin, our words in the second ink beside or after it, the door into story 1 after the first read,
+// the printer's mark at the end. His words, his Greek and the live headings, intros, lead and source note come from
+// the data modules and the route; ours from prose.ts and his look (looks/aurelius/look.ts).
+import AureliusHead from './AureliusHead.astro';
 import Cap from './Cap.astro';
 import ProseDoor from './ProseDoor.astro';
 import ProseScript from './ProseScript.astro';
-import { AUREUS_174, MED, TITLE_1558, WORDS, curly, marked } from './prose';
+import { AUREUS_174, BUST_RA61B, FIRST_PRINTING, INK_WORD, LISTEN, MED, SCAN_NOTE, TITLE_1558, WORDS, curly, marked } from './prose';
 import { numberWord } from '../../lib/figureWorld';
 import { canonicalUrl } from '../../lib/urls';
 import { buildStoryQueue } from '../../player/queue';
@@ -56,58 +58,56 @@ const citeLine = (p: Passage) => MED.citeLine(p.ref, translator, firstPublished)
 const sentences = lead.match(/[^.]+\.(?:\s|$)/g)?.map((s) => s.trim()) ?? [lead];
 const note = [...sentences.slice(0, 3), MED.noteOwn, ...sentences.slice(3)].join(' ');
 const withFirst = (id: string) => passagesByTheme(id).some((p: Passage) => p.id === first.id);
+const initial = FIRST_PRINTING?.initial;
+if (initial && !greek.firstSentence.startsWith(initial.letter)) throw new Error('MeditationsPage: the Greek does not begin with the letter the woodcut shows');
+const colophon = MED.colophon(!!AUREUS_174);
 const index = (p: Passage) => `${curly(p.text).split(/\s+/).slice(0, 7).join(' ').replace(/[,;:–]+$/, '')} …`;
 ---
-<div class:list={['pz', 'pz-med', { 'pz-nopage': !TITLE_1558, 'pz-nocoin': !AUREUS_174 }]}>
+<div class="pz pz-med pz-aur">
   <section class="pz-op pz-op--first">
+    <AureliusHead>
+      <div class="pz-hd-t">
+        <h1 class="pz-who">{name}</h1>
+        <p class="pz-book">{MED.book}</p>
+        <p class="pz-hd-line">{MED.headLine(translator, firstPublished)}</p>
+      </div>
+      <p class="pz-listen"><button type="button" class="pz-listen-btn" disabled><span class="pz-tri" aria-hidden="true"></span>{LISTEN.label}</button><span class="pz-listen-what">{LISTEN.what}</span></p>
+      <div class="pz-mside" slot="side">
+        {(BUST_RA61B || FIRST_PRINTING) && (
+          <p>
+            <span class="pz-cap">{[BUST_RA61B?.capWide, BUST_RA61B ? FIRST_PRINTING?.greekTitle.capWide : FIRST_PRINTING?.greekTitle.cap].filter(Boolean).join(' ')}</span>
+            {' '}<span class="pz-credit">{BUST_RA61B && `${BUST_RA61B.creditShort} `}<a href="#pictures">{MED.credits}</a></span>
+          </p>
+        )}
+        <a class="pz-all" href="#find">{MED.allLink(count)}</a>
+      </div>
+    </AureliusHead>
     <div class="pz-left">
-      {TITLE_1558 && (
-        <figure class="pz-fig pz-fig-page">
-          <img class="pz-tpage" src={TITLE_1558.page.src} width={TITLE_1558.page.width} height={TITLE_1558.page.height} alt={TITLE_1558.page.alt} loading="lazy" decoding="async" />
-          <figcaption><span class="pz-cap"><Cap parts={MED.pageCap} /></span> <span class="pz-credit">{TITLE_1558.credit}</span></figcaption>
+      {FIRST_PRINTING && (
+        <figure class="pz-fig pz-fig-leaf pz-fig-leaf--wide">
+          <img class="pz-scan" src={FIRST_PRINTING.book5.src} width={FIRST_PRINTING.book5.width} height={FIRST_PRINTING.book5.height} alt={FIRST_PRINTING.book5.alt} loading="lazy" decoding="async" />
+          <figcaption><span class="pz-cap">{FIRST_PRINTING.book5.cap} <span class="pz-ink-l">{SCAN_NOTE.light}</span><span class="pz-ink-d">{SCAN_NOTE.dark}</span></span> <span class="pz-credit">{FIRST_PRINTING.book5.credit}</span></figcaption>
         </figure>
       )}
     </div>
     <div class="pz-main">
-      <header class="pz-hd">
-        {TITLE_1558 && (
-          <figure class="pz-band">
-            <img src={TITLE_1558.head.src} width={TITLE_1558.head.width} height={TITLE_1558.head.height} alt={TITLE_1558.head.alt} fetchpriority="high" decoding="async" />
-          </figure>
-        )}
-        <div class="pz-hd-row">
-          {AUREUS_174 && <img class="pz-hd-coin" src={AUREUS_174.front.src} width={AUREUS_174.front.width} height={AUREUS_174.front.height} alt={AUREUS_174.front.alt} decoding="async" />}
-          <div class="pz-hd-t">
-            <h1 class="pz-who">{name}</h1>
-            <p class="pz-book">{MED.book}</p>
-            <p class="pz-hd-line">{MED.headLine(translator, firstPublished)}</p>
-          </div>
-        </div>
-        {(TITLE_1558 || AUREUS_174) && (
-          <p class="pz-hd-cap pz-cap--phone">
-            {TITLE_1558 && <span class="pz-cap pz-cap-band">{MED.headCapBand}{AUREUS_174 && MED.headCapCoin}</span>}
-            {AUREUS_174 && <span class="pz-cap pz-cap-coin">{MED.headCapCoinAlone}</span>}
-            {' '}
-            <span class="pz-credit">{TITLE_1558 && <span class="pz-cred-band">{TITLE_1558.creditShort}</span>}{AUREUS_174 && <Cap parts={AUREUS_174.creditShort} />}</span>
-          </p>
-        )}
-        <div class="pz-hd-cap pz-cap--wide">
-          {AUREUS_174 && <p><span class="pz-cap">{MED.coinCap}</span> <span class="pz-credit"><Cap parts={AUREUS_174.credit} /></span></p>}
-          <a class="pz-all" href="#find">{MED.allLink(count)}</a>
-        </div>
-      </header>
-
       {[first].map((p) => (
         <article class="pz-p pz-p--first" id={p.id}>
           <div class="pz-p-head">
             <h3 class="pz-ref"><a href={`#${p.id}`}><span class="pz-r-long">{p.from && <i class="pz-ours">From</i>}{p.from ? ' ' : ''}{p.label.replace(/^From /, '')}</span><span class="pz-r-short">{p.ref}{p.from && <> <i class="pz-ours">from</i></>}</span></a></h3>
             <a class="pz-all" href="#find">{MED.allLink(count)}</a>
           </div>
-          <div class="pz-text">{runs(p).map((para) => <p>{para.map((r) => (r.g ? <span class="pz-g">{r.t}</span> : r.t))}</p>)}</div>
+          <div class="pz-text">
+            <p class="pz-grc pz-mgrc" lang="grc">
+              {FIRST_PRINTING && initial ? (
+                <><span class="pz-minit" aria-hidden="true"><img class="pz-scan" src={initial.src} width={initial.width} height={initial.height} alt="" fetchpriority="high" decoding="async" /></span><span class="pz-sr">{initial.letter}</span>{greek.firstSentence.slice(initial.letter.length)}</>
+              ) : greek.firstSentence}
+            </p>
+            {runs(p).map((para, i) => <p class={i === 0 ? 'pz-mlead' : undefined}>{para.map((r) => (r.g ? <span class="pz-g">{r.t}</span> : r.t))}</p>)}
+          </div>
           <aside class="pz-notes">
             <div class="pz-grc-b">
-              <p class="pz-grc-l">{MED.grcLabel}</p>
-              <p class="pz-grc pz-grc-t" lang="grc">{greek.firstSentence}</p>
+              <p class="pz-grc-l">{MED.grcNote}{initial && ` ${initial.note}`}</p>
               <p class="pz-credit">{greek.credit}</p>
             </div>
             <p class="pz-intro">{intro(p)}</p>
@@ -117,8 +117,14 @@ const index = (p: Passage) => `${curly(p.text).split(/\s+/).slice(0, 7).join(' '
         </article>
       ))}
 
-      <p class="pz-key"><span class="pz-key-t">{MED.key[0]}<span class="pz-ink-l">{WORDS.inkLight}</span><span class="pz-ink-d">{WORDS.inkDark}</span>{MED.key[1]}</span> <button type="button" class="pz-hide" data-pz-hide aria-pressed="false" data-hide={WORDS.hide} data-show={WORDS.show}>{WORDS.hide}</button></p>
-      {door && <ProseDoor figureId="aurelius" slug="marcus-aurelius" pickKey="page:meditations" tie={MED.doorTie} />}
+      <p class="pz-key"><span class="pz-key-t">{MED.key[0]}<span class="pz-ink-l">{INK_WORD.light}</span><span class="pz-ink-d">{INK_WORD.dark}</span>{MED.key[1]}</span> <button type="button" class="pz-hide" data-pz-hide aria-pressed="false" data-hide={WORDS.hide} data-show={WORDS.show}>{WORDS.hide}</button></p>
+      {door && <ProseDoor figureId="aurelius" slug="marcus-aurelius" pickKey="page:meditations" tie={MED.doorTieFirst} />}
+      {FIRST_PRINTING && (
+        <figure class="pz-fig pz-fig-leaf pz-fig-leaf--phone">
+          <img class="pz-scan" src={FIRST_PRINTING.book5.src} width={FIRST_PRINTING.book5.width} height={FIRST_PRINTING.book5.height} alt={FIRST_PRINTING.book5.alt} loading="lazy" decoding="async" />
+          <figcaption><span class="pz-cap">{FIRST_PRINTING.book5.cap} <span class="pz-ink-l">{SCAN_NOTE.light}</span><span class="pz-ink-d">{SCAN_NOTE.dark}</span></span> <span class="pz-credit">{FIRST_PRINTING.book5.credit}</span></figcaption>
+        </figure>
+      )}
       <section class="pz-note pz-ours-block">
         <p><span class="pz-note-h">{MED.noteHead}</span> {curly(note)}</p>
       </section>
@@ -141,7 +147,7 @@ const index = (p: Passage) => `${curly(p.text).split(/\s+/).slice(0, 7).join(' '
         {th.id === 'people' && AUREUS_174 && (
           <figure class="pz-fig pz-fig-coin">
             <img class="pz-coinboth" src={AUREUS_174.both.src} width={AUREUS_174.both.width} height={AUREUS_174.both.height} alt={AUREUS_174.both.alt} loading="lazy" decoding="async" />
-            <figcaption><span class="pz-cap"><Cap parts={MED.coinBigCap} /></span> <span class="pz-credit"><Cap parts={AUREUS_174.credit} /></span></figcaption>
+            <figcaption><span class="pz-cap"><Cap parts={AUREUS_174.cap} /></span> <span class="pz-credit"><Cap parts={AUREUS_174.credit} /></span></figcaption>
           </figure>
         )}
       </div>
@@ -166,20 +172,26 @@ const index = (p: Passage) => `${curly(p.text).split(/\s+/).slice(0, 7).join(' '
   <section class="pz-op pz-th" id="reach">
     <div class="pz-left">
       <header class="pz-th-head"><h2>{MED.reachHead}</h2></header>
-      {TITLE_1558 && (
-        <figure class="pz-fig pz-reach-fig">
-          <img class="pz-band-img" src={TITLE_1558.head.src} width={TITLE_1558.head.width} height={TITLE_1558.head.height} alt={TITLE_1558.head.alt} loading="lazy" decoding="async" />
-          <figcaption><span class="pz-cap">{MED.reachHeadCap}</span> <span class="pz-credit">{TITLE_1558.credit}</span></figcaption>
-        </figure>
-      )}
-      {TITLE_1558 && (
-        <figure class="pz-fig pz-fig-imprint">
-          <img class="pz-imprint" src={TITLE_1558.imprint.src} width={TITLE_1558.imprint.width} height={TITLE_1558.imprint.height} alt={TITLE_1558.imprint.alt} loading="lazy" decoding="async" />
-          <figcaption><span class="pz-cap"><Cap parts={MED.imprintCap} /></span> <span class="pz-credit">{TITLE_1558.credit}</span></figcaption>
-        </figure>
+    </div>
+    <div class="pz-main">
+      <section class="pz-ends pz-ours-block pz-reach"><p>{MED.reach}</p></section>
+      {(TITLE_1558 || FIRST_PRINTING) && (
+        <div class="pz-mreach">
+          {TITLE_1558 && (
+            <figure class="pz-fig pz-fig-tp">
+              <img class="pz-tpage pz-scan" src={TITLE_1558.page.src} width={TITLE_1558.page.width} height={TITLE_1558.page.height} alt={TITLE_1558.page.alt} loading="lazy" decoding="async" />
+              <figcaption><span class="pz-cap"><Cap parts={TITLE_1558.cap} /></span> <span class="pz-credit">{TITLE_1558.credit}</span></figcaption>
+            </figure>
+          )}
+          {FIRST_PRINTING && (
+            <figure class="pz-fig pz-fig-latin">
+              <img class="pz-scan" src={FIRST_PRINTING.latin.src} width={FIRST_PRINTING.latin.width} height={FIRST_PRINTING.latin.height} alt={FIRST_PRINTING.latin.alt} loading="lazy" decoding="async" />
+              <figcaption><span class="pz-cap"><Cap parts={FIRST_PRINTING.latin.cap} /></span> <span class="pz-credit">{FIRST_PRINTING.latin.credit}</span></figcaption>
+            </figure>
+          )}
+        </div>
       )}
     </div>
-    <div class="pz-main"><section class="pz-ends pz-ours-block pz-reach"><p>{MED.reach}</p></section></div>
   </section>
 
   <section class="pz-op pz-end" id="find">
@@ -197,8 +209,24 @@ const index = (p: Passage) => `${curly(p.text).split(/\s+/).slice(0, 7).join(' '
         </p>
         <h2>{WORDS.sourceHead}</h2>
         <p>{curly(sourceNote)}</p>
-        <p>{MED.colophon(!!AUREUS_174)}</p>
+        <p>{colophon.type} <span class="pz-ink-l">{colophon.light}</span><span class="pz-ink-d">{colophon.dark}</span> {colophon.end}</p>
       </section>
+      {(BUST_RA61B || FIRST_PRINTING || TITLE_1558 || AUREUS_174) && (
+        <section class="pz-pics" id="pictures">
+          <h2>{MED.picturesHead}</h2>
+          {BUST_RA61B && <p><Cap parts={BUST_RA61B.credit} /></p>}
+          {FIRST_PRINTING ? (
+            <p>{FIRST_PRINTING.pictures}{FIRST_PRINTING.credit} <span class="pz-ink-l">{SCAN_NOTE.light}</span><span class="pz-ink-d">{SCAN_NOTE.dark}</span></p>
+          ) : TITLE_1558 && <p>{TITLE_1558.credit} <span class="pz-ink-l">{SCAN_NOTE.light}</span><span class="pz-ink-d">{SCAN_NOTE.dark}</span></p>}
+          {AUREUS_174 && <p>{MED.picturesCoin}<Cap parts={AUREUS_174.credit} /></p>}
+        </section>
+      )}
+      {FIRST_PRINTING && (
+        <figure class="pz-fig pz-mfinis">
+          <img class="pz-scan" src={FIRST_PRINTING.mark.src} width={FIRST_PRINTING.mark.width} height={FIRST_PRINTING.mark.height} alt={FIRST_PRINTING.mark.alt} loading="lazy" decoding="async" />
+          <figcaption><span class="pz-cap">{FIRST_PRINTING.mark.cap}</span> <span class="pz-credit">{FIRST_PRINTING.mark.credit}</span></figcaption>
+        </figure>
+      )}
     </div>
   </section>
   <ProseScript />
