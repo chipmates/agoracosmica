@@ -1,0 +1,17 @@
+---
+// A caption or credit of ours: plain strings are ours, words read off the object stand upright, Greek takes its
+// own face, links keep their target (rel="license" on a licence's own page).
+import type { Part } from './prose';
+
+interface Props {
+  parts: Part[] | string;
+}
+
+const { parts } = Astro.props;
+const list = Array.isArray(parts) ? parts : [parts];
+---
+{list.map((p) =>
+  typeof p === 'string' ? p
+  : Array.isArray(p) ? (p.length === 2 ? <span class="pz-grc" lang="grc">{p[1]}</span> : <span class="pz-obj">{p[0]}</span>)
+  : <a href={p.href} rel={p.href.includes('creativecommons.org/licenses') ? 'license noopener' : 'noopener'}>{p.text}</a>
+)}

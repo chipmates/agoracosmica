@@ -1,0 +1,203 @@
+---
+// The Meditations as a notebook on the house's wall: the first printing's title page and a coin of his reign beside
+// the first entry, each passage alone with its book and section in the margin, our words in the second ink beside
+// or after it, the door into story 1 after the first read. His words, his Greek and the live headings, intros, lead
+// and source note come from the data module and the route; ours from prose.ts.
+import Cap from './Cap.astro';
+import ProseDoor from './ProseDoor.astro';
+import ProseScript from './ProseScript.astro';
+import { AUREUS_174, MED, TITLE_1558, WORDS, curly, marked } from './prose';
+import { numberWord } from '../../lib/figureWorld';
+import { canonicalUrl } from '../../lib/urls';
+import { buildStoryQueue } from '../../player/queue';
+import { meditationsPassages, meditationsSource, passagesByTheme } from '../../data/texts/aurelius.mjs';
+import { meditationsGreek } from '../../data/texts/aurelius-greek.mjs';
+import { AURELIUS_QUOTES_PATH, aureliusQuotes, notByAurelius } from '../../data/texts/aurelius-quotes.mjs';
+import './prose.css';
+
+interface Props {
+  /** The page's own path, as the route names it. */
+  path: string;
+  /** Name over the book, as the live h1 has it. */
+  name: string;
+  themes: Array<{ id: string; title: string; framing: string }>;
+  intros: Record<string, string>;
+  /** The live lead, set after the first read as our note. */
+  lead: string;
+  /** The live note on the translation. */
+  sourceNote: string;
+  /** Whether the route carries the dock: the door plays in place only then. */
+  door: boolean;
+}
+
+const { path, name, themes, intros, lead, sourceNote, door } = Astro.props;
+type Passage = { theme: string; book: string; section: number; ref: string; from: boolean; text: string; id: string; label: string };
+const passages = meditationsPassages as Passage[];
+const greek = meditationsGreek as { ref: string; firstSentence: string; carnuntum: string; credit: string } | undefined;
+if (!greek?.firstSentence || !greek.carnuntum || !greek.credit) throw new Error('MeditationsPage: the Greek field is missing from aurelius.mjs');
+const first = passages[0];
+if (first.ref !== greek.ref) throw new Error('MeditationsPage: the Greek is not of the first passage');
+const url = canonicalUrl(path);
+const shown = url.replace(/^https?:\/\//, '');
+const { translator, firstPublished } = meditationsSource as { translator: string; firstPublished: number };
+const count = numberWord(passages.length, 'en');
+const storyCount = numberWord(buildStoryQueue('aurelius', 'marcus-aurelius', name, 'en').entries.filter((e) => e.n > 0).length, 'en');
+
+const intro = (p: Passage) => {
+  const t = intros[p.ref];
+  if (!t) throw new Error(`MeditationsPage: no intro for ${p.ref}`);
+  return curly(t);
+};
+const glosses = (p: Passage) => MED.glosses[p.ref] ?? [];
+const runs = (p: Passage) => marked(p.text.split('\n\n').map(curly), glosses(p).map(([w]) => w));
+const citeLine = (p: Passage) => MED.citeLine(p.ref, translator, firstPublished);
+const sentences = lead.match(/[^.]+\.(?:\s|$)/g)?.map((s) => s.trim()) ?? [lead];
+const note = [...sentences.slice(0, 3), MED.noteOwn, ...sentences.slice(3)].join(' ');
+const withFirst = (id: string) => passagesByTheme(id).some((p: Passage) => p.id === first.id);
+const index = (p: Passage) => `${curly(p.text).split(/\s+/).slice(0, 7).join(' ').replace(/[,;:–]+$/, '')} …`;
+---
+<div class:list={['pz', 'pz-med', { 'pz-nopage': !TITLE_1558, 'pz-nocoin': !AUREUS_174 }]}>
+  <section class="pz-op pz-op--first">
+    <div class="pz-left">
+      {TITLE_1558 && (
+        <figure class="pz-fig pz-fig-page">
+          <img class="pz-tpage" src={TITLE_1558.page.src} width={TITLE_1558.page.width} height={TITLE_1558.page.height} alt={TITLE_1558.page.alt} loading="lazy" decoding="async" />
+          <figcaption><span class="pz-cap"><Cap parts={MED.pageCap} /></span> <span class="pz-credit">{TITLE_1558.credit}</span></figcaption>
+        </figure>
+      )}
+    </div>
+    <div class="pz-main">
+      <header class="pz-hd">
+        {TITLE_1558 && (
+          <figure class="pz-band">
+            <img src={TITLE_1558.head.src} width={TITLE_1558.head.width} height={TITLE_1558.head.height} alt={TITLE_1558.head.alt} fetchpriority="high" decoding="async" />
+          </figure>
+        )}
+        <div class="pz-hd-row">
+          {AUREUS_174 && <img class="pz-hd-coin" src={AUREUS_174.front.src} width={AUREUS_174.front.width} height={AUREUS_174.front.height} alt={AUREUS_174.front.alt} decoding="async" />}
+          <div class="pz-hd-t">
+            <h1 class="pz-who">{name}</h1>
+            <p class="pz-book">{MED.book}</p>
+            <p class="pz-hd-line">{MED.headLine(translator, firstPublished)}</p>
+          </div>
+        </div>
+        {(TITLE_1558 || AUREUS_174) && (
+          <p class="pz-hd-cap pz-cap--phone">
+            {TITLE_1558 && <span class="pz-cap pz-cap-band">{MED.headCapBand}{AUREUS_174 && MED.headCapCoin}</span>}
+            {AUREUS_174 && <span class="pz-cap pz-cap-coin">{MED.headCapCoinAlone}</span>}
+            {' '}
+            <span class="pz-credit">{TITLE_1558 && <span class="pz-cred-band">{TITLE_1558.creditShort}</span>}{AUREUS_174 && <Cap parts={AUREUS_174.creditShort} />}</span>
+          </p>
+        )}
+        <div class="pz-hd-cap pz-cap--wide">
+          {AUREUS_174 && <p><span class="pz-cap">{MED.coinCap}</span> <span class="pz-credit"><Cap parts={AUREUS_174.credit} /></span></p>}
+          <a class="pz-all" href="#find">{MED.allLink(count)}</a>
+        </div>
+      </header>
+
+      {[first].map((p) => (
+        <article class="pz-p pz-p--first" id={p.id}>
+          <div class="pz-p-head">
+            <h3 class="pz-ref"><a href={`#${p.id}`}><span class="pz-r-long">{p.from && <i class="pz-ours">From</i>}{p.from ? ' ' : ''}{p.label.replace(/^From /, '')}</span><span class="pz-r-short">{p.ref}{p.from && <> <i class="pz-ours">from</i></>}</span></a></h3>
+            <a class="pz-all" href="#find">{MED.allLink(count)}</a>
+          </div>
+          <div class="pz-text">{runs(p).map((para) => <p>{para.map((r) => (r.g ? <span class="pz-g">{r.t}</span> : r.t))}</p>)}</div>
+          <aside class="pz-notes">
+            <div class="pz-grc-b">
+              <p class="pz-grc-l">{MED.grcLabel}</p>
+              <p class="pz-grc pz-grc-t" lang="grc">{greek.firstSentence}</p>
+              <p class="pz-credit">{greek.credit}</p>
+            </div>
+            <p class="pz-intro">{intro(p)}</p>
+            {glosses(p).map(([w, g]) => <p class="pz-gl"><span class="pz-gw">{w}</span> {g}</p>)}
+          </aside>
+          <div class="pz-cite"><p><span class="pz-ours">{WORDS.citeAs}</span> {citeLine(p)} <span class="pz-url">{`${shown}#${p.id}`}</span></p><button type="button" data-pz-copy data-text={`${citeLine(p)} ${url}#${p.id}`}>{WORDS.copy}</button></div>
+        </article>
+      ))}
+
+      <p class="pz-key"><span class="pz-key-t">{MED.key[0]}<span class="pz-ink-l">{WORDS.inkLight}</span><span class="pz-ink-d">{WORDS.inkDark}</span>{MED.key[1]}</span> <button type="button" class="pz-hide" data-pz-hide aria-pressed="false" data-hide={WORDS.hide} data-show={WORDS.show}>{WORDS.hide}</button></p>
+      {door && <ProseDoor figureId="aurelius" slug="marcus-aurelius" pickKey="page:meditations" tie={MED.doorTie} />}
+      <section class="pz-note pz-ours-block">
+        <p><span class="pz-note-h">{MED.noteHead}</span> {curly(note)}</p>
+      </section>
+    </div>
+  </section>
+
+  <nav class="pz-themes pz-themes--med" aria-label={MED.navLabel}>
+    <span class="pz-themes-l">{MED.more(numberWord(passages.length - 1, 'en').replace(/^./, (c) => c.toUpperCase()), numberWord(themes.length, 'en'))}</span>
+    {themes.map((th) => <a href={`#${th.id}`}>{MED.nav[th.id] ?? th.title}</a>)}
+  </nav>
+
+  {themes.map((th) => (
+    <section class="pz-op pz-th" id={th.id}>
+      <div class="pz-left">
+        <header class="pz-th-head">
+          <h2>{curly(th.title)}</h2>
+          <p>{curly(th.framing)}</p>
+          {withFirst(th.id) && <p class="pz-th-pointer"><a href={`#${first.id}`}>{MED.pointer(numberWord(passagesByTheme(th.id).length, 'en'), first.label.replace(/^From /, ''))}</a></p>}
+        </header>
+        {th.id === 'people' && AUREUS_174 && (
+          <figure class="pz-fig pz-fig-coin">
+            <img class="pz-coinboth" src={AUREUS_174.both.src} width={AUREUS_174.both.width} height={AUREUS_174.both.height} alt={AUREUS_174.both.alt} loading="lazy" decoding="async" />
+            <figcaption><span class="pz-cap"><Cap parts={MED.coinBigCap} /></span> <span class="pz-credit"><Cap parts={AUREUS_174.credit} /></span></figcaption>
+          </figure>
+        )}
+      </div>
+      <div class="pz-main">
+        {passagesByTheme(th.id).filter((p: Passage) => p.id !== first.id).map((p: Passage) => (
+          <article class="pz-p" id={p.id}>
+            <div class="pz-p-head">
+              <h3 class="pz-ref"><a href={`#${p.id}`}><span class="pz-r-long">{p.from && <i class="pz-ours">From</i>}{p.from ? ' ' : ''}{p.label.replace(/^From /, '')}</span><span class="pz-r-short">{p.ref}{p.from && <> <i class="pz-ours">from</i></>}</span></a></h3>
+            </div>
+            <div class="pz-text">{runs(p).map((para) => <p>{para.map((r) => (r.g ? <span class="pz-g">{r.t}</span> : r.t))}</p>)}</div>
+            <aside class="pz-notes">
+              <p class="pz-intro">{intro(p)}</p>
+              {glosses(p).map(([w, g, extra]) => <p class="pz-gl"><span class="pz-gw">{w}</span> {g}{extra === 'carnuntum' && <> <span class="pz-grc" lang="grc">{greek.carnuntum}</span></>}</p>)}
+            </aside>
+            <div class="pz-cite"><p><span class="pz-ours">{WORDS.citeAs}</span> {citeLine(p)} <span class="pz-url">{`${shown}#${p.id}`}</span></p><button type="button" data-pz-copy data-text={`${citeLine(p)} ${url}#${p.id}`}>{WORDS.copy}</button></div>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <section class="pz-op pz-th" id="reach">
+    <div class="pz-left">
+      <header class="pz-th-head"><h2>{MED.reachHead}</h2></header>
+      {TITLE_1558 && (
+        <figure class="pz-fig pz-reach-fig">
+          <img class="pz-band-img" src={TITLE_1558.head.src} width={TITLE_1558.head.width} height={TITLE_1558.head.height} alt={TITLE_1558.head.alt} loading="lazy" decoding="async" />
+          <figcaption><span class="pz-cap">{MED.reachHeadCap}</span> <span class="pz-credit">{TITLE_1558.credit}</span></figcaption>
+        </figure>
+      )}
+      {TITLE_1558 && (
+        <figure class="pz-fig pz-fig-imprint">
+          <img class="pz-imprint" src={TITLE_1558.imprint.src} width={TITLE_1558.imprint.width} height={TITLE_1558.imprint.height} alt={TITLE_1558.imprint.alt} loading="lazy" decoding="async" />
+          <figcaption><span class="pz-cap"><Cap parts={MED.imprintCap} /></span> <span class="pz-credit">{TITLE_1558.credit}</span></figcaption>
+        </figure>
+      )}
+    </div>
+    <div class="pz-main"><section class="pz-ends pz-ours-block pz-reach"><p>{MED.reach}</p></section></div>
+  </section>
+
+  <section class="pz-op pz-end" id="find">
+    <div class="pz-left"><header class="pz-th-head"><h2>{MED.findHead(count)}</h2><p>{MED.findNote}</p></header></div>
+    <div class="pz-main">
+      <ol class="pz-find">{passages.map((p) => <li><a href={`#${p.id}`}><span class="pz-f-ref">{p.ref}</span><span class="pz-f-words">{index(p)}</span></a></li>)}</ol>
+      <section class="pz-ends pz-ours-block">
+        <h2>{MED.citeHead}</h2>
+        <p class="pz-cite-line"><span class="pz-his">{citeLine(first)}</span> <button type="button" data-pz-copy data-text={citeLine(first)}>{WORDS.copy}</button><span class="pz-copied" data-pz-copied data-ok={WORDS.copied} data-fail={WORDS.copyFailed} aria-live="polite"></span></p>
+        <h2>{MED.waysHead}</h2>
+        <p class="pz-ways">
+          <a href={`${AURELIUS_QUOTES_PATH}/`}>{MED.wayQuotes(numberWord(aureliusQuotes.length, 'en').replace(/^./, (c) => c.toUpperCase()), numberWord(notByAurelius.length, 'en'))}</a>
+          <a href="/figures/marcus-aurelius/">{MED.wayFigure(storyCount)}</a>
+          <a href="/figures/">{MED.wayFigures}</a>
+        </p>
+        <h2>{WORDS.sourceHead}</h2>
+        <p>{curly(sourceNote)}</p>
+        <p>{MED.colophon(!!AUREUS_174)}</p>
+      </section>
+    </div>
+  </section>
+  <ProseScript />
+</div>

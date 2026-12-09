@@ -2,35 +2,24 @@
 // Marcus Aurelius: thirteen passages from the Meditations, grouped by what they
 // are about. The text is George Long's 1862 translation, public domain, cut
 // from Project Gutenberg ebook 15877 by script and rendered from the data
-// module verbatim, never edited here. Prose, so each passage renders as
-// paragraphs and stays open: they are short enough to be read, not opened.
-// Styles are self-contained, on the poem pages' values: sharing the essay
-// stylesheet would redraw the CSS chunks of the pages this one sits beside.
+// module verbatim, never edited here. The page is the prose reading page
+// (components/prose-page/): the first printing's title page and a coin of his
+// reign on the house's wall, each passage alone with its place in the margin.
 // English single page without a DE twin: hreflang points at itself (the
 // validate-seo allowlist is a shared file this build does not touch).
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
 import PlayerDock from '../../../components/player/PlayerDock.astro';
+import MeditationsPage from '../../../components/prose-page/MeditationsPage.astro';
 import { isStoryCompanionPath } from '../../../player/pages';
-import Breadcrumbs from '../../../components/Breadcrumbs.astro';
-import BackLink from '../../../components/BackLink.astro';
-import StoryLead from '../../../components/player/StoryLead.astro';
-import { storyPick } from '../../../data/poems/storyPicks.mjs';
-import { getFigureById } from '@client/data/public/figuresCatalog';
 import { figureImage } from '../../../lib/figureImages';
 import { breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
-import {
-  MEDITATIONS_PATH,
-  meditationsPassages,
-  passagesByTheme,
-} from '../../../data/texts/aurelius.mjs';
+import { MEDITATIONS_PATH, meditationsPassages } from '../../../data/texts/aurelius.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
 
 const lang = 'en' as const;
-// The way back names the figure page by its own heading.
-const parentName = getFigureById('aurelius', lang)!.name;
 const PAGE_PATH = MEDITATIONS_PATH;
 const PAGE_URL = canonicalUrl(PAGE_PATH);
 
@@ -49,9 +38,9 @@ const THEMES = [
   },
   {
     id: 'power',
-    title: 'On what is up to you',
+    title: "On what is in one's own power",
     framing:
-      'The idea he returns to most. Things happen, and then there is what you make of them.',
+      'An idea he returns to often. Things happen, and then there is what a mind makes of them.',
   },
   {
     id: 'people',
@@ -67,7 +56,7 @@ const THEMES = [
   {
     id: 'time',
     title: 'On time, and on doing it now',
-    framing: 'He wrote the first of these far from Rome, and signed the place.',
+    framing: "The first of these ends, in Long's book, with the name of a place.",
   },
 ];
 
@@ -79,14 +68,20 @@ const INTROS: Record<string, string> = {
   'VII. 8': 'On worrying ahead.',
   'IV. 49': 'His image for standing firm.',
   'VI. 6': 'One line on revenge.',
-  'IX. 5': 'Wrong can also be a thing you did not do.',
+  'IX. 5': 'Wrong can also be a thing left undone.',
   'XII. 4': "Why we trust other people's opinion of us more than our own.",
-  'IV. 3': 'Where to retreat when you cannot leave.',
+  'IV. 3': 'Where to retreat when there is no leaving.',
   'V. 16': 'Thoughts as dye.',
   'VII. 59': 'Two sentences about digging.',
   'II. 17': 'How small a life is, and what can still steer it.',
   'X. 16': 'The shortest instruction in the book.',
 };
+
+// The live lead, set after the first read as our note, and the note on the translation.
+const LEAD =
+  "Marcus Aurelius was Roman emperor from 161 to 180 and spent years of that on campaign. He wrote these notes in Greek, for himself. It is unlikely he ever meant them to be read. We know them as the Meditations, twelve books of reminders about how to think and act. Here are thirteen passages, grouped by what they are about, in George Long's English translation of 1862.";
+const SOURCE_NOTE =
+  'The passages are George Long\'s translation, first published in 1862 and now in the public domain, taken from the Project Gutenberg edition (eBook 15877, Thoughts of Marcus Aurelius Antoninus). Roman numerals give the book, the number gives the section. Where a passage is marked "From", it starts at the beginning of the section and stops before its end. Nothing inside a passage is cut or changed, with three exceptions that keep the page readable: Long\'s footnote marks are left out, the square brackets he put around words he supplied are left out and the words kept, and his long dashes are printed as short ones.';
 
 const aurelius = {
   '@type': 'Person',
@@ -134,8 +129,6 @@ const schemas = [
 ];
 // A companion page of a story player figure: the dock keeps playing here.
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
-// The story the first screen plays in place: the night he writes his notes.
-const pick = storyPick('page:meditations');
 ---
 <Public
   title={metaTitle}
@@ -155,193 +148,7 @@ const pick = storyPick('page:meditations');
   schemas={schemas}
 >
   {storyDock && <PlayerHead slot="head" />}
-  {storyDock && <PlayerDock slot="dock" lang="en" portraits={true} />}
-  <div class="pub-content med">
-    <Breadcrumbs
-      lang={lang}
-      items={[
-        { label: 'Figures', path: '/figures' },
-        { label: 'Marcus Aurelius', path: '/figures/marcus-aurelius' },
-        { label: 'Meditations' },
-      ]}
-    />
-    <BackLink at="top" href="/figures/marcus-aurelius/" label={parentName} />
-
-    <header class="med-hero">
-      <p class="med-hero__eyebrow">In his own words</p>
-      <h1 class="med-hero__title">Marcus Aurelius</h1>
-      <p class="med-hero__byline">121-180 · Roman emperor</p>
-      {storyDock && pick && <StoryLead figureId="aurelius" slug="marcus-aurelius" lang={lang} pick={pick} tight />}
-      <p class="med-hero__lead">
-        Marcus Aurelius was Roman emperor from 161 to 180 and spent years of
-        that on campaign. He wrote these notes in Greek, for himself. It is
-        unlikely he ever meant them to be read. We know them as the
-        Meditations, twelve books of reminders about how to think and act.
-        Here are thirteen passages, grouped by what they are about, in George
-        Long's English translation of 1862.
-      </p>
-    </header>
-
-    {THEMES.map((theme) => (
-      <section class="med-section" id={theme.id}>
-        <h2 class="med-h2">{theme.title}</h2>
-        <p class="med-p">{theme.framing}</p>
-        <div class="med-list">
-          {passagesByTheme(theme.id).map((p) => (
-            <article class="med-passage" id={p.id}>
-              <h3 class="med-passage__ref">{p.label}</h3>
-              <p class="med-passage__intro">{INTROS[p.ref]}</p>
-              <div class="med-passage__text">{p.text.split('\n\n').map((para) => (<p class="med-passage__para">{para}</p>))}</div>
-            </article>
-          ))}
-        </div>
-      </section>
-    ))}
-
-    <section class="med-section med-section--note">
-      <h2 class="med-h2">About this translation</h2>
-      <p class="med-p">
-        The passages are George Long's translation, first published in 1862 and
-        now in the public domain, taken from the Project Gutenberg edition
-        (eBook 15877, Thoughts of Marcus Aurelius Antoninus). Roman numerals
-        give the book, the number gives the section. Where a passage is marked
-        "From", it starts at the beginning of the section and stops before its
-        end. Nothing inside a passage is cut or changed, with three exceptions
-        that keep the page readable: Long's footnote marks are left out, the
-        square brackets he put around words he supplied are left out and the
-        words kept, and his long dashes are printed as short ones.
-      </p>
-    </section>
-
-    <BackLink at="end" href="/figures/marcus-aurelius/" label={parentName} />
-  </div>
+  <link slot="head" rel="preload" href="/fonts/libre-caslon-text-v5-latin-italic.woff2" as="font" type="font/woff2" crossorigin />
+  {storyDock && <PlayerDock slot="dock" lang="en" portraits={false} />}
+  <MeditationsPage path={PAGE_PATH} name="Marcus Aurelius" themes={THEMES} intros={INTROS} lead={LEAD} sourceNote={SOURCE_NOTE} door={storyDock} />
 </Public>
-
-<style>
-  /* Reading column, hero and section rhythm on the poem pages' values, so the
-     two surfaces read as one family without sharing a stylesheet. */
-  /* No top padding: .pub-main already clears the navbar, so the breadcrumb
-     sits where it does on every other page type. */
-  .med {
-    max-width: 46rem;
-    margin: 0 auto;
-    padding: 0 1.25rem 4rem;
-  }
-
-  .med-hero {
-    margin: 1.5rem 0 3rem;
-  }
-  .med-hero__eyebrow {
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    font-size: var(--text-xs);
-    color: var(--gold-primary);
-    margin: 0 0 0.4rem;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-  }
-  .med-hero__title {
-    font-family: var(--font-content, 'Libre Caslon Text', serif);
-    font-size: clamp(2rem, 5vw, 2.9rem);
-    line-height: 1.1;
-    margin: 0 0 0.5rem;
-    color: var(--text-primary);
-  }
-  .med-hero__byline {
-    color: var(--text-secondary);
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-sm);
-    letter-spacing: 0.02em;
-    margin: 0 0 1rem;
-  }
-  .med-hero__lead {
-    color: var(--text-secondary);
-    font-size: var(--text-md);
-    line-height: var(--leading-loose);
-    margin: 0;
-    max-width: 38rem;
-  }
-
-  .med-section {
-    margin: 0 0 3rem;
-  }
-  .med-section--note {
-    border-top: 1px solid color-mix(in srgb, var(--gold-subtle) 20%, transparent);
-    padding-top: 2rem;
-  }
-  .med-h2 {
-    font-family: var(--font-content, 'Libre Caslon Text', serif);
-    font-size: clamp(1.4rem, 3.5vw, 1.85rem);
-    color: var(--gold-primary);
-    margin: 0 0 1rem;
-    line-height: 1.25;
-  }
-  .med-p {
-    color: var(--text-secondary);
-    font-size: var(--text-base);
-    line-height: var(--leading-loose);
-    margin: 0 0 1.5rem;
-    max-width: 40rem;
-  }
-
-  .med-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2.4rem;
-  }
-
-  /* The gold left rule is the poem pages' mark for quoted source text, kept
-     here so the two reading surfaces read as one family. The scroll margin
-     clears the sticky header when a link lands on one passage. */
-  .med-passage {
-    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 30%, transparent);
-    padding-left: 1.5rem;
-    scroll-margin-top: 5.5rem;
-  }
-  .med-passage__ref {
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: 0.84rem;
-    font-weight: var(--weight-medium);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--gold-subtle);
-    margin: 0;
-  }
-  .med-passage__intro {
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
-    line-height: var(--leading-relaxed);
-    font-style: italic;
-    margin: 0.55rem 0 0;
-    max-width: 34rem;
-  }
-  /* Prose, not verse: the measure is capped so the long passages stay inside a
-     comfortable line length instead of running the full column. */
-  .med-passage__text {
-    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
-    font-size: 1.16rem;
-    line-height: 1.8;
-    color: var(--text-primary);
-    margin-top: 1rem;
-    max-width: 37rem;
-  }
-  .med-passage__para {
-    margin: 0 0 0.9em;
-  }
-  .med-passage__para:last-child {
-    margin-bottom: 0;
-  }
-
-  @media (max-width: 560px) {
-    /* Tighter than the desktop rhythm on purpose: the lead runs long on a
-       phone, and the door has to stay on the first screen with it. */
-    .med-hero {
-      margin: 0.75rem 0 2rem;
-    }
-    .med-passage {
-      padding-left: 1rem;
-    }
-    .med-passage__text {
-      font-size: 1.05rem;
-    }
-  }
-</style>

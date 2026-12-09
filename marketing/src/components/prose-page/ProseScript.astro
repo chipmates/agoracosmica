@@ -1,0 +1,33 @@
+---
+// The working parts of the two prose pages, set up once per page (the page may arrive through the client router):
+// "Hide our notes" and Copy. Bundled, so no inline script needs a hash in the header list.
+---
+<script>
+  function setUp() {
+    document.querySelectorAll<HTMLElement>('.pz:not([data-pz-ready])').forEach((page) => {
+      page.dataset.pzReady = '1';
+      page.querySelectorAll<HTMLButtonElement>('[data-pz-hide]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const bare = page.classList.toggle('is-bare');
+          page.querySelectorAll<HTMLButtonElement>('[data-pz-hide]').forEach((b) => {
+            b.textContent = bare ? (b.dataset.show ?? '') : (b.dataset.hide ?? '');
+            b.setAttribute('aria-pressed', String(bare));
+          });
+        });
+      });
+      page.querySelectorAll<HTMLButtonElement>('[data-pz-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const say = btn.parentElement?.querySelector<HTMLElement>('[data-pz-copied]');
+          try {
+            await navigator.clipboard.writeText(btn.dataset.text ?? '');
+            if (say) say.textContent = say.dataset.ok ?? '';
+          } catch {
+            if (say) say.textContent = say.dataset.fail ?? '';
+          }
+        });
+      });
+    });
+  }
+  setUp();
+  document.addEventListener('astro:page-load', setUp);
+</script>

@@ -1,0 +1,180 @@
+---
+// The allegory of the cave whole, on the house's wall beside the book whose pages still number it: Estienne's
+// Plato of 1578. The dialogue runs with its Stephanus marks, Jowett's margin beside it on a wide screen, then the
+// door into story 1, Plato's own key, the sun and the line before it, Jowett's notes and the source. The texts come
+// from the data module, the live headings and notes from the route, our words from prose.ts.
+import Cap from './Cap.astro';
+import ProseDoor from './ProseDoor.astro';
+import ProseScript from './ProseScript.astro';
+import { CAVE, ESTIENNE_TIMAEUS, ESTIENNE_TITLE, WORDS, curly } from './prose';
+import { numberWord } from '../../lib/figureWorld';
+import { buildStoryQueue } from '../../player/queue';
+import { caveKey, caveLine, caveMarginNotes, caveParagraphs, caveSource, caveSun } from '../../data/texts/plato-cave.mjs';
+import './prose.css';
+
+type Run = [string, string];
+interface Props {
+  name: string;
+  heading: string;
+  /** The live lines: the how-to, the headings, the lines under them, the notes on what Plato means, the source. */
+  live: {
+    howto: string;
+    meaningHead: string;
+    meaning: Array<{ ref: string; lead: string }>;
+    reading: { ref: string; label: string; lead: string };
+    beforeHead: string;
+    beforeIntro: string;
+    sunHead: string;
+    sunLead: string;
+    lineHead: string;
+    lineLead: string;
+    marginHead: string;
+    marginIntro: string;
+    sourceNote: string;
+    sources: Array<{ label: string; href: string; note: string }>;
+    citeHead: string;
+    cite: string;
+  };
+}
+
+const { name, heading, live } = Astro.props;
+const { translator, year } = caveSource as { translator: string; year: number };
+const paragraphs = caveParagraphs as Run[][];
+const marks = paragraphs.flat().filter((r) => r[0] === 'm').map((r) => r[1]);
+const notes = caveMarginNotes as Array<{ at: string; text: string }>;
+const keyText = (ref: string) => {
+  const k = (caveKey as Array<{ ref: string; text: string }>).find((q) => q.ref === ref);
+  if (!k) throw new Error(`CavePage: no key passage ${ref}`);
+  return k.text;
+};
+const storyCount = numberWord(buildStoryQueue('plato', 'plato', name, 'en').entries.filter((e) => e.n > 0).length, 'en');
+const notesAt = (para: Run[]) => {
+  const ms = para.filter((r) => r[0] === 'm').map((r) => r[1]);
+  return notes.filter((n) => ms.includes(n.at));
+};
+---
+<div class:list={['pz', 'pz-cave', { 'pz-nopage': !ESTIENNE_TITLE }]}>
+  <section class="pz-op pz-op--first">
+    <div class="pz-left">
+      {ESTIENNE_TITLE && (
+        <figure class="pz-fig pz-fig-page">
+          <img class="pz-tpage" src={ESTIENNE_TITLE.page.src} width={ESTIENNE_TITLE.page.width} height={ESTIENNE_TITLE.page.height} alt={ESTIENNE_TITLE.page.alt} loading="lazy" decoding="async" />
+          <figcaption><span class="pz-cap"><Cap parts={CAVE.pageCap} /></span> <span class="pz-credit">{ESTIENNE_TITLE.credit}</span></figcaption>
+        </figure>
+      )}
+    </div>
+    <div class="pz-main" id="text">
+      <header class="pz-hd">
+        {ESTIENNE_TITLE && (
+          <figure class="pz-band">
+            <img src={ESTIENNE_TITLE.head.src} width={ESTIENNE_TITLE.head.width} height={ESTIENNE_TITLE.head.height} alt={ESTIENNE_TITLE.head.alt} fetchpriority="high" decoding="async" />
+          </figure>
+        )}
+        <div class="pz-hd-row">
+          <div class="pz-hd-t">
+            <p class="pz-who">{name}</p>
+            <h1 class="pz-book">{heading}</h1>
+            <p class="pz-hd-line">{CAVE.headLine(marks[0], marks[marks.length - 1], translator, year)}</p>
+          </div>
+        </div>
+        {ESTIENNE_TITLE && <p class="pz-hd-cap pz-cap--phone"><span class="pz-cap">{CAVE.bandCap}</span> <span class="pz-credit">{ESTIENNE_TITLE.creditShort}</span></p>}
+      </header>
+      <nav class="pz-themes pz-themes--cave" aria-label="Parts of this page">
+        {Object.entries(CAVE.nav).map(([id, l]) => <a href={`#${id}`}>{l}</a>)}
+      </nav>
+
+      {paragraphs.map((para, i) => {
+        const at = notesAt(para);
+        const hang = para[0][0] === 'm' ? para[0][1] : '';
+        return (
+          <>
+            <div class="pz-p pz-cp">
+              {hang && <span class="pz-cp-ref" aria-hidden="true">{hang}</span>}
+              <div class="pz-text"><p>{para.map(([kind, v], k) => (kind === 'm' ? <span class:list={['pz-sm', { 'pz-sm--first': k === 0 }]}>{v}</span> : curly(v)))}</p></div>
+              {(i === 0 || at.length > 0) && (
+                <aside class="pz-notes">
+                  {i === 0 && <p class="pz-intro">{curly(live.howto)}</p>}
+                  {at.length > 0 && (
+                    <div class="pz-jm">
+                      <p class="pz-jm-l">{CAVE.marginLabel}</p>
+                      {at.map((n) => <p class="pz-jm-t">{curly(n.text)}</p>)}
+                    </div>
+                  )}
+                </aside>
+              )}
+            </div>
+            {i === 0 && (
+              <p class="pz-key"><span class="pz-key-t">{CAVE.key[0]}<span class="pz-ink-l">{WORDS.inkLight}</span><span class="pz-ink-d">{WORDS.inkDark}</span>{CAVE.key[1]}</span> <button type="button" class="pz-hide" data-pz-hide aria-pressed="false" data-hide={WORDS.hide} data-show={WORDS.show}>{WORDS.hide}</button></p>
+            )}
+          </>
+        );
+      })}
+      <ProseDoor figureId="plato" slug="plato" count="txt_cave" />
+    </div>
+  </section>
+
+  <section class="pz-op pz-th" id="meaning">
+    <div class="pz-left"><header class="pz-th-head"><h2>{live.meaningHead}</h2></header></div>
+    <div class="pz-main">
+      {[...live.meaning.map((m) => ({ ...m, label: '' })), live.reading].map((m) => (
+        <div class="pz-p pz-kp">
+          <p class="pz-ref pz-kp-ref">{m.ref}</p>
+          <div class="pz-text"><p>“{curly(keyText(m.ref))}”</p></div>
+          <aside class="pz-notes">{m.label && <p class="pz-intro pz-kp-label">{m.label}</p>}<p class="pz-intro">{curly(m.lead)}</p></aside>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="pz-op pz-th" id="before">
+    <div class="pz-left"><header class="pz-th-head"><h2>{live.beforeHead}</h2><p>{curly(live.beforeIntro)}</p></header></div>
+    <div class="pz-main">
+      <div class="pz-sub"><h3>{live.sunHead}</h3><p>{curly(live.sunLead)}</p></div>
+      {(caveSun as Run[][]).map((para) => (
+        <div class="pz-p pz-cp">
+          {para[0][0] === 'm' && <span class="pz-cp-ref" aria-hidden="true">{para[0][1]}</span>}
+          <div class="pz-text"><p>{para.map(([kind, v], k) => (kind === 'm' ? <span class:list={['pz-sm', { 'pz-sm--first': k === 0 }]}>{v}</span> : curly(v)))}</p></div>
+        </div>
+      ))}
+      <div class="pz-sub"><h3>{live.lineHead}</h3><p>{curly(live.lineLead)}</p></div>
+      {(caveLine as Run[][]).map((para) => (
+        <div class="pz-p pz-cp">
+          {para[0][0] === 'm' && <span class="pz-cp-ref" aria-hidden="true">{para[0][1]}</span>}
+          <div class="pz-text"><p>{para.map(([kind, v], k) => (kind === 'm' ? <span class:list={['pz-sm', { 'pz-sm--first': k === 0 }]}>{v}</span> : curly(v)))}</p></div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="pz-op pz-th" id="margin">
+    <div class="pz-left"><header class="pz-th-head"><h2>{live.marginHead}</h2><p>{curly(live.marginIntro)}</p></header></div>
+    <div class="pz-main">
+      <ol class="pz-find pz-jnotes">{notes.map((n) => <li><span class="pz-f-ref">{n.at}</span><span class="pz-f-words">{curly(n.text)}</span></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="pz-op pz-end" id="source">
+    <div class="pz-left">
+      <header class="pz-th-head"><h2>{WORDS.sourceHead}</h2></header>
+      {ESTIENNE_TIMAEUS && (
+        <figure class="pz-fig pz-fig-tim">
+          <img class="pz-tpage pz-only-wide" src={ESTIENNE_TIMAEUS.page.src} width={ESTIENNE_TIMAEUS.page.width} height={ESTIENNE_TIMAEUS.page.height} alt={ESTIENNE_TIMAEUS.page.alt} loading="lazy" decoding="async" />
+          <img class="pz-band-img pz-only-phone" src={ESTIENNE_TIMAEUS.strip.src} width={ESTIENNE_TIMAEUS.strip.width} height={ESTIENNE_TIMAEUS.strip.height} alt={ESTIENNE_TIMAEUS.strip.alt} loading="lazy" decoding="async" />
+          <figcaption><span class="pz-cap"><Cap parts={CAVE.timaeusCap} /></span> <span class="pz-credit">{ESTIENNE_TIMAEUS.credit}</span></figcaption>
+        </figure>
+      )}
+    </div>
+    <div class="pz-main">
+      <section class="pz-ends pz-ours-block">
+        <p>{curly(live.sourceNote)}</p>
+        <h2>{CAVE.sourcesHead}</h2>
+        {live.sources.map((s) => <p><a href={s.href} rel="noopener">{s.label}</a>. {curly(s.note)}</p>)}
+        <h2>{live.citeHead}</h2>
+        <p class="pz-cite-line"><span class="pz-his">{live.cite}</span> <button type="button" data-pz-copy data-text={live.cite}>{WORDS.copy}</button><span class="pz-copied" data-pz-copied data-ok={WORDS.copied} data-fail={WORDS.copyFailed} aria-live="polite"></span></p>
+        <p class="pz-ways"><a href="/figures/plato/">{CAVE.wayFigure(name, storyCount)}</a></p>
+        <p>{CAVE.colophon}</p>
+      </section>
+    </div>
+  </section>
+  <ProseScript />
+</div>

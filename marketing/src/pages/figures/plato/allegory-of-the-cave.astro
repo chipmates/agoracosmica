@@ -2,31 +2,19 @@
 // Plato's allegory of the cave: the whole passage, Republic VII 514a to 521b,
 // in Jowett's third edition (1888), rendered from the text module verbatim with
 // its Stephanus marks. Then Plato's own key, the sun and the line just before,
-// and Jowett's margin notes. English single page without a DE twin (the German
-// page on the cave is a retelling, not this text), so no hreflang block.
+// and Jowett's margin notes. The page is the prose reading page
+// (components/prose-page/), beside the title page of Estienne's Plato of 1578.
+// English single page without a DE twin (the German page on the cave is a
+// retelling, not this text), so no hreflang block.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerDock from '../../../components/player/PlayerDock.astro';
-import Breadcrumbs from '../../../components/Breadcrumbs.astro';
-import BackLink from '../../../components/BackLink.astro';
-import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
-import TextPageStories from '../../../components/textpage/TextPageStories.astro';
-import '../../../components/leonardo/leonardo.css';
-import '../../../components/textpage/textpage.css';
+import CavePage from '../../../components/prose-page/CavePage.astro';
+import '../../../player/player.css';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
-import {
-  CAVE_PATH,
-  caveBookSix,
-  caveKey,
-  caveLine,
-  caveMarginNotes,
-  caveParagraphs,
-  caveSource,
-  caveSpeakersNote,
-  caveSun,
-} from '../../../data/texts/plato-cave.mjs';
+import { CAVE_PATH, caveBookSix, caveSource, caveSpeakersNote } from '../../../data/texts/plato-cave.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
 
 const lang = 'en' as const;
@@ -37,13 +25,6 @@ const heading = 'The Allegory of the Cave';
 const metaTitle = "Plato's Allegory of the Cave: Full Text (Republic VII)";
 const metaDescription =
   "The whole allegory of the cave from Plato's Republic, Book VII (514a to 521b), in Jowett's 1888 translation, with Plato's own key to what it means.";
-
-type Run = [string, string];
-const key = (ref: string) => {
-  const k = caveKey.find((q: { ref: string }) => q.ref === ref);
-  if (!k) throw new Error(`allegory-of-the-cave: no key passage ${ref}`);
-  return k.text;
-};
 
 // Our lead line before each passage of Plato's key, in page order.
 const MEANING = [
@@ -90,6 +71,26 @@ const sources = [
     note: 'Every passage on this page, word for word, with the Stephanus numbers the transcriber took from the margin, and Jowett’s margin notes.',
   },
 ];
+
+// The live page's own lines, set in the prose page's places.
+const live = {
+  howto: 'Socrates is the “I” who tells it, Glaucon the “he” who answers. The small numbers are the Stephanus pages and sections.',
+  meaningHead: 'What Plato says it means',
+  meaning: MEANING,
+  reading: { ref: '517a', label: 'A reading, not the text', lead: 'One reading hears the death of Socrates in this line of the image. The text itself does not say so.' },
+  beforeHead: 'What comes just before: the sun and the line',
+  beforeIntro: 'Socrates tells Glaucon to “append” the allegory “to the previous argument” (517b). That argument closes Book VI with two images.',
+  sunHead: 'The sun, 508a to 508c',
+  sunLead: 'The sun, Socrates says, is “the child of the good”. It is to sight what the good is to the mind.',
+  lineHead: 'The divided line, from 509d',
+  lineLead: `Then a line cut into two unequal parts, for the visible and the intelligible. It ends at 511d to 511e with four faculties in the soul: “${caveBookSix.fourFaculties}”. Here is how it begins.`,
+  marginHead: 'Jowett’s notes in the margin',
+  marginIntro: `Jowett printed a running summary beside the text. These lines are his, not Plato’s, each with the place it stands. His first note names the two speakers: “${caveSpeakersNote}”`,
+  sourceNote: `The passage is the translation by Benjamin Jowett (${caveSource.translatorDates}), third edition, Oxford 1888, now in the public domain, as Project Gutenberg ebook ${caveSource.gutenbergEbook} transcribes it. The transcriber moved the Stephanus numbers from the margin into the text and took the section letters a to e from a two-volume printing of 1908. Nothing in the passage is cut or reworded. The changes are mechanical: Jowett’s long dashes are printed as short ones, his page numbers and his one footnote (on a Greek reading at 515b) are left out, two Greek words the transcription spells in Latin letters are printed in Greek again, and the excerpt from 509e stops where the quoted part ends (marked …). The headings, the lines under them and the notes on what Plato means are ours.`,
+  sources,
+  citeHead: 'Cite this page',
+  cite: `“${heading}.” Agora Cosmica, ChipMates gemeinnützige GmbH. ${PAGE_URL}`,
+};
 ---
 <Public
   title={metaTitle}
@@ -106,143 +107,7 @@ const sources = [
   reading={true}
   schemas={schemas}
 >
+  <link slot="head" rel="preload" href="/fonts/libre-caslon-text-v5-latin-italic.woff2" as="font" type="font/woff2" crossorigin />
   <PlayerDock slot="dock" lang="en" persist={false} portraits={false} />
-  <div class="pub-content leo">
-    <Breadcrumbs
-      lang={lang}
-      items={[
-        { label: 'Figures', path: '/figures' },
-        { label: parentName, path: '/figures/plato' },
-        { label: 'The allegory of the cave' },
-      ]}
-    />
-    <BackLink at="top" href="/figures/plato/" label={parentName} />
-
-    <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        Plato, Republic, Book VII, 514a to 521b: the whole passage in Benjamin
-        Jowett’s English of 1888. Socrates tells it, and Glaucon answers.
-      </p>
-    </header>
-
-    <nav class="leo-jump" aria-label="Parts of this page">
-      <ul class="leo-jump__list">
-        <li><a class="leo-jump__link" href="#text">The text</a></li>
-        <li><a class="leo-jump__link" href="#meaning">What Plato says it means</a></li>
-        <li><a class="leo-jump__link" href="#before">The sun and the line</a></li>
-        <li><a class="leo-jump__link" href="#margin">Jowett’s margin notes</a></li>
-      </ul>
-    </nav>
-
-    <section class="leo-section" id="text">
-      <h2 class="leo-h2">Republic VII, 514a to 521b</h2>
-      <p class="tp-howto">
-        Socrates is the “I” who tells it, Glaucon the “he” who answers. The small
-        numbers are the Stephanus pages and sections.
-      </p>
-      <div class="tp-prose">
-        {caveParagraphs.map((runs: Run[]) => (
-          <p>{runs.map(([kind, v]) => (kind === 'm' ? <span class="tp-steph">{v}</span> : v))}</p>
-        ))}
-      </div>
-    </section>
-
-    <section class="leo-section" id="meaning">
-      <h2 class="leo-h2">What Plato says it means</h2>
-      <div class="tp-key">
-        {MEANING.map((m) => (
-          <div class="tp-key__item">
-            <p class="leo-p tp-key__lead">{m.lead}</p>
-            <blockquote class="leo-quote">
-              <div class="leo-quote__text"><p>“{key(m.ref)}”</p></div>
-              <p class="tp-where"><cite>{m.ref}</cite></p>
-            </blockquote>
-          </div>
-        ))}
-        <div class="tp-key__item">
-          <p class="leo-ours">A reading, not the text</p>
-          <p class="leo-p tp-key__lead">
-            One reading hears the death of Socrates in this line of the image. The
-            text itself does not say so.
-          </p>
-          <blockquote class="leo-quote">
-            <div class="leo-quote__text"><p>“{key('517a')}”</p></div>
-            <p class="tp-where"><cite>517a</cite></p>
-          </blockquote>
-        </div>
-      </div>
-    </section>
-
-    <section class="leo-section" id="before">
-      <h2 class="leo-h2">What comes just before: the sun and the line</h2>
-      <p class="leo-p">
-        Socrates tells Glaucon to “append” the allegory “to the previous argument”
-        (517b). That argument closes Book VI with two images.
-      </p>
-      <h3 class="leo-h3">The sun, 508a to 508c</h3>
-      <p class="leo-p">
-        The sun, Socrates says, is “the child of the good”. It is to sight what the
-        good is to the mind.
-      </p>
-      <blockquote class="leo-quote">
-        <div class="tp-prose">
-          {caveSun.map((runs: Run[]) => (
-            <p>{runs.map(([kind, v]) => (kind === 'm' ? <span class="tp-steph">{v}</span> : v))}</p>
-          ))}
-        </div>
-      </blockquote>
-      <h3 class="leo-h3">The divided line, from 509d</h3>
-      <p class="leo-p">
-        Then a line cut into two unequal parts, for the visible and the
-        intelligible. It ends at 511d to 511e with four faculties in the soul:
-        “{caveBookSix.fourFaculties}”. Here is how it begins.
-      </p>
-      <blockquote class="leo-quote">
-        <div class="tp-prose">
-          {caveLine.map((runs: Run[]) => (
-            <p>{runs.map(([kind, v]) => (kind === 'm' ? <span class="tp-steph">{v}</span> : v))}</p>
-          ))}
-        </div>
-      </blockquote>
-    </section>
-
-    <section class="leo-section" id="margin">
-      <h2 class="leo-h2">Jowett’s notes in the margin</h2>
-      <p class="leo-p">
-        Jowett printed a running summary beside the text. These lines are his,
-        not Plato’s, each with the place it stands. His first note names the two
-        speakers: “{caveSpeakersNote}”
-      </p>
-      <ol class="tp-notes">
-        {caveMarginNotes.map((n: { at: string; text: string }) => (
-          <li><span class="tp-notes__at">{n.at}</span><span>{n.text}</span></li>
-        ))}
-      </ol>
-    </section>
-
-    <TextPageStories page="cave" figureId="plato" slug="plato" lang="en" life="his life" />
-
-    <LeonardoSources
-      sources={sources}
-      title={heading}
-      path={PAGE_PATH}
-      note={`The passage is the translation by Benjamin Jowett (${caveSource.translatorDates}), third edition, Oxford 1888, now in the public domain, as Project Gutenberg ebook ${caveSource.gutenbergEbook} transcribes it. The transcriber moved the Stephanus numbers from the margin into the text and took the section letters a to e from a two-volume printing of 1908. Nothing in the passage is cut or reworded. The changes are mechanical: Jowett’s long dashes are printed as short ones, his page numbers and his one footnote (on a Greek reading at 515b) are left out, two Greek words the transcription spells in Latin letters are printed in Greek again, and the excerpt from 509e stops where the quoted part ends (marked …). The headings, the lines under them and the notes on what Plato means are ours.`}
-    />
-    <BackLink at="end" href="/figures/plato/" label={parentName} />
-  </div>
+  <CavePage name={parentName} heading={heading} live={live} />
 </Public>
-
-<style>
-  .tp-key {
-    display: flex;
-    flex-direction: column;
-    gap: 2.2rem;
-  }
-  .tp-key__lead {
-    margin-bottom: 0.8rem;
-  }
-  .leo-quote .tp-prose {
-    font-size: 1.04rem;
-  }
-</style>

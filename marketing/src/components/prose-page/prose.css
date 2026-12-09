@@ -1,0 +1,373 @@
+/* The prose reading pages (the Meditations, the allegory of the cave): the sonnet pages' wall and two inks, and a
+   notebook's rhythm. The figure's words take the text ink, upright. Ours take the second ink (red on the light wall,
+   gold on the dark one) or italics. Latin letters in the house's Libre Caslon Text, Greek in a subset of GFS Didot.
+   Every rule hangs on .pz, a page without it is untouched. */
+
+/* The Greek letters the pages set, and only those (tools: port greek-font.py writes the file and this range). */
+@font-face {
+  font-family: 'Prose Greek';
+  src: url('/fonts/gfs-didot-prose-subset.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+391, U+395-396, U+39A-39D, U+39F-3A0, U+3A3-3A4, U+3A9, U+3AF, U+3B1, U+3B3-3B5, U+3B8-3BA, U+3BC-3C5, U+3C7, U+3C9, U+3CC-3CE, U+1F00, U+1F10, U+1F14, U+1F41, U+1F45, U+1F4C, U+1F50, U+1F70, U+1F76, U+1FC3, U+1FF3;
+}
+
+/* The tokens: the sonnet pages' Sikkens RIJKS values. */
+:root:has(.pz) {
+  --pz-wall: #d3d2c8; /* cool gray */
+  --pz-ink: #433d3f; /* black gray */
+  --pz-ours: #813f31; /* pure red */
+  --pz-rule: #7a7371; /* warm gray, lines only */
+  --pz-faint: #a8a49b; /* mid gray, lines only */
+  --pz-face: 'Libre Caslon Text', 'Prose Greek', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  color-scheme: light;
+}
+.pz-ink-d { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:has(.pz) {
+    --pz-wall: #433d3f; /* black gray */
+    --pz-ink: #f0eed7; /* white gray */
+    --pz-ours: #ccad59; /* gold, on the dark wall only */
+    --pz-rule: #a8a49b;
+    --pz-faint: #7a7371;
+    color-scheme: dark;
+  }
+  .pz-ink-l { display: none; }
+  .pz-ink-d { display: inline; }
+}
+
+/* The house tokens the shared bar, footer and dock read, pointed at the look (as on the sonnet and poem pages). */
+:root:has(.pz) {
+  --bg-void: var(--pz-wall);
+  --bg-cosmic-void: var(--pz-wall);
+  --bg-primary: var(--pz-wall);
+  --bg-astral: var(--pz-wall);
+  --bg-card: var(--pz-wall);
+  --bg-highlight: var(--pz-wall);
+  --bg-deep-space: var(--pz-wall);
+  --text-primary: var(--pz-ink);
+  --text-secondary: var(--pz-ink);
+  --text-tertiary: var(--pz-ink);
+  --text-dim: var(--pz-ink);
+  --gold-primary: var(--pz-ours);
+  --gold-subtle: var(--pz-ours);
+  --gold-hover: var(--pz-ours);
+  --gold-deep: var(--pz-ours);
+  --border-subtle: var(--pz-faint);
+  --font-ui: var(--pz-face);
+  --font-content: var(--pz-face);
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+}
+:root:has(.pz) body { background: var(--pz-wall); }
+/* The type has no bold, and none is faked. */
+:root:has(.pz) .public-page, :root:has(.pz) .story-dock { font-synthesis: none; }
+:root:has(.pz) .public-page { background: var(--pz-wall); color: var(--pz-ink); }
+:root:has(.pz) :is(.pub-footer__name, .pub-footer__lang, .pub-navbar__lang, .pub-navbar__link, .pub-navbar__logo-name) { font-weight: 400; }
+:root:has(.pz) .pub-main { max-width: none; padding: 0; }
+:root:has(.pz) .pub-navbar { background: var(--pz-wall); border-bottom: 1px solid var(--pz-rule); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:has(.pz) .pub-navbar::before, :root:has(.pz) .pub-navbar::after { display: none; }
+:root:has(.pz) .pub-navbar .pub-navbar__logo .pub-navbar__logo-name { color: var(--pz-ink); font-size: 1.2rem; }
+:root:has(.pz) .pub-navbar__logo-mark { --gold-light: var(--pz-ink); --gold-subtle: var(--pz-ink); --gold-deep: var(--pz-ink); }
+:root:has(.pz) .pub-navbar__link, :root:has(.pz) .pub-navbar__lang { color: var(--pz-ink); border-radius: 0; font-size: 1rem; }
+:root:has(.pz) .pub-navbar__link--active, :root:has(.pz) .pub-navbar__link:hover { color: var(--pz-ours); }
+:root:has(.pz) .pub-navbar__burger-line { background: var(--pz-ink); border-radius: 0; height: 1.5px; }
+:root:has(.pz) .pub-footer { border-top: 1px solid var(--pz-rule); }
+:root:has(.pz) .pub-footer__name { color: var(--pz-ink); }
+:root:has(.pz) .pub-footer__trust { color: var(--pz-ink); }
+:root:has(.pz) .pub-footer__lang { border-radius: 0; }
+:root:has(.pz) :is(.pub-footer__trust, .pub-navbar__logo-tagline) { font-size: 12.5px; }
+:root:has(.pz) .pub-navbar__lang { min-width: 44px; }
+:root:has(.pz) .pub-navbar__link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; }
+:root:has(.pz) .pub-footer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+/* The footer's star line is an emoji, which this look does not set. Its link stands in the footer's list. */
+:root:has(.pz) .pub-footer__star { display: none; }
+:root:has(.pz) .story-dock {
+  --sp-void: var(--pz-ink);
+  --sp-ink: var(--pz-wall);
+  --sp-ink-2: var(--pz-wall);
+  --sp-ink-3: var(--pz-wall);
+  --sp-accent: var(--pz-wall);
+  --sp-disc: var(--pz-wall);
+  --sp-disc-hover: var(--pz-wall);
+  --sp-disc-ink: var(--pz-ink);
+  --sp-ring: var(--pz-wall);
+  --sp-hair: color-mix(in srgb, var(--pz-wall) 30%, transparent);
+  --sp-hair-strong: var(--pz-wall);
+}
+:root:has(.pz) ::selection { background: var(--pz-ink); color: var(--pz-wall); }
+
+.pz {
+  background: var(--pz-wall);
+  color: var(--pz-ink);
+  font-family: var(--pz-face);
+  font-size: 16.5px;
+  line-height: 1.56;
+  font-weight: 400;
+  font-synthesis: none;
+  text-align: left;
+  padding: 0 16px 72px;
+  overflow-wrap: break-word;
+}
+.pz *, .pz *::before, .pz *::after { box-sizing: border-box; }
+.pz a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.pz :focus-visible { outline: 2px solid var(--pz-ours); outline-offset: 3px; }
+/* The resets weigh one class, so every rule of a part below outweighs them. */
+.pz :where(img) { display: block; max-width: 100%; height: auto; }
+.pz :where(figure) { margin: 0; }
+.pz :where(h1, h2, h3) { font-weight: 400; color: var(--pz-ink); margin: 0; font-family: var(--pz-face); letter-spacing: 0; text-transform: none; }
+.pz :where(p) { margin: 0; }
+.pz :where(button) { min-width: 44px; min-height: 44px; font: inherit; color: var(--pz-ours); font-style: italic; background: none; border: 0; border-radius: 0; padding: 0 2px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+.pz-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pz-ours { color: var(--pz-ours); font-style: italic; }
+.pz-grc { font-style: normal; color: var(--pz-ink); }
+
+/* A landing on a part clears the house bar (66 px, sticky). */
+.pz-op { display: flex; flex-direction: column; scroll-margin-top: 76px; }
+.pz-left { display: contents; }
+.pz-th-head { order: 0; }
+.pz-main { order: 1; min-width: 0; }
+.pz-fig { order: 2; }
+
+/* The head: the book's own title, his face, the name of the book. */
+.pz-band { margin: 10px 0 0; }
+.pz-band img, .pz-band-img { display: block; width: 100%; height: auto; }
+.pz-hd-row { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.pz-hd-coin { width: 88px; height: auto; flex: none; }
+.pz-hd-t { min-width: 0; }
+.pz .pz-who { font-size: 18px; line-height: 22px; margin: 0; }
+.pz .pz-book { font-size: 36px; line-height: 1.05; margin: 2px 0 4px; }
+.pz-hd-line { font-size: 14.5px; line-height: 1.35; color: var(--pz-ours); font-style: italic; }
+.pz-cap { font-style: italic; }
+.pz-obj { font-style: normal; }
+.pz-credit { display: block; font-style: italic; font-size: 12.5px; line-height: 1.4; margin-top: 4px; }
+.pz-credit a { display: inline-block; min-width: 44px; padding: 16px 0; margin: -16px 0; text-underline-offset: 2px; }
+.pz-hd-cap { font-size: 12.5px; line-height: 1.4; margin: 5px 0 0; }
+.pz-hd-cap .pz-credit { margin-top: 2px; }
+.pz-cap--wide { display: none; }
+.pz-cap-coin { display: none; }
+.pz-nopage .pz-cap-coin { display: inline; }
+.pz-themes { display: flex; flex-wrap: wrap; column-gap: 14px; margin-top: 26px; padding-top: 10px; border-top: 3px double var(--pz-ink); }
+.pz-themes-l { flex: 0 0 100%; font-size: 15px; line-height: 1.3; color: var(--pz-ours); font-style: italic; }
+.pz .pz-themes a { min-width: 44px; font-style: italic; color: var(--pz-ours); font-size: 15.5px; line-height: 44px; white-space: nowrap; }
+
+/* A passage: its place in the book, his words, then ours. */
+.pz-p { margin: 0; scroll-margin-top: 80px; }
+.pz-r-short { display: none; }
+.pz-p + .pz-p { margin-top: 46px; }
+.pz .pz-ref { font-size: 14px; line-height: 22px; letter-spacing: 0.05em; margin: 0; }
+.pz .pz-ref a { display: inline-block; padding: 14px 0 8px; text-decoration: none; }
+.pz-p--first .pz-ref a { padding-top: 10px; margin-bottom: -4px; padding-bottom: 12px; }
+.pz-ref .pz-ours { letter-spacing: 0; }
+.pz-p-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pz .pz-all { display: inline-block; min-width: 44px; font-style: italic; color: var(--pz-ours); font-size: 15px; line-height: 22px; padding: 12px 0 10px; white-space: nowrap; }
+.pz-text p { margin: 0 0 0.62em; text-wrap: pretty; }
+.pz-text p:last-child { margin-bottom: 0; }
+.pz-g { text-decoration: underline dotted var(--pz-ours); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.pz-notes { display: flex; flex-direction: column; margin-top: 10px; padding-left: 18px; }
+.pz-intro { order: 2; color: var(--pz-ours); font-style: italic; font-size: 15px; line-height: 1.4; margin: 3px 0 0; }
+.pz-gl { color: var(--pz-ours); font-style: italic; font-size: 15px; line-height: 1.4; margin: 2px 0; padding-left: 14px; text-indent: -14px; }
+.pz-gw { color: var(--pz-ink); font-style: normal; }
+.pz-grc-b { order: 3; margin: 10px 0 0 -18px; }
+.pz-grc-l { font-size: 15px; line-height: 1.4; color: var(--pz-ours); font-style: italic; }
+.pz-grc-t { font-size: 16.5px; line-height: 1.5; margin: 2px 0; }
+.pz-grc-b .pz-credit { color: var(--pz-ours); margin-top: 2px; }
+.pz-cite { display: none; align-items: flex-start; gap: 16px; font-size: 14.5px; line-height: 1.45; margin: 12px 0 0; padding-top: 8px; border-top: 1px solid var(--pz-ours); }
+.pz-cite p { flex: 1; }
+.pz-cite button { flex: none; margin-top: -11px; }
+.pz-url { display: block; overflow-wrap: anywhere; font-size: 13.5px; }
+.pz-p:target .pz-cite { display: flex; }
+.pz-p:target .pz-text { border-left: 2px solid var(--pz-ours); padding-left: 12px; margin-left: -14px; }
+
+.pz-key { display: flex; align-items: flex-start; gap: 16px; margin: 20px 0 0; padding-top: 10px; border-top: 1px solid var(--pz-rule); font-size: 15px; line-height: 1.45; color: var(--pz-ours); font-style: italic; }
+.pz-key-t { display: block; flex: 1; }
+.pz-key .pz-hide { flex: none; margin-top: -11px; text-align: right; }
+
+/* The door to his stories, where the first read ends. Its label stands before its button. */
+.pz-door { border: 1px solid var(--pz-ink); padding: 13px 15px 9px; margin: 14px 0 0; }
+.pz-door-tie { font-size: 14.5px; line-height: 1.35; margin: 0 0 5px; color: var(--pz-ours); font-style: italic; }
+.pz .pz-door-h { font-size: 22px; line-height: 1.2; }
+.pz-door-first { margin-top: 6px; font-size: 17px; font-style: italic; line-height: 1.42; }
+.pz-door-what { margin-top: 7px; font-style: italic; color: var(--pz-ours); font-size: 14.5px; line-height: 1.4; }
+.pz-label { margin-top: 4px; font-size: 13px; line-height: 1.35; }
+.pz-label summary { display: flex; align-items: center; gap: 9px; min-height: 44px; list-style: none; cursor: pointer; }
+.pz-label summary::-webkit-details-marker { display: none; }
+.pz-label p { margin: 0 0 6px 31px; font-style: italic; }
+.pz-door-i { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 22px; height: 22px; border: 1px solid var(--pz-ink); font-style: italic; font-size: 13px; line-height: 1; color: var(--pz-ink); }
+.pz-door-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px; margin-top: 4px; }
+.pz .pz-door-btn { font: inherit; font-size: 17px; font-style: normal; color: var(--pz-ink); background: none; border: 1px solid var(--pz-ink); min-height: 48px; padding: 0 16px 0 14px; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; text-align: left; text-decoration: none; }
+.pz-tri { flex: none; width: 0; height: 0; border-left: 12px solid var(--pz-ours); border-top: 7.5px solid transparent; border-bottom: 7.5px solid transparent; }
+.pz-door-btn:is([data-state='playing'], [data-state='loading']) .pz-tri { width: 12px; height: 15px; border: 0; background: linear-gradient(90deg, var(--pz-ours) 0 36%, transparent 36% 64%, var(--pz-ours) 64%); }
+.pz-door-min { font-style: italic; color: var(--pz-ours); font-size: 14px; }
+.pz .pz-door-alt { font-style: italic; color: var(--pz-ours); font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; }
+
+.pz-note { margin: 20px 0 0; }
+.pz-note p { font-size: 15.5px; line-height: 1.5; color: var(--pz-ours); }
+.pz-note-h { font-style: italic; }
+
+.pz-fig { margin: 28px 0 0; }
+.pz-fig img { display: block; height: auto; }
+.pz-tpage, .pz-imprint { width: 100%; }
+.pz-coinboth { width: 100%; max-width: 358px; margin: 0 auto; }
+.pz figcaption { font-size: 13.5px; line-height: 1.45; margin-top: 8px; }
+.pz-fig-page, .pz-reach-fig, .pz-fig img.pz-only-wide { display: none; }
+.pz-fig-tim { order: 0; margin-top: 14px; margin-bottom: 22px; }
+.pz-reach-fig { margin: 14px 0 6px; }
+
+/* A theme: our heading over his notes. */
+.pz-th, .pz-end { margin-top: 60px; }
+.pz-th { margin-top: 26px; }
+.pz-th ~ .pz-th { margin-top: 60px; }
+.pz-themes--med { margin-top: 34px; }
+.pz-th-head { border-top: 3px double var(--pz-ink); padding-top: 12px; }
+.pz .pz-th-head h2 { font-style: italic; color: var(--pz-ours); font-size: 22px; line-height: 1.2; }
+.pz-th-head p { font-style: italic; color: var(--pz-ours); font-size: 15px; line-height: 1.4; margin: 6px 0 0; }
+.pz .pz-th-pointer { margin-top: 0; }
+.pz .pz-th-pointer a { display: inline-block; padding: 12px 0; }
+.pz-th .pz-main .pz-p:first-child { margin-top: 6px; }
+
+.pz-find { list-style: none; margin: 6px 0 0; padding: 0; }
+.pz .pz-find a { display: flex; align-items: baseline; gap: 10px; min-height: 44px; padding: 9px 0; text-decoration: none; border-bottom: 1px solid var(--pz-faint); }
+.pz-f-ref { flex: none; width: 4.9em; font-size: 14px; letter-spacing: 0.05em; }
+.pz-f-words { font-size: 16px; line-height: 1.4; }
+.pz-jnotes li { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--pz-faint); }
+.pz .pz-ends h2 { font-style: italic; color: var(--pz-ours); font-size: 15px; margin: 26px 0 2px; }
+.pz-ends p { font-size: 15px; line-height: 1.5; margin: 0 0 8px; color: var(--pz-ours); }
+.pz-ends .pz-his, .pz-ends .pz-obj, .pz-ends .pz-grc { color: var(--pz-ink); }
+.pz .pz-ends p a { padding: 12px 0; }
+.pz .pz-ways a { display: block; color: var(--pz-ours); padding: 11px 0; min-width: 44px; }
+.pz-cite-line { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 16px; }
+.pz-cite-line .pz-his { flex: 1 1 14em; }
+.pz-cite-line button { flex: none; margin-top: -11px; }
+.pz-copied { flex: 0 0 100%; font-style: italic; color: var(--pz-ours); font-size: 14px; }
+.pz-copied:empty { display: none; }
+.pz-reach p { font-size: 15.5px; line-height: 1.5; margin: 6px 0 0; }
+
+/* With our notes hidden the credits stay: a picture never stands without its holder and licence. */
+.pz.is-bare :is(.pz-notes, .pz-ours-block, .pz-th-head p, .pz-hd-cap .pz-cap, figcaption .pz-cap, .pz-sub p, .pz-themes-l, .pz-door-tie) { display: none; }
+.pz.is-bare .pz-g { text-decoration: none; }
+
+/* The Cave: the same parts for a dialogue with its own page marks. */
+.pz-cp + .pz-cp { margin-top: 0.62em; }
+.pz-sm { font-size: 12.5px; letter-spacing: 0.05em; line-height: 0; position: relative; top: -0.42em; margin-right: 0.35em; }
+.pz-cp-ref { display: none; }
+.pz-jm { display: none; }
+.pz-kp + .pz-kp, .pz-cp + .pz-kp { margin-top: 30px; }
+.pz .pz-kp-ref { padding: 14px 0 8px; }
+.pz-kp-label { font-size: 13.5px; }
+.pz-sub { margin: 30px 0 8px; }
+.pz-cp + .pz-sub { margin-top: 34px; }
+.pz .pz-sub h3 { font-size: 19px; line-height: 1.25; margin: 0 0 4px; }
+.pz-sub p { font-size: 15px; line-height: 1.4; color: var(--pz-ours); font-style: italic; }
+.pz-cave .pz-book { font-size: 29.5px; line-height: 1.1; margin: 1px 0 4px; }
+.pz-cave .pz-band { margin-top: 10px; }
+.pz-cave .pz-who { margin-top: 8px; }
+.pz-themes--cave { margin-top: 10px; padding-top: 2px; }
+.pz-cave .pz-key { margin-bottom: 18px; }
+.pz-cave .pz-door { margin-top: 26px; }
+
+@media (max-width: 359px) {
+  .pz .pz-book { font-size: 31px; }
+  .pz-hd-coin { width: 76px; }
+}
+
+/* On a dark phone screen the white scan does not open the page: the coin does, and the title's head stands with
+   the note on how the text reached us. */
+@media (prefers-color-scheme: dark) and (max-width: 1099px) {
+  .pz-med .pz-band, .pz-med .pz-cap-band, .pz-med .pz-cred-band { display: none; }
+  .pz-med .pz-cap-coin { display: inline; }
+  .pz-med .pz-reach-fig { display: block; }
+  .pz-med .pz-hd-row { margin-top: 18px; }
+  .pz-med .pz-hd-coin { width: 104px; }
+}
+
+/* Wide screens, four columns: the object or our heading, the book and section, his words, our notes. */
+@media (min-width: 1100px) {
+  .pz { font-size: 20px; line-height: 32px; max-width: 1440px; margin: 0 auto; padding: 22px 48px 120px; }
+  .pz-op { display: grid; grid-template-columns: 340px minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  .pz-left { display: block; }
+  .pz-op--first .pz-left, .pz-th .pz-left, .pz-end .pz-left { position: sticky; top: 88px; }
+  .pz-fig { margin-top: 0; }
+  .pz-th .pz-left .pz-fig, .pz-end .pz-left .pz-fig { margin-top: 26px; }
+  .pz-main > :not(.pz-p) { margin-left: 76px; max-width: 580px; }
+  .pz-themes--med { margin: 72px 0 0 432px; max-width: 580px; }
+  .pz-key { gap: 24px; font-size: 15.5px; line-height: 1.45; margin-top: 30px; }
+  .pz-main > .pz-hd { max-width: none; display: grid; grid-template-columns: 580px 268px; column-gap: 44px; align-items: center; }
+  .pz-band, .pz-cap--phone { display: none; }
+  .pz-cap--wide { display: block; grid-column: 2; grid-row: 1; margin: 0; }
+  .pz-cap--wide p { margin: 0; }
+  .pz-cap--wide .pz-all { font-size: 15.5px; }
+  .pz-hd-row { grid-column: 1; grid-row: 1; margin-top: 0; gap: 22px; }
+  .pz-hd-coin { width: 124px; }
+  .pz .pz-who { font-size: 21px; line-height: 26px; }
+  .pz .pz-book { font-size: 54px; margin: 2px 0 8px; }
+  .pz-hd-line { font-size: 16px; }
+  .pz-hd-cap { font-size: 14px; }
+  .pz-themes { column-gap: 26px; margin-top: 34px; }
+  .pz .pz-themes a { font-size: 16.5px; }
+  .pz-themes-l { font-size: 15.5px; }
+
+  .pz-p { display: grid; grid-template-columns: 76px 580px 268px; column-gap: 0; }
+  .pz .pz-ref { grid-column: 1; grid-row: 1; font-size: 15px; line-height: 32px; text-align: right; padding-right: 16px; letter-spacing: 0.04em; }
+  .pz .pz-ref a { padding: 0; min-height: 44px; min-width: 44px; }
+  .pz-ref .pz-ours { display: block; font-size: 13.5px; line-height: 14px; }
+  .pz-r-long { display: none; }
+  .pz-r-short { display: inline; }
+  .pz-p-head { display: contents; }
+  .pz-p-head .pz-all { display: none; }
+  .pz-text { grid-column: 2; grid-row: 1; }
+  .pz-cite { grid-column: 2; grid-row: 2; }
+  .pz-notes { grid-column: 3; grid-row: 1; margin: 0; padding: 5px 0 0 44px; }
+  .pz-intro { order: 0; font-size: 15px; line-height: 21px; margin: 0 0 8px; }
+  .pz-gl { font-size: 15px; line-height: 21px; margin: 0 0 5px; }
+  .pz-grc-b { order: -1; margin: 0 0 12px; }
+  .pz-grc-l { font-size: 15px; line-height: 21px; }
+  .pz-grc-t { font-size: 17px; line-height: 25px; }
+  /* The first passage's notes may run on beside the line on the two inks: nothing stands in that column there. */
+  .pz-p--first .pz-notes { height: 0; }
+  .pz-p + .pz-p { margin-top: 64px; }
+  .pz-cp + .pz-cp { margin-top: 0.62em; }
+  .pz-p--first { margin-top: 30px; }
+  .pz-door { margin-top: 18px; padding: 18px 22px 16px; }
+  .pz .pz-door-h { font-size: 26px; }
+  .pz-door-first { font-size: 19px; }
+  .pz-door-tie, .pz-door-what { font-size: 15px; }
+  .pz-note p { font-size: 16px; line-height: 1.5; }
+  .pz figcaption { font-size: 14px; }
+  .pz-fig-page { display: block; }
+  .pz-fig img.pz-only-wide { display: block; }
+  .pz-fig img.pz-only-phone { display: none; }
+  .pz-coinboth { margin: 0; }
+
+  .pz-th { margin-top: 40px; }
+  .pz-end, .pz-th ~ .pz-th { margin-top: 96px; }
+  .pz .pz-th-head h2 { font-size: 25px; }
+  .pz-th-head p { font-size: 15.5px; }
+  .pz-f-words { font-size: 18px; }
+  .pz .pz-ends h2, .pz-ends p { font-size: 15.5px; line-height: 1.5; }
+  .pz-reach p { font-size: 16.5px; }
+
+  .pz-cave .pz-main > .pz-cp { margin-left: 0; }
+  .pz-cave .pz-book { font-size: 44px; margin: 0 0 8px; }
+  .pz-cave .pz-who { margin-top: 0; }
+  .pz-cave .pz-main > .pz-hd { align-items: start; }
+  .pz-themes--cave { flex-direction: row; margin-top: 22px; padding-top: 4px; }
+  .pz-cp-ref { display: block; grid-column: 1; grid-row: 1; text-align: right; padding-right: 16px; font-size: 15px; line-height: 32px; letter-spacing: 0.04em; }
+  .pz-sm--first { display: none; }
+  .pz .pz-kp-ref { padding: 0 16px 0 0; }
+  .pz-kp + .pz-kp, .pz-cp + .pz-kp { margin-top: 48px; }
+  .pz-main > .pz-sub { margin-top: 44px; }
+  .pz .pz-sub h3 { font-size: 22px; }
+  .pz-sub p { font-size: 15.5px; }
+  .pz-jm { display: block; }
+  .pz-jm-l { color: var(--pz-ours); font-style: italic; font-size: 14px; line-height: 20px; }
+  .pz-jm-t { font-size: 14.5px; line-height: 20px; margin: 0 0 4px; }
+  .pz-jnotes .pz-f-ref { width: 5.6em; }
+}
+
+@media print {
+  .pz-themes, .pz-door, .pz-key .pz-hide, .pz-ways, .pz-all, .pz-cite button, .pz-cite-line button { display: none; }
+}
