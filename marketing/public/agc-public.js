@@ -551,15 +551,26 @@
   document.addEventListener('pointerdown', markUsedDoor, true);
 
   document.addEventListener('click', function (e) {
-    var target = e.target instanceof Element ? e.target.closest('[data-agc-cta]') : null;
-    if (!target) return;
-    var cta = target.getAttribute('data-agc-cta');
-    if (cta !== 'start-exploring') return;
+    var el = e.target instanceof Element ? e.target : null;
+    if (!el) return;
+    var target = el.closest('[data-agc-cta]');
+    var door = '';
+    if (target) {
+      if (target.getAttribute('data-agc-cta') !== 'start-exploring') return;
+      door = target.getAttribute('data-agc-door') || '';
+    } else {
+      // Story doors that carry only their position name count as entry doors;
+      // a figure's own story rows (row_*) are inside the stories already.
+      target = el.closest('[data-door]');
+      if (!target) return;
+      door = target.getAttribute('data-door') || '';
+      if (door.indexOf('row_') === 0) return;
+    }
     var lang = document.documentElement.lang || 'en';
     persistIntent({ lang: lang });
     // No conversion here: the card's words name only the yes and 30 seconds
     // of listening, so a click on an entry door sends Google nothing.
-    sendCtaFunnelBeacon(target.getAttribute('data-agc-door') || '');
+    sendCtaFunnelBeacon(door);
   });
 
   var burger = document.querySelector('[data-agc-burger]');
