@@ -1,0 +1,71 @@
+---
+// The parts both of Galileo's text pages share (looks/galileo/look.ts): the Moon plate, the title of 1610, a row of
+// his page 23 set in type as a divider, and the foot with the title's last lines and the colophon. A part whose
+// picture is switched off renders nothing, its caption and credit included.
+import { ANY_PICTURE, COLOPHON, MOON_PAGE, ROWS, TITLE_PAGE } from '../../looks/galileo/look';
+
+interface Props {
+  part: 'moons' | 'title' | 'row' | 'foot';
+  /** For a row: which of the four measured rows, from 0. */
+  row?: number;
+}
+
+const { part, row = 0 } = Astro.props;
+const signs = part === 'row' ? ROWS[row] : undefined;
+if (part === 'row' && !signs) throw new Error(`GalileoPart: no row ${row}`);
+const sign = { j: ['gg-row__j', 'O'], s: ['gg-row__s', '*'], 's-small': ['gg-row__s gg-row__s--small', '*'] } as const;
+const colophon = COLOPHON.map((line) => line.filter((s) => !s.pictures || ANY_PICTURE).map((s) => s.text).join(' ')).filter(Boolean);
+---
+{part === 'moons' && MOON_PAGE && (
+  <figure class="gg-moons gg-side">
+    <div class="gg-moons__pair">
+      <img
+        src={MOON_PAGE.upper.small.src}
+        srcset={`${MOON_PAGE.upper.small.src} 360w, ${MOON_PAGE.upper.large.src} 520w`}
+        sizes="46vw"
+        width={MOON_PAGE.upper.large.width}
+        height={MOON_PAGE.upper.large.height}
+        alt={MOON_PAGE.alt}
+        decoding="async"
+      />
+      <img
+        src={MOON_PAGE.lower.small.src}
+        srcset={`${MOON_PAGE.lower.small.src} 360w, ${MOON_PAGE.lower.large.src} 520w`}
+        sizes="46vw"
+        width={MOON_PAGE.lower.large.width}
+        height={MOON_PAGE.lower.large.height}
+        alt=""
+        decoding="async"
+      />
+    </div>
+    <img class="gg-moons__leaf" src={MOON_PAGE.leaf.src} width={MOON_PAGE.leaf.width} height={MOON_PAGE.leaf.height} alt={MOON_PAGE.leafAlt} loading="lazy" decoding="async" />
+    <figcaption class="gg-cap">{MOON_PAGE.cap}<span class="gg-cap__credit">{MOON_PAGE.credit}</span></figcaption>
+  </figure>
+)}
+{part === 'title' && TITLE_PAGE && (
+  <figure class="gg-fig gg-title gg-side">
+    <picture>
+      <source media="(min-width: 1100px)" srcset={TITLE_PAGE.head.src} width={TITLE_PAGE.head.width} height={TITLE_PAGE.head.height} />
+      <img src={TITLE_PAGE.band.src} width={TITLE_PAGE.band.width} height={TITLE_PAGE.band.height} alt={TITLE_PAGE.alt} decoding="async" />
+    </picture>
+    <figcaption class="gg-cap">{TITLE_PAGE.cap}<span class="gg-cap__credit">{TITLE_PAGE.credit}</span></figcaption>
+  </figure>
+)}
+{signs && (
+  <div class="gg-row" aria-hidden="true">
+    <span class="gg-row__e">Ori.</span>
+    {signs.map((s) => <span class={`${sign[s.kind][0]} gg-at-${String(s.at).replace('.', '-')}`}>{sign[s.kind][1]}</span>)}
+    <span class="gg-row__w">Occ.</span>
+  </div>
+)}
+{part === 'foot' && (
+  <footer class="gg-foot">
+    {TITLE_PAGE && (
+      <figure class="gg-fig gg-imprint">
+        <img src={TITLE_PAGE.imprint.src} width={TITLE_PAGE.imprint.width} height={TITLE_PAGE.imprint.height} alt={TITLE_PAGE.imprintAlt} loading="lazy" decoding="async" />
+        <figcaption class="gg-cap">{TITLE_PAGE.imprintCap}<span class="gg-cap__credit">{TITLE_PAGE.credit}</span></figcaption>
+      </figure>
+    )}
+    {colophon.map((line) => <p>{line}</p>)}
+  </footer>
+)}

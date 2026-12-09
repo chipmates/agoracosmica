@@ -1,0 +1,32 @@
+/* Galileo's look: its face. Its colours stand in client/src/index.css under [data-look="galileo"]. Values only: no
+   layout here. One family for the quoted texts, the heads and our notes: EB Garamond, roman and italic. The roman is
+   his own cut, pinned at weight 400 and cut to the letters his pages set; the italic is the Plato look's cut, byte for
+   byte, until an italic source is in hand. The cut files and their licence stand in ./fonts/. */
+/* type:start */
+@font-face {
+  font-family: 'Galileo Garamond';
+  src: url('./fonts/galileo-garamond-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Galileo Garamond';
+  src: url('./fonts/plato-garamond-400i.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */
+/* Until the cut arrives, Georgia scaled to the roman's width and line, so the text does not jump when it swaps. */
+@font-face {
+  font-family: 'Galileo Garamond Fallback';
+  src: local('Georgia');
+  size-adjust: 86.26%;
+  ascent-override: 116.73%;
+  descent-override: 34.55%;
+  line-gap-override: 0%;
+}
+[data-look="galileo"] {
+  --look-face: 'Galileo Garamond', 'Galileo Garamond Fallback', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+}

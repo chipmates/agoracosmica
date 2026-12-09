@@ -1,0 +1,260 @@
+/* His type, then the house dressed by a look, pulled in here and not imported by the pages, so the two files reach
+   only his pages' own style chunk. */
+@import '../../looks/galileo/look.css';
+@import '../../looks/base.css';
+
+/* Galileo's text pages in his look: a layout variant of the text-page family. Every rule hangs on .gg under
+   [data-look="galileo"], so the shared parts stay as they are on every other page. Colours only by var(--look-*).
+   The head is centred as a title page of 1610 is; the plates and our English stand in the margin from 1100 px. */
+
+:root[data-look="galileo"] .gg {
+  --gg-his: 18.5px;
+  --gg-ours: 17.5px;
+  --gg-small: 15px;
+  --gg-h2: 24px;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+  background: var(--look-wall);
+  color: var(--look-prose);
+  font-family: var(--look-face);
+  font-size: var(--gg-ours);
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  font-variant-ligatures: common-ligatures;
+  font-variant-numeric: oldstyle-nums;
+  text-align: left;
+}
+:root[data-look="galileo"] .gg :is(p, li, td, th, dd, dt, blockquote, summary, cite, span, a, em, small, strong, div, figcaption, button, h1, h2, h3) {
+  font-family: inherit;
+  font-weight: 400;
+}
+:root[data-look="galileo"] .gg a { color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:root[data-look="galileo"] .gg :focus-visible { outline: 2px solid var(--look-ink); outline-offset: 2px; }
+:root[data-look="galileo"] .gg img { display: block; width: 100%; height: auto; }
+
+/* The opening plate: two of the Moon etchings side by side on a phone, the whole leaf in the margin from 1100 px. */
+:root[data-look="galileo"] .gg .gg-moons { margin: 12px 0 0; }
+:root[data-look="galileo"] .gg .gg-moons__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+:root[data-look="galileo"] .gg .gg-moons__leaf { display: none; }
+:root[data-look="galileo"] .gg .gg-cap { margin: 7px 0 0; font-style: italic; font-size: var(--gg-small); line-height: 1.35; color: var(--look-ours); }
+:root[data-look="galileo"] .gg .gg-cap__credit { display: block; margin-top: 5px; font-size: 15px; }
+:root[data-look="galileo"] .gg .gg-moons .gg-cap { text-align: center; text-wrap: balance; }
+
+/* The way in: one quiet line. */
+:root[data-look="galileo"] .gg .pub-breadcrumbs { padding: 12px 0 0; margin: 0; font-style: italic; font-size: 15px; color: var(--look-ours); text-align: center; }
+:root[data-look="galileo"] .gg .pub-breadcrumbs ol { justify-content: center; }
+:root[data-look="galileo"] .gg .pub-breadcrumbs li { font-size: inherit; }
+:root[data-look="galileo"] .gg .pub-breadcrumbs a { color: var(--look-ours); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+:root[data-look="galileo"] .gg .pub-breadcrumbs [aria-current] { color: var(--look-ours); }
+:root[data-look="galileo"] .gg .pub-back__link {
+  min-height: 44px; padding: 0; gap: 0.4em; border: 0; border-radius: 0; background: none;
+  font-style: italic; font-size: var(--gg-ours); color: var(--look-ours);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+:root[data-look="galileo"] .gg .pub-back__link :is(svg, .pub-back__chev) { display: none; }
+:root[data-look="galileo"] .gg .pub-back__link::before { content: none; }
+:root[data-look="galileo"] .gg .pub-back--end { margin-top: 14px; }
+
+/* The head, centred as the title page of 1610 centres its lines. */
+:root[data-look="galileo"] .gg .leo-hero { margin: 0 0 6px; text-align: center; }
+:root[data-look="galileo"] .gg .leo-hero__title { margin: 0 0 8px; font-size: 42px; line-height: 1.05; letter-spacing: 0; color: var(--look-ink); text-wrap: balance; }
+:root[data-look="galileo"] .gg .leo-hero__fact { max-width: 30rem; margin: 0 auto; font-size: 18.5px; line-height: 1.38; color: var(--look-prose); text-wrap: balance; }
+:root[data-look="galileo"] .gg .gg-key { max-width: 30rem; margin: 16px auto 0; padding: 9px 0 0; border-top: 1px solid var(--look-rule); text-align: center; font-style: italic; font-size: var(--gg-small); line-height: 1.38; color: var(--look-ours); text-wrap: balance; }
+
+/* The jump list: a row of ours. */
+:root[data-look="galileo"] .gg .leo-jump { margin: 6px 0 0; padding: 0; border: 0; }
+:root[data-look="galileo"] .gg .leo-jump__list { justify-content: center; column-gap: 20px; }
+:root[data-look="galileo"] .gg .leo-jump__link { min-height: 44px; min-width: 44px; font-style: italic; font-size: 16.5px; color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* A row of his book as the divider: Jupiter and its moons in type, each at its measured place. */
+:root[data-look="galileo"] .gg .gg-row { position: relative; height: 34px; max-width: 23rem; margin: 30px auto 8px; font-size: 17px; line-height: 1; color: var(--look-ink); clear: both; }
+:root[data-look="galileo"] .gg .gg-row > span { position: absolute; top: 50%; transform: translate(-50%, -50%); }
+:root[data-look="galileo"] .gg .gg-row > .gg-row__e { left: 0; transform: translate(0, -50%); }
+:root[data-look="galileo"] .gg .gg-row > .gg-row__w { left: auto; right: 0; transform: translate(0, -50%); }
+:root[data-look="galileo"] .gg .gg-row > .gg-row__j { font-size: 34px; top: 46%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-row__s { font-size: 34px; top: calc(50% + 0.15em); }
+:root[data-look="galileo"] .gg .gg-row > .gg-row__s--small { font-size: 24px; top: calc(50% + 0.15em); }
+/* Each star's place in its row, one class per place in look.ts ROWS: the CSP allows no inline style. */
+:root[data-look="galileo"] .gg .gg-row > .gg-at-24-4 { left: 24.4%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-27 { left: 27%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-32-3 { left: 32.3%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-32-4 { left: 32.4%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-34-7 { left: 34.7%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-36-6 { left: 36.6%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-37-7 { left: 37.7%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-43-1 { left: 43.1%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-43-8 { left: 43.8%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-46-6 { left: 46.6%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-47 { left: 47%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-60-6 { left: 60.6%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-61-3 { left: 61.3%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-64-1 { left: 64.1%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-73-4 { left: 73.4%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-78-8 { left: 78.8%; }
+:root[data-look="galileo"] .gg .gg-row > .gg-at-78-9 { left: 78.9%; }
+:root[data-look="galileo"] .gg .gg-row-note { max-width: 30rem; margin: 0 auto 4px; font-style: italic; font-size: var(--gg-small); line-height: 1.38; color: var(--look-ours); text-align: center; text-wrap: balance; }
+
+/* Our sections: a centred head in our ink, never larger than the quoted lines. */
+:root[data-look="galileo"] .gg .leo-section { margin: 0 0 26px; }
+:root[data-look="galileo"] .gg .leo-h2 { margin: 22px 0 10px; font-style: italic; font-size: var(--gg-h2); line-height: 1.25; letter-spacing: 0; color: var(--look-ours); text-align: center; text-wrap: balance; }
+:root[data-look="galileo"] .gg .gg-row + .leo-section .leo-h2, :root[data-look="galileo"] .gg .gg-row-note + .leo-section .leo-h2 { margin-top: 10px; }
+:root[data-look="galileo"] .gg :is(.leo-p, .leo-list) { max-width: none; text-wrap: pretty; margin: 0 0 12px; font-size: var(--gg-ours); line-height: 1.5; color: var(--look-prose); }
+:root[data-look="galileo"] .gg .tpe-gap { margin-top: 16px; }
+
+/* Quoted words: a hair rule beside them, upright, the largest running text on the page. */
+:root[data-look="galileo"] .gg .leo-quote { margin: 14px 0; padding-left: 14px; border-left: 1px solid var(--look-rule); }
+:root[data-look="galileo"] .gg :is(.leo-quote__text, .tp-prose) { max-width: none; font-size: var(--gg-his); line-height: 1.45; color: var(--look-ink); }
+:root[data-look="galileo"] .gg :is(.tp-where, .tpp-where) { max-width: none; margin: 6px 0 0; font-style: italic; font-size: var(--gg-small); line-height: 1.4; color: var(--look-ours); }
+:root[data-look="galileo"] .gg .tp-where cite { font-style: italic; color: var(--look-ours); }
+:root[data-look="galileo"] .gg .tpb { max-width: none; margin: 10px 0 0; padding-left: 0; border-left: 0; }
+:root[data-look="galileo"] .gg .tpb-label { margin: 0 0 2px; font-style: italic; font-size: var(--gg-small); letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="galileo"] .gg .tpb .tpb-text { font-style: italic; font-size: 16.5px; line-height: 1.45; color: var(--look-ours); }
+:root[data-look="galileo"] .gg .tpb .tpb-text p { margin: 0 0 8px; }
+
+/* A plate with its caption. */
+:root[data-look="galileo"] .gg .gg-fig { margin: 16px 0; }
+:root[data-look="galileo"] .gg .gg-fig figure { margin: 0; }
+:root[data-look="galileo"] .gg :is(.tp-howto, .tp-known) { max-width: 30rem; margin: 0 auto 12px; font-style: italic; font-size: var(--gg-small); line-height: 1.4; color: var(--look-ours); text-align: center; }
+:root[data-look="galileo"] .gg .gg-his { margin: 12px 0 0; }
+:root[data-look="galileo"] .gg .gg-lead { margin: 10px 0 0; font-style: italic; font-size: var(--gg-small); line-height: 1.4; color: var(--look-ours); }
+
+/* The abjuration: the page's document, at full measure, with one sign of ours under its verb. */
+:root[data-look="galileo"] .gg .gg-doc { margin: 14px 0 0; padding: 14px 0 0; border-left: 0; border-top: 1px solid var(--look-ink); }
+:root[data-look="galileo"] .gg .gg-doc .leo-quote__text { font-size: var(--gg-his); line-height: 1.5; hyphens: manual; }
+:root[data-look="galileo"] .gg .gg-doc .tp-where { padding-bottom: 12px; border-bottom: 1px solid var(--look-ink); }
+:root[data-look="galileo"] .gg .gg-mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--look-mark); text-decoration-thickness: 2.5px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+:root[data-look="galileo"] .gg .gg-marknote { margin: 12px 0 0; font-style: italic; font-size: 16.5px; line-height: 1.45; color: var(--look-ours); }
+:root[data-look="galileo"] .gg .gg-marknote .gg-mark { font-style: normal; color: var(--look-ink); }
+
+/* The door to his stories, where the first read ends: between two rules, in the page's inks. */
+:root[data-look="galileo"] .gg .gg-door { margin: 30px 0 4px; padding: 18px 0 8px; border-top: 1px solid var(--look-ink); border-bottom: 1px solid var(--look-ink); text-align: center; }
+:root[data-look="galileo"] .gg .gg-door__tie { max-width: 30rem; margin: 0 auto; font-size: var(--gg-ours); line-height: 1.42; color: var(--look-prose); text-wrap: balance; }
+:root[data-look="galileo"] .gg .gg-door__first { max-width: 30rem; margin: 10px auto; font-size: 21px; line-height: 1.32; color: var(--look-ink); text-wrap: balance; }
+:root[data-look="galileo"] .gg .tp-stories { margin: 0; padding: 0; border: 0; }
+:root[data-look="galileo"] .gg .tp-stories__what { max-width: 30rem; margin: 0 auto 10px; font-style: italic; font-size: var(--gg-small); line-height: 1.38; color: var(--look-ours); text-wrap: balance; }
+:root[data-look="galileo"] .gg .gg-door .sp-door { margin: 0; padding: 0; border: 0; background: none; text-align: center; --sp-accent: var(--look-ink); --sp-ink: var(--look-ink); --sp-ink-2: var(--look-prose); --sp-ink-3: var(--look-ours); --sp-plate: transparent; --sp-plate-hover: transparent; --sp-hair-strong: var(--look-ink); --sp-hair: var(--look-faint); --sp-disc: transparent; --sp-disc-hover: transparent; --sp-disc-ink: var(--look-ink); --sp-ring: var(--look-ink); --sp-ring-track: var(--look-faint); }
+:root[data-look="galileo"] .gg .gg-door .sp-door__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-look="galileo"] .gg .gg-door .sp-door__note { display: none; }
+:root[data-look="galileo"] .gg .gg-door .sp-plate-wrap { display: flex; flex-direction: column; align-items: center; }
+:root[data-look="galileo"] .gg .gg-door .sp-plate { width: 100%; max-width: 24em; min-height: 56px; margin: 0 auto; padding: 4px 14px 4px 4px; gap: 6px; border-radius: 0; border: 1px solid var(--look-ink); background: none; box-shadow: none; text-align: left; }
+:root[data-look="galileo"] .gg .gg-door .sp-disc { width: 48px; height: 48px; }
+:root[data-look="galileo"] .gg .gg-door .sp-disc__core { width: 40px; height: 40px; border-radius: 0; box-shadow: none; background: none; color: var(--look-ink); }
+:root[data-look="galileo"] .gg .gg-door .sp-ring { display: none; }
+:root[data-look="galileo"] .gg .gg-door .sp-plate__do { font-size: 19px; color: var(--look-ink); }
+:root[data-look="galileo"] .gg .gg-door .sp-plate__what { font-style: italic; font-size: 16px; color: var(--look-ours); }
+:root[data-look="galileo"] .gg .gg-door :is(.sp-label, .sp-label > summary, .sp-label > p) { color: var(--look-ours); font-size: 15px; }
+:root[data-look="galileo"] .gg .gg-door .sp-label { display: inline-block; margin: 0 auto 8px; }
+:root[data-look="galileo"] .gg .gg-door .sp-label__i { border-radius: 0; }
+:root[data-look="galileo"] .gg .gg-door .sp-textlink { font-style: italic; font-size: 16.5px; color: var(--look-ours); text-decoration-color: var(--look-ours); min-height: 44px; }
+:root[data-look="galileo"] .gg .gg-door .sp-hero__links { justify-content: center; column-gap: 20px; margin-top: 4px; }
+
+/* The ways on, the sources, the colophon. */
+:root[data-look="galileo"] .gg .tpm { margin: 0; padding: 0; text-align: center; }
+:root[data-look="galileo"] .gg .tpm a { min-height: 44px; font-style: italic; font-size: var(--gg-ours); color: var(--look-ours); }
+:root[data-look="galileo"] .gg .gg-end { max-width: 30rem; margin: 0 auto 6px; font-style: italic; font-size: var(--gg-small); line-height: 1.4; color: var(--look-ours); text-align: center; }
+:root[data-look="galileo"] .gg .leo-sources { margin: 0; padding-top: 0; border-top: 0; }
+:root[data-look="galileo"] .gg .leo-sources__title { margin: 10px 0 10px; font-style: italic; font-size: var(--gg-h2); line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--look-ours); text-align: center; }
+:root[data-look="galileo"] .gg .leo-sources__cite-label { font-style: italic; font-size: var(--gg-small); letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="galileo"] .gg :is(.leo-sources__list, .leo-sources__text, .leo-sources__cite) { max-width: none; font-size: 15.5px; line-height: 1.45; color: var(--look-prose); }
+:root[data-look="galileo"] .gg .leo-sources__list a { color: var(--look-ours); display: block; min-height: 44px; padding: 10px 0 0; box-sizing: border-box; }
+:root[data-look="galileo"] .gg .leo-sources__list li { padding: 0; }
+:root[data-look="galileo"] .gg .leo-sources__list { gap: 4px; }
+:root[data-look="galileo"] .gg .leo-sources__note { display: block; margin-top: 0; }
+:root[data-look="galileo"] .gg .gg-end a { display: inline-flex; align-items: center; min-height: 44px; }
+:root[data-look="galileo"] .gg .gg-door .sp-label > summary { min-height: 44px; display: inline-flex; align-items: center; }
+:root[data-look="galileo"] .gg .leo-sources__list li::marker { color: var(--look-ours); }
+:root[data-look="galileo"] .gg .leo-sources__note { font-style: italic; color: var(--look-ours); }
+:root[data-look="galileo"] .gg .gg-foot { margin: 22px 0 0; padding: 16px 0 0; border-top: 1px solid var(--look-rule); font-style: italic; font-size: 15px; line-height: 1.42; color: var(--look-ours); }
+:root[data-look="galileo"] .gg .gg-foot p { margin: 0 0 6px; }
+
+/* The merge's parts. */
+:root[data-look="galileo"] .gg .gg-cap__note { display: block; margin-top: 5px; }
+:root[data-look="galileo"] .gg .gg-wide { display: none; }
+:root[data-look="galileo"] .gg .gg-title { margin: 10px 0 0; }
+:root[data-look="galileo"] .gg .gg-title .gg-cap__credit { display: inline; }
+:root[data-look="galileo"] .gg .gg-title .gg-cap__credit::before { content: " "; }
+:root[data-look="galileo"] .gg #meaning .leo-h2 { margin-top: 12px; }
+:root[data-look="galileo"] .gg .gg-title .gg-cap { text-align: center; text-wrap: balance; }
+:root[data-look="galileo"] .gg .gg-reading [lang="it"] { color: var(--look-ink); }
+:root[data-look="galileo"] .gg :is(.gg-note, .gg-how) { margin: 12px 0 0; font-style: italic; font-size: var(--gg-small); line-height: 1.4; color: var(--look-ours); }
+:root[data-look="galileo"] .gg .gg-how { margin-top: 18px; }
+/* The oath in passages: on a phone our English stands in brackets under its passage, inside the document. */
+:root[data-look="galileo"] .gg .gg-oath { margin: 0; }
+:root[data-look="galileo"] .gg .gg-seg { display: block; margin: 0 0 14px; }
+:root[data-look="galileo"] .gg .gg-seg:last-child { margin-bottom: 0; }
+:root[data-look="galileo"] .gg .gg-it { display: block; }
+:root[data-look="galileo"] .gg .gg-en { display: block; margin: 3px 0 0; padding-left: 16px; font-style: italic; font-size: 16.5px; line-height: 1.42; color: var(--look-ours); }
+:root[data-look="galileo"] .gg .gg-fig--book .gg-cap { margin-top: 8px; }
+:root[data-look="galileo"] .gg .gg-door__src { max-width: 30rem; margin: -4px auto 12px; font-style: italic; font-size: var(--gg-small); line-height: 1.38; color: var(--look-ours); text-wrap: balance; }
+/* The quotes page: its verdict labels as notes of ours, never under 12.5 px, no tracked capitals. */
+:root[data-look="galileo"] .gg :is(.tp-myth__verdict, .tp-myth__lead) { font-style: italic; font-size: var(--gg-small); letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="galileo"] .gg .gg-imprint { max-width: 26rem; margin: 4px auto 16px; }
+:root[data-look="galileo"] .gg .gg-imprint .gg-cap { text-align: center; text-wrap: balance; }
+:root[data-look="galileo"] .gg .pub-back--end { display: flex; justify-content: center; }
+:root[data-look="galileo"] .gg .gg-return { margin: 18px 0 0; font-style: italic; font-size: var(--gg-small); line-height: 1.4; color: var(--look-ours); text-align: center; }
+:root[data-look="galileo"] .gg .gg-return span { display: block; }
+:root[data-look="galileo"] .gg .gg-return a { display: inline-flex; align-items: center; min-height: 44px; margin: 0 10px; }
+
+
+/* Between a phone and the margin layout the plates keep a plate's size. */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root[data-look="galileo"] .gg .gg-moons__pair { max-width: 30rem; margin: 0 auto; }
+  :root[data-look="galileo"] .gg :is(.gg-fig--book, .gg-jupiter figure, .gg-title) { max-width: 26rem; margin-left: auto; margin-right: auto; }
+}
+
+@media (min-width: 1100px) {
+  :root[data-look="galileo"] .gg {
+    --gg-his: 22px;
+    --gg-ours: 20px;
+    --gg-small: 16.5px;
+    --gg-h2: 25px;
+    --gg-margin: 26rem;
+    max-width: calc(66rem + 48px);
+    padding: 0 calc(var(--gg-margin) + 24px) 72px 24px;
+    box-sizing: border-box;
+  }
+  :root[data-look="galileo"] .gg .gg-side { float: right; clear: right; width: 22rem; margin: 0 calc(-1 * var(--gg-margin)) 20px 0; }
+  :root[data-look="galileo"] .gg .gg-moons { margin-top: 30px; margin-bottom: 34px; }
+  :root[data-look="galileo"] .gg .gg-moons__pair { display: none; }
+  :root[data-look="galileo"] .gg .gg-moons__leaf { display: block; }
+  :root[data-look="galileo"] .gg .pub-breadcrumbs { padding-top: 22px; font-size: 16px; }
+  :root[data-look="galileo"] .gg .leo-hero__title { font-size: 76px; margin: 14px 0 14px; }
+  :root[data-look="galileo"] .gg .leo-hero__fact { font-size: 23px; max-width: 34rem; }
+  :root[data-look="galileo"] .gg :is(.gg-key, .gg-row-note, .gg-door__tie, .gg-door__first, .tp-stories__what, .gg-end) { max-width: 34rem; }
+  :root[data-look="galileo"] .gg .gg-key { margin-top: 18px; }
+  :root[data-look="galileo"] .gg .leo-jump__link { font-size: 18px; }
+  :root[data-look="galileo"] .gg .gg-row { font-size: 20px; height: 44px; max-width: 27rem; margin-top: 40px; clear: none; }
+  :root[data-look="galileo"] .gg .gg-row > .gg-row__j { font-size: 42px; }
+  :root[data-look="galileo"] .gg .gg-row > .gg-row__s { font-size: 40px; }
+  :root[data-look="galileo"] .gg .gg-row > .gg-row__s--small { font-size: 28px; }
+  /* Ours in the margin, as the Dialogo of 1632 prints its side notes: our English beside the Italian it reads. */
+  :root[data-look="galileo"] .gg .tpp { position: relative; }
+  :root[data-look="galileo"] .gg .tpp > .tpb { position: absolute; top: 0; left: calc(100% + 4rem); width: 22rem; margin: 0; }
+  :root[data-look="galileo"] .gg .gg-moons .gg-cap { text-align: left; }
+  :root[data-look="galileo"] .gg .tpb .tpb-text, :root[data-look="galileo"] .gg .gg-marknote { font-size: 18.5px; }
+  :root[data-look="galileo"] .gg .gg-door__first { font-size: 26px; }
+  :root[data-look="galileo"] .gg :is(.leo-sources__list, .leo-sources__text, .leo-sources__cite) { font-size: 17px; }
+  :root[data-look="galileo"] .gg .gg-foot { font-size: 16.5px; }
+  /* The merge's parts when wide: the title page and his words in the margin, the oath's English beside its passage. */
+  :root[data-look="galileo"] .gg .gg-wide { display: block; }
+  :root[data-look="galileo"] .gg .gg-title { margin-top: 0; }
+  :root[data-look="galileo"] .gg .gg-title .gg-cap { text-align: left; }
+  :root[data-look="galileo"] .gg .gg-title .gg-cap__credit { display: block; }
+  :root[data-look="galileo"] .gg .gg-title .gg-cap__credit::before { content: none; }
+  :root[data-look="galileo"] .gg #meaning .leo-h2 { margin-top: 22px; }
+  :root[data-look="galileo"] .gg #earliest { clear: right; }
+  :root[data-look="galileo"] .gg .gg-fig--book { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; column-gap: 4rem; align-items: start; width: calc(100% + var(--gg-margin)); margin: 22px 0 8px; }
+  :root[data-look="galileo"] .gg .gg-fig--book img { width: 30rem; max-width: 100%; margin: 0 auto; }
+  :root[data-look="galileo"] .gg .gg-fig--book .gg-cap { margin: 0; }
+  :root[data-look="galileo"] .gg .gg-oath { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; column-gap: 4rem; row-gap: 16px; align-items: start; width: calc(100% + var(--gg-margin)); }
+  :root[data-look="galileo"] .gg .gg-seg { display: contents; }
+  :root[data-look="galileo"] .gg .gg-it { grid-column: 1; }
+  :root[data-look="galileo"] .gg .gg-en { grid-column: 2; margin: 0; padding: 4px 0 0; font-size: 17px; }
+  :root[data-look="galileo"] .gg .gg-br { display: none; }
+}
+
+@media print {
+  :root[data-look="galileo"] .gg :is(.gg-door, .leo-jump) { display: none; }
+}

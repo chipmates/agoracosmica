@@ -674,6 +674,31 @@ button {
 }
 /* look:end laozi */
 
+/* look:galileo (the Moon page of his Sidereus Nuncius, Venice 1610, measured on the Houghton Library's scan, on the
+   house's greys). Light: the print's ink on RIJKS cool gray, ours in its shade, one red for one sign. Dark: the night,
+   the book's paper as the letters, ours in the lit Moon's grey, the sign in gold. */
+[data-look="galileo"] {
+  --look-wall: #d3d2c8;  /* RIJKS cool gray */
+  --look-ink: #322c20;   /* the print's ink, the darkest strokes of the Moon's dark half */
+  --look-prose: #322c20;
+  --look-ours: #4d473b;  /* the print's shade, the median of the dark half */
+  --look-mark: #813f31;  /* RIJKS pure red: the one sign, at the verb */
+  --look-rule: #7a7371;  /* RIJKS warm gray */
+  --look-faint: #a8a49b; /* RIJKS mid gray */
+}
+@media (prefers-color-scheme: dark) {
+  [data-look="galileo"] {
+    --look-wall: #212a33;  /* the night: RIJKS black gray as the museum's own photos show its walls */
+    --look-ink: #e1d1b7;   /* the paper of the Moon page */
+    --look-prose: #e1d1b7;
+    --look-ours: #beb39d;  /* the lit half of the printed Moon */
+    --look-mark: #ccad59;  /* RIJKS gold, on the dark wall only */
+    --look-rule: #8c8d80;  /* RIJKS green gray */
+    --look-faint: #404751; /* the Rijksmuseum's screen grey */
+  }
+}
+/* look:end galileo */
+
 /* =================
    COSMIC PARTICLES (Battery Optimized)
    Paused by default - activate only when needed

@@ -2,7 +2,8 @@
 // "Eppur si muove": what the words mean, the legend as Wikipedia tells it, the
 // oldest known print (Baretti 1757, named, never quoted: his words were read only
 // in a machine reading of a scan), the painting, and the abjuration of 1633 whole.
-// English single page without a DE twin, so no hreflang block.
+// English single page without a DE twin, so no hreflang block. In Galileo's look
+// (looks/galileo/): the oath in passages with English at each, the door after the legend.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
@@ -16,12 +17,32 @@ import TextPageBeside from '../../../components/textpage/TextPageBeside.astro';
 import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/galileo-pages.css';
+import GalileoPart from '../../../components/textpage/GalileoPart.astro';
+import { firstSentence } from '../../../components/sonnets/words';
+import { buildStoryQueue } from '../../../player/queue';
+import { playerStrings } from '../../../player/strings';
+import { numberWord } from '../../../lib/figureWorld';
+import storiesEn from '@client/data/public/stories/en/galilei.json';
+import {
+  DIALOGO_FRONTISPIECE,
+  DOOR_SOURCE,
+  DOOR_TIE,
+  JUPITER_PAGE,
+  KEY,
+  MARK_NOTE,
+  OATH_HOW,
+  OATH_PASSAGES,
+  PAINTING_NOTE,
+  READING,
+  RETURN_BEGIN,
+} from '../../../looks/galileo/look';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
 import { isStoryCompanionPath } from '../../../player/pages';
 import { EPPUR_PATH, eppur } from '../../../data/texts/eppur-si-muove.mjs';
-import { GALILEO_QUOTES_PATH } from '../../../data/texts/galileo-quotes.mjs';
+import { GALILEO_QUOTES_PATH, galileoQuotes, galileoSources } from '../../../data/texts/galileo-quotes.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
 
 const lang = 'en' as const;
@@ -41,6 +62,64 @@ const F = eppur.fumagalli;
 const A = eppur.abjuration;
 const B = eppur.baretti;
 const painting = [W.painting1911, W.paintingDated, W.paintingSignature, W.paintingSeem, W.paintingDoubt].join(' ');
+
+// The rule under the legend's verb: "si muova" in the Italian (never the sun's "non si muova"), "it moves" in English.
+type Run = { text: string; mark: boolean };
+const VERB_IT = A.siMuova.split(' ').slice(-2).join(' ');
+const VERB_EN = 'it moves';
+const marked = (text: string, re: RegExp): Run[] => {
+  const out: Run[] = [];
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    if (m.index! > last) out.push({ text: text.slice(last, m.index), mark: false });
+    out.push({ text: m[0], mark: true });
+    last = m.index! + m[0].length;
+  }
+  if (last < text.length) out.push({ text: text.slice(last), mark: false });
+  return out;
+};
+const reIt = new RegExp(`(?<!non )${VERB_IT}`, 'g');
+const reEn = new RegExp(VERB_EN, 'g');
+if (!READING.includes('“{it}”, {en}.')) throw new Error('eppur: the reading lost its places for the verb');
+const [readingBefore, readingRest] = READING.split('“{it}”, {en}.');
+
+// The oath in passages: the data's Italian cut at the openings in look.ts, never retyped; the data's own English for
+// three passages, in order, ours for the rest.
+const starts = OATH_PASSAGES.map((p) => {
+  if (p.from === null) return 0;
+  const i = A.italian.indexOf(p.from);
+  if (i < 0 || A.italian.indexOf(p.from, i + 1) >= 0) throw new Error(`eppur: the oath's cut "${p.from}" is not found once`);
+  return i;
+});
+const dataEnglish = [...(A.english as string[])];
+const oath = starts.map((at, i) => {
+  const ours = OATH_PASSAGES[i].ours;
+  const en = ours ?? dataEnglish.shift();
+  if (!en) throw new Error('eppur: the data holds fewer English passages than the oath needs');
+  return { it: A.italian.slice(at, starts[i + 1] ?? A.italian.length).trim(), en, ours: ours !== null };
+});
+if (dataEnglish.length) throw new Error('eppur: an English passage of the data is not on the page');
+if (oath.map((s) => s.it).join(' ') !== A.italian) throw new Error('eppur: the passages do not join back to the oath');
+if (!oath.some((s) => s.ours && s.en.includes(A.siMuovaEnglish))) throw new Error('eppur: the verb’s English must be the data’s wording');
+
+// His own words on the moons, from the quotes page's data, for the margin.
+const HIS = (galileoQuotes as { id: string; work: string; where: string; text: string }[]).find((q) => q.id === 'but-that-which-will-excite')!;
+const hisFrom = HIS.text.indexOf('I have discovered');
+const hisTo = HIS.text.indexOf('bright star') + 'bright star'.length;
+if (hisFrom < 0 || hisTo < hisFrom) throw new Error('eppur: his words on the moons moved in the data');
+const hisSource = (galileoSources as Record<string, { work: string; year: number; title: string; translator: string }>)[HIS.work];
+const his = {
+  text: `${HIS.text.slice(hisFrom, hisTo)} ...`,
+  cite: `${hisSource.work} (${hisSource.year}), ${HIS.where}, translated by ${hisSource.translator} (${hisSource.title.match(/(\d{4})\)$/)![1]})`,
+};
+
+// The door after the legend opens story 1; the return at the foot names the story set in the year of the oath.
+const queue = buildStoryQueue('galilei', 'galileo-galilei', parentName, lang);
+const story1 = queue.entries.find((e) => e.n === 1);
+const ofOath = queue.entries.find((e) => e.n > 0 && /1633/.test(e.year ?? ''));
+const chapter1 = (storiesEn as { chapters: { segment: number; opening: string }[] }).chapters.find((c) => c.segment === 1);
+if (!story1 || !ofOath?.place || !chapter1) throw new Error('eppur: the door’s data is missing');
+const storyCount = numberWord(queue.entries.filter((e) => e.n > 0).length, lang);
 
 const galileo = {
   '@type': 'Person',
@@ -105,6 +184,7 @@ const sources = [
 ];
 ---
 <Public
+  look="galileo"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -121,7 +201,8 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo gg">
+    <GalileoPart part="moons" />
     <Breadcrumbs
       lang={lang}
       items={[
@@ -130,7 +211,6 @@ const sources = [
         { label: citeTitle },
       ]}
     />
-    <BackLink at="top" href="/figures/galileo-galilei/" label={parentName} />
 
     <header class="leo-hero">
       <h1 class="leo-hero__title">{heading}</h1>
@@ -138,6 +218,7 @@ const sources = [
         Italian for “and yet it moves”: words Galileo is said to have spoken of the Earth after
         his trial in 1633, first known in print in 1757.
       </p>
+      <GalileoPart part="title" />
     </header>
 
     <nav class="leo-jump" aria-label="Parts of this page">
@@ -155,10 +236,25 @@ const sources = [
       <p class="leo-p">
         The words are Italian. Wikipedia gives them in English as {W.meaning}.
       </p>
-      <p class="leo-p">
-        The “it” is the Earth. In Wikipedia’s words: “{W.copernican}”
+      <p class="leo-p gg-reading">
+        {readingBefore}“<span lang="it">{marked(A.siMuova, reIt).map((r) => (r.mark ? <mark class="gg-mark">{r.text}</mark> : r.text))}</span>”, {marked(A.siMuovaEnglish, reEn).map((r) => (r.mark ? <mark class="gg-mark">{r.text}</mark> : r.text))}.{readingRest}
       </p>
+      <p class="gg-key">{KEY.eppur}</p>
+      <aside class="gg-fig gg-side gg-jupiter">
+        {JUPITER_PAGE && (
+          <figure>
+            <img src={JUPITER_PAGE.rows.src} width={JUPITER_PAGE.rows.width} height={JUPITER_PAGE.rows.height} alt={JUPITER_PAGE.alt} loading="lazy" decoding="async" />
+            <figcaption class="gg-cap">{JUPITER_PAGE.cap}<span class="gg-cap__note">{JUPITER_PAGE.paper}</span><span class="gg-cap__credit">{JUPITER_PAGE.credit}</span></figcaption>
+          </figure>
+        )}
+        <blockquote class="leo-quote gg-his gg-wide">
+          <div class="leo-quote__text"><p>“{his.text}”</p></div>
+          <p class="tp-where"><cite>{his.cite}</cite></p>
+        </blockquote>
+      </aside>
     </section>
+
+    <GalileoPart part="row" row={0} />
 
     <section class="leo-section" id="legend">
       <h2 class="leo-h2">The legend</h2>
@@ -168,6 +264,13 @@ const sources = [
         The abjuration Galileo signed in 1633, given whole below, does not contain the words
         either.
       </p>
+    </section>
+
+    <section class="gg-door" id="stories">
+      <p class="gg-door__tie">{DOOR_TIE}</p>
+      <p class="gg-door__first">“{firstSentence(chapter1.opening)}”</p>
+      <p class="gg-door__src">{DOOR_SOURCE.replace('{title}', story1.title)}</p>
+      <TextPageStories page="eppur_si_muove" figureId="galilei" slug="galileo-galilei" lang="en" life="Galileo’s life" />
     </section>
 
     <section class="leo-section" id="earliest">
@@ -186,9 +289,6 @@ const sources = [
       >
         <TextPageBeside label="Our plain English" paras={[F.earliest.english]} ours />
       </TextPagePassage>
-      <p class="leo-p tpe-gap">
-        Wikipedia says the event “{W.firstEnglish}”, and Wikiquote: “{eppur.wikiquote.first}”
-      </p>
       <p class="leo-p">
         We do not quote Baretti’s own words. We have read his book only in a machine reading of a
         scanned copy, in which one word of the phrase cannot be read, and not on an image of the
@@ -217,7 +317,10 @@ const sources = [
         <p class="tp-where"><cite>Wikipedia, “And yet it moves”</cite></p>
       </blockquote>
       <p class="leo-p tpe-gap">We have not read the sources Wikipedia cites for the painting.</p>
+      <p class="gg-note">{PAINTING_NOTE}</p>
     </section>
+
+    <GalileoPart part="row" row={1} />
 
     <section class="leo-section" id="abjuration">
       <h2 class="leo-h2">The abjuration of 22 June 1633</h2>
@@ -227,19 +330,40 @@ const sources = [
         Italian of the National Edition of his works, edited by Antonio Favaro (volume XIX, 1907,
         pages 406 to 407), as Italian Wikisource transcribes it.
       </p>
-      <TextPagePassage
-        id="abjuration-text"
-        paras={[A.italian]}
-        lang="it"
-        cite="Abiura di Galileo Galilei, Rome, 22 June 1633. Le opere di Galileo Galilei XIX, pages 406 to 407"
-      >
-        <TextPageBeside label="Our plain English of three places, not a published translation" paras={A.english} ours />
-      </TextPagePassage>
+      {DIALOGO_FRONTISPIECE && (
+        <figure class="gg-fig gg-fig--book">
+          <img
+            src={DIALOGO_FRONTISPIECE.large.src}
+            srcset={`${DIALOGO_FRONTISPIECE.small.src} 560w, ${DIALOGO_FRONTISPIECE.large.src} 760w`}
+            sizes="(min-width: 1100px) 480px, (min-width: 600px) 416px, 92vw"
+            width={DIALOGO_FRONTISPIECE.large.width}
+            height={DIALOGO_FRONTISPIECE.large.height}
+            alt={DIALOGO_FRONTISPIECE.alt}
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption class="gg-cap">{DIALOGO_FRONTISPIECE.cap}<span class="gg-cap__credit">{DIALOGO_FRONTISPIECE.credit}</span></figcaption>
+        </figure>
+      )}
+      <p class="gg-how">{OATH_HOW}</p>
+      <blockquote class="leo-quote tpp gg-doc" id="abjuration-text" lang="it">
+        <div class="leo-quote__text">
+          <p class="gg-oath">
+            {oath.map((s, i) => (
+              <>{i > 0 && ' '}<span class="gg-seg"><span class="gg-it">{marked(s.it, reIt).map((r) => (r.mark ? <mark class="gg-mark">{r.text}</mark> : r.text))}</span> <span class:list={['gg-en', { 'gg-en--new': s.ours }]} lang="en"><span class="gg-br">[</span>{marked(s.en, reEn).map((r) => (r.mark ? <mark class="gg-mark">{r.text}</mark> : r.text))}<span class="gg-br">]</span></span></span></>
+            ))}
+          </p>
+        </div>
+        <p class="tp-where tpp-where"><cite>Abiura di Galileo Galilei, Rome, 22 June 1633. Le opere di Galileo Galilei XIX, pages 406 to 407</cite></p>
+      </blockquote>
+      <p class="gg-marknote">{MARK_NOTE}</p>
       <p class="leo-p tpe-gap">
         The words “eppur si muove” are not in it, but the verb is: what he abjures includes the
-        opinion “<span lang="it">{A.siMuova}</span>”, in our English “{A.siMuovaEnglish}”.
+        opinion “<span lang="it">{marked(A.siMuova, reIt).map((r) => (r.mark ? <mark class="gg-mark">{r.text}</mark> : r.text))}</span>”, in our English “{A.siMuovaEnglish}”.
       </p>
     </section>
+
+    <GalileoPart part="row" row={2} />
 
     <section class="leo-section" id="where">
       <h2 class="leo-h2">Where it might have happened</h2>
@@ -254,7 +378,7 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="eppur_si_muove" figureId="galilei" slug="galileo-galilei" lang="en" life="Galileo’s life" />
+    <GalileoPart part="row" row={3} />
 
     <LeonardoSources
       sources={sources}
@@ -262,6 +386,12 @@ const sources = [
       path={PAGE_PATH}
       note="The abjuration and Fumagalli’s two sentences are quoted word for word in Italian as Italian Wikisource transcribes them, with curly apostrophes for straight ones. The English beside them is our own plain reading, not a published translation. Wikipedia’s and Wikiquote’s sentences are quoted whole, apart from short wordings set inside our own sentences. Baretti’s words are not given, for the reason stated above. The headings and the lines between the quotations are ours."
     />
+    <GalileoPart part="foot" />
+    <p class="gg-return">
+      <span>Story {ofOath.n} of the {storyCount} is set in {ofOath.place.split(',')[0]} in {ofOath.year}.</span>
+      <a href="#stories">{RETURN_BEGIN}</a>{' '}
+      <a href="/figures/galileo-galilei/">{playerStrings(lang).allStories(storyCount)}</a>
+    </p>
     <BackLink at="end" href="/figures/galileo-galilei/" label={parentName} />
   </div>
 </Public>
