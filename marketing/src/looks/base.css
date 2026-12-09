@@ -1,0 +1,81 @@
+/* The house dressed by a look. A page's look is the data-look on its root (layouts/Public.astro, prop look); an
+   element deeper down may carry its own data-look, so a section reads another look's values. The values themselves
+   stand in client/src/index.css (colours) and looks/<slug>/look.css (type). Nothing here is a value of its own.
+   The root form of each selector keeps the weight the families' own rules had (two classes), so no house rule of
+   equal weight that loads later can win over it. */
+
+:root[data-look], [data-look] {
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-look], [data-look] {
+    color-scheme: dark;
+  }
+}
+
+/* The house tokens the shared bar, footer, door and player read, pointed at the look. */
+:root[data-look], [data-look] {
+  --bg-void: var(--look-wall);
+  --bg-cosmic-void: var(--look-wall);
+  --bg-primary: var(--look-wall);
+  --bg-astral: var(--look-wall);
+  --bg-card: var(--look-wall);
+  --bg-highlight: var(--look-wall);
+  --bg-deep-space: var(--look-wall);
+  --text-primary: var(--look-ink);
+  --text-secondary: var(--look-prose);
+  --text-tertiary: var(--look-prose);
+  --text-dim: var(--look-prose);
+  --gold-primary: var(--look-ours);
+  --gold-subtle: var(--look-ours);
+  --gold-hover: var(--look-ours);
+  --gold-deep: var(--look-ours);
+  --border-subtle: var(--look-faint);
+  --font-ui: var(--look-face);
+  --font-content: var(--look-face);
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+}
+
+/* The bar, the footer and the dock stand outside any section, so they follow the page's own look. */
+:root[data-look] body { background: var(--look-wall); }
+/* The looks' faces have no bold, and none is faked. */
+:root[data-look] .public-page, :root[data-look] .story-dock { font-synthesis: none; }
+:root[data-look] .public-page { background: var(--look-wall); color: var(--look-ink); }
+:root[data-look] :is(.pub-footer__name, .pub-footer__lang, .pub-navbar__lang, .pub-navbar__link, .pub-navbar__logo-name) { font-weight: 400; }
+:root[data-look] .pub-main { max-width: none; padding: 0; }
+:root[data-look] .pub-navbar { background: var(--look-wall); border-bottom: 1px solid var(--look-rule); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-look] .pub-navbar::before, :root[data-look] .pub-navbar::after { display: none; }
+:root[data-look] .pub-navbar .pub-navbar__logo .pub-navbar__logo-name { color: var(--look-ink); font-size: 1.2rem; }
+:root[data-look] .pub-navbar__logo-mark { --gold-light: var(--look-ink); --gold-subtle: var(--look-ink); --gold-deep: var(--look-ink); }
+:root[data-look] .pub-navbar__link, :root[data-look] .pub-navbar__lang { color: var(--look-ink); border-radius: 0; font-size: 1rem; }
+:root[data-look] .pub-navbar__link--active, :root[data-look] .pub-navbar__link:hover { color: var(--look-ours); }
+:root[data-look] .pub-navbar__burger-line { background: var(--look-ink); border-radius: 0; height: 1.5px; }
+:root[data-look] .pub-footer { border-top: 1px solid var(--look-rule); }
+:root[data-look] .pub-footer__name { color: var(--look-ink); }
+:root[data-look] .pub-footer__trust { color: var(--look-prose); }
+:root[data-look] .pub-footer__lang { border-radius: 0; }
+/* The house's smallest lines and its shortest targets, brought to the looks' floor. */
+:root[data-look] :is(.pub-footer__trust, .pub-navbar__logo-tagline) { font-size: 12.5px; }
+:root[data-look] .pub-navbar__lang { min-width: 44px; }
+:root[data-look] .pub-navbar__link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; }
+:root[data-look] .pub-footer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+/* The footer's star line is an emoji, which no look sets. Its link stands in the footer's list. */
+:root[data-look] .pub-footer__star { display: none; }
+/* A story that plays: the bar takes the text ink as its ground and the wall as its ink. */
+:root[data-look] .story-dock {
+  --sp-void: var(--look-ink);
+  --sp-ink: var(--look-wall);
+  --sp-ink-2: var(--look-wall);
+  --sp-ink-3: var(--look-wall);
+  --sp-accent: var(--look-wall);
+  --sp-disc: var(--look-wall);
+  --sp-disc-hover: var(--look-wall);
+  --sp-disc-ink: var(--look-ink);
+  --sp-ring: var(--look-wall);
+  --sp-hair: color-mix(in srgb, var(--look-wall) 30%, transparent);
+  --sp-hair-strong: var(--look-wall);
+}
+:root[data-look] ::selection { background: var(--look-ink); color: var(--look-wall); }

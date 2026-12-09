@@ -1,0 +1,6 @@
+/* Aurelius's look: its faces. Its colours stand in client/src/index.css under [data-look="aurelius"]. Values only: no
+   layout here. Libre Caslon Text is the house's own face; the Greek (Prose Greek, a cut of GFS Didot) is declared
+   once for both prose pages in components/prose-page/prose.css, its file and licence in public/fonts/. */
+[data-look="aurelius"] {
+  --look-face: 'Libre Caslon Text', 'Prose Greek', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+}

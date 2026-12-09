@@ -14,6 +14,7 @@ import { SONNET_NOTES } from './notes';
 import { READING_SECONDS, readingSrc } from './readings';
 import { LEAVES, QUARTO_MEDIA } from './leaves';
 import { WORDS, curly, type Lang } from './words';
+import { COLOPHON } from '../../looks/shakespeare/look';
 import { figureImage } from '../../lib/figureImages';
 import { breadcrumbSchema } from '../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../lib/urls';
@@ -21,7 +22,9 @@ import { poets, poemsByPoet, isIndexable } from '../../data/poems/index.mjs';
 import { shakespeareSonnets as SONNETS } from '../../data/poems/shakespeare.mjs';
 import { storyPick } from '../../data/poems/storyPicks.mjs';
 import { isStoryCompanionPath } from '../../player/pages';
-import verseFont from './fonts/leaf-roman.woff2?url';
+import verseFont from '../../looks/shakespeare/fonts/leaf-roman.woff2?url';
+import '../../looks/shakespeare/look.css';
+import '../../looks/base.css';
 import './sonnets.css';
 
 interface Props {
@@ -116,6 +119,7 @@ const schemas = [
 ];
 ---
 <Public
+  look="shakespeare"
   title={poem.metaTitle}
   fullTitle={poem.metaTitle}
   ogTitle={`${poem.metaTitle} | Agora Cosmica`}
@@ -222,11 +226,7 @@ const schemas = [
           Wikimedia Commons holds its scan. They are shown as the scan gives them, cut and resized, with no
           change of colour.
         </p>
-        <p>
-          The type is a revival of the Fell types, made in our time and not in 1609, under the SIL Open Font
-          License. On phones and tablets the verse and our notes are set in Literata, a type made for reading on
-          screens, under the same licence. The colours are from the Sikkens RIJKS Colors range.
-        </p>
+        <p>{COLOPHON.type}</p>
       </footer>
     </div>
   </div>

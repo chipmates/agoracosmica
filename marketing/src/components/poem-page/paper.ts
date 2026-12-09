@@ -5,26 +5,23 @@
 import { MEDIA_URL } from '../../lib/urls';
 import { numberWord } from '../../lib/figureWorld';
 import { dickinsonFacsimileLeaves } from '../../data/poems/dickinson.mjs';
+/* The rights switches stand in each poet's look (looks/<slug>/look.ts), the hub's pictures' switches too, so one
+   change governs every page. Each picture shows only while its switch is true, and the page reads whole without it. */
+import { SHOW_BLAKE_TITLE_PLATE, SHOW_SICK_ROSE_PLATE, SHOW_TYGER_PLATE, SHOW_BLAKE_PORTRAIT, FACE as BLAKE_FACE, COLOPHON as BLAKE_COLOPHON } from '../../looks/blake/look';
 import {
-  SHOW_BLAKE_PORTRAIT,
-  SHOW_BLAKE_TITLE_PLATE,
-  SHOW_DICKINSON_PORTRAIT,
   SHOW_FLY_BUZZ_SHEET,
-  SHOW_SICK_ROSE_PLATE,
-  SHOW_TYGER_PLATE,
-} from '../poems-hub/hub';
-
-/* The rights switches. The pictures the hub shows too keep the hub's switch (imported above), so one change
-   governs both pages. Each picture shows only while its switch is true, and the page reads whole without it. */
-export const SHOW_POEMS_1890 = true; // Poems, Boston 1890 (Commons, public domain): pages 9, 106, 138, 139, the title page
-export const SHOW_ALABASTER_SHEET = true; // Boston Public Library, Ms. Am. 1093, 2
-export const SHOW_SUCCESS_SHEET = true; // Boston Public Library, Ms. Am. 1093, 10
-export const SHOW_BIRD_SHEET = false; // Amherst College, Amherst Manuscript #96: off until a person reads the item's terms
-export const SHOW_BRAIN_SHEET = true; // Amherst College, fascicle 84
-export const SHOW_FRIGATE_SHEET = false; // Amherst College, Amherst Manuscript #462: off until a person reads the item's terms
-/** Her sheets at the Houghton Library: out until the notice to the library is settled. True puts each poem's live
- *  leaf where a poem has no other paper, with the library's citation, and the overview shows them too. */
-export const SHOW_HOUGHTON_SHEETS = false;
+  SHOW_DICKINSON_PORTRAIT,
+  SHOW_POEMS_1890,
+  SHOW_ALABASTER_SHEET,
+  SHOW_SUCCESS_SHEET,
+  SHOW_BIRD_SHEET,
+  SHOW_BRAIN_SHEET,
+  SHOW_FRIGATE_SHEET,
+  SHOW_HOUGHTON_SHEETS,
+  FACE as DICKINSON_FACE,
+  COLOPHON as DICKINSON_COLOPHON,
+} from '../../looks/dickinson/look';
+export { SHOW_POEMS_1890, SHOW_ALABASTER_SHEET, SHOW_SUCCESS_SHEET, SHOW_BIRD_SHEET, SHOW_BRAIN_SHEET, SHOW_FRIGATE_SHEET, SHOW_HOUGHTON_SHEETS };
 
 const D = `${MEDIA_URL}/images/dickinson`;
 const B = `${MEDIA_URL}/images/blake`;
@@ -290,12 +287,8 @@ export const NOTES: Record<string, LineNote[]> = {
 
 /** The portraits, each under its poet's paper. */
 export const FACE: Record<Poet, (Pic & { caption: string; credit: string }) | null> = {
-  dickinson: SHOW_DICKINSON_PORTRAIT
-    ? { src: `${D}/portrait-1847-480.webp`, width: 480, height: 590, alt: 'Emily Dickinson as a girl of about sixteen, seated, a book on the table beside her. A daguerreotype.', caption: 'Emily Dickinson, daguerreotype, about 1847.', credit: 'Amherst College Archives & Special Collections.' }
-    : null,
-  blake: SHOW_BLAKE_PORTRAIT
-    ? { src: `${B}/portrait-jeens-1880-480.webp`, width: 480, height: 521, alt: 'William Blake as an old man, head and shoulders, turned to the left, in a dark coat. An engraving.', caption: 'William Blake in 1827. Engraved by C. H. Jeens (1827 to 1879) after the miniature John Linnell (1792 to 1882) painted of him from life.', credit: 'The plate of 1880, from Gilchrist’s Life of William Blake.', paper: true }
-    : null,
+  dickinson: DICKINSON_FACE,
+  blake: BLAKE_FACE,
 };
 
 /** Our notes after a poem, where we have more to say than the data's introduction. */
@@ -327,8 +320,8 @@ export const POET: Record<Poet, {
     back: 'All her poems',
     key: ['The poem is hers. Whatever is ', ' or in italics is ours.'],
     keyAll: ['The poems are hers. Whatever is ', ' or in italics is ours.'],
-    colophon: 'Her poem and our notes are set in Libre Caslon Text, a reading face of today. She wrote by hand, so no type is claimed as hers.',
-    colophonAll: 'Her poems and our notes are set in Libre Caslon Text, a reading face of today. She wrote by hand, so no type is claimed as hers.',
+    colophon: DICKINSON_COLOPHON.one,
+    colophonAll: DICKINSON_COLOPHON.all,
     tie: () => 'the woman who wrote this poem',
   },
   blake: {
@@ -337,8 +330,8 @@ export const POET: Record<Poet, {
     back: 'All his poems',
     key: ['The poem is his. Whatever is ', ' or in italics is ours.'],
     keyAll: ['The poems are his. Whatever is ', ' or in italics is ours.'],
-    colophon: 'His poem and our notes are set in Libre Caslon Text, a face of today named after William Caslon, whose types were widely used in English books of the 1700s. Blake lettered his plates himself, so no type is claimed as his.',
-    colophonAll: 'His poems and our notes are set in Libre Caslon Text, a face of today named after William Caslon, whose types were widely used in English books of the 1700s. Blake lettered his plates himself, so no type is claimed as his.',
+    colophon: BLAKE_COLOPHON.one,
+    colophonAll: BLAKE_COLOPHON.all,
     // "this plate" only where the plate's head opens the page, so the plate is seen before the door.
     tie: (paper) => (paper?.kind === 'plate' && paper.head ? 'the man who etched this plate' : 'the man who wrote this poem'),
   },

@@ -1,14 +1,12 @@
 // The two prose reading pages' own words and pictures: the Meditations and the allegory of the cave. The figures'
 // texts, the Greek, the live headings, intros and source notes come from the data modules and the routes; what
 // stands here is ours, each sentence read by a fact check before it went live.
-import { MEDIA_URL } from '../../lib/urls';
+import { COLOPHON as AURELIUS_COLOPHON } from '../../looks/aurelius/look';
+import { COLOPHON as PLATO_COLOPHON } from '../../looks/plato/look';
 
-/* The rights switches, one per picture. Each picture shows only while its switch is true, and the page reads whole
-   without it: its caption, its credit and the words that point at it go with it. */
-export const SHOW_TITLE_1558 = true; // Bayerische Staatsbibliothek copy, Wikimedia Commons, Public Domain Mark
-export const SHOW_AUREUS_174 = true; // CNG photograph, CC BY-SA 2.5; our cut-out is shared under the same licence
-export const SHOW_ESTIENNE_TITLE = true; // Boston Public Library copy, Wikimedia Commons, public domain
-export const SHOW_ESTIENNE_TIMAEUS = true; // Illinois exhibition photograph, Wikimedia Commons, PD-Art
+/* Each figure's pictures, with their rights switches, and its colophon stand in its look (looks/<slug>/look.ts). */
+export { SHOW_TITLE_1558, SHOW_AUREUS_174, TITLE_1558, AUREUS_174 } from '../../looks/aurelius/look';
+export { SHOW_ESTIENNE_TITLE, SHOW_ESTIENNE_TIMAEUS, ESTIENNE_TITLE, ESTIENNE_TIMAEUS } from '../../looks/plato/look';
 
 export interface Pic {
   src: string;
@@ -20,97 +18,6 @@ export interface Pic {
 /** A caption is a list: a string is ours, ['words'] are words read off the object, ['grc', 'words'] is Greek
  *  set in its own face, a link is { href, text }. */
 export type Part = string | [string] | ['grc', string] | { href: string; text: string };
-
-const CC_BY_SA_25 = 'https://creativecommons.org/licenses/by-sa/2.5/';
-const CNG = 'http://www.cngcoins.com';
-const COIN_FILE = 'https://commons.wikimedia.org/wiki/File:Marcus_Aurelius,_aureus,_AD_174,_RIC_III_295.jpg';
-const A = `${MEDIA_URL}/images/aurelius`;
-const P = `${MEDIA_URL}/images/plato`;
-
-/** The title page of the first printing, Zürich, 1558 or 1559: whole, its head and its foot. */
-export const TITLE_1558 = SHOW_TITLE_1558
-  ? {
-      page: {
-        src: `${A}/meditations-1558-title-760.webp`,
-        width: 760,
-        height: 1260,
-        alt: 'A whole printed title page in Latin, black on white: M. Antonini Imperatoris Romani, et Philosophi De seipso seu vita sua Libri XII, Graece et Latine nunc primum aediti, Guilielmo Xylandro Augustano interprete, qui etiam Annotationes adiecit. Below it a second title, Marini Neapolitani de Procli vita et foelicitate liber, then E bibliotheca illustrissimi principis Othonis Henrici, Cum privilegio in triennium, Tiguri apud Andream Gesnerum F., and the year 1558 written by hand.',
-      },
-      head: {
-        src: `${A}/meditations-1558-title-head-716.webp`,
-        width: 716,
-        height: 279,
-        alt: 'The first lines of a printed title page in Latin: M. Antonini Imperatoris Romani, et Philosophi De seipso seu vita sua Libri XII. Graece et',
-      },
-      imprint: {
-        src: `${A}/meditations-1558-imprint-716.webp`,
-        width: 716,
-        height: 174,
-        alt: 'Printed: Tiguri apud Andream Gesnerum F. Under it, written by hand in ink: 1558.',
-      },
-      credit: 'The copy of the Bayerische Staatsbibliothek, via Wikimedia Commons, public domain.',
-      creditShort: 'Scan: Bayerische Staatsbibliothek, public domain. ',
-    }
-  : null;
-
-/** One gold coin of AD 174 (RIC III 295): the front alone, and both sides. */
-export const AUREUS_174 = SHOW_AUREUS_174
-  ? {
-      front: {
-        src: `${A}/aureus-174-ric295-obverse-360.webp`,
-        width: 360,
-        height: 339,
-        alt: 'A gold coin, cut out: the head of a bearded man with a laurel wreath, in profile to the right, and the Latin capitals M ANTONINVS AVG TR P XXVIII round the edge.',
-      },
-      both: {
-        src: `${A}/aureus-174-ric295-both-734.webp`,
-        width: 734,
-        height: 342,
-        alt: 'Both sides of a gold coin, cut out. Front: the head of a bearded man with a laurel wreath, in profile to the right, with the capitals M ANTONINVS AVG TR P XXVIII. Back: a man in a toga on a prancing horse, his right hand raised, with the capitals IMP VI COS III.',
-      },
-      credit: ['Photograph: ', { href: CNG, text: 'Classical Numismatic Group, Inc.' }, ', via ', { href: COIN_FILE, text: 'Wikimedia Commons' }, ', ', { href: CC_BY_SA_25, text: 'CC BY-SA 2.5' }, ', cut by us to the outline of the coin and shared under the same licence.'] as Part[],
-      creditShort: ['Coin: Classical Numismatic Group, ', { href: CC_BY_SA_25, text: 'CC BY-SA 2.5' }, ', cut out by us and shared under the same licence.'] as Part[],
-    }
-  : null;
-
-/** Henri Estienne's Plato, 1578: the title page whole and its head. */
-export const ESTIENNE_TITLE = SHOW_ESTIENNE_TITLE
-  ? {
-      page: {
-        src: `${P}/estienne-1578-title-760.webp`,
-        width: 760,
-        height: 1250,
-        alt: 'A whole printed title page on warm paper: ΠΛΑΤΩΝΟΣ ΑΠΑΝΤΑ ΤΑ ΣΩΖΟΜΕΝΑ. PLATONIS opera quae extant omnia. Ex nova Ioannis Serrani interpretatione, perpetuis eiusdem notis illustrata. Below, a woodcut in an oval frame: a man standing under a tree with falling branches, and the year 1578. At the foot: Excudebat Henr. Stephanus, cum privilegio Caes. Maiest. At the top right, written by hand: John Adams.',
-      },
-      head: {
-        src: `${P}/estienne-1578-title-head-716.webp`,
-        width: 716,
-        height: 228,
-        alt: 'The head of a printed title page: in Greek capitals ΠΛΑΤΩΝΟΣ ΑΠΑΝΤΑ ΤΑ ΣΩΖΟΜΕΝΑ, in Latin PLATONIS opera quae extant omnia.',
-      },
-      credit: 'The copy of the John Adams Library at the Boston Public Library, via Wikimedia Commons, public domain.',
-      creditShort: 'Copy: Boston Public Library, John Adams Library, public domain.',
-    }
-  : null;
-
-/** A page of the same edition, from the Timaeus: whole on a wide screen, a strip on a phone. */
-export const ESTIENNE_TIMAEUS = SHOW_ESTIENNE_TIMAEUS
-  ? {
-      page: {
-        src: `${P}/estienne-1578-timaeus-p33-760.webp`,
-        width: 760,
-        height: 1137,
-        alt: 'A printed page headed TIMAEVS, numbered 33: a column of Greek on the left, a column of Latin on the right, and capital letters in the margin between them.',
-      },
-      strip: {
-        src: `${P}/estienne-1578-timaeus-strip-716.webp`,
-        width: 716,
-        height: 246,
-        alt: 'A printed page headed TIMAEVS, numbered 33: a column of Greek on the left, a column of Latin on the right, and capital letters in the margin between them.',
-      },
-      credit: 'From an exhibition of the University of Illinois Rare Book and Manuscript Library, via Wikimedia Commons, public domain.',
-    }
-  : null;
 
 /** Words both pages share. The second ink is red on the light wall and gold on the dark one. */
 export const WORDS = {
@@ -203,8 +110,7 @@ export const MED = {
   wayQuotes: (countWord: string, neverWord: string) => `${countWord} of his passages by theme, and ${neverWord} popular lines he never wrote`,
   wayFigure: (countWord: string) => `Marcus Aurelius: his life in ${countWord} short stories`,
   wayFigures: 'All thirty figures',
-  colophon: (coin: boolean) =>
-    `The apostrophes in Long’s text are set here as typographic ones. His words and our notes are set in Libre Caslon Text, the Greek in GFS Didot, both faces of today. No letter on this page is from his own time${coin ? ' except those on the coin' : ''}.`,
+  colophon: AURELIUS_COLOPHON,
 };
 
 export const CAVE = {
@@ -227,8 +133,7 @@ export const CAVE = {
   ] as Part[],
   sourcesHead: 'Source',
   wayFigure: (name: string, countWord: string) => `${name}: his life in ${countWord} short stories`,
-  colophon:
-    'The apostrophes in Jowett’s text are set here as typographic ones. Jowett’s words and our notes are set in Libre Caslon Text, the Greek in GFS Didot, both faces of today. No letter on this page is from Plato’s time.',
+  colophon: PLATO_COLOPHON,
 };
 
 /** The door's line, the text pages' own sentence (components/textpage/TextPageStories.astro). */

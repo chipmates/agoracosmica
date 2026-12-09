@@ -1,0 +1,32 @@
+/* The /poems/ hub's own look: its titling face. Its colours stand in client/src/index.css under
+   [data-look="poems"]. Values only: no layout here.
+
+   The sonnet pages' own type files, not a second copy: the build hands out one file for both. */
+@font-face {
+  font-family: 'Leaf 1609';
+  src: url('../shakespeare/fonts/leaf-roman.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20-21, U+27, U+2C-3B, U+3F, U+41-55, U+57, U+59, U+61-7A, U+B7, U+FC, U+17F, U+2019, U+201C-201D;
+}
+@font-face {
+  font-family: 'Leaf 1609';
+  src: url('../shakespeare/fonts/leaf-rest-roman.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+22-26, U+28-2B, U+3C-3E, U+40, U+56, U+58, U+5A-60, U+7B-7E, U+A9, U+E9, U+2013-2014, U+2018, U+2022, U+2026;
+}
+@font-face {
+  font-family: 'Leaf 1609';
+  src: url('../shakespeare/fonts/leaf-de-roman.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+C4, U+D6, U+DC, U+DF, U+E4, U+F6, U+201E;
+}
+
+[data-look="poems"] {
+  --look-face: 'Leaf 1609', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+}

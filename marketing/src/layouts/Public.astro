@@ -57,6 +57,9 @@ interface Props {
   tagline?: string;
   /** The landing's redesign: no line under the wordmark, and the explainers in the footer. */
   trimmedChrome?: { explainers: Array<{ href: string; label: string }> };
+  /** A figure's look (looks/<slug>/): written as data-look on the root, where its values and looks/base.css
+   *  dress the page and the house's bar, footer and dock. */
+  look?: string;
 }
 
 const props = Astro.props;
@@ -71,7 +74,7 @@ const isHome = currentPath === '/' || currentPath === '/de/' || currentPath === 
 const revealSticky = isHome || props.heroReveal === true;
 ---
 <!doctype html>
-<html lang={props.lang}>
+<html lang={props.lang} data-look={props.look}>
   <head>
     <BaseHead {...props} />
     <slot name="head" />

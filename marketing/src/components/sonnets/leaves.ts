@@ -2,10 +2,9 @@
 // its pages. The numbers are measured on the scans by script: a new cut needs a new measure, never a hand edit.
 // The pages take these values as rules of the stylesheet (its values block), one class per sonnet and cut,
 // because the site's policy allows no style attribute: the block is written again whenever a number changes.
-import { MEDIA_URL } from '../../lib/urls';
 
-/** The cuts of the 1609 pages, on the media host. */
-export const QUARTO_MEDIA = `${MEDIA_URL}/images/shakespeare/quarto-1609`;
+/** The cuts of the 1609 pages stand on the media host, under the look's folder (looks/shakespeare/look.ts). */
+export { QUARTO_MEDIA } from '../../looks/shakespeare/look';
 
 export interface Cut {
   /** File name without its width and ending, eg 's18-leaf' for s18-leaf-1200.webp. */

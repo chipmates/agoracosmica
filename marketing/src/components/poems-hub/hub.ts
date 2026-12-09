@@ -2,16 +2,14 @@
 // data modules. What stands here is ours: the captions, the door's tied sentences and the foot, each read by a
 // fact check before it went live.
 import { MEDIA_URL } from '../../lib/urls';
-import { QUARTO_MEDIA } from '../sonnets/leaves';
+import { QUARTO_MEDIA } from '../../looks/shakespeare/look';
+import { COLOPHON as HUB_COLOPHON } from '../../looks/poems/look';
 
-/* The rights switches: one per picture whose use rests on a rights read. Each shows only while its switch is true,
-   and the page reads whole without it (its caption, credit and the words that point at it go with it). */
-export const SHOW_BLAKE_TITLE_PLATE = true; // Songs of Innocence and of Experience, copy L, plate 2 (Yale)
-export const SHOW_SICK_ROSE_PLATE = true; // copy L, plate 48 (Yale)
-export const SHOW_TYGER_PLATE = true; // copy L, plate 36 (Yale): the plate and the cut of its top
-export const SHOW_BLAKE_PORTRAIT = true; // C. H. Jeens after John Linnell, 1880
-export const SHOW_FLY_BUZZ_SHEET = true; // Amherst College: the sheet and the cut of its top
-export const SHOW_DICKINSON_PORTRAIT = true; // Amherst College: the daguerreotype
+/* The rights switches stand in each poet's look (looks/<slug>/look.ts), so one change governs every page. */
+export { SHOW_BLAKE_TITLE_PLATE, SHOW_SICK_ROSE_PLATE, SHOW_TYGER_PLATE, SHOW_BLAKE_PORTRAIT } from '../../looks/blake/look';
+export { SHOW_FLY_BUZZ_SHEET, SHOW_DICKINSON_PORTRAIT } from '../../looks/dickinson/look';
+import { SHOW_BLAKE_TITLE_PLATE, SHOW_SICK_ROSE_PLATE, SHOW_TYGER_PLATE, SHOW_BLAKE_PORTRAIT } from '../../looks/blake/look';
+import { SHOW_FLY_BUZZ_SHEET, SHOW_DICKINSON_PORTRAIT } from '../../looks/dickinson/look';
 
 const BLAKE = `${MEDIA_URL}/images/blake`;
 const DICKINSON = `${MEDIA_URL}/images/dickinson`;
@@ -300,7 +298,7 @@ export const OURS = {
   allPoems: (count: number, word: string) => (count === 8 ? 'The eight sonnets' : `All ${word} poems`),
   closeStory: (pron: string, count: string) => `${cap(pron)} life in ${count} short stories, written with AI from the sources and read by a synthetic voice: `,
   closeGo: 'begin with story 1',
-  colophon: 'The headings are set in a revival of the Fell types, which Oxford bought from Holland about 1670, and on wide screens his sonnets are set in it too. Blake lettered his plates and Dickinson wrote by hand, so no type is claimed for them: their poems and all our notes are set in Literata, a reading face of today.',
+  colophon: HUB_COLOPHON,
   /** Dark mode only: which white sheets are dimmed. */
   dim: (blakeFace: boolean) =>
     `On the dark wall her sheets${blakeFace ? ' and the engraving of Blake are' : ' are'} shown a little dimmed. Nothing else about the pictures is changed.`,

@@ -1,0 +1,60 @@
+/* Shakespeare's look: the type of the sonnet pages. Its colours stand in client/src/index.css under
+   [data-look="shakespeare"]. Values only: no layout here.
+
+   A cut of a free revival of the Fell types, renamed as its licence asks (fonts/OFL.txt). The first two files
+   hold the signs the pages set. The rest of the plain signs and the German letters stand in files of their own,
+   fetched only by a page that sets one of them. */
+/* type:start (written by the cutting script with the files: the ranges are the signs each file holds) */
+@font-face {
+  font-family: 'Leaf 1609';
+  src: url('./fonts/leaf-roman.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20-21, U+27, U+2C-3B, U+3F, U+41-55, U+57, U+59, U+61-7A, U+B7, U+FC, U+17F, U+2019, U+201C-201D;
+}
+@font-face {
+  font-family: 'Leaf 1609';
+  src: url('./fonts/leaf-rest-roman.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+22-26, U+28-2B, U+3C-3E, U+40, U+56, U+58, U+5A-60, U+7B-7E, U+A9, U+E9, U+2013-2014, U+2018, U+2022, U+2026;
+}
+@font-face {
+  font-family: 'Leaf 1609';
+  src: url('./fonts/leaf-de-roman.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+C4, U+D6, U+DC, U+DF, U+E4, U+F6, U+201E;
+}
+@font-face {
+  font-family: 'Leaf 1609';
+  src: url('./fonts/leaf-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+20, U+2C, U+2E-3A, U+3F, U+41-4A, U+4C-54, U+57, U+61-69, U+6B-79, U+B7, U+2019, U+201C-201D;
+}
+@font-face {
+  font-family: 'Leaf 1609';
+  src: url('./fonts/leaf-rest-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+21-2B, U+2D, U+3B-3E, U+40, U+4B, U+55-56, U+58-60, U+6A, U+7A-7E, U+A9, U+E9, U+2013-2014, U+2018, U+2022, U+2026;
+}
+@font-face {
+  font-family: 'Leaf 1609';
+  src: url('./fonts/leaf-de-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+C4, U+D6, U+DC, U+DF, U+E4, U+F6, U+FC, U+201E;
+}
+/* type:end */
+
+[data-look="shakespeare"] {
+  --look-face: 'Leaf 1609', 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+}

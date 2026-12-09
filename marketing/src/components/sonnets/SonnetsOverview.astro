@@ -14,11 +14,14 @@ import { SONNET_NOTES } from './notes';
 import { READING_SECONDS, readingSrc } from './readings';
 import { QUARTO_MEDIA } from './leaves';
 import { WORDS, curly, type Lang } from './words';
+import { COLOPHON } from '../../looks/shakespeare/look';
 import { SITE_URL } from '../../lib/urls';
 import { poets, poemsByPoet } from '../../data/poems/index.mjs';
 import { shakespearePoems as POEMS, shakespeareSonnets as SONNETS } from '../../data/poems/shakespeare.mjs';
 import { isStoryCompanionPath } from '../../player/pages';
-import verseFont from './fonts/leaf-roman.woff2?url';
+import verseFont from '../../looks/shakespeare/fonts/leaf-roman.woff2?url';
+import '../../looks/shakespeare/look.css';
+import '../../looks/base.css';
 import './sonnets.css';
 
 interface Props {
@@ -50,6 +53,7 @@ const storyDoor = preview || isStoryCompanionPath(Astro.url.pathname);
 const TITLE_ALT = 'The title page of 1609: a woodcut band of two winged boys, hares and leaves, then SHAKE-SPEARES SONNETS. Neuer before Imprinted. Under two rules: AT LONDON, By G. Eld for T. T. and are to be solde by Iohn Wright, dwelling at Christ Church gate. 1609.';
 ---
 <Public
+  look="shakespeare"
   title={meta.title}
   fullTitle={meta.title}
   ogTitle={`${meta.title} | Agora Cosmica`}
@@ -211,11 +215,7 @@ const TITLE_ALT = 'The title page of 1609: a woodcut band of two winged boys, ha
           Wikimedia Commons holds its scan. They are shown as the scan gives them, cut and resized, with no
           change of colour. The engraving is from the Bodleian Libraries’ copy of the First Folio.
         </p>
-        <p>
-          The type is a revival of the Fell types, made in our time and not in 1609, under the SIL Open Font
-          License. On phones and tablets the verse and our notes are set in Literata, a type made for reading on
-          screens, under the same licence. The colours are from the Sikkens RIJKS Colors range.
-        </p>
+        <p>{COLOPHON.type}</p>
       </footer>
     </div>
   </div>

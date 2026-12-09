@@ -1,0 +1,5 @@
+/* Blake's look: its face. Its colours stand in client/src/index.css under [data-look="blake"]. Values only: no
+   layout here. Libre Caslon Text is the house's own face, loaded by the house, so no type file stands here. */
+[data-look="blake"] {
+  --look-face: 'Libre Caslon Text', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+}

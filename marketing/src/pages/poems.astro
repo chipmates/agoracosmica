@@ -12,7 +12,7 @@ import { breadcrumbSchema } from '../lib/schemas';
 import { canonicalUrl, SITE_URL, figureListUrl } from '../lib/urls';
 import { getT } from '../i18n';
 import { poems, poets, POEM_PAGES_INDEXABLE } from '../data/poems/index.mjs';
-import verseFont from '../components/sonnets/fonts/leaf-roman.woff2?url';
+import verseFont from '../looks/shakespeare/fonts/leaf-roman.woff2?url';
 
 const lang = 'en' as const;
 const t = getT(lang);
@@ -54,6 +54,7 @@ const schemas = [
 ];
 ---
 <Public
+  look="poems"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}

@@ -18,6 +18,9 @@ import { poets, poemsByPoet, isIndexable } from '../../data/poems/index.mjs';
 import { dickinsonPoems } from '../../data/poems/dickinson.mjs';
 import { storyPick } from '../../data/poems/storyPicks.mjs';
 import { isStoryCompanionPath } from '../../player/pages';
+import '../../looks/blake/look.css';
+import '../../looks/dickinson/look.css';
+import '../../looks/base.css';
 import './poem.css';
 
 interface Props {
@@ -100,6 +103,7 @@ const schemas = [
 const two = paper?.kind === 'print' && paper.cuts.length > 1;
 ---
 <Public
+  look={id}
   title={poem.metaTitle}
   fullTitle={poem.metaTitle}
   ogTitle={`${poem.metaTitle} | Agora Cosmica`}
