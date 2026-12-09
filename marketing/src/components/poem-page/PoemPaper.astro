@@ -11,16 +11,20 @@ interface Props {
   cls: string;
   sizes: string;
   eager?: boolean;
+  /** The second ink as this page's look names it. */
+  ink?: { light: string; dark: string };
+  /** A line over the paper that says which version it is. */
+  label?: string;
 }
 
-const { paper, firstOnly = false, cls, sizes, eager = false } = Astro.props;
+const { paper, firstOnly = false, cls, sizes, eager = false, ink = { light: WORDS.inkLight, dark: WORDS.inkDark }, label } = Astro.props;
 const cuts = firstOnly ? paper.cuts.slice(0, 1) : paper.cuts;
 const lines = !firstOnly && paper.lines ? JSON.stringify(paper.lines.map(([c, a, b]) => [c, +a.toFixed(4), +b.toFixed(4)])) : undefined;
 // Without its bars (the overview) the sentence about them goes too.
 const caption = firstOnly ? paper.caption.split(/(?<=\.) /).filter((s) => !s.includes('{ink}')).join(' ') : paper.caption;
 const [before, after] = caption.split('{ink}');
 ---
-<figure class:list={[cls, `pp-obj--${paper.kind}`, { 'pp-obj--clip': paper.clipFirst && !firstOnly }]} data-pp-lines={lines}>
+<figure class:list={[cls, `pp-obj--${paper.kind}`, { 'pp-obj--clip': paper.clipFirst && !firstOnly }]} data-pp-lines={lines}>{label && <span class="pp-ed-lab">{label}</span>}
   <div class="pp-pages">
     {cuts.map((c, i) => {
       const img = <img src={c.src} srcset={srcsetOf(c)} sizes={sizes} width={c.width} height={c.height} alt={c.alt} class={c.paper ? 'pp-paper' : undefined} loading={eager && i === 0 ? undefined : 'lazy'} decoding="async" />;
@@ -37,7 +41,7 @@ const [before, after] = caption.split('{ink}');
     })}
   </div>
   <figcaption>
-    <span class="pp-cap">{before}{after !== undefined && <Fragment><span class="pp-ink-l">{WORDS.inkLight}</span><span class="pp-ink-d">{WORDS.inkDark}</span>{after}</Fragment>}</span>
+    <span class="pp-cap">{before}{after !== undefined && <Fragment><span class="pp-ink-l">{ink.light}</span><span class="pp-ink-d">{ink.dark}</span>{after}</Fragment>}</span>
     {paper.hint && !firstOnly && <span class="pp-hint">{paper.hint}</span>}
     <span class="pp-credit">{paper.credit}</span>
     {cuts[0].more && cuts[0].more.length > 0 && (

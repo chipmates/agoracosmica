@@ -1,0 +1,163 @@
+---
+// One Dickinson poem as her look sets it: her words on a white leaf, laid on the cloth of the book of 1890. The
+// markup runs in the order a phone shows it: the cover's lettering, the title, the leaf, the key and the door, our
+// note, the book, her hand and her face, the ways on, then the type and the sources. A wide wall places the same
+// parts in three columns. Verse, titles and holders come from the data modules, the look's own words and pictures
+// from looks/dickinson/look.ts.
+import PoemVerse from './PoemVerse.astro';
+import PoemPaper from './PoemPaper.astro';
+import PoemDoor from './PoemDoor.astro';
+import { FACE, NOTES, PAPER, POET, WORDS, cap, srcsetOf, typo, type Paper } from './paper';
+import { COVER, CHARIOT_TITLE, HAND, INK, LEAF, SHAPE, STROKE } from '../../looks/dickinson/look';
+import { poets, poemByRef } from '../../data/poems/index.mjs';
+import { storyPick } from '../../data/poems/storyPicks.mjs';
+import { numberWord } from '../../lib/figureWorld';
+
+interface Props {
+  poem: { key: string; slug: string; path: string; title: string; text: string; note?: string; collectionLine: string; manuscript: { repo: string } | null };
+  paper: Paper | null;
+  held?: number;
+  notes: string[];
+  by: string;
+  storyDock: boolean;
+  previous: { path: string; title: string } | null;
+  next: { path: string; title: string } | null;
+  cite: string;
+}
+
+const { poem, paper, held, notes, by, storyDock, previous, next, cite } = Astro.props;
+const id = 'dickinson' as const;
+const poet = poets[id];
+const P = POET[id];
+const ref = `${id}:${poem.key}`;
+const face = FACE[id];
+const title = poem.key === 'chariot' && COVER ? CHARIOT_TITLE : null;
+
+// Her hand on another poem, only where this page does not show her own sheet of its poem.
+const handPaper = paper?.kind !== 'sheet' && ref !== HAND.ref ? PAPER[HAND.ref] : null;
+const handPoem = poemByRef(HAND.ref);
+const hand = handPaper && handPoem ? { pic: handPaper.cuts[0], credit: handPaper.credit, poem: handPoem } : null;
+const atHoughton = !!poem.manuscript?.repo.startsWith('Houghton');
+const strokePoem = STROKE ? poemByRef(`${id}:${STROKE.from}`) : null;
+const strokeIsOwn = STROKE?.from === poem.key;
+
+// The shape notes: the counts are taken from the data's lines, and the build stops where a sentence would be false.
+const shape = SHAPE[poem.key];
+const lines = poem.text.split('\n').filter((l: string) => l.trim());
+const firstStanza = poem.text.split(/\n\s*\n/)[0].split('\n').filter((l: string) => l.trim()).length;
+const dashes = (poem.text.match(/–/g) ?? []).length;
+if (shape && shape.syllables.length !== lines.length) throw new Error(`${ref}: ${shape.syllables.length} syllable counts for ${lines.length} lines`);
+if (shape && paper?.kind === 'print' && /[–—]/.test(paper.cuts.map((c) => c.alt).join(' '))) throw new Error(`${ref}: the printed pages hold a dash, so the dash note would be false`);
+const asides = shape
+  ? [
+      { after: firstStanza, at: firstStanza, word: shape.word, gloss: shape.gloss, cls: 'pp-n pp-ed-shape' },
+      // Not a .pp-n: the page script steps wall notes down in markup order, and this one stands higher than its place in the markup.
+      { after: shape.dashAfter, at: shape.dashAt, word: shape.dashWord, gloss: shape.dashGloss(cap(numberWord(dashes, 'en')), numberWord(lines.length, 'en')), cls: `pp-ed-n pp-ed-dash pp-ed-at-${shape.dashAt}` },
+    ]
+  : [];
+---
+<div class:list={['pp', 'pp-ed', `pp-k-${poem.key}`, { 'pp-ed-nobook': !paper && notes.length === 0, 'pp-ed-plain': !NOTES[ref] && !shape }]}>
+  <div class="pp-open">
+    <article class="pp-top">
+      <header class="pp-ed-head">
+        {COVER ? (
+          <figure class:list={['pp-ed-band', { 'pp-ed-band--title': !!title }]}>
+            <img src={COVER.band.src} srcset={srcsetOf(COVER.band)} sizes="(min-width: 1100px) 1px, (min-width: 700px) 640px, calc(100vw - 14px)" width={COVER.band.width} height={COVER.band.height} alt={COVER.band.alt} fetchpriority="high" decoding="async" />
+            <figcaption class="pp-ed-cap">{title ? <Fragment>{title.caption} <img class="pp-ed-chip" src={title.pic.src} width={title.pic.width} height={title.pic.height} alt={title.pic.alt} decoding="async" /></Fragment> : COVER.bandCaption}</figcaption>
+          </figure>
+        ) : paper?.head && (
+          <figure class="pp-strip">
+            <img src={paper.head.src} width={paper.head.width} height={paper.head.height} alt={paper.head.alt} class={paper.head.paper ? 'pp-paper' : undefined} fetchpriority="high" decoding="async" />
+            <figcaption>{paper.head.caption}</figcaption>
+          </figure>
+        )}
+        <h1>{poem.title}</h1>
+        <div class="pp-ed-by">
+          <p class="pp-by">{by}{poem.collectionLine && <span class="pp-by-from">{poem.collectionLine}</span>}</p>
+          <a class="pp-back" href={poet.collectionPath}>{P.back}</a>
+        </div>
+        <p class="pp-ways">
+          <span class="pp-ed-listen"><span class="pp-tri" aria-hidden="true"></span><span>{LEAF.listen}</span> <span class="pp-ed-listen-v">{LEAF.listenToCome}</span></span>
+          {paper && <button type="button" class="pp-as" data-pp-as aria-pressed="false" data-off={paper.asPaper} data-on={paper.asText}>{paper.asPaper}</button>}
+        </p>
+      </header>
+      <p class="pp-ed-lab pp-ed-lab--leaf">{LEAF.label}</p>
+      <div class="pp-ed-leaf">
+        <PoemVerse poemRef={ref} text={poem.text} heldNote={poem.note || undefined} heldAfter={held} lit={!!paper?.lines} syllables={shape?.syllables} asides={asides} mat={true} />
+        {STROKE && <figure class="pp-ed-stroke"><img src={STROKE.pic.src} width={STROKE.pic.width} height={STROKE.pic.height} alt={STROKE.pic.alt} loading="lazy" decoding="async" /></figure>}
+      </div>
+    </article>
+
+    <section class="pp-after">
+      <p class="pp-key">{P.key[0]}<span class="pp-ink-l">{INK.light}</span><span class="pp-ink-d">{INK.dark}</span>{P.key[1]} {STROKE && strokePoem && (strokeIsOwn ? (
+        <Fragment><span class="pp-ed-day">{STROKE.keyDayOwn}</span><span class="pp-ed-night">{STROKE.keyNightOwn}</span></Fragment>
+      ) : (
+        <Fragment><span class="pp-ed-day">{STROKE.keyDay[0]}<a href={strokePoem.path}>{STROKE.keyDay[1]}</a>{STROKE.keyDay[2]}</span><span class="pp-ed-night">{STROKE.keyNight[0]}<a href={strokePoem.path}>{STROKE.keyNight[1]}</a>{STROKE.keyNight[2]}</span></Fragment>
+      ))} {(NOTES[ref] || poem.note) && <button type="button" class="pp-hide" data-pp-hide aria-pressed="false" data-hide={WORDS.hide} data-show={WORDS.show}>{WORDS.hide}</button>}</p>
+      {storyDock && storyPick(ref) && <PoemDoor poet={id} pickKey={ref} tie={P.tie(paper)} id="pp-door-h" />}
+    </section>
+
+    <div class="pp-ed-book">
+      {notes.length > 0 && (
+        <section class="pp-note">
+          <h2>{WORDS.ourNote}</h2>
+          {notes.map((t) => <p>{typo(t)}</p>)}
+        </section>
+      )}
+      {COVER && (
+        <figure class="pp-ed-flowers">
+          <img src={COVER.flowers.src} srcset={srcsetOf(COVER.flowers)} sizes="118px" width={COVER.flowers.width} height={COVER.flowers.height} alt={COVER.flowers.alt} loading="lazy" decoding="async" />
+          <figcaption><span class="pp-cap">{COVER.flowersCaption}</span></figcaption>
+        </figure>
+      )}
+      {paper && <PoemPaper paper={paper} cls="pp-obj" sizes="(min-width: 1400px) 297px, (min-width: 1100px) 275px, (min-width: 700px) 583px, calc(100vw - 57px)" ink={INK} label={paper.asPaper} />}
+    </div>
+
+    <aside class="pp-ed-rail">
+      {COVER && (
+        <figure class="pp-ed-cover">
+          <img src={COVER.whole.src} srcset={srcsetOf(COVER.whole)} sizes="204px" width={COVER.whole.width} height={COVER.whole.height} alt={COVER.whole.alt} loading="lazy" decoding="async" />
+          <figcaption><span class="pp-cap">{COVER.wholeCaption}</span><span class="pp-credit">{COVER.wholeCredit}</span></figcaption>
+        </figure>
+      )}
+      {hand && (
+        <figure class="pp-ed-hand">
+          <a class="pp-ed-sheet" href={hand.poem.path}><img src={hand.pic.src} srcset={srcsetOf(hand.pic)} sizes="(min-width: 1100px) 204px, 118px" width={hand.pic.width} height={hand.pic.height} alt={hand.pic.alt} class="pp-paper" loading="lazy" decoding="async" /></a>
+          <figcaption><span class="pp-cap">{HAND.caption}{atHoughton && ` ${HAND.houghton}`}</span><span class="pp-credit">{hand.credit}</span><a class="pp-ed-go" href={hand.poem.path}>{typo(hand.poem.title)}</a></figcaption>
+        </figure>
+      )}
+      {face && (
+        <figure class="pp-face">
+          <img src={face.src} srcset={srcsetOf(face)} width={face.width} height={face.height} alt={face.alt} class={face.paper ? 'pp-paper' : undefined} loading="lazy" decoding="async" />
+          <figcaption><span class="pp-cap">{face.caption}</span><span class="pp-credit">{face.credit}</span></figcaption>
+        </figure>
+      )}
+    </aside>
+
+    <section class="pp-rest">
+      <nav class="pp-where" aria-label={WORDS.ways(poet.name)}>
+        {next && <a class="pp-where-step" href={next.path}><span class="pp-where-lab">{WORDS.next}</span> <span class="pp-where-name">{typo(next.title)}</span></a>}
+        {previous && <a class="pp-where-step" href={previous.path}><span class="pp-where-lab">{WORDS.before}</span> <span class="pp-where-name">{typo(previous.title)}</span></a>}
+        <a class="pp-where-all" href={poet.collectionPath}>{P.back}</a>
+        <a class="pp-where-all" href={poet.figurePath}>{poet.name}</a>
+        <a class="pp-where-all" href="/figures/">{WORDS.figures}</a>
+      </nav>
+      <section class="pp-cite">
+        <h2>{WORDS.cite}</h2>
+        <p class="pp-cite-line">{cite}</p>
+        <p class="pp-cite-row">
+          <button type="button" class="pp-btn" data-pp-copy data-text={cite}>{WORDS.copy}</button>
+          <button type="button" class="pp-btn" data-pp-print>{WORDS.print}</button>
+          <span class="pp-copied" data-pp-copied data-ok={WORDS.copied} data-fail={WORDS.copyFailed} aria-live="polite"></span>
+        </p>
+      </section>
+    </section>
+
+    <section class="pp-about">
+      <p class="pp-colophon">{P.colophon}</p>
+      <p class="pp-source">{typo(poet.sourceNote)}</p>
+      {COVER && <p class="pp-source">{COVER.source}</p>}
+      {STROKE && <p class="pp-source">{STROKE.credit}</p>}
+    </section>
+  </div>
+</div>

@@ -20,6 +20,7 @@ import {
   SHOW_HOUGHTON_SHEETS,
   FACE as DICKINSON_FACE,
   COLOPHON as DICKINSON_COLOPHON,
+  INK as DICKINSON_INK,
 } from '../../looks/dickinson/look';
 export { SHOW_POEMS_1890, SHOW_ALABASTER_SHEET, SHOW_SUCCESS_SHEET, SHOW_BIRD_SHEET, SHOW_BRAIN_SHEET, SHOW_FRIGATE_SHEET, SHOW_HOUGHTON_SHEETS };
 
@@ -73,7 +74,7 @@ export interface LineNote {
 }
 
 const book1890 = (cuts: Pic[], caption: string, credit: string, extra: Partial<Paper> = {}): Paper | null =>
-  SHOW_POEMS_1890 ? { kind: 'print', cuts, caption, credit, asPaper: 'As printed in 1890', asText: 'From her manuscript', ...extra } : null;
+  SHOW_POEMS_1890 ? { kind: 'print', cuts, caption, credit, asPaper: 'As printed in 1890', asText: 'Set from her manuscript', ...extra } : null;
 
 /** Where her poem runs over more than one page, the cut shows the first page and the caption says so. */
 const inHand = (key: string) => {
@@ -138,7 +139,7 @@ const band = (centres: number[], top: number, height: number, half: number, cut:
 export const PAPER: Record<string, Paper | null> = {
   'dickinson:chariot': book1890(
     [p138, p139],
-    'The poem as first printed, on pages 138 and 139 of Poems, Boston 1890, four years after her death. The poem’s part of each page is cut out here and set one under the other. The editors gave it a number and a title, set commas and full stops for her dashes and took most of her capital letters down. Four lines are reworded, and a {ink} bar marks them.',
+    'The poem as first printed, on pages 138 and 139 of Poems, Boston 1890, four years after her death. The poem’s part of each page is cut out here and set one under the other. The editors gave it a number and a title, set commas, semicolons and full stops for her dashes and took most of her capital letters down. Four lines are reworded, and a {ink} bar marks them.',
     'Poems by Emily Dickinson, Roberts Brothers, Boston 1890, pages 138 and 139. Via Wikimedia Commons, public domain.',
     {
       hint: 'Pointing at a line of the poem lights the same line in the book.',
@@ -295,7 +296,7 @@ export const FACE: Record<Poet, (Pic & { caption: string; credit: string }) | nu
 export const OUR_NOTE: Record<string, string[]> = {
   'dickinson:chariot': [
     'Death comes as a polite caller with a carriage, and the speaker puts work and leisure away to go with him. Immortality rides with them. They pass a school, fields of grain and the setting sun. Then they stop at a house that is hardly more than a swelling of the ground, its roof scarcely visible. Only the last stanza says how long ago this was: centuries, which still feel shorter than that one day.',
-    'The poem was not printed while she lived. It first appeared in 1890, four years after her death, under a title her editors gave it, The Chariot, with commas and full stops for her dashes and four lines reworded. One stanza of her manuscript is missing there. It is left out here too, for the reason given in its place.',
+    'The poem was not printed while she lived. It first appeared in 1890, four years after her death, under a title her editors gave it, The Chariot, with commas, semicolons and full stops for her dashes and four lines reworded. One stanza of her manuscript is missing there. It is left out here too, for the reason given in its place.',
   ],
   // After the data's own introduction.
   'blake:tyger': [
@@ -355,7 +356,7 @@ export const OVERVIEW: Record<Poet, {
     lede: (count) => `${count} poems, set from her own handwritten sheets, with her dashes kept.`,
     trio: [
       ...(SHOW_DICKINSON_PORTRAIT ? [{ pic: { src: `${D}/portrait-1847-480.webp`, width: 480, height: 590, alt: 'Emily Dickinson as a girl of about sixteen, seated, a book on the table beside her. A daguerreotype.' }, label: 'Her face, about 1847' }] : []),
-      ...(SHOW_SUCCESS_SHEET ? [{ pic: { src: `${D}/success-sheet-240.webp`, width: 240, height: 383, alt: 'A sheet in Emily Dickinson’s handwriting: “Success is counted sweetest”, the words wide apart, with dashes between them.', paper: true }, label: 'Her hand' }] : []),
+      ...(SHOW_SUCCESS_SHEET ? [{ pic: { src: `${D}/success-sheet-240.webp`, width: 240, height: 383, alt: 'A sheet in Emily Dickinson’s handwriting: “Success is counted sweetest”, the words wide apart, with dashes between some of them and at the end of many lines.', paper: true }, label: 'Her hand' }] : []),
       ...(SHOW_POEMS_1890 ? [{ pic: { src: `${D}/poems-1890-title-300.webp`, width: 300, height: 433, alt: 'The title page of Poems by Emily Dickinson, edited by two of her friends, Mabel Loomis Todd and T. W. Higginson. Boston, Roberts Brothers, 1890.', paper: true }, label: 'Poems, Boston 1890' }] : []),
     ],
     first: 'dying',
@@ -419,6 +420,9 @@ export const WORDS = {
   page: (n: number) => `Page ${n}`,
   poemsToRead: 'Poems to read',
 };
+
+/** The second ink as the page's words name it: a look's own word where it has one. */
+export const inkOf = (poet: Poet) => (poet === 'dickinson' ? DICKINSON_INK : { light: WORDS.inkLight, dark: WORDS.inkDark });
 
 /** German labels for a German twin of these pages: the live site has none yet. */
 export const WORDS_DE = {

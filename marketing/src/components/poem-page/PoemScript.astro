@@ -14,7 +14,7 @@
       page.dataset.ppReady = '1';
 
       // Pointing at a line of the poem lights the same line on the paper beside it; the rest stays under a veil.
-      const obj = page.querySelector<HTMLElement>('.pp-open > [data-pp-lines]');
+      const obj = page.querySelector<HTMLElement>('.pp-open [data-pp-lines]');
       const verse = page.querySelector<HTMLElement>('.pp-top .pp-lit');
       if (obj && verse) {
         const bands = JSON.parse(obj.dataset.ppLines ?? '[]') as Array<[number, number, number]>;
@@ -71,8 +71,10 @@
 
       // Below 1100 px the paper cannot stand beside the text, so one control brings it to the text's place and back.
       const as = page.querySelector<HTMLButtonElement>('[data-pp-as]');
-      const paper = page.querySelector<HTMLElement>('.pp-open > .pp-obj');
+      const paper = page.querySelector<HTMLElement>('.pp-open .pp-obj');
       const top = page.querySelector<HTMLElement>('.pp-top');
+      // Where the paper stands while the text is shown: it goes back there.
+      const home = paper ? { parent: paper.parentNode, next: paper.nextSibling } : null;
       as?.addEventListener('click', () => {
         const on = page.classList.toggle('is-paper');
         as.setAttribute('aria-pressed', String(on));
@@ -80,7 +82,7 @@
         // The paper moves in the markup too, so the order read aloud is the order seen.
         if (paper && top) {
           if (on) top.after(paper);
-          else page.querySelector('.pp-after')?.after(paper);
+          else home?.parent?.insertBefore(paper, home.next);
         }
       });
 

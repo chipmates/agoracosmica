@@ -544,25 +544,29 @@ button {
 }
 /* look:end blake */
 
-/* look:dickinson (Sikkens RIJKS, as the sonnet pages) */
+/* look:dickinson (the cover of Poems, Boston 1890, and the paper and ink of one of her own sheets) */
 [data-look="dickinson"] {
-  --look-wall: #d3d2c8;
-  --look-ink: #433d3f;
-  --look-prose: #433d3f;
-  --look-ours: #813f31;
-  --look-mark: #813f31;
-  --look-rule: #7a7371;
-  --look-faint: #a8a49b;
+  --look-wall: #cdc5b8; /* the cover's light cloth, lifted so our ink reads on it */
+  --look-ink: #2f2617; /* her ink, taken down to be read */
+  --look-prose: #2f2617;
+  --look-ours: #36466b; /* the silver of the stamped flowers, darker and bluer */
+  --look-mark: #36466b;
+  --look-rule: #544d46; /* the dark cloth */
+  --look-faint: #a89a8d; /* the light cloth as scanned: the mat under what is cut from the book */
+  --look-leaf: #fbfcf3; /* the paper around her pen stroke */
+  --look-leaf-ink: #2f2617;
 }
 @media (prefers-color-scheme: dark) {
   [data-look="dickinson"] {
-    --look-wall: #433d3f;
-    --look-ink: #f0eed7;
-    --look-prose: #f0eed7;
-    --look-ours: #ccad59;
-    --look-mark: #ccad59;
-    --look-rule: #a8a49b;
-    --look-faint: #7a7371;
+    --look-wall: #262320; /* the dark cloth, taken deeper */
+    --look-ink: #dedbd0; /* the leaf's white, toned down for the wall */
+    --look-prose: #dedbd0;
+    --look-ours: #d2ba90; /* the gilt of the lettering */
+    --look-mark: #d2ba90;
+    --look-rule: #9a9ca6; /* the silver, lighter */
+    --look-faint: #544d46; /* the dark cloth: the mat */
+    --look-leaf: #383430; /* the lighter plane by night */
+    --look-leaf-ink: #fbfcf3; /* her paper's white: the strongest pair on the page */
   }
 }
 /* look:end dickinson */

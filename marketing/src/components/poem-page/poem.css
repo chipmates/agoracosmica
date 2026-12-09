@@ -345,3 +345,185 @@
 .pp-w-dickinson-success { --w: 14.21; }
 .pp-w-dickinson-wildnights { --w: 12.36; }
 /* fit:end */
+
+/* Her leaf (.pp-ed, Dickinson's look): her words stand on a white leaf, laid on the cloth of the book of 1890, and
+   everything of ours stands on the cloth. Every rule from here hangs on .pp-ed or a .pp-ed- part, so the other
+   poet's pages are untouched. Phone first: the markup already runs in the phone's order, so no part is reordered. */
+.pp.pp-ed .pp-open { padding: 0; }
+.pp.pp-ed .pp-open > * { order: 0; }
+.pp.pp-ed .pp-top { padding-top: 0; }
+.pp-ed .pp-after { padding: 9px var(--side) 0; }
+.pp-ed-book, .pp-ed-rail, .pp.pp-ed .pp-rest, .pp.pp-ed .pp-about { padding: 0 var(--side); }
+
+/* The head: the cover's lettering as wide as her leaf, its caption, the poem's own first line, the way back. */
+.pp-ed-head { padding: 0 var(--side); }
+.pp-ed-band { margin: 6px calc(7px - var(--side)) 0; }
+.pp-ed-band > img { width: 100%; }
+.pp-ed-cap { margin: 5px calc(var(--side) - 7px) 0; font-style: italic; color: var(--look-ours); font-size: 13px; line-height: 1.32; }
+.pp-ed .pp-ed-chip { display: inline-block; height: 15px; width: auto; vertical-align: -3px; margin-left: 2px; }
+.pp.pp-ed h1 { font-size: 24px; line-height: 1.14; margin: 4px 0 0; }
+.pp-ed-by { position: relative; margin-top: 2px; min-height: 22px; }
+.pp.pp-ed .pp-ed-by .pp-by { margin: 0; font-size: 14px; line-height: 22px; }
+/* The way back keeps a 44 px target that reaches up beside the title, so the row stays one line high. */
+.pp.pp-ed .pp-ed-by .pp-back { position: absolute; right: 0; bottom: 0; min-height: 44px; align-items: flex-end; font-size: 15px; line-height: 22px; }
+.pp.pp-ed .pp-ways { flex-wrap: wrap; column-gap: 12px; min-height: 44px; margin: 3px 0 0; }
+/* A reading that is still to come: a plain line, no control and no frame. */
+.pp-ed-listen { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; color: var(--look-ink); }
+.pp-ed-listen .pp-tri { opacity: 0.5; }
+.pp-ed-listen-v { max-width: 92px; font-style: italic; color: var(--look-ours); font-size: 12.5px; line-height: 1.16; }
+.pp-ed-lab { display: block; font-style: italic; color: var(--look-ours); font-size: 14px; line-height: 1.3; margin: 0 0 6px; }
+.pp-ed-lab--leaf { display: none; }
+
+/* The leaf. The verse is as large as its widest line allows on the leaf (--w is that line in em, a class per poem). */
+/* On a phone her lines start where the title does: the leaf's 7 px margin and 9 px of its own make the page's side. */
+.pp-ed-leaf { background: var(--look-leaf); margin: 4px 7px 0; padding: 17px 9px 15px; container-type: inline-size; }
+.pp-ed-leaf .pp-v { color: var(--look-leaf-ink); }
+.pp.pp-ed .pp-ed-leaf .pp-v { --cap: 17.5px; margin-bottom: 0; font-size: clamp(14.4px, calc(100cqw / (var(--w, 22) + 0.5)), var(--cap)); }
+.pp-ed-n { display: block; font-size: 13.5px; line-height: 1.34; margin: 1px 0 4px 1.4em; }
+.pp.is-bare .pp-ed-n { display: none; }
+/* What is cut from the book sits on a mat of the book's cloth, between her lines too. */
+.pp-ed-mat { display: inline-block; max-width: 100%; padding: 3px; background: var(--look-faint); margin: 2px 0 3px; line-height: 0; vertical-align: top; }
+.pp-ed-mat .pp-slip { display: block; margin: 0; max-width: 100%; height: auto; }
+/* Her own pen stroke closes the leaf. By day the cut is laid on so that its paper, the leaf's own white, falls
+   away and no edge shows. The stroke is never redrawn and never inverted. */
+.pp-ed-stroke { margin: 17px 0 0 13%; width: 62%; }
+.pp-ed-stroke img { width: 100%; mix-blend-mode: multiply; filter: brightness(1.08) contrast(1.1); }
+.pp.is-bare .pp-ed-stroke { display: none; }
+.pp-ed-night { display: none; }
+.pp-ed .pp-key a { display: inline-block; padding: 13px 0; margin: -13px 0; }
+
+/* The book of 1890 on a phone: the flowers of its cover, then its pages on a mat. Our bars stand on the mat beside
+   the reworded lines, never on the page itself. Then her hand on another poem. */
+.pp-ed-flowers, .pp-ed-hand { display: grid; grid-template-columns: 118px minmax(0, 1fr); column-gap: 14px; align-items: start; margin: 0 0 20px; }
+.pp-ed-flowers img, .pp-ed-hand img, .pp-ed-cover img { width: 100%; }
+.pp-ed-flowers .pp-cap, .pp-ed-hand .pp-cap { display: block; line-height: 1.34; }
+.pp.pp-ed .pp-ed-hand a.pp-ed-sheet { display: block; text-decoration: none; }
+.pp.pp-ed .pp-ed-hand .pp-ed-go { display: inline-flex; align-items: center; min-height: 44px; font-style: italic; font-size: 14.5px; }
+.pp-ed-cover { display: none; }
+.pp-ed .pp-obj--print .pp-pages { background: var(--look-faint); padding: 8px 8px 8px 17px; gap: 8px; }
+.pp-ed .pp-obj--print .pp-mk { left: -12px; width: 5px; }
+/* The paper in the text's place (the page script moves it there): the leaf gives way to it. */
+.pp.pp-ed.is-paper .pp-ed-leaf { display: none; }
+.pp.pp-ed.is-paper .pp-open > .pp-obj { order: 0; margin: 6px var(--side) 22px; }
+.pp.pp-ed.is-paper .pp-obj--clip .pp-pg:first-child { clip-path: none; margin-top: 0; }
+
+/* By night every paper is dimmed, the book's more than hers, and her stroke keeps its own paper as a slip on a mat. */
+@media (prefers-color-scheme: dark) {
+  .pp-ed-day { display: none; }
+  .pp-ed-night { display: inline; }
+  .pp-ed .pp-obj--print .pp-pg img, .pp-ed-mat .pp-slip, .pp-ed .pp-ed-chip, .pp-over.pp-ed .pp-o-title img { filter: brightness(0.78); }
+  .pp-ed :is(.pp-ed-band, .pp-ed-cover, .pp-ed-flowers) > img { filter: brightness(0.9); }
+  .pp-ed-stroke { background: var(--look-faint); padding: 3px; }
+  .pp-ed-stroke img { mix-blend-mode: normal; filter: brightness(0.86); }
+}
+
+/* Her overview: the same band, a leaf under every poem, the list of all opening in place on a phone. */
+.pp-over.pp-ed .pp-ed-band { margin: -4px calc(7px - var(--side)) 8px; }
+.pp-over.pp-ed .pp-by { margin-bottom: 2px; }
+.pp-over.pp-ed .pp-ed-leaf { margin: 0 calc(7px - var(--side)) 10px; padding: 15px 9px 17px; }
+.pp-over.pp-ed .pp-ed-leaf .pp-v { --cap: 17px; }
+.pp-over.pp-ed .pp-ed-list { margin: 4px 0 6px; border-top: 1px solid var(--look-faint); border-bottom: 1px solid var(--look-faint); }
+.pp-over.pp-ed .pp-ed-list summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 17px; cursor: pointer; list-style: none; }
+.pp-over.pp-ed .pp-ed-list summary::-webkit-details-marker { display: none; }
+.pp-over.pp-ed .pp-ed-list summary::after { content: ''; width: 8px; height: 8px; margin: -4px 6px 0 12px; border-right: 1.5px solid var(--look-ours); border-bottom: 1.5px solid var(--look-ours); transform: rotate(45deg); }
+.pp-over.pp-ed .pp-ed-list[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+.pp-over.pp-ed .pp-ed-list .pp-themes { columns: 1; padding-bottom: 8px; }
+.pp-over.pp-ed .pp-trio { margin: 4px 0 18px; }
+@media (max-width: 1099px) {
+  .pp-over.pp-ed .pp-o-list { display: none; }
+}
+
+/* Between a phone and a wall the phone's order keeps a reading width. */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .pp.pp-ed:not(.pp-over) .pp-open { max-width: 640px; margin: 0 auto; }
+  .pp.pp-ed:not(.pp-over) .pp-ed-leaf { margin: 5px 0 0; padding: 26px 34px 22px; }
+  .pp-ed:not(.pp-over) .pp-ed-band { margin: 10px 0 0; }
+  .pp-ed:not(.pp-over) .pp-ed-cap { margin: 5px 0 0; }
+  .pp.pp-ed.is-paper .pp-open > .pp-obj { margin: 6px 0 22px; }
+}
+@media (max-width: 374px) {
+  .pp-ed-listen { gap: 6px; }
+  /* The narrowest phones: the by-line and the way back still share one line. */
+  .pp.pp-ed .pp-ed-by .pp-by { font-size: 13px; }
+  .pp.pp-ed .pp-ed-by .pp-back { font-size: 14px; }
+}
+
+/* Wide screens: three things on the wall at one height: the cover, her leaf, the book. The ways on and the
+   sources close the two right columns on one line. */
+@media (min-width: 1100px) {
+  /* The rows of the leaf and its label have a fixed upper size, so a taller book beside them never pulls them apart:
+     what it needs more goes under the door. */
+  .pp.pp-ed:not(.pp-over) .pp-open { display: grid; grid-template-columns: 190px minmax(0, 1fr) 300px; grid-template-rows: auto minmax(min-content, 0) minmax(min-content, 0) auto auto 1fr; column-gap: 30px; align-items: start; max-width: 1440px; margin: 0 auto; padding: 26px 28px 0; }
+  .pp.pp-ed .pp-top { display: contents; }
+  .pp-ed-head { grid-column: 2 / 4; grid-row: 1; padding: 0; }
+  /* The whole cover hangs on the wall here, so the band's picture goes and only a caption with the book's title for the poem stays. */
+  .pp-ed:not(.pp-over) .pp-ed-band { margin: 0; }
+  .pp-ed:not(.pp-over) .pp-ed-band > img, .pp-ed:not(.pp-over) .pp-ed-band:not(.pp-ed-band--title) { display: none; }
+  .pp-ed:not(.pp-over) .pp-ed-cap { margin: 0; font-size: 14px; }
+  .pp-ed .pp-ed-chip { height: 17px; margin-left: 8px; }
+  .pp.pp-ed h1 { font-size: 36px; line-height: 1.12; margin: 8px 0 0; }
+  .pp-ed-by { display: flex; align-items: baseline; column-gap: 28px; margin-top: 5px; }
+  .pp.pp-ed .pp-ed-by .pp-by { font-size: 16px; line-height: 1.4; }
+  .pp.pp-ed .pp-ed-by .pp-back { position: static; min-height: 0; padding: 12px 0; margin: -12px 0; font-size: 15.5px; align-items: center; }
+  .pp.pp-ed .pp-ways { justify-content: flex-start; margin: 6px 0 12px; }
+  .pp-ed-listen-v { max-width: none; font-size: 13.5px; }
+  .pp-ed-lab--leaf { display: block; grid-column: 2; grid-row: 2; font-size: 14.5px; margin: 0 0 8px; }
+  .pp-ed .pp-obj .pp-ed-lab { font-size: 14.5px; margin: 0 0 8px; }
+  .pp.pp-ed:not(.pp-over) .pp-ed-leaf { grid-column: 2; grid-row: 3; margin: 0; padding: 26px 28px 22px; }
+  .pp.pp-ed .pp-ed-leaf .pp-v { --cap: 18px; }
+  /* A poem with no note at its lines needs no margin: its leaf is as wide as a sheet of hers, not as the column. */
+  .pp.pp-ed.pp-ed-plain .pp-ed-leaf { max-width: 600px; }
+  .pp.pp-ed .pp-after { grid-column: 2; grid-row: 4; padding: 12px 0 0; margin-top: 0; }
+  .pp.pp-ed .pp-rest { grid-column: 2; grid-row: 5; padding: 0; }
+  .pp-ed-rail { display: flex; flex-direction: column; row-gap: 28px; grid-column: 1; grid-row: 1 / span 6; padding: 0; }
+  .pp-ed-cover { display: block; }
+  .pp-ed-cover figcaption, .pp-ed-hand figcaption, .pp.pp-ed .pp-face figcaption { margin-top: 7px; }
+  .pp-ed-hand { display: block; margin: 0; }
+  .pp.pp-ed .pp-face { display: block; margin: 0; }
+  .pp-ed-book { display: flex; flex-direction: column; grid-column: 3; grid-row: 2 / span 3; padding: 0 0 24px; }
+  .pp.pp-ed .pp-ed-book > .pp-obj { order: 1; margin: 0; }
+  .pp-ed-flowers { display: none; }
+  .pp.pp-ed .pp-note { order: 2; margin: 26px 0 0; }
+  .pp.pp-ed .pp-note p { font-size: 15.5px; }
+  /* The type and the sources start on the line of the ways on, under the same rule. */
+  .pp.pp-ed .pp-about { grid-column: 3; grid-row: 5 / span 2; padding: 16px 0 0; margin: 0 0 28px; border-top: 1px solid var(--look-rule); }
+  /* A poem with no paper and no note of ours: the type and the sources stand beside the leaf. */
+  .pp-ed-nobook .pp-ed-book { display: none; }
+  .pp.pp-ed.pp-ed-nobook .pp-about { grid-row: 2 / span 5; margin-top: 28px; padding-top: 0; border-top: 0; }
+  /* A paper brought to the text's place on a narrow screen that then grew wide: it stands over the book's column. */
+  .pp.pp-ed.is-paper .pp-ed-leaf { display: block; }
+  .pp.pp-ed.is-paper .pp-open > .pp-obj { grid-column: 3; grid-row: 2; margin: 0 0 22px; }
+  .pp.pp-ed.is-paper .pp-ed-book { grid-row: 3 / span 2; }
+  /* Up to 1400 px our notes stay between her lines: the leaf has no room for a margin yet. */
+  .pp.pp-ed:not(.pp-over) .pp-v { grid-template-columns: minmax(0, 1fr); }
+  .pp.pp-ed:not(.pp-over) .pp-n { grid-column: 1; height: auto; margin: 1px 0 4px 1.4em; padding-top: 0; }
+  .pp.pp-ed:not(.pp-over) .pp-n.pp-l-s { margin-top: 1px; }
+  .pp.pp-ed:not(.pp-over) .pp-held { width: auto; min-width: 0; }
+  .pp-ed-n { font-size: 14.5px; }
+
+  .pp-over.pp-ed .pp-ed-band { margin: 0 0 20px; }
+  .pp-over.pp-ed .pp-ed-cap { margin: 6px 0 0; }
+  .pp-over.pp-ed .pp-ed-list, .pp-over.pp-ed .pp-trio { display: none; }
+  .pp-over.pp-ed .pp-ed-leaf { margin: 0 0 12px; padding: 26px 36px 30px; }
+  .pp-over.pp-ed .pp-anth .pp-ed-leaf { padding: 18px 20px 20px; }
+  .pp-over.pp-ed .pp-anth .pp-ed-leaf .pp-v { --cap: 17px; }
+  .pp-over.pp-ed h1 { margin-top: 0; }
+}
+
+/* From 1400 px the leaf carries its own right margin: the verse stands alone in its column, the syllable counts
+   close each line, and our notes stand in the margin of the sheet. */
+@media (min-width: 1400px) {
+  .pp.pp-ed:not(.pp-over) .pp-open { grid-template-columns: 204px minmax(0, 1fr) 322px; column-gap: 32px; padding: 26px 32px 0; }
+  .pp.pp-ed:not(.pp-over) .pp-ed-leaf { padding: 30px 26px 28px 40px; }
+  .pp.pp-ed:not(.pp-over) .pp-ed-leaf .pp-v { --cap: 19.5px; font-size: 19.5px; grid-template-columns: max-content minmax(0, 1fr); column-gap: 36px; }
+  .pp.pp-ed:not(.pp-over) .pp-ed-leaf .pp-l { grid-column: 1; position: relative; }
+  .pp.pp-ed:not(.pp-over) .pp-ed-leaf :is(.pp-n, .pp-ed-n) { grid-column: 2; align-self: start; height: 0; margin: 0; padding-top: 0.34em; font-size: 14px; }
+  .pp.pp-ed:not(.pp-over) .pp-ed-leaf .pp-n.pp-l-s { margin-top: 0.72em; }
+  .pp.pp-ed:not(.pp-over) .pp-ed-leaf .pp-n.pp-ed-shape { grid-row: 1; margin-top: 0; }
+  /* The dash note stands beside line 5, which opens the second stanza (looks/dickinson/look.ts, dashAt). */
+  .pp.pp-ed:not(.pp-over) .pp-ed-leaf .pp-ed-at-5 { grid-row: 5; margin-top: 0.72em; }
+  .pp.pp-ed:not(.pp-over) .pp-ed-leaf .pp-held { grid-column: 1; width: 0; min-width: 100%; }
+  .pp.pp-ed:not(.pp-over) .pp-ed-leaf .pp-l[data-syl]::after { content: attr(data-syl); content: attr(data-syl) / ''; position: absolute; left: 100%; top: 0; bottom: 0; display: flex; align-items: center; margin-left: 11px; text-indent: 0; font-style: italic; font-size: 13.5px; color: var(--look-ours); }
+  .pp.pp-ed.is-bare .pp-ed-leaf .pp-l[data-syl]::after { content: none; }
+  .pp-ed-stroke { margin-left: 0; width: 430px; max-width: 62%; }
+}

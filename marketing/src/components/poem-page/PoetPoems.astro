@@ -6,7 +6,8 @@ import PoemVerse from './PoemVerse.astro';
 import PoemPaper from './PoemPaper.astro';
 import PoemDoor from './PoemDoor.astro';
 import PoemScript from './PoemScript.astro';
-import { FACE, OVERVIEW, OVERVIEW_PAPER, PAPER, POET, WORDS, cap, houghtonPaper, srcsetOf, typo, type Poet } from './paper';
+import { FACE, OVERVIEW, OVERVIEW_PAPER, PAPER, POET, WORDS, cap, houghtonPaper, inkOf, srcsetOf, typo, type Poet } from './paper';
+import { COVER } from '../../looks/dickinson/look';
 import { poets, poemsByPoet } from '../../data/poems/index.mjs';
 import { dickinsonPoems } from '../../data/poems/dickinson.mjs';
 import { numberWord } from '../../lib/figureWorld';
@@ -46,6 +47,10 @@ const face = FACE[id];
 const slug = poet.figurePath.split('/').filter(Boolean).pop() ?? '';
 const stories = numberWord(buildStoryQueue(id, slug, poet.name, 'en').entries.filter((e) => e.n > 0).length, 'en');
 const other: Poet = id === 'dickinson' ? 'blake' : 'dickinson';
+// Dickinson's look: the cover's lettering opens the page, every poem stands on its own leaf, the list opens in place.
+const ed = id === 'dickinson';
+const ink = inkOf(id);
+const band = ed ? COVER : null;
 ---
 <div class:list={['pp', 'pp-over', id === 'dickinson' ? 'pp-ed' : 'pp-wb']}>
   <aside class="pp-o-wall">
@@ -55,14 +60,20 @@ const other: Poet = id === 'dickinson' ? 'blake' : 'dickinson';
         <figcaption><span class="pp-cap">{face.caption}</span><span class="pp-credit">{face.credit}</span></figcaption>
       </figure>
     )}
-    {firstPaper && <PoemPaper paper={firstPaper} firstOnly cls="pp-obj" sizes="300px" />}
+    {firstPaper && <PoemPaper paper={firstPaper} firstOnly cls="pp-obj" sizes="300px" ink={ink} />}
   </aside>
 
   <article class="pp-o-mid">
-    <h1>{heading}</h1>
+    {band && (
+      <figure class="pp-ed-band">
+        <img src={band.band.src} srcset={srcsetOf(band.band)} sizes="(min-width: 1340px) 572px, (min-width: 1100px) calc(100vw - 428px), calc(100vw - 14px)" width={band.band.width} height={band.band.height} alt={band.band.alt} fetchpriority="high" decoding="async" />
+        <figcaption class="pp-ed-cap">{band.bandCaption}</figcaption>
+      </figure>
+    )}
+    <h1>{ed ? typo(heading) : heading}</h1>
     <p class="pp-by">{O.by}</p>
-    <p class="pp-lede"><span>{O.lede(cap(count))}</span> <span class="pp-key">{P.keyAll[0]}<span class="pp-ink-l">{WORDS.inkLight}</span><span class="pp-ink-d">{WORDS.inkDark}</span>{P.keyAll[1]}</span></p>
-    {O.trio.length > 0 && (
+    <p class="pp-lede"><span>{O.lede(cap(count))}</span> <span class="pp-key">{P.keyAll[0]}<span class="pp-ink-l">{ink.light}</span><span class="pp-ink-d">{ink.dark}</span>{P.keyAll[1]}</span></p>
+    {!ed && O.trio.length > 0 && (
       <div class="pp-trio">
         {O.trio.map((t) => (
           <figure>
@@ -72,7 +83,22 @@ const other: Poet = id === 'dickinson' ? 'blake' : 'dickinson';
         ))}
       </div>
     )}
-    <a class="pp-all-link" href="#list">{WORDS.contents(count)}</a>
+    {ed ? (
+      <details class="pp-ed-list">
+        <summary>{WORDS.contents(count)}</summary>
+        <div class="pp-themes">
+          {groups.map((g) => (
+            <section class="pp-theme">
+              <h3>{g.title}</h3>
+              {g.keys.map((k) => {
+                const p = byKey.get(k)!;
+                return <a class="pp-row" href={`#p-${k}`}><span class="pp-row-t">{typo(p.title)}</span><span class="pp-row-dots" aria-hidden="true"></span><span class="pp-row-n">{WORDS.lines(p.lineCount)}</span></a>;
+              })}
+            </section>
+          ))}
+        </div>
+      </details>
+    ) : <a class="pp-all-link" href="#list">{WORDS.contents(count)}</a>}
     {firstPaper?.head && (
       <figure class="pp-strip">
         <img src={firstPaper.head.src} width={firstPaper.head.width} height={firstPaper.head.height} alt={firstPaper.head.alt} class={firstPaper.head.paper ? 'pp-paper' : undefined} loading="lazy" decoding="async" />
@@ -80,11 +106,21 @@ const other: Poet = id === 'dickinson' ? 'blake' : 'dickinson';
       </figure>
     )}
     <h2 class="pp-o-poem-h" id={`p-${first.key}`}>{typo(first.title)}</h2>
-    <PoemVerse poemRef={`${id}:${first.key}`} text={first.text} heldNote={first.note || undefined} heldAfter={heldAt(first)} />
-    <p class="pp-key">{P.key[0]}<span class="pp-ink-l">{WORDS.inkLight}</span><span class="pp-ink-d">{WORDS.inkDark}</span>{P.key[1]} <button type="button" class="pp-hide" data-pp-hide aria-pressed="false" data-hide={WORDS.hide} data-show={WORDS.show}>{WORDS.hide}</button></p>
+    {ed ? <div class="pp-ed-leaf"><PoemVerse poemRef={`${id}:${first.key}`} text={first.text} heldNote={first.note || undefined} heldAfter={heldAt(first)} mat={true} /></div> : <PoemVerse poemRef={`${id}:${first.key}`} text={first.text} heldNote={first.note || undefined} heldAfter={heldAt(first)} />}
+    <p class="pp-key">{P.key[0]}<span class="pp-ink-l">{ink.light}</span><span class="pp-ink-d">{ink.dark}</span>{P.key[1]} <button type="button" class="pp-hide" data-pp-hide aria-pressed="false" data-hide={WORDS.hide} data-show={WORDS.show}>{WORDS.hide}</button></p>
     <p class="pp-own"><a href={first.path}>{WORDS.own(typo(first.title))}</a></p>
     {door && <PoemDoor poet={id} pickKey={`page:${id}`} tie={O.tie} id="pp-door-h" />}
-    {firstPaper && <div class="pp-o-phone"><PoemPaper paper={firstPaper} firstOnly cls="pp-obj" sizes="calc(100vw - 32px)" /></div>}
+    {ed && O.trio.length > 0 && (
+      <div class="pp-trio">
+        {O.trio.map((t) => (
+          <figure>
+            <img src={t.pic.src} srcset={srcsetOf(t.pic)} sizes="30vw" width={t.pic.width} height={t.pic.height} alt={t.pic.alt} class={t.pic.paper ? 'pp-paper' : undefined} loading="lazy" decoding="async" />
+            <figcaption>{t.label}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+    {firstPaper && <div class="pp-o-phone"><PoemPaper paper={firstPaper} firstOnly cls="pp-obj" sizes="calc(100vw - 32px)" ink={ink} /></div>}
   </article>
 
   <section class="pp-o-list" id="list">
@@ -128,9 +164,9 @@ const other: Poet = id === 'dickinson' ? 'blake' : 'dickinson';
                   </audio>
                 </p>
               )}
-              <PoemVerse poemRef={`${id}:${k}`} text={p.text} heldNote={p.note || undefined} heldAfter={heldAt(p)} />
+              {ed ? <div class="pp-ed-leaf"><PoemVerse poemRef={`${id}:${k}`} text={p.text} heldNote={p.note || undefined} heldAfter={heldAt(p)} mat={true} /></div> : <PoemVerse poemRef={`${id}:${k}`} text={p.text} heldNote={p.note || undefined} heldAfter={heldAt(p)} />}
               {id === 'blake' && p.intro && <p class="pp-e-note">{typo(p.intro)}</p>}
-              {w && <PoemPaper paper={w} firstOnly cls="pp-e-w" sizes="(min-width: 1100px) 400px, calc(100vw - 32px)" />}
+              {w && <PoemPaper paper={w} firstOnly cls="pp-e-w" sizes="(min-width: 1100px) 400px, calc(100vw - 32px)" ink={ink} />}
             </article>
           );
         })}
@@ -151,6 +187,7 @@ const other: Poet = id === 'dickinson' ? 'blake' : 'dickinson';
       {door && <p class="pp-return">{WORDS.returnLine(P.pron, stories)} <a href="#pp-door-h">{WORDS.returnLink}</a></p>}
       <p class="pp-colophon">{P.colophonAll}</p>
       <p class="pp-source">{typo(poet.sourceNote)}</p>
+      {band && <p class="pp-source">{band.source}</p>}
       <nav class="pp-on" aria-label={WORDS.ways(poet.name)}>
         <a href={poet.figurePath}>{poet.name}</a>
         <a href={poets[other].collectionPath}>{poets[other].name}’s poems</a>

@@ -1,5 +1,6 @@
 ---
-// One Dickinson or Blake poem on its page: the poet's own paper on the wall (a cut of its head over the title on a
+// One Dickinson or Blake poem on its page. Dickinson's look sets its own body (PoemLeaf.astro); what follows is the
+// family's: the poet's own paper on the wall (a cut of its head over the title on a
 // phone), our setting of the poem beside it with notes at the lines, then the door into the stories, our note,
 // the poet, the ways on, the type and the sources. Verse, titles, dates, the page's name, address and description
 // come from the poem data module. A poem without its paper in hand reads whole without it.
@@ -9,6 +10,7 @@ import PlayerDock from '../player/PlayerDock.astro';
 import PoemVerse from './PoemVerse.astro';
 import PoemPaper from './PoemPaper.astro';
 import PoemDoor from './PoemDoor.astro';
+import PoemLeaf from './PoemLeaf.astro';
 import PoemScript from './PoemScript.astro';
 import { FACE, NOTES, OUR_NOTE, PAPER, POET, WORDS, houghtonPaper, srcsetOf, typo, type Poet } from './paper';
 import { figureImage } from '../../lib/figureImages';
@@ -123,6 +125,7 @@ const two = paper?.kind === 'print' && paper.cuts.length > 1;
   {storyDock && <PlayerHead slot="head" />}
   <link slot="head" rel="preload" href="/fonts/libre-caslon-text-v5-latin-italic.woff2" as="font" type="font/woff2" crossorigin />
   {storyDock && <PlayerDock slot="dock" lang={lang} portraits={false} />}
+  {id === 'dickinson' ? <PoemLeaf poem={poem} paper={paper} held={held} notes={notes} by={by} storyDock={storyDock} previous={previous} next={next} cite={cite} /> : (
   <div class:list={['pp', id === 'dickinson' ? 'pp-ed' : 'pp-wb', paper ? (two ? 'pp-o-1890' : `pp-o-${paper.kind}`) : 'pp-noobj', `pp-k-${poem.key}`]}>
     <div class="pp-open">
       <article class="pp-top">
@@ -186,5 +189,6 @@ const two = paper?.kind === 'print' && paper.cuts.length > 1;
       </section>
     </div>
   </div>
+  )}
   <PoemScript />
 </Public>

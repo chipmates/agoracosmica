@@ -14,9 +14,15 @@ interface Props {
   heldAfter?: number;
   /** Lines answer a pointer: the paper beside them lights the same line. */
   lit?: boolean;
+  /** The syllables of each line, where a look shows the poem's shape on its sheet. */
+  syllables?: number[];
+  /** Notes on the whole poem, each after the line `after` and that line's own note. */
+  asides?: Array<{ after: number; at: number; word: string; gloss: string; cls: string }>;
+  /** A slip cut from a book stands on a mat of the book's cloth. */
+  mat?: boolean;
 }
 
-const { poemRef, text, heldNote, heldAfter, lit = false } = Astro.props;
+const { poemRef, text, heldNote, heldAfter, lit = false, syllables, asides = [], mat = false } = Astro.props;
 const [poet, key] = poemRef.split(':');
 const notes: LineNote[] = NOTES[poemRef] ?? [];
 
@@ -51,7 +57,7 @@ const rows = stanzas.map((lines, si) => ({
     <Fragment>
       {lines.map((r) => (
         <Fragment>
-          <span class:list={['pp-l', { 'pp-l-s': r.first, 'pp-l-in': r.indent }]} data-n={r.n} tabindex={lit ? -1 : undefined}>{r.parts.map((p) => (p.mark ? <span class="pp-g">{typo(p.t)}</span> : typo(p.t)))}</span>
+          <span class:list={['pp-l', { 'pp-l-s': r.first, 'pp-l-in': r.indent }]} data-n={r.n} data-syl={syllables?.[r.n - 1]} tabindex={lit ? -1 : undefined}>{r.parts.map((p) => (p.mark ? <span class="pp-g">{typo(p.t)}</span> : typo(p.t)))}</span>
           {r.note && (r.note.glosses || r.note.slip || r.note.say) && (
             <span class:list={['pp-n', { 'pp-l-s': r.first }]} data-for={r.n}>
               {(r.note.glosses ?? []).map((g) => (
@@ -60,11 +66,11 @@ const rows = stanzas.map((lines, si) => ({
                 ) : g.note}</span></span>
               ))}
               {r.note.slip && (
-                <span class="pp-n-p"><span class="pp-n-lab">{r.note.slip.label}</span><img class:list={['pp-slip', r.note.slip.cls]} src={r.note.slip.pic.src} width={r.note.slip.pic.width} height={r.note.slip.pic.height} alt={r.note.slip.pic.alt} loading="lazy" decoding="async" /></span>
+                <span class="pp-n-p"><span class="pp-n-lab">{r.note.slip.label}</span>{mat ? <span class="pp-ed-mat"><img class:list={['pp-slip', r.note.slip.cls]} src={r.note.slip.pic.src} width={r.note.slip.pic.width} height={r.note.slip.pic.height} alt={r.note.slip.pic.alt} loading="lazy" decoding="async" /></span> : <img class:list={['pp-slip', r.note.slip.cls]} src={r.note.slip.pic.src} width={r.note.slip.pic.width} height={r.note.slip.pic.height} alt={r.note.slip.pic.alt} loading="lazy" decoding="async" />}</span>
               )}
               {r.note.say && <span class="pp-n-p pp-n-say">{r.note.say}</span>}
             </span>
-          )}
+          )}{asides.filter((a) => a.after === r.n).map((a) => <span class={a.cls} data-for={a.at}><span class="pp-n-p"><span class="pp-n-w">{a.word}</span> <span class="pp-n-g">{a.gloss}</span></span></span>)}
         </Fragment>
       ))}
       {heldNote && heldAfter === si + 1 && <span class="pp-held">{heldNote}</span>}

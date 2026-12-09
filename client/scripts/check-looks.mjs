@@ -30,6 +30,8 @@ const FAMILY_CSS = [
 const PUBLIC_ROOTS = [join(MARKETING, 'public'), join(REPO, 'client', 'public')];
 
 export const CONTRACT = ['--look-wall', '--look-ink', '--look-prose', '--look-ours', '--look-mark', '--look-rule', '--look-faint'];
+// A look may set these too, in both modes or in neither: the leaf a poem stands on, and the ink of the words on it.
+export const OPTIONAL = ['--look-leaf', '--look-leaf-ink'];
 const TYPE_EXT = new Set(['.woff2', '.woff', '.ttf', '.otf']);
 
 const errors = [];
@@ -87,13 +89,17 @@ for (const [slug, css] of blocks) {
   const own = rules(stripComments(css)).filter((r) => r.selector === `[data-look="${slug}"]`);
   const other = rules(stripComments(css)).filter((r) => r.selector !== `[data-look="${slug}"]`);
   for (const r of other) fail(`index.css look:${slug}: a rule for "${r.selector}" stands in this look's block`);
+  const optional = { light: [], dark: [] };
   for (const [mode, pick] of [['light', (r) => !r.media], ['dark', (r) => isDark(r.media)]]) {
     const set = new Set(own.filter(pick).flatMap((r) => [...declared(r.body)]));
+    optional[mode] = OPTIONAL.filter((v) => set.has(v));
     const missing = CONTRACT.filter((v) => !set.has(v));
     if (missing.length) fail(`index.css look:${slug} (${mode}): missing ${missing.join(', ')}`);
-    const extra = [...set].filter((v) => !CONTRACT.includes(v));
+    const extra = [...set].filter((v) => !CONTRACT.includes(v) && !OPTIONAL.includes(v));
     if (extra.length) fail(`index.css look:${slug} (${mode}): ${extra.join(', ')} is not a contract value (add it to the contract and to every look, or drop it)`);
   }
+  const oneMode = OPTIONAL.filter((v) => optional.light.includes(v) !== optional.dark.includes(v));
+  if (oneMode.length) fail(`index.css look:${slug}: ${oneMode.join(', ')} is set in one mode only`);
 }
 
 // 2. and 3. The folders, their type values, values only.
