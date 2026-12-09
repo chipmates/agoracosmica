@@ -1,0 +1,47 @@
+---
+// The poet's paper as a figure: the cuts one under the other, a bar at each line that reads otherwise, the veils
+// that keep the pointed line clear, and a caption that reads it with the holder's credit.
+import { WORDS, srcsetOf, type Paper } from './paper';
+
+interface Props {
+  paper: Paper;
+  /** Only the first cut (the overview's anthology). */
+  firstOnly?: boolean;
+  /** The class of the figure in its page. */
+  cls: string;
+  sizes: string;
+  eager?: boolean;
+}
+
+const { paper, firstOnly = false, cls, sizes, eager = false } = Astro.props;
+const cuts = firstOnly ? paper.cuts.slice(0, 1) : paper.cuts;
+const lines = !firstOnly && paper.lines ? JSON.stringify(paper.lines.map(([c, a, b]) => [c, +a.toFixed(4), +b.toFixed(4)])) : undefined;
+// Without its bars (the overview) the sentence about them goes too.
+const caption = firstOnly ? paper.caption.split(/(?<=\.) /).filter((s) => !s.includes('{ink}')).join(' ') : paper.caption;
+const [before, after] = caption.split('{ink}');
+---
+<figure class:list={[cls, `pp-obj--${paper.kind}`, { 'pp-obj--clip': paper.clipFirst && !firstOnly }]} data-pp-lines={lines}>
+  <div class="pp-pages">
+    {cuts.map((c, i) => {
+      const img = <img src={c.src} srcset={srcsetOf(c)} sizes={sizes} width={c.width} height={c.height} alt={c.alt} class={c.paper ? 'pp-paper' : undefined} loading={eager && i === 0 ? undefined : 'lazy'} decoding="async" />;
+      const marks = firstOnly ? [] : (paper.bars ?? []).filter((b) => b.cut === i);
+      return c.full ? (
+        <a class="pp-pg" data-pg={i} href={c.full} target="_blank" rel="noopener" aria-label={`${c.alt} ${WORDS.full}.`}>{img}</a>
+      ) : (
+        <span class="pp-pg" data-pg={i}>
+          {img}
+          {marks.map((m) => <span class:list={['pp-mk', m.cls]} aria-hidden="true"></span>)}
+          {lines && <Fragment><span class="pp-veil pp-veil-a" aria-hidden="true"></span><span class="pp-veil pp-veil-b" aria-hidden="true"></span></Fragment>}
+        </span>
+      );
+    })}
+  </div>
+  <figcaption>
+    <span class="pp-cap">{before}{after !== undefined && <Fragment><span class="pp-ink-l">{WORDS.inkLight}</span><span class="pp-ink-d">{WORDS.inkDark}</span>{after}</Fragment>}</span>
+    {paper.hint && !firstOnly && <span class="pp-hint">{paper.hint}</span>}
+    <span class="pp-credit">{paper.credit}</span>
+    {cuts[0].more && cuts[0].more.length > 0 && (
+      <span class="pp-more">{cuts[0].more.map((href, i) => <a href={href} target="_blank" rel="noopener">{WORDS.page(i + 2)}</a>)}</span>
+    )}
+  </figcaption>
+</figure>

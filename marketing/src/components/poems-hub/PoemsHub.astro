@@ -1,0 +1,228 @@
+---
+// The body of /poems/: the title, one sentence and the three front pages (how each poet's poems reached paper),
+// the six ways in, then one section per way: a poem printed whole beside its real page, the way into its poet's
+// stories, and the rest of the section by poet. The close sets the three poets side by side; the foot names the
+// type, the pictures and the texts. Section ids are stable because ad links point at them.
+import HubFeature from './HubFeature.astro';
+import { poems, poemSections, poets } from '../../data/poems/index.mjs';
+import { numberWord } from '../../lib/figureWorld';
+import { buildStoryQueue } from '../../player/queue';
+import { ASIDES, CLOSE, FEATURES, FRONT, OURS, POET_ORDER, SHOW_BLAKE_PORTRAIT, SHOW_BLAKE_TITLE_PLATE, heldBy, srcsetOf, typo, type Poet } from './hub';
+import './hub.css';
+
+interface Props {
+  /** The way back to all figures, in the site's own words. */
+  figuresLabel: string;
+  figuresHref: string;
+}
+
+const { figuresLabel, figuresHref } = Astro.props;
+type Poem = (typeof poems)[number];
+const ref = (p: Poem) => `${p.poet}:${p.key}`;
+const surname = (id: string) => poets[id].name.split(' ').pop();
+const countOf = (id: string) => poems.filter((p: Poem) => p.poet === id).length;
+
+// Which poem opens each section: its first poem that stands whole and that no other section prints, chosen in the
+// order of the ad links that land on the sections; and of those, one whose real page we have in hand, no poet
+// opening more than two sections.
+const CHOOSING_ORDER = ['love', 'hope', 'death', 'short', 'nature', 'famous'];
+const printed = new Set<string>();
+const opens: Record<string, number> = {};
+const chosen = new Map<string, Poem>();
+for (const id of [...CHOOSING_ORDER, ...poemSections.map((s: { id: string }) => s.id)]) {
+  const section = poemSections.find((x: { id: string }) => x.id === id);
+  if (!section || chosen.has(id)) continue;
+  const poem = section.poems.find((p: Poem) => !p.note && !printed.has(ref(p)) && FEATURES[ref(p)] && (opens[p.poet] ?? 0) < 2);
+  if (!poem) continue;
+  printed.add(ref(poem));
+  opens[poem.poet] = (opens[poem.poet] ?? 0) + 1;
+  chosen.set(id, poem);
+}
+// The first section a poet opens carries the whole door, the second the folded line.
+const doorSeen = new Set<string>();
+const sections = poemSections.map((section: { id: string; title: string; navLabel: string; blurb: string; poems: Poem[] }, idx: number) => {
+  const feature = chosen.get(section.id) ?? null;
+  const fold = feature ? doorSeen.has(feature.poet) : false;
+  if (feature) doorSeen.add(feature.poet);
+  const rest = section.poems.filter((p) => p !== feature);
+  const groups = POET_ORDER.map((id) => ({ id, list: rest.filter((p) => p.poet === id) })).filter((g) => g.list.length);
+  // The order of the data stands: the poet whose poems come first in the section comes first here.
+  groups.sort((a, b) => rest.indexOf(a.list[0]) - rest.indexOf(b.list[0]));
+  const bare = !feature || FEATURES[ref(feature)].pages.length === 0;
+  return { section, idx, feature, fold, groups, bare };
+});
+const asideFor = (sectionId: string, list: Poem[]) =>
+  Object.entries(ASIDES).find(([key, a]) => a.section === sectionId && list.some((p) => ref(p) === key))?.[1] ?? null;
+
+const success = poems.find((p: Poem) => ref(p) === 'dickinson:success');
+// How many stories each poet's life is told in, from the poet's own queue.
+const storyCount = (id: Poet) => {
+  const slug = poets[id].figurePath.split('/').filter(Boolean).pop() ?? '';
+  return numberWord(buildStoryQueue(id, slug, poets[id].name, 'en').entries.filter((e) => e.n > 0).length, 'en');
+};
+---
+<div class="ph">
+  <div class="ph-page">
+    <section class="ph-top">
+      <div class="ph-top-t">
+        <h1>Poems to read</h1>
+        <p class="ph-lede">{OURS.lede(numberWord(poems.length, 'en'))} <span class="ph-key">{OURS.key[0]}<span class="ph-ink-l">red</span><span class="ph-ink-d">gold</span>{OURS.key[1]}</span></p>
+      </div>
+      <div class="ph-tri">
+        {POET_ORDER.map((id) => {
+          const F = FRONT[id];
+          const pic = F.picture;
+          return (
+            <figure class:list={['ph-tri-f', { 'ph-tri-f--bare': !pic }]}>
+              <a href={poets[id].collectionPath}>
+                {pic && (
+                  <img src={pic.src} srcset={srcsetOf(pic)} sizes="(min-width: 1100px) 260px, 30vw" width={pic.width} height={pic.height} alt={pic.alt} class={pic.paper ? 'ph-paper' : undefined} fetchpriority={id === 'shakespeare' ? 'high' : undefined} decoding="async" />
+                )}
+                <figcaption><span class="ph-tri-name">{surname(id)}</span><span class="ph-tri-how">{F.how}</span><span class="ph-tri-n">{countOf(id)} {F.unit}</span></figcaption>
+              </a>
+            </figure>
+          );
+        })}
+      </div>
+      <nav class="ph-ways" aria-label="Sections on this page">
+        {poemSections.map((s: { id: string; navLabel: string; poems: Poem[] }) => (
+          <a href={`#${s.id}`}><span class="ph-w-t">{s.navLabel}</span><span class="ph-w-dots" aria-hidden="true"></span><span class="ph-w-n">{s.poems.length}</span></a>
+        ))}
+      </nav>
+    </section>
+
+    {sections.map(({ section, idx, feature, fold, groups, bare }) => (
+      <section class:list={['ph-sec', feature && `ph-sec--${feature.poet}`]} aria-labelledby={section.id}>
+        <header class="ph-sec-head"><h2 id={section.id}>{section.title}</h2><p class="ph-blurb">{section.blurb}</p></header>
+        <div class:list={['ph-sec-body', { 'ph-sec-body--bare': bare }]}>
+          {feature && <HubFeature poem={feature} idx={idx} fold={fold} />}
+          <aside class="ph-more" aria-label={OURS.more(section.title)}>
+            <h3 class="ph-more-h">{feature ? OURS.more(section.title) : section.title}</h3>
+            {groups.map((g) => {
+              const aside = asideFor(section.id, g.list);
+              return (
+                <div class:list={['ph-grp', `ph-grp--${g.id}`]}>
+                  <p class="ph-grp-h"><span class="ph-grp-name">{poets[g.id].name}</span><span class="ph-grp-from">{FRONT[g.id as Poet].from}</span></p>
+                  <ul>
+                    {g.list.map((p) => (
+                      <li>
+                        {p.poet === 'shakespeare' ? (
+                          <a href={p.path}><span class="ph-r-num">{p.key.replace(/^s/, '')}</span><span class="ph-r-t">{typo(p.firstLine)}</span></a>
+                        ) : (
+                          <a href={p.path}><span class="ph-r-t">{typo(p.title)}{p.firstLine !== p.title && <span class="ph-r-fl">{typo(p.firstLine)}</span>}</span><span class="ph-r-n">{OURS.lines(p.lineCount)}</span></a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  {aside && (
+                    <figure class="ph-aside">
+                      <img src={aside.picture.src} width={aside.picture.width} height={aside.picture.height} alt={aside.picture.alt} loading="lazy" decoding="async" />
+                      <figcaption><span class="ph-cap">{aside.caption}</span> <span class="ph-credit">{aside.credit}</span></figcaption>
+                    </figure>
+                  )}
+                </div>
+              );
+            })}
+          </aside>
+        </div>
+      </section>
+    ))}
+
+    <section class="ph-three" aria-labelledby="ph-three-h">
+      <h2 id="ph-three-h">{OURS.threeHead}</h2>
+      <div class="ph-three-grid">
+        {POET_ORDER.map((id) => {
+          const C = CLOSE[id];
+          const count = storyCount(id);
+          return (
+            <div class:list={['ph-three-c', { 'ph-three-c--bare': !C.face }]}>
+              {C.face && (
+                <figure class="ph-face">
+                  <img src={C.face.src} width={C.face.width} height={C.face.height} alt={C.face.alt} class={C.face.paper ? 'ph-paper' : undefined} loading="lazy" decoding="async" />
+                  <figcaption>{C.face.caption}</figcaption>
+                </figure>
+              )}
+              <div class="ph-three-t">
+                <h3>{poets[id].name}</h3>
+                <p>{C.text}</p>
+                <p class="ph-three-links">
+                  <a href={poets[id].collectionPath}>{OURS.allPoems(countOf(id), numberWord(countOf(id), 'en'))}</a>
+                  <span class="ph-three-story">{OURS.closeStory(FRONT[id].pron, count)}<a href={`${poets[id].figurePath}#story-1`}>{OURS.closeGo}</a></span>
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+
+    <section class="ph-notes" aria-label={OURS.pictures}>
+      <p class="ph-colophon">{OURS.colophon}<span class="ph-ink-d"> {OURS.dim(SHOW_BLAKE_PORTRAIT)}</span></p>
+      <h2 class="ph-foot-h">{OURS.pictures}</h2>
+      <p class="ph-small-p">{OURS.topCredit(SHOW_BLAKE_TITLE_PLATE, success?.manuscript ? heldBy(success.manuscript) : '')}</p>
+      <p class="ph-small-p">{OURS.faceCredit(SHOW_BLAKE_PORTRAIT, !!CLOSE.dickinson.face)}</p>
+      <h2 class="ph-foot-h">{OURS.texts}</h2>
+      {POET_ORDER.map((id) => (
+        <p class="ph-small-p"><span class="ph-src-name">{poets[id].name}.</span> {typo(poets[id].sourceNote)}</p>
+      ))}
+      <nav class="ph-on" aria-label={OURS.ways}>
+        {POET_ORDER.map((id) => <a href={poets[id].figurePath}>{poets[id].name}</a>)}
+        <a href={figuresHref}>{figuresLabel}</a>
+      </nav>
+    </section>
+    <p class="ph-finis" lang="la">Finis.</p>
+  </div>
+</div>
+
+<script>
+  // Listen on the hub's sonnets: the synthetic reading plays and the line being read keeps its ink. The audio sits
+  // in the page, hidden, so the site's anonymous play count sees a reading start. Set up once per block, as the
+  // page may arrive through the client router.
+  function setUp() {
+    document.querySelectorAll<HTMLButtonElement>('[data-ph-listen]:not([data-ph-ready])').forEach((btn) => {
+      btn.dataset.phReady = '1';
+      const verse = btn.closest('.ph-feat')?.querySelector<HTMLElement>('.ph-verse');
+      const rows = verse ? Array.from(verse.querySelectorAll<HTMLElement>('.ph-l')) : [];
+      const starts = (btn.dataset.times ?? '').split(' ').map(Number);
+      const word = btn.querySelector<HTMLElement>('[data-ph-word]');
+      let audio: HTMLAudioElement | null = null;
+      const light = (t: number | null) => {
+        let at = -1;
+        if (t !== null) starts.forEach((s, i) => { if (s <= t + 0.05) at = i; });
+        rows.forEach((row, i) => row.classList.toggle('is-on', i === at));
+      };
+      const rest = () => {
+        verse?.classList.remove('is-reading');
+        btn.setAttribute('aria-pressed', 'false');
+        if (word) word.textContent = btn.dataset.listen ?? '';
+        light(null);
+      };
+      btn.addEventListener('click', () => {
+        if (!audio) {
+          audio = new Audio(btn.dataset.src);
+          audio.preload = 'auto';
+          audio.hidden = true;
+          audio.dataset.phReading = '1';
+          document.body.appendChild(audio);
+          const a = audio;
+          a.addEventListener('timeupdate', () => { if (!a.paused) light(a.currentTime); });
+          a.addEventListener('ended', rest);
+          a.addEventListener('pause', rest);
+        }
+        if (audio.paused) {
+          // One reading at a time on the page.
+          document.querySelectorAll<HTMLAudioElement>('audio[data-ph-reading]').forEach((other) => { if (other !== audio) other.pause(); });
+          void audio.play();
+          verse?.classList.add('is-reading');
+          btn.setAttribute('aria-pressed', 'true');
+          if (word) word.textContent = btn.dataset.pause ?? '';
+          light(audio.currentTime);
+        } else {
+          audio.pause();
+        }
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', setUp);
+  setUp();
+</script>

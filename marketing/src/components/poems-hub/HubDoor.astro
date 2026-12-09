@@ -1,0 +1,80 @@
+---
+// The way into a poet's stories after a poem on the hub. The first time a poet appears it is a whole door: the
+// story's own line and first sentence, what it is, the label, then the button. At the poet's second poem the same
+// offer is folded into one line, for a visitor who lands on that section. Each carries its own poet's queue, so the
+// button plays that poet's story 1 in place (player/lead.ts), whichever poet's story played before.
+import LabelItems from '../player/LabelItems.astro';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import storiesBlake from '@client/data/public/stories/en/blake.json';
+import storiesDickinson from '@client/data/public/stories/en/dickinson.json';
+import storiesShakespeare from '@client/data/public/stories/en/shakespeare.json';
+import { numberWord } from '../../lib/figureWorld';
+import { buildStoryQueue } from '../../player/queue';
+import { storyLabel } from '../../player/label';
+import { LIST_SEP, VOICE_DESC_ID, playerStrings } from '../../player/strings';
+import { poets } from '../../data/poems/index.mjs';
+import { storyPick } from '../../data/poems/storyPicks.mjs';
+import { firstSentence } from '../sonnets/words';
+import { FRONT, OURS, typo, type Poet } from './hub';
+
+interface Props {
+  poet: Poet;
+  /** `<poet>:<key>` of the poem it follows: its pick names the story's line. */
+  pickKey: string;
+  /** What the poet did, pointing at the page just seen ("etched this plate"). */
+  tie: string;
+  fold: boolean;
+  id: string;
+}
+
+const { poet: id, pickKey, tie, fold, id: domId } = Astro.props;
+const lang = 'en' as const;
+const P = playerStrings(lang);
+const poet = poets[id];
+const slug = poet.figurePath.split('/').filter(Boolean).pop() ?? '';
+const name = getFigureById(poet.id, lang)?.name ?? poet.name;
+const queue = buildStoryQueue(poet.id, slug, name, lang);
+const queueJson = JSON.stringify(queue).replace(/</g, '\\u003c');
+const pick = (storyPick(pickKey) ?? { n: 1, hook: '' }) as { n: number; hook: string };
+const entry = queue.entries.find((e) => e.n === pick.n) ?? queue.entries.find((e) => e.n > 0);
+const n = entry?.n ?? 1;
+const count = numberWord(queue.entries.filter((e) => e.n > 0).length, lang);
+const what = [`${P.storyN(n)}, ${entry?.title ?? ''}`, entry?.minutes ? P.minutes(entry.minutes) : ''].filter(Boolean).join(LIST_SEP);
+const STORIES: Record<Poet, { chapters: Array<{ segment: number | string; opening: string }> }> = {
+  blake: storiesBlake,
+  dickinson: storiesDickinson,
+  shakespeare: storiesShakespeare,
+};
+const chapter = STORIES[id].chapters.find((c) => Number(c.segment) === n);
+const label = storyLabel(lang, false);
+const F = FRONT[id];
+---
+{fold ? (
+  <div class="ph-fold" data-story-lead-scope data-nosnippet>
+    <script is:inline type="application/json" data-story-lead-queue set:html={queueJson} />
+    <p><span class="ph-door-i" aria-hidden="true">i</span>{OURS.fold(F.who, F.pron, tie, count)}</p>
+    <button type="button" class="ph-fold-go" data-story-lead data-story-n={n} data-door="lead_play" data-state="idle" aria-pressed="false" aria-describedby={VOICE_DESC_ID}>
+      <span data-lead-do>{OURS.foldGo}</span><span class="ph-fold-what" data-lead-what>{what}</span>
+    </button>
+  </div>
+) : (
+  <section class="ph-door" aria-labelledby={domId} data-story-lead-scope data-nosnippet>
+    <script is:inline type="application/json" data-story-lead-queue set:html={queueJson} />
+    {pick.hook && <h3 class="ph-door-h" id={domId}>{typo(pick.hook)}.</h3>}
+    {chapter && <p class="ph-door-first">“{typo(firstSentence(chapter.opening))}”</p>}
+    <p class="ph-door-what">{OURS.begins(F.who, tie, count)} {P.retellingNote(!!queue.she)}</p>
+    <details class="ph-label">
+      <summary><span class="ph-door-i" aria-hidden="true">i</span><span><LabelItems brief={label.brief} half="ph-label-half" sr="ph-sr" /></span></summary>
+      <p>{label.expanded}</p>
+    </details>
+    <button type="button" class="ph-door-btn" data-story-lead data-story-n={n} data-door="lead_play" data-state="idle" aria-pressed="false" aria-describedby={VOICE_DESC_ID}>
+      <span class="ph-play" aria-hidden="true"></span>
+      <span class="ph-door-do" data-lead-do>{P.begin}</span>
+      <span class="ph-door-meta" data-lead-what>{what}</span>
+    </button>
+    <p class="ph-door-links">
+      <a href={`${poet.figurePath}#story-${n}`} data-door="poem_read">{P.readInstead}</a>
+      <a href={poet.figurePath} data-door="poem_all_stories">{P.allStories(count)}</a>
+    </p>
+  </section>
+)}

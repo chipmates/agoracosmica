@@ -14,39 +14,19 @@ import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
 import PlayerDock from '../../../components/player/PlayerDock.astro';
 import { isStoryCompanionPath } from '../../../player/pages';
-import Breadcrumbs from '../../../components/Breadcrumbs.astro';
-import BackLink from '../../../components/BackLink.astro';
-import { getFigureById } from '@client/data/public/figuresCatalog';
-import EssayStyles from '../../../components/EssayStyles.astro';
-import EssayInvite from '../../../components/EssayInvite.astro';
-import StoryDoor from '../../../components/player/StoryDoor.astro';
-import StoryLead from '../../../components/player/StoryLead.astro';
-import { storyPick } from '../../../data/poems/storyPicks.mjs';
+import PoetPoems from '../../../components/poem-page/PoetPoems.astro';
 import { figureImage } from '../../../lib/figureImages';
 import { breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
-import { blakePoems as POEMS, blakeGroups as GROUPS } from '../../../data/poems/blake.mjs';
-import { poemsByPoet } from '../../../data/poems/index.mjs';
+import { blakeGroups as GROUPS } from '../../../data/poems/blake.mjs';
 
 const lang = 'en' as const;
-// The way back names the figure page by its own heading.
-const parentName = getFigureById('blake', lang)!.name;
 const PAGE_PATH = '/figures/william-blake/poems';
 const PAGE_URL = canonicalUrl(PAGE_PATH);
 
 const metaTitle = "William Blake's Poems, from Innocence to Experience";
 const metaDescription =
   'Twelve poems by William Blake from Songs of Innocence and of Experience, with short introductions: The Tyger, London, The Lamb, A Poison Tree, and more.';
-
-// The texts and the two groups live in the data module, one copy shared with
-// the page each poem has of its own, which is also where each poem's own URL
-// comes from.
-const OWN_PAGE: Record<string, string> = Object.fromEntries(
-  poemsByPoet('blake').map((poem) => [poem.key, poem.path]),
-);
-// Open on arrival: the collection's opening poem, and the famous contrary pair
-// most visitors come for.
-const OPEN = new Set(['introduction', 'lamb', 'tyger']);
 
 const blake = {
   '@type': 'Person',
@@ -84,10 +64,6 @@ const schemas = [
 ];
 // A companion page of a story player figure: the dock keeps playing here.
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
-// The story door's address and button words, the same in the first screen and at the close.
-const DOOR = { href: '/figures/william-blake/', buttonLabel: 'Hear his wisdom in stories', figureId: 'blake' };
-// The story the first screen plays in place, and the door under the first poem begins with.
-const pick = storyPick('page:blake');
 ---
 <Public
   title={metaTitle}
@@ -105,95 +81,12 @@ const pick = storyPick('page:blake');
   schemas={schemas}
 >
   {storyDock && <PlayerHead slot="head" />}
-  {storyDock && <PlayerDock slot="dock" lang="en" portraits={true} />}
-  <EssayStyles />
-  <div class="pub-content esy">
-    <Breadcrumbs
-      lang={lang}
-      items={[
-        { label: 'Figures', path: '/figures' },
-        { label: 'William Blake', path: '/figures/william-blake' },
-        { label: 'Poems' },
-      ]}
-    />
-    <BackLink at="top" href="/figures/william-blake/" label={parentName} />
-
-    <header class="esy-hero">
-      <p class="esy-hero__eyebrow">In his own words</p>
-      <h1 class="esy-hero__title">William Blake's poems</h1>
-      {storyDock && pick && <StoryLead figureId="blake" slug="william-blake" lang={lang} pick={pick} />}
-      <p class="esy-hero__lead">
-        1757-1827 · London. Engraver, painter, and poet, ignored in his own
-        lifetime and unlike anyone before or since. He wrote his poems, etched
-        them into copper with his own illustrations, printed them, and colored
-        them by hand, book by book. Here are twelve from his two contrary
-        collections, the trusting songs of 1789 and the open-eyed ones of 1794,
-        each with a short note on what it is doing.
-      </p>
-    </header>
-
-    {GROUPS.map((group, gi) => (
-      <section class="esy-section" id={group.id}>
-        <h2 class="esy-h2">{group.title}</h2>
-        <p class="esy-p">{group.framing}</p>
-        <div class="esy-poemlist">
-          {group.poems.map((p, i) => (
-            <Fragment>
-              <details class="esy-poem" open={OPEN.has(p.key)}>
-                <summary class="esy-poem__summary">{p.title}</summary>
-                <p class="esy-poem__intro">{p.intro}</p>
-                <div class="esy-poem__text">{POEMS[p.key].text.split('\n\n').map(stanza => (<div class="esy-poem__stanza">{stanza.split('\n').map(line => (<span class="esy-poem__line">{line}</span>))}</div>))}</div>
-                <p class="esy-poem__own">
-                  <a class="pub-textlink" href={OWN_PAGE[p.key]}>Open this poem on its own page</a>
-                </p>
-              </details>
-              {/* Under the first poem: a reader who came for a poem meets one
-                  before the offer of his stories. The player shows no picture,
-                  so its label leaves the images out. */}
-              {gi === 0 && i === 0 && storyDock && (
-                <StoryDoor figureId="blake" slug="william-blake" lang={lang} portraits={false} start={pick?.n} />
-              )}
-            </Fragment>
-          ))}
-        </div>
-      </section>
-    ))}
-
-    <EssayInvite
-      lang={lang}
-      line="You have just read Blake in his own words. On Agora Cosmica you can hear his life told in short stories, or read them at your own pace, and see where the poems came from. The stories are written as a human-AI collaboration from the sources, and read by a synthetic voice. A retelling, never the man himself."
-      href={DOOR.href}
-      buttonLabel={DOOR.buttonLabel}
-      figureId={DOOR.figureId}
-      moreLinks={[
-        { label: "Emily Dickinson's poems", href: '/figures/emily-dickinson/poems/' },
-        { label: 'Poems to read', href: '/poems/' },
-      ]}
-    />
-
-    <footer class="esy-sources">
-      <p>
-        The poems are in the public domain. The texts here follow Poems of
-        William Blake, Project Gutenberg ebook 574, reproduced verbatim,
-        punctuation included. That late 19th century text keeps the famous
-        Tyger spelling while smoothing some others, so a few lines read
-        slightly differently than in Blake's original etched plates. Songs of
-        Innocence first appeared in 1789, Songs of Experience in 1794,
-        combined by Blake into one book whose title page promises to show the
-        two contrary states of the human soul. The introductions and
-        groupings are ours.
-      </p>
-    </footer>
-    <BackLink at="end" href="/figures/william-blake/" label={parentName} />
-  </div>
+  <link slot="head" rel="preload" href="/fonts/libre-caslon-text-v5-latin-italic.woff2" as="font" type="font/woff2" crossorigin />
+  {storyDock && <PlayerDock slot="dock" lang="en" portraits={false} />}
+  <PoetPoems
+    poet="blake"
+    heading="William Blake's poems"
+    groups={GROUPS.map((g) => ({ id: g.id, title: g.title, keys: g.poems.map((p) => p.key) }))}
+    door={storyDock}
+  />
 </Public>
-
-<style is:global>
-  /* The one line this page adds to the shared poem layer: the way out to the
-     poem's own page. */
-  .esy-poem__own {
-    margin: 1.25rem 0 0;
-    font-size: var(--text-sm);
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-  }
-</style>

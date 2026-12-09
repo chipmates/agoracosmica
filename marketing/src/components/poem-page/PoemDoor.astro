@@ -1,0 +1,68 @@
+---
+// The door into the poet's stories, after the poem: the story's own line and first sentence, what it is, tied to
+// what was just read, the label, then the button that plays story 1 in place (player/lead.ts) with the poet's own
+// queue, and the ways to read it or to see all stories. The length is the site's own measure of the story.
+import LabelItems from '../player/LabelItems.astro';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import storiesBlake from '@client/data/public/stories/en/blake.json';
+import storiesDickinson from '@client/data/public/stories/en/dickinson.json';
+import { numberWord } from '../../lib/figureWorld';
+import { buildStoryQueue } from '../../player/queue';
+import { storyLabel } from '../../player/label';
+import { VOICE_DESC_ID, playerStrings } from '../../player/strings';
+import { poets } from '../../data/poems/index.mjs';
+import { publicUrl } from '../../lib/urls';
+import { storyPick } from '../../data/poems/storyPicks.mjs';
+import { firstSentence } from '../sonnets/words';
+import { WORDS, typo, type Poet } from './paper';
+
+interface Props {
+  poet: Poet;
+  /** `<poet>:<key>` or `page:<poet>`: its pick names the story's line. */
+  pickKey: string;
+  /** Who the story is about, pointing at what was just read ("the woman who wrote this poem"). */
+  tie: string;
+  id: string;
+}
+
+const { poet: id, pickKey, tie, id: domId } = Astro.props;
+const lang = 'en' as const;
+const P = playerStrings(lang);
+const poet = poets[id];
+const slug = poet.figurePath.split('/').filter(Boolean).pop() ?? '';
+const name = getFigureById(poet.id, lang)?.name ?? poet.name;
+const queue = buildStoryQueue(poet.id, slug, name, lang);
+const queueJson = JSON.stringify(queue).replace(/</g, '\\u003c');
+const pick = (storyPick(pickKey) ?? { n: 1, hook: '' }) as { n: number; hook: string };
+const entry = queue.entries.find((e) => e.n === pick.n) ?? queue.entries.find((e) => e.n > 0);
+const n = entry?.n ?? 1;
+const count = numberWord(queue.entries.filter((e) => e.n > 0).length, lang);
+const STORIES: Record<Poet, { chapters: Array<{ segment: number | string; opening: string }> }> = {
+  blake: storiesBlake,
+  dickinson: storiesDickinson,
+};
+const chapter = STORIES[id].chapters.find((c) => Number(c.segment) === n);
+const label = storyLabel(lang, false);
+const what = entry?.minutes ? WORDS.door(n, P.minutes(entry.minutes)) : `story ${n}`;
+---
+<section class="pp-door" aria-labelledby={domId} data-story-lead-scope data-nosnippet>
+  <script is:inline type="application/json" data-story-lead-queue set:html={queueJson} />
+  {pick.hook && <h2 class="pp-door-h" id={domId}>{typo(pick.hook)}.</h2>}
+  {chapter && <p class="pp-door-first">“{typo(firstSentence(chapter.opening))}”</p>}
+  <p class="pp-door-what">{WORDS.begins(n, count, tie)} {P.retellingNote(!!queue.she)}</p>
+  <details class="pp-label">
+    <summary><span class="pp-door-i" aria-hidden="true">i</span><span><LabelItems brief={label.brief} half="pp-label-half" sr="pp-sr" /></span></summary>
+    <p>{label.expanded}</p>
+  </details>
+  <div class="pp-door-row">
+    <button type="button" class="pp-door-btn" data-story-lead data-story-n={n} data-door="lead_play" data-state="idle" aria-pressed="false" aria-describedby={VOICE_DESC_ID}>
+      <span class="pp-tri" aria-hidden="true"></span>
+      <span data-lead-do>{P.begin}</span>
+      <span class="pp-door-min" data-lead-what>{what}</span>
+    </button>
+    <a class="pp-door-alt" href={`${poet.figurePath}#story-${n}`} data-door="poem_read">{P.readInstead}</a>
+    <a class="pp-door-alt" href={poet.figurePath} data-door="poem_all_stories">{P.allStories(count)}</a>
+    {/* The house door's way to the same stories in German. */}
+    <a class="pp-door-alt" href={publicUrl('de', `/figures/${slug}/`)} lang="de" hreflang="de" data-door="poem_german">Die Geschichten auf Deutsch</a>
+  </div>
+</section>

@@ -1,0 +1,383 @@
+/* The /poems/ hub: the sonnet pages' wall and two inks. The only paper on the wall is the real paper of the three
+   poets' pages. Poets' words take the text ink, upright. Ours take the second ink (red on the light wall, gold on
+   the dark one) or italics. Every rule hangs on .ph, a page without it is untouched. */
+
+/* The sonnet pages' own type files, not a second copy: the build hands out one file for both. */
+@font-face {
+  font-family: 'Leaf 1609';
+  src: url('../sonnets/fonts/leaf-roman.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20-21, U+27, U+2C-3B, U+3F, U+41-55, U+57, U+59, U+61-7A, U+B7, U+FC, U+17F, U+2019, U+201C-201D;
+}
+@font-face {
+  font-family: 'Leaf 1609';
+  src: url('../sonnets/fonts/leaf-rest-roman.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+22-26, U+28-2B, U+3C-3E, U+40, U+56, U+58, U+5A-60, U+7B-7E, U+A9, U+E9, U+2013-2014, U+2018, U+2022, U+2026;
+}
+@font-face {
+  font-family: 'Leaf 1609';
+  src: url('../sonnets/fonts/leaf-de-roman.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+C4, U+D6, U+DC, U+DF, U+E4, U+F6, U+201E;
+}
+@font-face {
+  font-family: 'Ph Reader';
+  src: url('/fonts/literata/literata-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Ph Reader';
+  src: url('/fonts/literata/literata-400i-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* The tokens: the sonnet pages' Sikkens RIJKS values. */
+:root:has(.ph) {
+  --ph-wall: #d3d2c8; /* cool gray */
+  --ph-ink: #433d3f; /* black gray */
+  --ph-ours: #813f31; /* pure red */
+  --ph-rule: #7a7371; /* warm gray, lines only */
+  --ph-faint: #a8a49b; /* mid gray, lines only */
+  --ph-leaf: 'Leaf 1609', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --ph-reader: 'Ph Reader', Georgia, 'Times New Roman', serif;
+  color-scheme: light;
+}
+.ph-ink-d { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:has(.ph) {
+    --ph-wall: #433d3f; /* black gray */
+    --ph-ink: #f0eed7; /* white gray */
+    --ph-ours: #ccad59; /* gold, on the dark wall only */
+    --ph-rule: #a8a49b; /* mid gray */
+    --ph-faint: #7a7371; /* warm gray */
+    color-scheme: dark;
+  }
+  .ph-ink-l { display: none; }
+  .ph-ink-d { display: inline; }
+  /* White sheets are shown a little dimmed on the dark wall, and the foot says so. Plates and the book of 1609 are not touched. */
+  .ph img.ph-paper { filter: brightness(0.86); }
+}
+
+/* The house tokens the shared bar, footer and dock read, pointed at the look (as on the sonnet pages). */
+:root:has(.ph) {
+  --bg-void: var(--ph-wall);
+  --bg-cosmic-void: var(--ph-wall);
+  --bg-primary: var(--ph-wall);
+  --bg-astral: var(--ph-wall);
+  --bg-card: var(--ph-wall);
+  --bg-highlight: var(--ph-wall);
+  --bg-deep-space: var(--ph-wall);
+  --text-primary: var(--ph-ink);
+  --text-secondary: var(--ph-ink);
+  --text-tertiary: var(--ph-ink);
+  --text-dim: var(--ph-ink);
+  --gold-primary: var(--ph-ours);
+  --gold-subtle: var(--ph-ours);
+  --gold-hover: var(--ph-ours);
+  --gold-deep: var(--ph-ours);
+  --border-subtle: var(--ph-faint);
+  --font-ui: var(--ph-leaf);
+  --font-content: var(--ph-leaf);
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+}
+:root:has(.ph) body { background: var(--ph-wall); }
+/* The type has no bold, and none is faked. */
+:root:has(.ph) .public-page, :root:has(.ph) .story-dock { font-synthesis: none; }
+:root:has(.ph) .public-page { background: var(--ph-wall); color: var(--ph-ink); }
+:root:has(.ph) :is(.pub-footer__name, .pub-footer__lang, .pub-navbar__lang, .pub-navbar__link, .pub-navbar__logo-name) { font-weight: 400; }
+:root:has(.ph) .pub-main { max-width: none; padding: 0; }
+:root:has(.ph) .pub-navbar { background: var(--ph-wall); border-bottom: 1px solid var(--ph-rule); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:has(.ph) .pub-navbar::before, :root:has(.ph) .pub-navbar::after { display: none; }
+:root:has(.ph) .pub-navbar .pub-navbar__logo .pub-navbar__logo-name { color: var(--ph-ink); font-size: 1.2rem; }
+:root:has(.ph) .pub-navbar__logo-mark { --gold-light: var(--ph-ink); --gold-subtle: var(--ph-ink); --gold-deep: var(--ph-ink); }
+:root:has(.ph) .pub-navbar__link, :root:has(.ph) .pub-navbar__lang { color: var(--ph-ink); border-radius: 0; font-size: 1rem; }
+:root:has(.ph) .pub-navbar__link--active, :root:has(.ph) .pub-navbar__link:hover { color: var(--ph-ours); }
+:root:has(.ph) .pub-navbar__burger-line { background: var(--ph-ink); border-radius: 0; height: 1.5px; }
+:root:has(.ph) .pub-footer { border-top: 1px solid var(--ph-rule); }
+:root:has(.ph) .pub-footer__name { color: var(--ph-ink); }
+:root:has(.ph) .pub-footer__trust { color: var(--ph-ink); }
+:root:has(.ph) .pub-footer__lang { border-radius: 0; }
+:root:has(.ph) :is(.pub-footer__trust, .pub-navbar__logo-tagline) { font-size: 12.5px; }
+:root:has(.ph) .pub-navbar__lang { min-width: 44px; }
+:root:has(.ph) .pub-navbar__link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; }
+:root:has(.ph) .pub-footer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+/* The footer's star line is an emoji, which this look does not set. Its link stands in the footer's list. */
+:root:has(.ph) .pub-footer__star { display: none; }
+:root:has(.ph) .story-dock {
+  --sp-void: var(--ph-ink);
+  --sp-ink: var(--ph-wall);
+  --sp-ink-2: var(--ph-wall);
+  --sp-ink-3: var(--ph-wall);
+  --sp-accent: var(--ph-wall);
+  --sp-disc: var(--ph-wall);
+  --sp-disc-hover: var(--ph-wall);
+  --sp-disc-ink: var(--ph-ink);
+  --sp-ring: var(--ph-wall);
+  --sp-hair: color-mix(in srgb, var(--ph-wall) 30%, transparent);
+  --sp-hair-strong: var(--ph-wall);
+}
+:root:has(.ph) ::selection { background: var(--ph-ink); color: var(--ph-wall); }
+
+.ph {
+  --side: 16px;
+  background: var(--ph-wall);
+  color: var(--ph-ink);
+  font-family: var(--ph-reader);
+  font-size: 16.5px;
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  font-variant-numeric: oldstyle-nums;
+  text-align: left;
+}
+.ph *, .ph *::before, .ph *::after { box-sizing: border-box; }
+.ph a { color: var(--ph-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.ph :focus-visible { outline: 2px solid var(--ph-ours); outline-offset: 2px; }
+/* The resets weigh one class, so every rule of a part below outweighs them. */
+.ph :where(img) { display: block; max-width: 100%; height: auto; }
+.ph :where(figure) { margin: 0; }
+.ph :is(h1, h2, h3) { font-weight: 400; color: var(--ph-ink); text-wrap: balance; }
+.ph :where(p) { margin: 0; hyphens: manual; }
+.ph :where(button) { font: inherit; color: inherit; border-radius: 0; }
+.ph-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.ph-page { max-width: 632px; margin: 0 auto; padding: 0 var(--side) 8px; }
+
+/* The opening: the searched words first, then three front pages on the wall, then the six ways in. */
+.ph-top { padding-top: 13px; }
+.ph h1 { margin: 0 0 5px; font-family: var(--ph-leaf); font-size: 26px; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.06em; }
+.ph-lede { margin-bottom: 12px; font-size: 16px; line-height: 1.4; }
+.ph-key { font-style: italic; color: var(--ph-ours); }
+.ph-tri { display: flex; justify-content: space-between; align-items: stretch; gap: 8px; }
+.ph-tri-f { display: flex; width: min-content; min-width: 0; }
+.ph .ph-tri-f > a { display: flex; flex-direction: column; color: var(--ph-ink); text-decoration: none; }
+.ph .ph-tri-f img { height: min(41vw, 262px); width: auto; max-width: none; }
+.ph-tri-f figcaption { display: flex; flex-direction: column; flex: 1; }
+/* A front page that is not shown: its words stand where the picture's foot would be. */
+.ph-tri-f--bare figcaption { justify-content: flex-end; min-width: 6.5em; }
+.ph-tri-name { display: block; margin-top: 6px; font-size: 16.5px; line-height: 1.2; }
+.ph-tri-how { display: block; margin-top: 2px; font-style: italic; font-size: 13px; line-height: 1.3; color: var(--ph-ours); }
+/* The counts stand on one line, however many lines a caption takes. */
+.ph-tri-n { display: block; margin-top: auto; padding-top: 4px; font-size: 14.5px; line-height: 1.3; color: var(--ph-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; white-space: nowrap; }
+.ph-tri-f--bare .ph-tri-n { margin-top: 0; }
+.ph-ways { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 10px; border-top: 1px solid var(--ph-rule); border-bottom: 1px solid var(--ph-rule); }
+.ph .ph-ways a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-size: 15.5px; }
+.ph-w-dots, .ph-w-n { display: none; }
+
+/* A section: the double rule of the book's running head, the heading in the titling face. */
+.ph-sec { margin-top: 26px; }
+.ph-top + .ph-sec { margin-top: 18px; }
+.ph-sec-head { border-top: 3px double var(--ph-ink); padding-top: 9px; }
+.ph .ph-sec-head h2, .ph .ph-three h2 { margin: 0; font-family: var(--ph-leaf); font-size: 25px; line-height: 1.15; letter-spacing: 0.01em; scroll-margin-top: 92px; }
+.ph-blurb { margin: 3px 0 12px; font-style: italic; font-size: 15.5px; line-height: 1.4; color: var(--ph-ours); }
+
+.ph-strip { margin: 0 0 10px; }
+.ph-strip img { width: 100%; }
+.ph-strip a { display: block; min-height: 44px; }
+.ph-strip figcaption { margin-top: 4px; font-style: italic; font-size: 13.5px; line-height: 1.3; color: var(--ph-ours); }
+.ph-by { font-size: 14.5px; line-height: 1.35; }
+.ph-when { font-style: italic; color: var(--ph-ours); }
+.ph .ph-title { margin: 6px 0 6px; font-family: var(--ph-reader); font-size: 21px; line-height: 1.25; }
+.ph .ph-title--num { margin: 2px 0 2px; font-family: var(--ph-leaf); font-size: 21px; text-align: center; }
+
+/* Listen, as the sonnet pages draw it: the voice named inside the control, before it plays. */
+.ph-listen-row { margin: 8px 0 4px; }
+.ph .ph-listen { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 14px 6px 12px; border: 1px solid var(--ph-ink); background: none; cursor: pointer; }
+.ph-listen .ph-play { width: 11px; height: 14px; }
+.ph-listen[aria-pressed='true'] .ph-play { clip-path: none; background: linear-gradient(90deg, var(--ph-ours) 0 36%, transparent 36% 64%, var(--ph-ours) 64%); }
+.ph-listen-do { font-family: var(--ph-leaf); font-size: 17px; line-height: 1.2; }
+.ph-listen-v { font-style: italic; font-size: 14px; line-height: 1.2; }
+
+.ph-verse { font-size: 16.5px; line-height: 1.55; margin-top: 8px; }
+.ph-st { margin: 0 0 0.75em; }
+.ph-st:last-child { margin-bottom: 0; }
+/* One block per verse line, a turned line hanging under it. pre-wrap keeps the edition's own leading spaces. */
+.ph-l { display: block; white-space: pre-wrap; overflow-wrap: break-word; padding-left: 1em; text-indent: -1em; }
+.ph-verse--shakespeare { margin-top: 0; }
+.ph-init { float: left; font-family: var(--ph-leaf); font-size: 2.95em; line-height: 0.8; margin: 0.1em 0.09em 0 0; text-indent: 0; }
+.ph-l-init { padding-left: 0; text-indent: 0; }
+.ph-cap2 { text-transform: uppercase; }
+.ph-l-cp { padding-left: 2em; }
+.ph-l:not(.ph-l-cp) + .ph-l-cp { margin-top: 0.3em; }
+/* While the voice reads, the line being read keeps its ink and a mark in our ink stands at it. */
+.ph-verse.is-reading .ph-l { color: color-mix(in srgb, var(--ph-ink) 72%, var(--ph-wall)); }
+.ph-verse.is-reading .ph-l.is-on { position: relative; color: var(--ph-ink); }
+.ph-verse.is-reading .ph-l.is-on::before { content: ''; position: absolute; left: -11px; top: 0.5em; width: 7px; height: 9px; background: var(--ph-ours); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
+.ph-after { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; margin-top: 12px; padding-top: 4px; border-top: 1px solid var(--ph-faint); font-size: 14.5px; line-height: 1.35; }
+.ph-inks { font-style: italic; padding: 6px 0; }
+.ph .ph-own { display: inline-flex; align-items: center; min-height: 44px; font-style: italic; }
+
+/* The real page, whole, after its poem, with a caption that reads it. */
+.ph-obj { margin-top: 8px; }
+.ph-obj img { width: 100%; }
+.ph-obj a { display: block; }
+.ph-obj a + a { margin-top: 8px; }
+.ph-obj figcaption, .ph-smallcap, .ph-aside figcaption { margin-top: 7px; font-size: 14.5px; line-height: 1.4; }
+.ph-cap { font-style: italic; font-size: 14.5px; line-height: 1.4; color: var(--ph-ours); }
+.ph-credit { display: block; margin-top: 3px; font-style: italic; font-size: 13px; line-height: 1.35; }
+.ph-obj--wideonly { display: none; }
+.ph-feat--beside .ph-grid { display: grid; grid-template-columns: 142px minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 8px; }
+.ph .ph-feat--beside .ph-title { margin-top: 0; }
+.ph-small { display: block; }
+.ph-small img { width: 100%; }
+.ph-smallcap { margin-top: 12px; }
+
+/* The door to the poet's story 1, where the first read ends. Its label stands before its button. */
+.ph-door { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--ph-ink); }
+.ph .ph-door-h { margin: 0 0 6px; font-family: var(--ph-reader); font-size: 20px; line-height: 1.25; }
+.ph-door-first { margin: 0 0 6px; font-style: italic; font-size: 16.5px; line-height: 1.4; }
+.ph-door-what { margin: 0 0 8px; font-style: italic; font-size: 15px; line-height: 1.4; color: var(--ph-ours); }
+.ph-label { margin: 0 0 10px; font-size: 13.5px; line-height: 1.35; }
+.ph-label summary { display: flex; align-items: center; gap: 9px; min-height: 44px; list-style: none; cursor: pointer; }
+.ph-label summary::-webkit-details-marker { display: none; }
+.ph-label p { margin: 0 0 6px 31px; font-style: italic; }
+.ph-door-i { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 22px; height: 22px; border: 1px solid var(--ph-ink); font-style: italic; font-size: 13px; line-height: 1; color: var(--ph-ink); }
+.ph .ph-door-btn { display: grid; grid-template-columns: 40px 1fr; align-items: center; width: 100%; min-height: 58px; padding: 7px 14px 7px 12px; border: 1px solid var(--ph-ink); background: none; color: var(--ph-ink); text-align: left; cursor: pointer; }
+.ph-play { grid-row: 1 / span 2; width: 13px; height: 17px; background: var(--ph-ours); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.ph-door-btn:is([data-state='playing'], [data-state='loading']) .ph-play { clip-path: none; background: linear-gradient(90deg, var(--ph-ours) 0 36%, transparent 36% 64%, var(--ph-ours) 64%); }
+.ph-door-do { font-size: 18px; line-height: 1.2; }
+.ph-door-meta { grid-column: 2; font-style: italic; font-size: 14px; line-height: 1.3; }
+.ph-door-links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 2px; }
+.ph .ph-door-links a { display: inline-flex; align-items: center; min-height: 44px; font-style: italic; font-size: 15.5px; }
+/* The same offer for the poet's second poem on the page, folded into one line. */
+.ph-fold { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--ph-ink); font-style: italic; font-size: 15px; line-height: 1.45; color: var(--ph-ours); }
+.ph-fold .ph-door-i { display: inline-flex; margin-right: 9px; vertical-align: 1px; }
+.ph .ph-fold-go { display: flex; align-items: center; gap: 10px; width: fit-content; min-height: 44px; margin-left: 31px; padding: 0; border: 0; background: none; font-style: italic; font-size: 15.5px; color: var(--ph-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+.ph-fold-go .ph-fold-what { display: none; }
+.ph-fold-go:is([data-state='playing'], [data-state='paused'], [data-state='loading']) .ph-fold-what { display: inline; text-decoration: none; color: var(--ph-ink); }
+
+/* The rest of the section, by poet. A row is one link, 44 px or more. */
+.ph-more { margin-top: 26px; }
+.ph .ph-more-h { margin: 0; padding-top: 10px; border-top: 1px solid var(--ph-rule); font-family: var(--ph-reader); font-style: italic; font-size: 17px; line-height: 1.3; color: var(--ph-ours); }
+.ph-grp { margin-top: 12px; }
+.ph-grp-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; padding: 4px 0 5px; border-bottom: 1px solid var(--ph-rule); font-size: 14px; line-height: 1.3; }
+.ph-grp-name { font-size: 15.5px; }
+.ph-grp-from { font-style: italic; color: var(--ph-ours); }
+.ph-grp ul { list-style: none; margin: 0; padding: 0; }
+.ph-grp li { margin: 0; border-bottom: 1px solid var(--ph-faint); }
+.ph .ph-grp li a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; padding: 6px 0; color: var(--ph-ink); text-decoration: none; }
+.ph .ph-grp li a:hover .ph-r-t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.ph .ph-grp--shakespeare li a { justify-content: flex-start; gap: 0; }
+.ph-r-t { font-size: 16.5px; line-height: 1.3; }
+.ph-r-fl { display: block; margin-top: 1px; font-size: 14px; line-height: 1.3; }
+.ph-r-n { flex: none; font-style: italic; font-size: 13.5px; color: var(--ph-ours); white-space: nowrap; }
+.ph-r-num { flex: none; width: 36px; font-size: 15.5px; color: var(--ph-ours); }
+.ph-aside { margin-top: 16px; }
+.ph-aside img { width: 100%; }
+
+/* The close: three faces, three ways to paper. A poet whose face is not shown keeps the words alone. */
+.ph-three { margin-top: 40px; padding-top: 10px; border-top: 3px double var(--ph-ink); }
+.ph-three-c { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; margin-top: 18px; }
+.ph-three-c--bare { grid-template-columns: minmax(0, 1fr); }
+.ph-face img { width: 100%; }
+.ph-face figcaption { margin-top: 5px; font-style: italic; font-size: 12.5px; line-height: 1.3; color: var(--ph-ours); }
+.ph .ph-three-t h3 { margin: 0 0 4px; font-family: var(--ph-reader); font-size: 18px; line-height: 1.25; }
+.ph-three-t p { font-size: 15.5px; line-height: 1.5; }
+.ph .ph-three-links > a { display: inline-flex; align-items: center; min-height: 44px; }
+.ph-three-story { display: block; font-style: italic; font-size: 14.5px; line-height: 1.4; }
+.ph .ph-three-story a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+
+.ph-notes { margin-top: 36px; padding-top: 12px; border-top: 1px solid var(--ph-rule); }
+.ph-colophon { font-style: italic; font-size: 14.5px; line-height: 1.45; }
+.ph .ph-foot-h { margin: 14px 0 2px; font-family: var(--ph-reader); font-style: italic; font-size: 15.5px; color: var(--ph-ours); }
+.ph-small-p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.45; }
+.ph-src-name { font-style: italic; }
+.ph-on { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--ph-rule); font-style: italic; font-size: 15.5px; line-height: 1.3; }
+.ph .ph-on a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+.ph-finis { margin: 26px 0 30px; font-family: var(--ph-leaf); font-size: 21px; text-align: center; letter-spacing: 0.04em; }
+
+@media (min-width: 1100px) {
+  .ph { --side: 48px; }
+  .ph-page { max-width: 1440px; padding: 0 var(--side) 8px; }
+  /* The opening: our page on the left, the three front pages on the right, hung by their top line. */
+  .ph-top { display: grid; grid-template-columns: 400px minmax(0, 1fr); grid-template-areas: 'text tri' 'ways tri'; grid-template-rows: auto 1fr; column-gap: 56px; align-items: start; padding-top: 30px; }
+  .ph-top-t { grid-area: text; }
+  .ph-tri { grid-area: tri; justify-content: flex-start; gap: 48px; }
+  .ph-ways { grid-area: ways; }
+  .ph .ph-tri-f img { height: 380px; }
+  .ph-tri-f--bare figcaption { min-height: 380px; }
+  .ph-tri-name { margin-top: 10px; font-size: 19px; }
+  .ph-tri-how { font-size: 15px; }
+  .ph-tri-n { padding-top: 8px; font-size: 16.5px; }
+  .ph h1 { margin: 0 0 10px; font-size: 44px; }
+  .ph-lede { margin-bottom: 16px; font-size: 19px; }
+  .ph-key { display: block; margin-top: 6px; font-size: 16.5px; line-height: 1.35; text-wrap: balance; }
+  .ph-top + .ph-sec { margin-top: 56px; }
+  /* The contents of a printed book: a leader of dots and the number of poems behind each way in. */
+  .ph-ways { flex-direction: column; flex-wrap: nowrap; margin-top: 0; border-top: 3px double var(--ph-ink); border-bottom: 0; }
+  .ph .ph-ways a { display: flex; align-items: baseline; min-height: 46px; padding-top: 11px; border-bottom: 1px solid var(--ph-faint); font-family: var(--ph-leaf); font-size: 19px; color: var(--ph-ink); text-decoration: none; }
+  .ph .ph-ways a:hover .ph-w-t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .ph .ph-ways a:last-child { border-bottom-color: var(--ph-rule); }
+  .ph-w-dots { display: block; flex: 1; margin: 0 8px; border-bottom: 1.5px dotted var(--ph-rule); transform: translateY(-4px); }
+  .ph-w-n { display: block; font-size: 16.5px; }
+  .ph-sec { margin-top: 56px; }
+  .ph-sec-head { padding-top: 12px; }
+  .ph .ph-sec-head h2, .ph .ph-three h2 { font-size: 32px; }
+  .ph-blurb { margin: 2px 0 22px; font-size: 17.5px; }
+  .ph-sec-body { display: grid; grid-template-columns: 400px minmax(0, 480px) minmax(0, 1fr); grid-template-areas: 'obj feat more' 'obj door more'; grid-template-rows: auto 1fr; column-gap: 56px; align-items: start; }
+  /* A section whose page is not shown: the poem takes the first column. */
+  .ph-sec-body--bare { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); grid-template-areas: 'feat more' 'door more'; column-gap: 112px; }
+  .ph-feat { grid-area: feat; }
+  .ph-obj { grid-area: obj; margin-top: 0; position: sticky; top: 90px; }
+  .ph-door, .ph-fold { grid-area: door; }
+  .ph-more { grid-area: more; margin-top: 0; }
+  .ph .ph-more-h { padding-top: 0; border-top: 0; }
+  .ph-strip, .ph-small, .ph-smallcap { display: none; }
+  .ph-feat--beside .ph-grid { display: block; margin-top: 0; }
+  .ph .ph-feat--beside .ph-title { margin-top: 8px; }
+  .ph-obj--wideonly { display: block; }
+  .ph-by { font-size: 15.5px; }
+  .ph .ph-title { font-size: 27px; margin: 8px 0 12px; }
+  .ph .ph-title--num { font-size: 24px; margin: 6px 0 4px; max-width: 18.6em; }
+  .ph-verse { font-size: 18.5px; }
+  /* His sonnets in the revival of an old printing type, as on the sonnet pages. Blake and Dickinson stay in the reading face. */
+  .ph-verse--shakespeare { font-family: var(--ph-leaf); font-size: 20.5px; line-height: 1.5; }
+  .ph-verse.is-reading .ph-l.is-on::before { left: -16px; width: 8px; height: 11px; }
+  .ph .ph-door-h { font-size: 22px; }
+  .ph-three { margin-top: 64px; }
+  .ph-three-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 56px; }
+  .ph-three-c { grid-template-columns: 132px minmax(0, 1fr); gap: 20px; margin-top: 24px; }
+  .ph-three-c--bare { grid-template-columns: minmax(0, 1fr); }
+  .ph-notes { max-width: 936px; }
+  .ph-finis { margin: 40px 0 44px; font-size: 24px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ph-l { transition: color 0.2s; }
+}
+
+@media print {
+  .ph-listen-row, .ph-door, .ph-fold, .ph-strip, .ph-on { display: none; }
+}
+
+/* Each printed poem is set as large as its widest line allows on a phone: font-size = (screen width - off) / k,
+   measured on the built page by script. A new printed poem needs a new measure, never a hand edit. */
+/* fit:start */
+@media (max-width: 1099.98px) {
+  .ph-v-blake-sickrose { font-size: clamp(14.4px, calc((100vw - 190px) / 11.342), 16.5px); }
+  .ph-v-shakespeare-s29 { font-size: clamp(14.4px, calc((100vw - 32px) / 24.682), 16.5px); }
+  .ph-v-dickinson-dying { font-size: clamp(14.4px, calc((100vw - 32px) / 19.274), 16.5px); }
+  .ph-v-shakespeare-s18 { font-size: clamp(14.4px, calc((100vw - 32px) / 24.284), 16.5px); }
+  .ph-v-blake-tyger { font-size: clamp(14.4px, calc((100vw - 32px) / 19.471), 16.5px); }
+  .ph-v-dickinson-hope { font-size: clamp(14.4px, calc((100vw - 32px) / 18.572), 16.5px); }
+}
+/* Where the indented couplet alone would hold a sonnet under 14.4 px, the couplet stands flush on a phone. */
+@media (max-width: 699.98px) {
+  .ph-v-shakespeare-s29 .ph-l-cp { padding-left: 1em; }
+}
+/* fit:end */

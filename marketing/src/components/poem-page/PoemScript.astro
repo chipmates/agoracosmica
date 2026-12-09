@@ -1,0 +1,125 @@
+---
+// The working parts of the poem pages and the overviews, set up once per page (the page may arrive through the
+// client router): the line pointed at lit on the paper, the notes on the wall kept apart, "Hide our notes", the
+// paper in the text's place, Cite, and Listen where a reading exists.
+---
+<script>
+  import { trackHeardSeconds } from '../../utils/heardSeconds';
+
+  const WIDE = '(min-width: 1100px)';
+  const WALL = '(min-width: 1340px)';
+
+  function setUp() {
+    document.querySelectorAll<HTMLElement>('.pp:not([data-pp-ready])').forEach((page) => {
+      page.dataset.ppReady = '1';
+
+      // Pointing at a line of the poem lights the same line on the paper beside it; the rest stays under a veil.
+      const obj = page.querySelector<HTMLElement>('.pp-open > [data-pp-lines]');
+      const verse = page.querySelector<HTMLElement>('.pp-top .pp-lit');
+      if (obj && verse) {
+        const bands = JSON.parse(obj.dataset.ppLines ?? '[]') as Array<[number, number, number]>;
+        const cuts = Array.from(obj.querySelectorAll<HTMLElement>('.pp-pg'));
+        const lines = Array.from(verse.querySelectorAll<HTMLElement>('.pp-l[data-n]'));
+        const lit = (n: number) => {
+          const b = n > 0 && matchMedia(WIDE).matches ? bands[n - 1] : undefined;
+          cuts.forEach((cut, i) => {
+            cut.classList.toggle('is-lit', !!b && b[0] === i);
+            cut.classList.toggle('is-dim', !!b && b[0] !== i);
+            if (b && b[0] === i) {
+              cut.style.setProperty('--a', `${(b[1] * 100).toFixed(2)}%`);
+              cut.style.setProperty('--b', `${(b[2] * 100).toFixed(2)}%`);
+            }
+          });
+          lines.forEach((l) => l.classList.toggle('is-on', !!b && String(n) === l.dataset.n));
+        };
+        lines.forEach((l) => {
+          const n = Number(l.dataset.n);
+          l.addEventListener('pointerenter', () => lit(n));
+          l.addEventListener('focus', () => lit(n));
+          l.addEventListener('click', () => lit(n));
+        });
+        verse.addEventListener('pointerleave', () => lit(0));
+      }
+
+      // On the wall two notes never run into each other: a later one steps down.
+      const nudge = () => {
+        let floor = -1e9;
+        page.querySelectorAll<HTMLElement>('.pp-top .pp-n').forEach((n) => {
+          n.style.transform = '';
+          if (!matchMedia(WALL).matches) return;
+          const r = n.getBoundingClientRect();
+          const inner = Array.from(n.children).reduce((m, c) => Math.max(m, c.getBoundingClientRect().bottom), r.top);
+          const d = Math.max(0, floor + 8 - r.top);
+          if (d) n.style.transform = `translateY(${d}px)`;
+          floor = inner + d;
+        });
+      };
+      void document.fonts.ready.then(nudge);
+      addEventListener('load', nudge);
+      addEventListener('resize', nudge);
+
+      // "Hide our notes" takes everything of ours around the text away.
+      const hides = Array.from(page.querySelectorAll<HTMLButtonElement>('[data-pp-hide]'));
+      hides.forEach((hide) => hide.addEventListener('click', () => {
+        const on = page.classList.toggle('is-bare');
+        hides.forEach((h) => {
+          h.setAttribute('aria-pressed', String(on));
+          h.textContent = (on ? h.dataset.show : h.dataset.hide) ?? '';
+        });
+        nudge();
+      }));
+
+      // Below 1100 px the paper cannot stand beside the text, so one control brings it to the text's place and back.
+      const as = page.querySelector<HTMLButtonElement>('[data-pp-as]');
+      const paper = page.querySelector<HTMLElement>('.pp-open > .pp-obj');
+      const top = page.querySelector<HTMLElement>('.pp-top');
+      as?.addEventListener('click', () => {
+        const on = page.classList.toggle('is-paper');
+        as.setAttribute('aria-pressed', String(on));
+        as.textContent = (on ? as.dataset.on : as.dataset.off) ?? '';
+        // The paper moves in the markup too, so the order read aloud is the order seen.
+        if (paper && top) {
+          if (on) top.after(paper);
+          else page.querySelector('.pp-after')?.after(paper);
+        }
+      });
+
+      // Cite: the line to the clipboard, or one page to the printer.
+      page.querySelectorAll<HTMLElement>('.pp-cite').forEach((box) => {
+        box.querySelector('[data-pp-print]')?.addEventListener('click', () => window.print());
+        const copy = box.querySelector<HTMLButtonElement>('[data-pp-copy]');
+        const done = box.querySelector<HTMLElement>('[data-pp-copied]');
+        copy?.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(copy.dataset.text ?? '');
+            if (done) done.textContent = done.dataset.ok ?? '';
+          } catch {
+            if (done) done.textContent = done.dataset.fail ?? '';
+          }
+        });
+      });
+
+      // Listen: the reading plays from the page's own audio element, which the site's play count sees.
+      page.querySelectorAll<HTMLElement>('[data-pp-reading]').forEach((row) => {
+        const btn = row.querySelector<HTMLButtonElement>('[data-pp-listen]');
+        const audio = row.querySelector<HTMLAudioElement>('audio');
+        const word = row.querySelector<HTMLElement>('[data-pp-word]');
+        if (!btn || !audio) return;
+        audio.removeAttribute('controls');
+        audio.hidden = true;
+        btn.hidden = false;
+        const set = (on: boolean) => {
+          btn.setAttribute('aria-pressed', String(on));
+          if (word) word.textContent = (on ? btn.dataset.pause : btn.dataset.listen) ?? '';
+        };
+        btn.addEventListener('click', () => { if (audio.paused) void audio.play(); else audio.pause(); });
+        audio.addEventListener('play', () => set(true));
+        audio.addEventListener('pause', () => set(false));
+        audio.addEventListener('ended', () => set(false));
+        trackHeardSeconds(audio, () => row.dataset.figure);
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', setUp);
+  setUp();
+</script>

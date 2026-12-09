@@ -1,0 +1,426 @@
+/* The poem pages and the poets' overviews: the sonnet pages' wall and two inks, and on the wall the poet's own
+   paper. The poet's words take the text ink, upright. Ours take the second ink (red on the light wall, gold on the
+   dark one) or italics. The face is the house's Libre Caslon Text, from the house's own files. Every rule hangs on
+   .pp, a page without it is untouched. */
+
+/* The tokens: the sonnet pages' Sikkens RIJKS values. */
+:root:has(.pp) {
+  --pp-wall: #d3d2c8; /* cool gray */
+  --pp-ink: #433d3f; /* black gray */
+  --pp-ours: #813f31; /* pure red */
+  --pp-rule: #7a7371; /* warm gray, lines only */
+  --pp-faint: #a8a49b; /* mid gray, lines only */
+  --pp-face: 'Libre Caslon Text', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  color-scheme: light;
+}
+.pp-ink-d { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:has(.pp) {
+    --pp-wall: #433d3f; /* black gray */
+    --pp-ink: #f0eed7; /* white gray */
+    --pp-ours: #ccad59; /* gold, on the dark wall only */
+    --pp-rule: #a8a49b;
+    --pp-faint: #7a7371;
+    color-scheme: dark;
+  }
+  .pp-ink-l { display: none; }
+  .pp-ink-d { display: inline; }
+  /* White sheets are shown a little dimmed on the dark wall. Plates and printed pages are not touched. */
+  .pp img.pp-paper { filter: brightness(0.86); }
+}
+
+/* The house tokens the shared bar, footer and dock read, pointed at the look (as on the sonnet pages and the hub). */
+:root:has(.pp) {
+  --bg-void: var(--pp-wall);
+  --bg-cosmic-void: var(--pp-wall);
+  --bg-primary: var(--pp-wall);
+  --bg-astral: var(--pp-wall);
+  --bg-card: var(--pp-wall);
+  --bg-highlight: var(--pp-wall);
+  --bg-deep-space: var(--pp-wall);
+  --text-primary: var(--pp-ink);
+  --text-secondary: var(--pp-ink);
+  --text-tertiary: var(--pp-ink);
+  --text-dim: var(--pp-ink);
+  --gold-primary: var(--pp-ours);
+  --gold-subtle: var(--pp-ours);
+  --gold-hover: var(--pp-ours);
+  --gold-deep: var(--pp-ours);
+  --border-subtle: var(--pp-faint);
+  --font-ui: var(--pp-face);
+  --font-content: var(--pp-face);
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+}
+:root:has(.pp) body { background: var(--pp-wall); }
+/* The type has no bold, and none is faked. */
+:root:has(.pp) .public-page, :root:has(.pp) .story-dock { font-synthesis: none; }
+:root:has(.pp) .public-page { background: var(--pp-wall); color: var(--pp-ink); }
+:root:has(.pp) :is(.pub-footer__name, .pub-footer__lang, .pub-navbar__lang, .pub-navbar__link, .pub-navbar__logo-name) { font-weight: 400; }
+:root:has(.pp) .pub-main { max-width: none; padding: 0; }
+:root:has(.pp) .pub-navbar { background: var(--pp-wall); border-bottom: 1px solid var(--pp-rule); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:has(.pp) .pub-navbar::before, :root:has(.pp) .pub-navbar::after { display: none; }
+:root:has(.pp) .pub-navbar .pub-navbar__logo .pub-navbar__logo-name { color: var(--pp-ink); font-size: 1.2rem; }
+:root:has(.pp) .pub-navbar__logo-mark { --gold-light: var(--pp-ink); --gold-subtle: var(--pp-ink); --gold-deep: var(--pp-ink); }
+:root:has(.pp) .pub-navbar__link, :root:has(.pp) .pub-navbar__lang { color: var(--pp-ink); border-radius: 0; font-size: 1rem; }
+:root:has(.pp) .pub-navbar__link--active, :root:has(.pp) .pub-navbar__link:hover { color: var(--pp-ours); }
+:root:has(.pp) .pub-navbar__burger-line { background: var(--pp-ink); border-radius: 0; height: 1.5px; }
+:root:has(.pp) .pub-footer { border-top: 1px solid var(--pp-rule); }
+:root:has(.pp) .pub-footer__name { color: var(--pp-ink); }
+:root:has(.pp) .pub-footer__trust { color: var(--pp-ink); }
+:root:has(.pp) .pub-footer__lang { border-radius: 0; }
+:root:has(.pp) :is(.pub-footer__trust, .pub-navbar__logo-tagline) { font-size: 12.5px; }
+:root:has(.pp) .pub-navbar__lang { min-width: 44px; }
+:root:has(.pp) .pub-navbar__link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; }
+:root:has(.pp) .pub-footer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+/* The footer's star line is an emoji, which this look does not set. Its link stands in the footer's list. */
+:root:has(.pp) .pub-footer__star { display: none; }
+:root:has(.pp) .story-dock {
+  --sp-void: var(--pp-ink);
+  --sp-ink: var(--pp-wall);
+  --sp-ink-2: var(--pp-wall);
+  --sp-ink-3: var(--pp-wall);
+  --sp-accent: var(--pp-wall);
+  --sp-disc: var(--pp-wall);
+  --sp-disc-hover: var(--pp-wall);
+  --sp-disc-ink: var(--pp-ink);
+  --sp-ring: var(--pp-wall);
+  --sp-hair: color-mix(in srgb, var(--pp-wall) 30%, transparent);
+  --sp-hair-strong: var(--pp-wall);
+}
+:root:has(.pp) ::selection { background: var(--pp-ink); color: var(--pp-wall); }
+
+.pp {
+  --side: 16px;
+  --veil: color-mix(in srgb, var(--pp-wall) 64%, transparent);
+  background: var(--pp-wall);
+  color: var(--pp-ink);
+  font-family: var(--pp-face);
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 400;
+  font-synthesis: none;
+  text-align: left;
+}
+.pp *, .pp *::before, .pp *::after { box-sizing: border-box; }
+.pp a { color: var(--pp-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.pp :focus-visible { outline: 2px solid var(--pp-ours); outline-offset: 2px; }
+/* The resets weigh one class, so every rule of a part below outweighs them. */
+.pp :where(img) { display: block; max-width: 100%; height: auto; }
+.pp :where(figure) { margin: 0; }
+.pp :is(h1, h2, h3) { font-weight: 400; color: var(--pp-ink); text-wrap: balance; margin: 0; font-family: var(--pp-face); }
+.pp :where(p) { margin: 0; hyphens: manual; }
+.pp :where(button) { font: inherit; color: inherit; border-radius: 0; }
+.pp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* A poem page, phone first: the head of the paper, the way back and the control, the title, the poem. Then the
+   key, the door and our note, the paper whole, the poet, the ways on, the type and the sources. */
+.pp-open { padding: 0 var(--side); display: flex; flex-direction: column; }
+.pp-open > * { min-width: 0; }
+.pp-top { order: 1; }
+.pp-after { order: 3; }
+.pp-open > .pp-obj { order: 4; }
+.pp-face { order: 5; }
+.pp-rest { order: 6; }
+.pp-about { order: 7; }
+/* The paper in the text's place (below 1100 px, where it cannot stand beside the text). */
+.pp.is-paper .pp-open > .pp-obj { order: 2; margin-top: 4px; }
+.pp.is-paper .pp-top .pp-v { display: none; }
+/* Its head already stands over the title, so the upper cut begins at the first line there. */
+.pp.is-paper .pp-obj--clip .pp-pg:first-child { clip-path: inset(21.4% 0 0 0); margin-top: -22.9%; }
+.pp-strip { margin-top: 0; }
+.pp-strip img { width: 100%; }
+.pp-cap, .pp-hint { font-style: italic; color: var(--pp-ours); font-size: 13.5px; line-height: 1.32; }
+.pp-strip figcaption { margin-top: 5px; font-style: italic; color: var(--pp-ours); font-size: 13.5px; line-height: 1.32; }
+.pp-credit { display: block; font-style: italic; color: var(--pp-ours); font-size: 12.5px; line-height: 1.32; margin-top: 4px; }
+.pp-ways { display: flex; justify-content: space-between; align-items: center; column-gap: 16px; margin-top: 1px; }
+.pp .pp-back, .pp .pp-as { font: inherit; font-style: italic; font-size: 15.5px; min-height: 44px; display: inline-flex; align-items: center; color: var(--pp-ours); background: none; border: 0; padding: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+.pp h1 { font-size: 24px; line-height: 1.16; }
+.pp-noobj .pp-top { padding-top: 10px; }
+.pp-by { font-size: 14.5px; margin: 3px 0 13px; }
+.pp-by-from { display: block; }
+
+/* The verse: as large as its widest line allows on a phone (--w is that line in em, a class per poem below). */
+.pp-v { --cap: 17px; display: grid; grid-template-columns: minmax(0, 1fr); font-size: clamp(14.4px, calc((100vw - 2 * var(--side)) / (var(--w, 22) + 1.5)), var(--cap)); line-height: 1.5; margin-bottom: 12px; }
+.pp-l { display: block; padding-left: 1.4em; text-indent: -1.4em; white-space: pre-wrap; overflow-wrap: break-word; }
+.pp-l-s { margin-top: 0.72em; }
+.pp-v > .pp-l:first-child { margin-top: 0; }
+.pp-l-in { margin-left: 1.2em; }
+.pp-l:focus { outline: none; }
+.pp-g { text-decoration: underline dotted var(--pp-ours); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.pp-n { display: block; font-size: 13.5px; line-height: 1.34; margin: 1px 0 4px 1.4em; }
+.pp-n.pp-l-s { margin-top: 1px; }
+.pp-n-p { display: block; }
+.pp-n-g, .pp-n-lab, .pp-n-say { font-style: italic; color: var(--pp-ours); }
+.pp .pp-n-g a { display: inline-block; padding: 13px 0; margin: -13px 0; }
+.pp-n-lab { display: block; }
+.pp-n-p + .pp-n-p { margin-top: 2px; }
+.pp-slip { width: calc(var(--sw) * var(--k, 0.37) * 1px); max-width: 100%; margin: 2px 0 3px; }
+.pp-wb { --k: 0.31; }
+.pp-sw-540 { --sw: 540; }
+.pp-sw-660 { --sw: 660; }
+.pp-sw-822 { --sw: 822; }
+.pp-sw-920 { --sw: 920; }
+.pp-sw-1028 { --sw: 1028; }
+/* A note of ours where the poem's source has what our text leaves out. */
+.pp-held { display: block; font-style: italic; color: var(--pp-ours); font-size: 13.5px; line-height: 1.36; margin: 0.8em 0 0.1em; padding-left: 11px; border-left: 2px solid var(--pp-ours); white-space: normal; }
+.pp.is-bare .pp-n, .pp.is-bare .pp-held, .pp.is-bare .pp-mk { display: none; }
+.pp.is-bare .pp-g { text-decoration: none; }
+
+.pp-key { font-style: italic; color: var(--pp-ours); font-size: 14px; margin-top: 2px; }
+.pp .pp-hide { display: block; font: inherit; font-style: italic; color: var(--pp-ours); background: none; border: 0; padding: 0; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* The door to the poet's story 1, where the first read ends. Its label stands before its button. */
+.pp-door { border: 1px solid var(--pp-ink); padding: 13px 15px 9px; margin: 6px 0 22px; }
+.pp .pp-door-h { font-size: 19px; line-height: 1.2; }
+.pp-door-first { margin-top: 6px; font-size: 16px; font-style: italic; line-height: 1.42; }
+.pp-door-what { margin-top: 7px; font-style: italic; color: var(--pp-ours); font-size: 14px; line-height: 1.38; }
+.pp-label { margin-top: 4px; font-size: 13px; line-height: 1.35; }
+.pp-label summary { display: flex; align-items: center; gap: 9px; min-height: 44px; list-style: none; cursor: pointer; }
+.pp-label summary::-webkit-details-marker { display: none; }
+.pp-label p { margin: 0 0 6px 31px; font-style: italic; }
+.pp-door-i { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 22px; height: 22px; border: 1px solid var(--pp-ink); font-style: italic; font-size: 13px; line-height: 1; color: var(--pp-ink); }
+.pp-door-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px; margin-top: 4px; }
+.pp .pp-door-btn { font: inherit; font-size: 17px; color: var(--pp-ink); background: none; border: 1px solid var(--pp-ink); min-height: 48px; padding: 0 16px 0 14px; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; text-align: left; }
+.pp-tri { flex: none; width: 0; height: 0; border-left: 12px solid var(--pp-ours); border-top: 7.5px solid transparent; border-bottom: 7.5px solid transparent; }
+.pp-door-btn:is([data-state='playing'], [data-state='loading']) .pp-tri { width: 12px; height: 15px; border: 0; background: linear-gradient(90deg, var(--pp-ours) 0 36%, transparent 36% 64%, var(--pp-ours) 64%); }
+.pp-door-min { font-style: italic; color: var(--pp-ours); font-size: 14px; }
+.pp .pp-door-alt { font-style: italic; font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; }
+
+.pp-note { margin-bottom: 20px; }
+.pp .pp-note h2 { font-size: 15.5px; font-style: italic; color: var(--pp-ours); }
+.pp-note p { color: var(--pp-ours); font-size: 15.5px; line-height: 1.46; margin-top: 6px; }
+
+/* The paper: the book's pages one under the other, the plate or her sheet; bars at the lines that read otherwise. */
+.pp-obj { margin: 0 0 22px; }
+.pp-pages { display: flex; flex-direction: column; gap: 3px; }
+.pp-pg { position: relative; display: block; }
+.pp-pg img { width: 100%; }
+.pp a.pp-pg { text-decoration: none; }
+.pp-obj figcaption { margin-top: 7px; }
+.pp-obj .pp-hint { display: none; }
+.pp-more { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.pp .pp-more a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-style: italic; font-size: 14px; }
+.pp-mk { position: absolute; left: var(--mx, 5%); width: 3px; background: var(--pp-ours); }
+.pp-obj--print .pp-mk { --mx: 6.2%; }
+.pp-obj--plate .pp-mk { --mx: 1.3%; }
+.pp-mk-ed-9 { top: 78.01%; height: 10.25%; }
+.pp-mk-ed-16 { top: 43.54%; height: 8.31%; }
+.pp-mk-ed-17 { top: 59.54%; height: 8.31%; }
+.pp-mk-wb-1 { top: 13.76%; height: 2.23%; }
+.pp-mk-wb-8 { top: 29.13%; height: 2.23%; }
+.pp-mk-wb-20 { top: 58.88%; height: 2.23%; }
+/* The line pointed at stays clear on the paper, the rest under a veil of the wall. */
+.pp-veil { position: absolute; left: 0; right: 0; background: var(--veil); opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+.pp-veil-a { top: 0; height: var(--a, 0%); }
+.pp-veil-b { top: var(--b, 100%); bottom: 0; }
+.pp-pg.is-lit .pp-veil, .pp-pg.is-dim .pp-veil-a { opacity: 1; }
+.pp-pg.is-dim .pp-veil-a { height: 100%; }
+.pp-l.is-on { text-decoration: underline; text-decoration-color: var(--pp-ours); text-underline-offset: 5px; text-decoration-thickness: 1px; }
+
+.pp-face { display: grid; grid-template-columns: 118px minmax(0, 1fr); column-gap: 14px; align-items: start; margin: 0 0 20px; }
+.pp-face img { width: 100%; }
+.pp-face .pp-cap { display: block; line-height: 1.34; }
+
+.pp-where { border-top: 1px solid var(--pp-rule); padding-top: 4px; display: flex; flex-direction: column; }
+.pp .pp-where a { min-height: 44px; display: flex; align-items: center; flex-wrap: wrap; column-gap: 8px; padding: 6px 0; }
+.pp .pp-where-step { text-decoration: none; }
+.pp-where-lab { font-style: italic; color: var(--pp-ours); }
+.pp-where-name { color: var(--pp-ink); text-decoration: underline; text-decoration-color: var(--pp-ours); text-underline-offset: 3px; }
+.pp .pp-where-all { font-style: italic; }
+.pp .pp-cite h2 { font-size: 15px; font-style: italic; color: var(--pp-ours); margin-top: 10px; }
+.pp-cite-line { font-size: 14px; overflow-wrap: anywhere; margin-top: 2px; }
+.pp-cite-row { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pp .pp-btn { font: inherit; font-size: 14.5px; color: var(--pp-ink); background: none; border: 1px solid var(--pp-ink); min-height: 44px; padding: 0 14px; cursor: pointer; }
+.pp-copied { font-style: italic; color: var(--pp-ours); font-size: 14px; }
+.pp-colophon, .pp-source { color: var(--pp-ours); font-size: 13.5px; line-height: 1.42; margin-top: 14px; }
+.pp-colophon { font-style: italic; }
+.pp-on { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 14px; padding-top: 4px; border-top: 1px solid var(--pp-rule); font-style: italic; font-size: 15px; }
+.pp .pp-on a { display: inline-flex; align-items: center; min-height: 44px; }
+.pp-about { margin: 6px 0 28px; }
+
+/* The overview, phone first: the poet, three real objects, one poem whole with its paper and the door, the list of
+   all, then every poem whole, each beside its paper where one may be shown. */
+.pp-over { display: flex; flex-direction: column; }
+.pp-o-wall { display: none; }
+.pp-o-mid { padding: 12px var(--side) 0; }
+.pp-o-list { padding: 0 var(--side); }
+.pp-o-print { padding: 0 var(--side); margin-top: 26px; }
+.pp-over h1 { font-size: 27px; }
+.pp-over .pp-by { margin-bottom: 7px; }
+.pp-lede { font-size: 15.5px; line-height: 1.4; color: var(--pp-ours); font-style: italic; }
+.pp-lede .pp-key { font-size: inherit; }
+.pp-trio { display: flex; gap: 9px; align-items: flex-start; margin: 12px 0 0; }
+.pp-trio figure { flex: 1 1 0; min-width: 0; }
+/* Her three objects stand equally tall: each column as wide as its picture's shape asks. */
+.pp-ed .pp-trio { display: grid; grid-template-columns: 122fr 94fr 104fr; }
+.pp-wb .pp-trio { display: grid; grid-template-columns: 143fr 100fr; }
+.pp-trio img { width: 100%; }
+.pp-trio figcaption { font-style: italic; color: var(--pp-ours); font-size: 12.5px; line-height: 1.25; margin-top: 4px; }
+.pp .pp-all-link { font-style: italic; font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; }
+.pp-o-mid .pp-strip { margin-top: 2px; }
+.pp .pp-o-poem-h { font-size: 22px; line-height: 1.18; margin: 10px 0 10px; }
+.pp .pp-own a { font-style: italic; font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; }
+.pp .pp-o-list h2, .pp .pp-o-print h2 { font-size: 21px; margin-bottom: 2px; }
+.pp .pp-theme h3 { font-size: 16px; font-style: italic; color: var(--pp-ours); margin-top: 14px; }
+.pp .pp-row { display: flex; align-items: baseline; gap: 8px; min-height: 44px; padding: 10px 0 8px; font-size: 16.5px; color: var(--pp-ink); text-decoration: none; }
+.pp-row-t { text-decoration: underline; text-decoration-color: var(--pp-ours); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.pp-row-dots { flex: 1 1 12px; min-width: 12px; border-bottom: 1.5px dotted var(--pp-rule); transform: translateY(-4px); }
+.pp-row-n { font-style: italic; color: var(--pp-ours); font-size: 13.5px; white-space: nowrap; }
+.pp-anth { padding: 0 var(--side); margin-top: 22px; }
+.pp-a-theme { margin-bottom: 26px; }
+.pp .pp-a-th { font-size: 16.5px; font-style: italic; color: var(--pp-ours); border-top: 1px solid var(--pp-rule); padding-top: 9px; }
+.pp-entry { margin-top: 12px; scroll-margin-top: 80px; }
+.pp-entry + .pp-entry, .pp-e-ptr + .pp-entry { margin-top: 26px; }
+.pp .pp-e-t { font-size: 21px; line-height: 1.18; }
+.pp .pp-e-t a { color: var(--pp-ink); text-decoration-color: var(--pp-ours); min-height: 44px; display: inline-flex; align-items: center; }
+.pp-e-meta { font-style: italic; color: var(--pp-ours); font-size: 13.5px; margin: -5px 0 9px; }
+.pp-e-note { font-style: italic; color: var(--pp-ours); font-size: 14.5px; line-height: 1.42; margin: -2px 0 6px; }
+.pp-e-w { margin-top: 4px; }
+.pp-e-w img { width: 100%; }
+.pp-e-w figcaption { margin-top: 5px; }
+.pp-e-ptr { margin-top: 12px; font-size: 15px; font-style: italic; color: var(--pp-ours); }
+.pp .pp-e-ptr a { font-style: normal; color: var(--pp-ink); text-decoration-color: var(--pp-ours); font-size: 16.5px; display: inline-block; padding: 12px 0; margin: -6px 0; }
+.pp-return { font-style: italic; color: var(--pp-ours); font-size: 15.5px; }
+.pp .pp-return a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+.pp-o-title { margin-bottom: 14px; }
+.pp-o-title img { width: 100%; }
+.pp-o-title figcaption, .pp-o-face figcaption { margin-top: 6px; }
+.pp-o-print-text > p { margin-top: 8px; }
+.pp-o-print-text > p.pp-said { color: var(--pp-ours); font-size: 15.5px; }
+.pp-listen-row { margin: 0 0 8px; }
+.pp .pp-listen { font: inherit; font-size: 17px; color: var(--pp-ink); background: none; border: 1px solid var(--pp-ink); min-height: 46px; padding: 0 16px 0 14px; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+.pp-listen[aria-pressed='true'] .pp-tri { width: 12px; height: 15px; border: 0; background: linear-gradient(90deg, var(--pp-ours) 0 36%, transparent 36% 64%, var(--pp-ours) 64%); }
+.pp-listen-v { font-style: italic; color: var(--pp-ours); font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) { .pp-veil { transition: none; } }
+
+/* Wide screens: the paper stays on the wall beside our page. */
+@media (min-width: 1100px) {
+  /* The second row is the part of the paper that runs past the poem: it keeps the door right under the text. */
+  .pp-open { display: grid; grid-template-columns: var(--objw) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto; column-gap: 48px; align-items: start; max-width: 1440px; margin: 0 auto; padding: 24px 40px 0; }
+  /* The two cuts of 1890 stand one under the other and fill the screen's height: 1.761 times as tall as wide. */
+  .pp { --objw: clamp(340px, 32.5vw, 468px); }
+  .pp-o-1890 { --objw: clamp(340px, calc((100vh - 100px) * 0.568), 470px); }
+  .pp-o-sheet { --objw: clamp(320px, 28vw, 420px); }
+  .pp-noobj { --objw: 300px; }
+  .pp-open > .pp-obj { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
+  .pp-top { grid-column: 2; grid-row: 1; }
+  .pp-after { grid-column: 2; grid-row: 2 / span 3; margin-top: 4px; }
+  .pp-face { grid-column: 1; grid-row: 3; margin: 30px 0 0; grid-template-columns: 172px minmax(0, 1fr); column-gap: 18px; }
+  /* A poem without its paper: the poet stands on the wall in the paper's place. */
+  .pp-noobj .pp-face { grid-row: 1 / span 2; margin: 0; grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .pp-noobj .pp-top { padding-top: 0; }
+  .pp-about { grid-column: 1; grid-row: 4; margin-top: 18px; }
+  .pp-rest { grid-column: 2; grid-row: 5; }
+  .pp.is-paper .pp-top .pp-v { display: grid; }
+  .pp.is-paper .pp-obj--clip .pp-pg:first-child { clip-path: none; margin-top: 0; }
+  .pp .pp-as { display: none; }
+  .pp-obj .pp-hint { display: block; margin-top: 3px; }
+  .pp-top .pp-strip { display: none; }
+  .pp-ways { margin-top: -10px; }
+  .pp h1 { font-size: 32px; }
+  .pp-by { font-size: 16px; margin-bottom: 20px; }
+  .pp-v { --cap: 19.5px; font-size: 19.5px; margin-bottom: 18px; }
+  .pp-n { font-size: 14.5px; }
+  .pp-key { font-size: 15px; max-width: 560px; }
+  .pp-door { max-width: 560px; padding: 16px 20px 10px; margin-top: 10px; }
+  .pp .pp-door-h { font-size: 22px; }
+  .pp-note { max-width: 560px; }
+  .pp-note p { font-size: 16.5px; }
+  .pp-where, .pp-cite { max-width: 560px; }
+  .pp-about .pp-colophon:first-child { margin-top: 0; }
+  .pp-lit .pp-l:hover { text-decoration: underline; text-decoration-color: var(--pp-ours); text-underline-offset: 5px; text-decoration-thickness: 1px; }
+
+  .pp-over { display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: 48px; max-width: 1440px; margin: 0 auto; padding: 24px 40px 0; align-items: start; }
+  .pp-o-wall { display: block; grid-column: 1; grid-row: 1; }
+  .pp-o-face img { width: 100%; }
+  .pp-o-wall .pp-obj { margin-top: 40px; }
+  .pp-o-mid { grid-column: 2; grid-row: 1; padding: 0; }
+  .pp-o-list { grid-column: 1 / 3; grid-row: 2; padding: 0; margin-top: 48px; }
+  .pp-themes { columns: 2; column-gap: 48px; }
+  .pp-theme { break-inside: avoid; }
+  .pp-anth { grid-column: 1 / -1; grid-row: 3; padding: 0; margin-top: 60px; }
+  /* Poems without a paper stand side by side; a poem with its paper takes the whole width. */
+  .pp-a-theme { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 48px; align-items: start; margin-bottom: 0; padding-bottom: 38px; }
+  .pp-a-th, .pp-e-ptr { grid-column: 1 / -1; }
+  .pp-anth .pp-entry { grid-column: span 3; margin-top: 14px; }
+  .pp-anth .pp-entry.pp-has-w { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 48px; margin: 18px 0 22px; }
+  .pp-entry.pp-has-w > * { grid-column: 1; }
+  .pp-entry.pp-has-w > .pp-e-w { grid-column: 2; grid-row: 1 / -1; width: min(100%, 400px); margin-top: 10px; }
+  .pp-anth .pp-v { --cap: 17px; font-size: 17px; }
+  .pp-o-print { grid-column: 1 / -1; grid-row: 4; display: grid; grid-template-columns: 300px minmax(0, 600px); column-gap: 48px; padding: 0; margin: 30px 0 28px; align-items: start; }
+  .pp-over h1 { font-size: 36px; margin-top: -8px; }
+  .pp-lede { font-size: 17px; }
+  .pp .pp-trio, .pp .pp-all-link { display: none; }
+  .pp .pp-o-poem-h { font-size: 26px; margin: 22px 0 12px; }
+  .pp .pp-o-list h2 { font-size: 20px; margin-top: 2px; }
+  .pp .pp-row { padding: 7px 0 5px; }
+  /* The first poem's paper stands on the wall here, so neither its head nor its phone copy shows. */
+  .pp-o-mid .pp-strip, .pp-o-phone { display: none; }
+}
+
+/* From here the notes stand on the wall beside their lines, and the overview takes its third column. */
+@media (min-width: 1340px) {
+  .pp:not(.pp-over) .pp-v { grid-template-columns: max-content minmax(200px, 300px); column-gap: 30px; }
+  .pp-wb:not(.pp-over) .pp-v { grid-template-columns: max-content minmax(200px, 400px); column-gap: 44px; }
+  .pp:not(.pp-over) .pp-l { grid-column: 1; }
+  .pp:not(.pp-over) .pp-n { grid-column: 2; align-self: start; height: 0; margin: 0; padding-top: 0.3em; }
+  .pp:not(.pp-over) .pp-n.pp-l-s { margin-top: 0.72em; }
+  .pp:not(.pp-over) .pp-v > .pp-l:first-child + .pp-n { margin-top: 0; }
+  /* The note between two stanzas keeps to the verse's own width and never widens it. */
+  .pp:not(.pp-over) .pp-held { grid-column: 1; width: 0; min-width: 100%; font-size: 14.5px; }
+  .pp-slip { --k: 0.36; }
+  .pp-wb .pp-slip { --k: 0.37; }
+
+  .pp-over { grid-template-columns: 340px minmax(0, 1fr) 392px; }
+  .pp-o-list { grid-column: 3; grid-row: 1; margin-top: 0; }
+  .pp-themes { columns: 1; }
+  .pp .pp-theme h3 { margin-top: 8px; }
+  .pp .pp-theme:first-child h3 { margin-top: 2px; }
+  .pp-anth { grid-row: 2; }
+  .pp-anth .pp-entry { grid-column: span 2; }
+  /* His lines run longer: two poems to a row. */
+  .pp-wb .pp-anth .pp-entry { grid-column: span 3; }
+  .pp-anth .pp-entry.pp-has-w { grid-column: 1 / -1; }
+  .pp-o-print { grid-row: 3; grid-template-columns: 340px minmax(0, 600px); }
+}
+
+@media print {
+  .pp-door, .pp-ways, .pp-on, .pp-cite-row, .pp-hide, .pp-listen-row { display: none; }
+}
+
+/* The widest verse line of each poem, in em at the verse's own size, measured on the built page by script
+   (tools shots.mjs --fit=yes, then write-fit.py, in the port folder). A new poem needs a new measure, never a hand edit. */
+/* fit:start */
+.pp-w-blake-chimneye { --w: 24.1; }
+.pp-w-blake-chimneyi { --w: 27.17; }
+.pp-w-blake-clodpebble { --w: 18.86; }
+.pp-w-blake-divine { --w: 16.87; }
+.pp-w-blake-gardenlove { --w: 25.35; }
+.pp-w-blake-infantjoy { --w: 13.08; }
+.pp-w-blake-introduction { --w: 16.02; }
+.pp-w-blake-lamb { --w: 16.7; }
+.pp-w-blake-london { --w: 22.78; }
+.pp-w-blake-poisontree { --w: 17.87; }
+.pp-w-blake-sickrose { --w: 11.33; }
+.pp-w-blake-tyger { --w: 19.08; }
+.pp-w-dickinson-alabaster { --w: 24.7; }
+.pp-w-dickinson-brain { --w: 18.05; }
+.pp-w-dickinson-chariot { --w: 21.42; }
+.pp-w-dickinson-dying { --w: 19.9; }
+.pp-w-dickinson-exclusion { --w: 22.34; }
+.pp-w-dickinson-frigate { --w: 16.6; }
+.pp-w-dickinson-funeral { --w: 18.93; }
+.pp-w-dickinson-garden { --w: 22.06; }
+.pp-w-dickinson-hope { --w: 18.8; }
+.pp-w-dickinson-letter { --w: 19.67; }
+.pp-w-dickinson-loadedgun { --w: 20.41; }
+.pp-w-dickinson-nobody { --w: 18.82; }
+.pp-w-dickinson-slant { --w: 18.83; }
+.pp-w-dickinson-snake { --w: 17.02; }
+.pp-w-dickinson-success { --w: 14.21; }
+.pp-w-dickinson-wildnights { --w: 12.36; }
+/* fit:end */

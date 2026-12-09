@@ -94,7 +94,7 @@ export const blakeGroups = [
         key: 'tyger',
         title: 'The Tyger',
         intro:
-          'The most famous question in English poetry: what kind of maker makes both the lamb and this? Blake asks it fourteen ways and never answers.',
+          "The poem's question: what kind of maker makes both the lamb and this? Blake asks it fourteen ways and never answers.",
       },
       {
         key: 'london',

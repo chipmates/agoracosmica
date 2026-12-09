@@ -1,0 +1,73 @@
+---
+// A poem's verse as the data module holds it, one block per line, a turned line hanging under it. Our notes stand
+// after their line (beside it on a wide wall): words marked where they stand, glosses, a slip of the poet's paper
+// where it reads otherwise. A stanza our text leaves out is said where it is missing.
+import { NOTES, typo, type LineNote } from './paper';
+import { poemByRef } from '../../data/poems/index.mjs';
+
+interface Props {
+  /** `<poet>:<key>` */
+  poemRef: string;
+  text: string;
+  heldNote?: string;
+  /** The stanza after which the held note stands. */
+  heldAfter?: number;
+  /** Lines answer a pointer: the paper beside them lights the same line. */
+  lit?: boolean;
+}
+
+const { poemRef, text, heldNote, heldAfter, lit = false } = Astro.props;
+const [poet, key] = poemRef.split(':');
+const notes: LineNote[] = NOTES[poemRef] ?? [];
+
+type Part = { t: string; mark: boolean };
+const marked = (line: string, marks: string[]): Part[] => {
+  let parts: Part[] = [{ t: line, mark: false }];
+  for (const m of marks) {
+    parts = parts.flatMap((p) => {
+      if (p.mark) return [p];
+      const at = p.t.indexOf(m);
+      if (at < 0) return [p];
+      return [{ t: p.t.slice(0, at), mark: false }, { t: m, mark: true }, { t: p.t.slice(at + m.length), mark: false }].filter((x) => x.t);
+    });
+  }
+  return parts;
+};
+
+const stanzas = text.split(/\n\s*\n/).map((s) => s.split('\n').filter((l) => l.trim()));
+let n = 0;
+const rows = stanzas.map((lines, si) => ({
+  si,
+  lines: lines.map((raw, li) => {
+    n += 1;
+    const note = notes.find((x) => x.line === n);
+    const indent = /^\s{2,}/.test(raw);
+    return { n, first: li === 0 && si > 0, indent, parts: marked(raw.replace(/^\s+/, ''), note?.marks ?? []), note };
+  }),
+}));
+---
+<div class:list={['pp-v', `pp-w-${poet}-${key}`, { 'pp-lit': lit }]} data-pp-verse lang="en">
+  {rows.map(({ si, lines }) => (
+    <Fragment>
+      {lines.map((r) => (
+        <Fragment>
+          <span class:list={['pp-l', { 'pp-l-s': r.first, 'pp-l-in': r.indent }]} data-n={r.n} tabindex={lit ? -1 : undefined}>{r.parts.map((p) => (p.mark ? <span class="pp-g">{typo(p.t)}</span> : typo(p.t)))}</span>
+          {r.note && (r.note.glosses || r.note.slip || r.note.say) && (
+            <span class:list={['pp-n', { 'pp-l-s': r.first }]} data-for={r.n}>
+              {(r.note.glosses ?? []).map((g) => (
+                <span class="pp-n-p"><span class="pp-n-w">{g.word}</span> <span class="pp-n-g">{g.link ? (
+                  <Fragment>{g.note.split(g.link.words)[0]}<a href={poemByRef(g.link.ref)?.path}>{g.link.words}</a>{g.note.split(g.link.words)[1]}</Fragment>
+                ) : g.note}</span></span>
+              ))}
+              {r.note.slip && (
+                <span class="pp-n-p"><span class="pp-n-lab">{r.note.slip.label}</span><img class:list={['pp-slip', r.note.slip.cls]} src={r.note.slip.pic.src} width={r.note.slip.pic.width} height={r.note.slip.pic.height} alt={r.note.slip.pic.alt} loading="lazy" decoding="async" /></span>
+              )}
+              {r.note.say && <span class="pp-n-p pp-n-say">{r.note.say}</span>}
+            </span>
+          )}
+        </Fragment>
+      ))}
+      {heldNote && heldAfter === si + 1 && <span class="pp-held">{heldNote}</span>}
+    </Fragment>
+  ))}
+</div>

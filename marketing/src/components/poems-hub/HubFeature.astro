@@ -1,0 +1,120 @@
+---
+// The poem a section prints whole: the head of its real page over it on a phone, the poem, the page itself after it
+// (beside it on wide screens) with a caption that reads it, then the way into the poet's stories. The verse comes
+// from the data module; each poem has a class whose size the stylesheet fits to its widest line on a phone.
+import HubDoor from './HubDoor.astro';
+import { READING_SECONDS, LINE_TIMES, readingSrc } from '../sonnets/readings';
+import { WORDS } from '../sonnets/words';
+import { poets } from '../../data/poems/index.mjs';
+import { FEATURES, FRONT, OURS, heldBy, srcsetOf, typo, type Poet } from './hub';
+
+interface Props {
+  poem: {
+    poet: string;
+    key: string;
+    path: string;
+    title: string;
+    firstLine: string;
+    text: string;
+    collectionLine: string;
+    manuscript: { repo: string; cite: string } | null;
+  };
+  /** The section's place on the page, for unique ids. */
+  idx: number;
+  /** Whether the poet already had a door higher up the page. */
+  fold: boolean;
+}
+
+const { poem, idx, fold } = Astro.props;
+const id = poem.poet as Poet;
+const ref = `${poem.poet}:${poem.key}`;
+const f = FEATURES[ref];
+const poet = poets[id];
+const P = FRONT[id];
+const W = WORDS.en;
+const sonnet = id === 'shakespeare';
+const shown = f.pages.length > 0;
+const beside = shown && f.beside === true;
+const credit = f.credit ?? (poem.manuscript ? `${heldBy(poem.manuscript)}.` : '');
+// "From Songs of Experience (1794)" in the data reads "Songs of Experience, 1794" after the poet's dates.
+const when = f.when ?? (poem.collectionLine ? poem.collectionLine.replace(/^From /, '').replace(/ \((\d{4})\)$/, ', $1') : '');
+const seconds = sonnet ? READING_SECONDS[poem.key] : 0;
+const times = sonnet ? (LINE_TIMES[poem.key] ?? []).map((t) => t[0]) : [];
+const inks = OURS.inks(P.pron);
+// The verse as the data holds it: stanzas by blank lines, one block per line. Only quotes and apostrophes are set
+// typographically. The sonnets take the book's two-line initial and their couplet set off.
+const stanzas = poem.text.split('\n\n');
+const total = poem.text.split('\n').filter((l) => l.trim()).length;
+let n = 0;
+const verse = stanzas.map((st) => st.split('\n').map((line) => {
+  n += 1;
+  return { line, n, init: sonnet && n === 1, l1: sonnet && n <= 2, cp: sonnet && n > total - 2 };
+}));
+const picture = (p: (typeof f.pages)[number], lazy = true) => ({
+  src: p.src,
+  srcset: srcsetOf(p),
+  width: p.width,
+  height: p.height,
+  alt: p.alt,
+  class: p.paper ? 'ph-paper' : undefined,
+  loading: lazy ? ('lazy' as const) : undefined,
+  decoding: 'async' as const,
+});
+---
+<article class:list={['ph-feat', `ph-feat--${id}`, { 'ph-feat--beside': beside }]} aria-labelledby={`ph-f-${idx}`}>
+  {f.strip && (
+    <figure class="ph-strip">
+      <a href={poem.path}><img {...picture(f.strip, idx > 0)} /></a>
+      <figcaption>{f.strip.caption}</figcaption>
+    </figure>
+  )}
+  <p class="ph-by" id={`ph-f-${idx}`}>{poet.name} · {poet.dates}{when && <span class="ph-when">, {when}</span>}</p>
+  {seconds > 0 && (
+    <p class="ph-listen-row">
+      <button type="button" class="ph-listen" data-ph-listen data-src={readingSrc(poem.key)} data-times={times.join(' ')} data-listen={W.listen} data-pause={W.pause} aria-pressed="false">
+        <i class="ph-play" aria-hidden="true"></i>
+        <span class="ph-listen-do" data-ph-word>{W.listen}</span>
+        <span class="ph-listen-v">{W.voice}, 0:{String(seconds).padStart(2, '0')}</span>
+      </button>
+    </p>
+  )}
+  <div class="ph-grid">
+    {beside && (
+      <a class="ph-small" href={poem.path}>
+        <img {...picture(f.pages[0], false)} sizes="(min-width: 1100px) 400px, 142px" />
+      </a>
+    )}
+    <div class="ph-text">
+      {sonnet ? (
+        <h3 class="ph-title ph-title--num" aria-label={poem.title}>{poem.key.replace(/^s/, '')}.</h3>
+      ) : (
+        <h3 class:list={['ph-title', { 'ph-sr': poem.title === poem.firstLine }]}>{typo(poem.title)}</h3>
+      )}
+      <div class:list={['ph-verse', `ph-verse--${id}`, `ph-v-${id}-${poem.key}`]} lang="en">
+        {verse.map((st) => (
+          <div class="ph-st">
+            {st.map((v) => (
+              <span class:list={['ph-l', { 'ph-l-init': v.l1, 'ph-l-cp': v.cp }]}>{v.init ? (
+                <Fragment><span class="ph-init">{v.line[0]}</span><span class="ph-cap2">{v.line[1]}</span>{typo(v.line.slice(2))}</Fragment>
+              ) : typo(v.line)}</span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+  {beside && <p class="ph-smallcap"><span class="ph-cap">{f.caption}</span> <span class="ph-credit">{credit}</span></p>}
+  <p class="ph-after">
+    <span class="ph-inks">{inks[0]}<span class="ph-ink-l">red</span><span class="ph-ink-d">gold</span>{inks[1]}</span>
+    <a class="ph-own" href={poem.path}>{OURS.ownPage(typo(poem.title))}</a>
+  </p>
+</article>
+{shown && (
+  <figure class:list={['ph-obj', { 'ph-obj--wideonly': beside }]}>
+    {f.pages.map((p) => (
+      <a href={poem.path}><img {...picture(p)} /></a>
+    ))}
+    <figcaption><span class="ph-cap">{f.caption}</span> <span class="ph-credit">{credit}</span></figcaption>
+  </figure>
+)}
+<HubDoor poet={id} pickKey={ref} tie={f.tie} fold={fold} id={`ph-door-${idx}`} />

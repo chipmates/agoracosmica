@@ -9,14 +9,15 @@
 // material permitted, with credit and a notice to the library).
 // Only poems first printed more than 95 years ago are hosted: a later first
 // printing is still in copyright in the United States, however old the
-// manuscript. A stanza the first printing left out stays off the site, with
-// the manuscript leaf that shows it, until its own first printing is known.
+// manuscript. A stanza the first printing left out stays off the site for now,
+// with the manuscript leaf that shows it.
 // Plain ESM, not TypeScript: the Node sitemap script imports this module too.
 
 /** `firstPrinted` is the year the poem first reached print: in a newspaper in
  *  her lifetime where there was one, otherwise in the first book that held it.
- *  `heldNote` is printed under a poem that has a stanza left out.
- *  @type {Record<string, { firstLine: string; firstPrinted: number; text: string; heldNote?: string }>} */
+ *  `heldNote` is printed with a poem that has a stanza left out, after the
+ *  stanza `heldAfter` counts, where the left-out stanza stands.
+ *  @type {Record<string, { firstLine: string; firstPrinted: number; text: string; heldNote?: string; heldAfter?: number }>} */
 export const dickinsonPoems = {
   chariot: {
     firstLine: 'Because I could not stop for Death',
@@ -46,7 +47,8 @@ Feels shorter than the Day
 I first surmised the Horses Heads
 Were toward Eternity –`,
     heldNote:
-      'In her manuscript one more stanza stands between the third and the fourth shown here. We leave it out for now, along with the manuscript page it is written on, until we know when that stanza was first printed.',
+      'In her manuscript one more stanza stands between the third and the fourth shown here. It was first printed in 1955, and we leave it out for now, along with the manuscript page it is written on. The book of 1890 leaves out the same stanza.',
+    heldAfter: 3,
   },
   dying: {
     firstLine: 'I heard a Fly buzz – when I died',
@@ -243,7 +245,8 @@ And Being, but an Ear,
 And I, and Silence, some strange Race
 Wrecked, solitary, here –`,
     heldNote:
-      'In her manuscript one more stanza follows the last one shown here. We leave it out for now, along with the manuscript page it is written on, until we know when that stanza was first printed.',
+      'In her manuscript one more stanza follows the last one shown here. It was first printed in 1947, and we leave it out for now, along with the manuscript page it is written on. The book of 1896 that first printed the poem leaves out the same stanza.',
+    heldAfter: 4,
   },
   snake: {
     firstLine: 'A narrow Fellow in the Grass',
@@ -382,7 +385,7 @@ export const dickinsonFacsimileLeaves = {
 /** @type {Record<string, { repo: string; cite: string }>} */
 export const dickinsonFacsimileSources = {
   chariot: { repo: 'Houghton Library, Harvard', cite: 'MS Am 1118.3, 165a' },
-  dying: { repo: 'Amherst College, Archives & Special Collections', cite: 'fascicle 84' },
+  dying: { repo: 'Amherst College, Archives & Special Collections', cite: 'Amherst Manuscript #fascicle 84' },
   alabaster: { repo: 'Boston Public Library', cite: 'Ms. Am. 1093, 2' },
   nobody: { repo: 'Houghton Library, Harvard', cite: 'MS Am 1118.3, 35a' },
   loadedgun: { repo: 'Houghton Library, Harvard', cite: 'MS Am 1118.3, 131a' },
@@ -394,7 +397,7 @@ export const dickinsonFacsimileSources = {
   funeral: { repo: 'Houghton Library, Harvard', cite: 'MS Am 1118.3, 53c' },
   snake: { repo: 'Houghton Library, Harvard', cite: 'MS Am 1118.5 (letter to Susan Dickinson)' },
   garden: { repo: 'Amherst College, Archives & Special Collections', cite: 'Amherst Manuscript #96' },
-  brain: { repo: 'Amherst College, Archives & Special Collections', cite: 'fascicle 84' },
+  brain: { repo: 'Amherst College, Archives & Special Collections', cite: 'Amherst Manuscript #fascicle 84' },
   frigate: { repo: 'Amherst College, Archives & Special Collections', cite: 'Amherst Manuscript #462' },
   wildnights: { repo: 'Houghton Library, Harvard', cite: 'MS Am 1118.3, 38b' },
 };

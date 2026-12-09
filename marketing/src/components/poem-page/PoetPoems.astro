@@ -1,0 +1,160 @@
+---
+// A poet's poems on one page: the poet, three real objects and one poem whole beside its paper with the door into
+// the stories; then every poem by first line, and every poem whole, each beside its paper where one may be shown;
+// then how the poems reached paper, the type and the sources. Verse, titles, years and holders come from the data.
+import PoemVerse from './PoemVerse.astro';
+import PoemPaper from './PoemPaper.astro';
+import PoemDoor from './PoemDoor.astro';
+import PoemScript from './PoemScript.astro';
+import { FACE, OVERVIEW, OVERVIEW_PAPER, PAPER, POET, WORDS, cap, houghtonPaper, srcsetOf, typo, type Poet } from './paper';
+import { poets, poemsByPoet } from '../../data/poems/index.mjs';
+import { dickinsonPoems } from '../../data/poems/dickinson.mjs';
+import { numberWord } from '../../lib/figureWorld';
+import { buildStoryQueue } from '../../player/queue';
+import './poem.css';
+
+interface Props {
+  poet: Poet;
+  /** The page's own groups: a title and the poems' keys, in reading order. */
+  groups: Array<{ id: string; title: string; keys: string[] }>;
+  /** The page's one reading, where one exists. */
+  reading?: { key: string; src: string; webm?: string; length: string };
+  /** The door: only where the route has the story player. */
+  door: boolean;
+  /** The H1 as the live page has it. */
+  heading: string;
+}
+
+const { poet: id, groups, reading, door, heading } = Astro.props;
+type Poem = ReturnType<typeof poemsByPoet>[number];
+const poet = poets[id];
+const P = POET[id];
+const O = OVERVIEW[id];
+const all: Poem[] = poemsByPoet(id);
+const byKey = new Map(all.map((p) => [p.key, p]));
+const count = numberWord(groups.flatMap((g) => g.keys).length, 'en');
+const died = Number(poet.deathDate.slice(0, 4));
+const meta = (p: Poem) => (id === 'dickinson' ? WORDS.printed((dickinsonPoems as Record<string, { firstPrinted: number }>)[p.key].firstPrinted, died) : '');
+const heldAt = (p: Poem) => (id === 'dickinson' ? (dickinsonPoems as Record<string, { heldAfter?: number }>)[p.key]?.heldAfter : undefined);
+const paperOf = (p: Poem) => OVERVIEW_PAPER[`${id}:${p.key}`] ?? PAPER[`${id}:${p.key}`] ?? houghtonPaper(p.manuscript, p.firstLine);
+const first = byKey.get(O.first)!;
+const firstPaper = PAPER[`${id}:${first.key}`] ?? null;
+const face = FACE[id];
+const slug = poet.figurePath.split('/').filter(Boolean).pop() ?? '';
+const stories = numberWord(buildStoryQueue(id, slug, poet.name, 'en').entries.filter((e) => e.n > 0).length, 'en');
+const other: Poet = id === 'dickinson' ? 'blake' : 'dickinson';
+---
+<div class:list={['pp', 'pp-over', id === 'dickinson' ? 'pp-ed' : 'pp-wb']}>
+  <aside class="pp-o-wall">
+    {face && (
+      <figure class="pp-o-face">
+        <img src={face.src} width={face.width} height={face.height} alt={face.alt} class={face.paper ? 'pp-paper' : undefined} decoding="async" />
+        <figcaption><span class="pp-cap">{face.caption}</span><span class="pp-credit">{face.credit}</span></figcaption>
+      </figure>
+    )}
+    {firstPaper && <PoemPaper paper={firstPaper} firstOnly cls="pp-obj" sizes="300px" />}
+  </aside>
+
+  <article class="pp-o-mid">
+    <h1>{heading}</h1>
+    <p class="pp-by">{O.by}</p>
+    <p class="pp-lede"><span>{O.lede(cap(count))}</span> <span class="pp-key">{P.keyAll[0]}<span class="pp-ink-l">{WORDS.inkLight}</span><span class="pp-ink-d">{WORDS.inkDark}</span>{P.keyAll[1]}</span></p>
+    {O.trio.length > 0 && (
+      <div class="pp-trio">
+        {O.trio.map((t) => (
+          <figure>
+            <img src={t.pic.src} srcset={srcsetOf(t.pic)} sizes="30vw" width={t.pic.width} height={t.pic.height} alt={t.pic.alt} class={t.pic.paper ? 'pp-paper' : undefined} decoding="async" />
+            <figcaption>{t.label}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+    <a class="pp-all-link" href="#list">{WORDS.contents(count)}</a>
+    {firstPaper?.head && (
+      <figure class="pp-strip">
+        <img src={firstPaper.head.src} width={firstPaper.head.width} height={firstPaper.head.height} alt={firstPaper.head.alt} class={firstPaper.head.paper ? 'pp-paper' : undefined} loading="lazy" decoding="async" />
+        <figcaption>{firstPaper.head.caption}</figcaption>
+      </figure>
+    )}
+    <h2 class="pp-o-poem-h" id={`p-${first.key}`}>{typo(first.title)}</h2>
+    <PoemVerse poemRef={`${id}:${first.key}`} text={first.text} heldNote={first.note || undefined} heldAfter={heldAt(first)} />
+    <p class="pp-key">{P.key[0]}<span class="pp-ink-l">{WORDS.inkLight}</span><span class="pp-ink-d">{WORDS.inkDark}</span>{P.key[1]} <button type="button" class="pp-hide" data-pp-hide aria-pressed="false" data-hide={WORDS.hide} data-show={WORDS.show}>{WORDS.hide}</button></p>
+    <p class="pp-own"><a href={first.path}>{WORDS.own(typo(first.title))}</a></p>
+    {door && <PoemDoor poet={id} pickKey={`page:${id}`} tie={O.tie} id="pp-door-h" />}
+    {firstPaper && <div class="pp-o-phone"><PoemPaper paper={firstPaper} firstOnly cls="pp-obj" sizes="calc(100vw - 32px)" /></div>}
+  </article>
+
+  <section class="pp-o-list" id="list">
+    <h2>{WORDS.contents(count)}</h2>
+    <div class="pp-themes">
+      {groups.map((g) => (
+        <section class="pp-theme">
+          <h3>{g.title}</h3>
+          {g.keys.map((k) => {
+            const p = byKey.get(k)!;
+            return <a class="pp-row" href={`#p-${k}`}><span class="pp-row-t">{typo(p.title)}</span><span class="pp-row-dots" aria-hidden="true"></span><span class="pp-row-n">{WORDS.lines(p.lineCount)}</span></a>;
+          })}
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="pp-anth" id="whole" aria-label={WORDS.contents(count)}>
+    {groups.map((g) => (
+      <section class="pp-a-theme" id={g.id}>
+        <h2 class="pp-a-th">{g.title}</h2>
+        {g.keys.map((k) => {
+          const p = byKey.get(k)!;
+          if (k === first.key) {
+            return <p class="pp-e-ptr"><a href={`#p-${k}`}>{typo(p.title)}</a> {O.above(!!firstPaper)}</p>;
+          }
+          const w = paperOf(p);
+          return (
+            <article class:list={['pp-entry', { 'pp-has-w': !!w }]} id={`p-${k}`}>
+              <h3 class="pp-e-t"><a href={p.path}>{typo(p.title)}</a></h3>
+              {meta(p) && <p class="pp-e-meta">{meta(p)}</p>}
+              {reading && reading.key === k && (
+                <p class="pp-listen-row" data-pp-reading data-figure={id}>
+                  <button type="button" class="pp-listen" data-pp-listen data-listen={WORDS.listen} data-pause={WORDS.pause} aria-pressed="false" hidden>
+                    <span class="pp-tri" aria-hidden="true"></span><span data-pp-word>{WORDS.listen}</span> <span class="pp-listen-v">{WORDS.voice}, {reading.length}</span>
+                  </button>
+                  <audio controls preload="none">
+                    {reading.webm && <source src={reading.webm} type="audio/webm" />}
+                    <source src={reading.src} type="audio/mpeg" />
+                    <a href={reading.src}>{WORDS.listen}</a>
+                  </audio>
+                </p>
+              )}
+              <PoemVerse poemRef={`${id}:${k}`} text={p.text} heldNote={p.note || undefined} heldAfter={heldAt(p)} />
+              {id === 'blake' && p.intro && <p class="pp-e-note">{typo(p.intro)}</p>}
+              {w && <PoemPaper paper={w} firstOnly cls="pp-e-w" sizes="(min-width: 1100px) 400px, calc(100vw - 32px)" />}
+            </article>
+          );
+        })}
+      </section>
+    ))}
+  </section>
+
+  <section class="pp-o-print">
+    {O.title && (
+      <figure class="pp-o-title">
+        <img src={O.title.src} srcset={srcsetOf(O.title)} sizes="(min-width: 1100px) 340px, calc(100vw - 32px)" width={O.title.width} height={O.title.height} alt={O.title.alt} class={O.title.paper ? 'pp-paper' : undefined} loading="lazy" decoding="async" />
+        <figcaption><span class="pp-cap">{O.title.caption}</span><span class="pp-credit">{O.title.credit}</span></figcaption>
+      </figure>
+    )}
+    <div class="pp-o-print-text">
+      {O.printHead && <h2>{O.printHead}</h2>}
+      {(O.print ?? []).map((t) => <p class="pp-said">{t}</p>)}
+      {door && <p class="pp-return">{WORDS.returnLine(P.pron, stories)} <a href="#pp-door-h">{WORDS.returnLink}</a></p>}
+      <p class="pp-colophon">{P.colophonAll}</p>
+      <p class="pp-source">{typo(poet.sourceNote)}</p>
+      <nav class="pp-on" aria-label={WORDS.ways(poet.name)}>
+        <a href={poet.figurePath}>{poet.name}</a>
+        <a href={poets[other].collectionPath}>{poets[other].name}’s poems</a>
+        <a href="/poems/">{WORDS.poemsToRead}</a>
+        <a href="/figures/">{WORDS.figures}</a>
+      </nav>
+    </div>
+  </section>
+</div>
+<PoemScript />

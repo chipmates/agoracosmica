@@ -1,0 +1,186 @@
+---
+// One Dickinson or Blake poem on its page: the poet's own paper on the wall (a cut of its head over the title on a
+// phone), our setting of the poem beside it with notes at the lines, then the door into the stories, our note,
+// the poet, the ways on, the type and the sources. Verse, titles, dates, the page's name, address and description
+// come from the poem data module. A poem without its paper in hand reads whole without it.
+import Public from '../../layouts/Public.astro';
+import PlayerHead from '../player/PlayerHead.astro';
+import PlayerDock from '../player/PlayerDock.astro';
+import PoemVerse from './PoemVerse.astro';
+import PoemPaper from './PoemPaper.astro';
+import PoemDoor from './PoemDoor.astro';
+import PoemScript from './PoemScript.astro';
+import { FACE, NOTES, OUR_NOTE, PAPER, POET, WORDS, houghtonPaper, srcsetOf, typo, type Poet } from './paper';
+import { figureImage } from '../../lib/figureImages';
+import { breadcrumbSchema } from '../../lib/schemas';
+import { canonicalUrl, SITE_URL } from '../../lib/urls';
+import { poets, poemsByPoet, isIndexable } from '../../data/poems/index.mjs';
+import { dickinsonPoems } from '../../data/poems/dickinson.mjs';
+import { storyPick } from '../../data/poems/storyPicks.mjs';
+import { isStoryCompanionPath } from '../../player/pages';
+import './poem.css';
+
+interface Props {
+  /** One record from the poem data module. */
+  poem: {
+    poet: string;
+    key: string;
+    slug: string;
+    indexable: boolean;
+    path: string;
+    title: string;
+    metaTitle: string;
+    description: string;
+    firstLine: string;
+    text: string;
+    note?: string;
+    intro: string;
+    collectionLine: string;
+    lineCount: number;
+    manuscript: { leaves: string[]; repo: string; cite: string } | null;
+  };
+}
+
+const { poem } = Astro.props;
+const lang = 'en' as const;
+const id = poem.poet as Poet;
+const poet = poets[id];
+const P = POET[id];
+const ref = `${id}:${poem.key}`;
+const paper = PAPER[ref] ?? houghtonPaper(poem.manuscript, poem.firstLine);
+const face = FACE[id];
+const held = id === 'dickinson' ? (dickinsonPoems as Record<string, { heldAfter?: number }>)[poem.key]?.heldAfter : undefined;
+const notes = [...(id === 'blake' && poem.intro ? [poem.intro] : []), ...(OUR_NOTE[ref] ?? [])];
+const by = `${poet.name}, ${poet.dates.replace('-', ' to ')}`;
+
+const PAGE_PATH = poem.path.replace(/\/$/, '');
+const PAGE_URL = canonicalUrl(PAGE_PATH);
+// The door needs the player in the head: on the live route only where the figure has the story player.
+const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+const siblings = poemsByPoet(id);
+const at = siblings.findIndex((p: { slug: string }) => p.slug === poem.slug);
+const previous = at > 0 ? siblings[at - 1] : null;
+const next = at < siblings.length - 1 ? siblings[at + 1] : null;
+const cite = `${poet.name}, “${typo(poem.title)}”. Agora Cosmica, ${SITE_URL.replace(/^https?:\/\//, '')}${poem.path}`;
+
+const person = {
+  '@type': 'Person',
+  '@id': `${PAGE_URL}#person`,
+  name: poet.name,
+  birthDate: poet.birthDate,
+  deathDate: poet.deathDate,
+  sameAs: poet.sameAs,
+};
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    '@id': `${PAGE_URL}#poem`,
+    name: poem.title,
+    url: PAGE_URL,
+    inLanguage: 'en',
+    author: person,
+    isPartOf: {
+      '@type': 'CollectionPage',
+      name: `${poet.name}: ${poet.collectionLabel.toLowerCase()}`,
+      url: canonicalUrl(poet.collectionPath.replace(/\/$/, '')),
+    },
+    isAccessibleForFree: true,
+    ...(poem.intro && { description: poem.intro }),
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: `${SITE_URL}/` },
+    { name: 'Figures', url: `${SITE_URL}/figures/` },
+    { name: poet.name, url: `${SITE_URL}${poet.figurePath}` },
+    { name: poet.collectionLabel, url: `${SITE_URL}${poet.collectionPath}` },
+    { name: poem.title, url: PAGE_URL },
+  ]),
+];
+const two = paper?.kind === 'print' && paper.cuts.length > 1;
+---
+<Public
+  title={poem.metaTitle}
+  fullTitle={poem.metaTitle}
+  ogTitle={`${poem.metaTitle} | Agora Cosmica`}
+  description={poem.description}
+  canonicalPath={PAGE_PATH}
+  lang={lang}
+  ogType="article"
+  ogImage={figureImage(poet.id, 'main', 1200)}
+  ogImageAlt={`AI-generated portrait: ${poet.name}`}
+  noHreflang={true}
+  noindex={!isIndexable(poem)}
+  robots="noindex, follow"
+  stickyCta={false}
+  reading={true}
+  schemas={schemas}
+>
+  {storyDock && <PlayerHead slot="head" />}
+  <link slot="head" rel="preload" href="/fonts/libre-caslon-text-v5-latin-italic.woff2" as="font" type="font/woff2" crossorigin />
+  {storyDock && <PlayerDock slot="dock" lang={lang} portraits={false} />}
+  <div class:list={['pp', id === 'dickinson' ? 'pp-ed' : 'pp-wb', paper ? (two ? 'pp-o-1890' : `pp-o-${paper.kind}`) : 'pp-noobj', `pp-k-${poem.key}`]}>
+    <div class="pp-open">
+      <article class="pp-top">
+        {paper?.head && (
+          <figure class="pp-strip">
+            <img src={paper.head.src} width={paper.head.width} height={paper.head.height} alt={paper.head.alt} class={paper.head.paper ? 'pp-paper' : undefined} fetchpriority="high" decoding="async" />
+            <figcaption>{paper.head.caption}</figcaption>
+          </figure>
+        )}
+        <p class="pp-ways">
+          <a class="pp-back" href={poet.collectionPath}>{P.back}</a>
+          {paper && <button type="button" class="pp-as" data-pp-as aria-pressed="false" data-off={paper.asPaper} data-on={paper.asText}>{paper.asPaper}</button>}
+        </p>
+        <h1>{poem.title}</h1>
+        <p class="pp-by">{by}{poem.collectionLine && <span class="pp-by-from">{poem.collectionLine}</span>}</p>
+        <PoemVerse poemRef={ref} text={poem.text} heldNote={poem.note || undefined} heldAfter={held} lit={!!paper?.lines} />
+      </article>
+
+      <section class="pp-after">
+        <p class="pp-key">{P.key[0]}<span class="pp-ink-l">{WORDS.inkLight}</span><span class="pp-ink-d">{WORDS.inkDark}</span>{P.key[1]} {(NOTES[ref] || poem.note) && <button type="button" class="pp-hide" data-pp-hide aria-pressed="false" data-hide={WORDS.hide} data-show={WORDS.show}>{WORDS.hide}</button>}</p>
+        {storyDock && storyPick(ref) && <PoemDoor poet={id} pickKey={ref} tie={P.tie(paper)} id="pp-door-h" />}
+        {notes.length > 0 && (
+          <section class="pp-note">
+            <h2>{WORDS.ourNote}</h2>
+            {notes.map((t) => <p>{typo(t)}</p>)}
+          </section>
+        )}
+      </section>
+
+      {paper && <PoemPaper paper={paper} cls="pp-obj" sizes="(min-width: 1100px) 470px, calc(100vw - 32px)" eager={!paper.head} />}
+
+      {face && (
+        <figure class="pp-face">
+          <img src={face.src} srcset={srcsetOf(face)} width={face.width} height={face.height} alt={face.alt} class={face.paper ? 'pp-paper' : undefined} loading="lazy" decoding="async" />
+          <figcaption><span class="pp-cap">{face.caption}</span><span class="pp-credit">{face.credit}</span></figcaption>
+        </figure>
+      )}
+
+      <section class="pp-rest">
+        <nav class="pp-where" aria-label={WORDS.ways(poet.name)}>
+          {next && <a class="pp-where-step" href={next.path}><span class="pp-where-lab">{WORDS.next}</span> <span class="pp-where-name">{typo(next.title)}</span></a>}
+          {previous && <a class="pp-where-step" href={previous.path}><span class="pp-where-lab">{WORDS.before}</span> <span class="pp-where-name">{typo(previous.title)}</span></a>}
+          <a class="pp-where-all" href={poet.collectionPath}>{P.back}</a>
+          <a class="pp-where-all" href={poet.figurePath}>{poet.name}</a>
+          <a class="pp-where-all" href="/figures/">{WORDS.figures}</a>
+        </nav>
+        <section class="pp-cite">
+          <h2>{WORDS.cite}</h2>
+          <p class="pp-cite-line">{cite}</p>
+          <p class="pp-cite-row">
+            <button type="button" class="pp-btn" data-pp-copy data-text={cite}>{WORDS.copy}</button>
+            <button type="button" class="pp-btn" data-pp-print>{WORDS.print}</button>
+            <span class="pp-copied" data-pp-copied data-ok={WORDS.copied} data-fail={WORDS.copyFailed} aria-live="polite"></span>
+          </p>
+        </section>
+      </section>
+
+      <section class="pp-about">
+        <p class="pp-colophon">{P.colophon}</p>
+        <p class="pp-source">{typo(poet.sourceNote)}</p>
+      </section>
+    </div>
+  </div>
+  <PoemScript />
+</Public>
