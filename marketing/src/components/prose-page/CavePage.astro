@@ -1,12 +1,15 @@
 ---
-// The allegory of the cave whole, on the house's wall beside the book whose pages still number it: Estienne's
-// Plato of 1578. The dialogue runs with its Stephanus marks, Jowett's margin beside it on a wide screen, then the
-// door into story 1, Plato's own key, the sun and the line before it, Jowett's notes and the source. The texts come
-// from the data module, the live headings and notes from the route, our words from prose.ts.
+// The allegory of the cave whole, set as Estienne's Plato of 1578 sets the dialogue, opened by the face Raphael gave
+// him: the text in one column, the page numbers and the letters a to e in the margin beside it, our notes in the outer
+// margin, a stroke at each change of speaker. Then our reading, the door into story 1, Plato's own key, the sun and
+// the line before it, Jowett's notes and the source. The texts come from the data module, the live headings and notes
+// from the route, our words from prose.ts, the pictures from his look (each behind its switch).
 import Cap from './Cap.astro';
+import PlatoHead from './PlatoHead.astro';
+import PlatoScript from './PlatoScript.astro';
 import ProseDoor from './ProseDoor.astro';
 import ProseScript from './ProseScript.astro';
-import { CAVE, ESTIENNE_TIMAEUS, ESTIENNE_TITLE, WORDS, curly } from './prose';
+import { CAVE, ESTIENNE_514, ESTIENNE_TITLE, RAPHAEL, SAENREDAM_CAVE, WORDS, curlyAll } from './prose';
 import { numberWord } from '../../lib/figureWorld';
 import { buildStoryQueue } from '../../player/queue';
 import { caveKey, caveLine, caveMarginNotes, caveParagraphs, caveSource, caveSun } from '../../data/texts/plato-cave.mjs';
@@ -54,64 +57,151 @@ const notesAt = (para: Run[]) => {
   const ms = para.filter((r) => r[0] === 'm').map((r) => r[1]);
   return notes.filter((n) => ms.includes(n.at));
 };
+
+/* A paragraph as pieces: a page mark for the margin, text, a glossed word, the type initial. */
+type Piece = { k: 'm'; pg: string; l: string; cont: boolean } | { k: 't' | 'g' | 'init'; v: string };
+interface Para { pieces: Piece[]; turn: boolean; glosses: Array<[string, string]> }
+
+/** The glossed words at their first place in the passage: [paragraph, run, offset]. */
+const glossAt = new Map<string, [number, number, number]>();
+for (const [word] of CAVE.glosses) {
+  const re = new RegExp(`(?<![\\p{L}\\p{N}_-])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_-])`, 'u');
+  let found = false;
+  paragraphs.forEach((para, p) => para.forEach(([kind, v], r) => {
+    if (found || kind !== 't') return;
+    const m = re.exec(v);
+    if (m) { glossAt.set(word, [p, r, m.index]); found = true; }
+  }));
+  if (!found) throw new Error(`CavePage: the glossed word "${word}" is not in the passage`);
+}
+
+/** One section's paragraphs: marks into the margin (the page number once per page on a wide screen), a stroke where
+ *  the speaker changes. A paragraph that opens with a quotation mark or a small letter goes on in the same voice. */
+function lay(paras: Run[][], firstPlain: boolean, glossed: boolean): Para[] {
+  let page = '';
+  return paras.map((para, p) => {
+    const pieces: Piece[] = [];
+    const glosses: Array<[number, string, string]> = [];
+    para.forEach(([kind, v], r) => {
+      if (kind === 'm') {
+        const mm = /^(\d+)([a-e])$/.exec(v);
+        if (!mm) throw new Error(`CavePage: mark ${v}`);
+        pieces.push({ k: 'm', pg: mm[1], l: mm[2], cont: mm[1] === page });
+        page = mm[1];
+        return;
+      }
+      let text = v;
+      const cuts: Array<[number, string, string]> = [];
+      if (glossed) for (const [word, gloss] of CAVE.glosses) {
+        const at = glossAt.get(word);
+        if (at && at[0] === p && at[1] === r) cuts.push([at[2], word, gloss]);
+      }
+      cuts.sort((a, b) => a[0] - b[0]);
+      let pos = 0;
+      for (const [at, word, gloss] of cuts) {
+        if (at > pos) pieces.push({ k: 't', v: text.slice(pos, at) });
+        pieces.push({ k: 'g', v: word });
+        glosses.push([r * 1e6 + at, word, gloss]);
+        pos = at + word.length;
+      }
+      if (pos < text.length) pieces.push({ k: 't', v: text.slice(pos) });
+    });
+    const firstText = (para.find((x) => x[0] === 't')?.[1] ?? '').trimStart();
+    const sameVoice = /^['‘“"]/.test(firstText) || /^\p{Ll}/u.test(firstText);
+    return { pieces, turn: !((p === 0 && firstPlain) || sameVoice), glosses: glosses.sort((a, b) => a[0] - b[0]).map(([, w, g]) => [w, g]) };
+  });
+}
+
+const cave = lay(paragraphs, true, true);
+// The type initial: the first letter of the dialogue, after its first mark.
+{
+  const first = cave[0].pieces;
+  const i = first.findIndex((x) => x.k === 't');
+  const t = first[i] as { k: 't'; v: string };
+  const lead = /^(\s*)(\p{L})/u.exec(t.v);
+  if (!lead) throw new Error('CavePage: no first letter');
+  first.splice(i, 1, { k: 't', v: lead[1] }, { k: 'init', v: lead[2] }, { k: 't', v: t.v.slice(lead[0].length) });
+}
+const sun = lay(caveSun as Run[][], false, false);
+const line = lay(caveLine as Run[][], false, false);
+const engravingAt = SAENREDAM_CAVE ? paragraphs.findIndex((para) => para.some(([k, v]) => k === 't' && v.includes(CAVE.engravingAfter))) : -1;
+if (SAENREDAM_CAVE && engravingAt < 0) throw new Error('CavePage: no place for the engraving');
+const side = ESTIENNE_514
+  ? { ...ESTIENNE_514.page, cap: ESTIENNE_514.page.cap, credit: ESTIENNE_514.credit }
+  : ESTIENNE_TITLE
+    ? { ...ESTIENNE_TITLE.page, cap: ESTIENNE_TITLE.capWide, credit: ESTIENNE_TITLE.credit }
+    : null;
+const howto = live.howto.replace('The small numbers are the Stephanus pages and sections.', CAVE.howtoStroke);
+if (howto === live.howto) throw new Error('CavePage: the how-to changed, so its second sentence was not replaced');
 ---
-<div class:list={['pz', 'pz-cave', { 'pz-nopage': !ESTIENNE_TITLE }]}>
+<div class:list={['pz', 'pz-cave', 'pz-pla', { 'pz-nopage': !ESTIENNE_TITLE }]}>
   <section class="pz-op pz-op--first">
     <div class="pz-left">
-      {ESTIENNE_TITLE && (
-        <figure class="pz-fig pz-fig-page">
-          <img class="pz-tpage" src={ESTIENNE_TITLE.page.src} width={ESTIENNE_TITLE.page.width} height={ESTIENNE_TITLE.page.height} alt={ESTIENNE_TITLE.page.alt} loading="lazy" decoding="async" />
-          <figcaption><span class="pz-cap"><Cap parts={CAVE.pageCap} /></span> <span class="pz-credit">{ESTIENNE_TITLE.credit}</span></figcaption>
+      {side && (
+        <figure class="pz-fig pz-fig-page pz-p0">
+          <img class="pz-tpage" src={side.src} width={side.width} height={side.height} alt={side.alt} loading="lazy" decoding="async" />
+          <figcaption><span class="pz-cap">{side.cap}</span> <span class="pz-credit">{side.credit}</span></figcaption>
         </figure>
       )}
     </div>
     <div class="pz-main" id="text">
-      <header class="pz-hd">
-        {ESTIENNE_TITLE && (
-          <figure class="pz-band">
-            <img src={ESTIENNE_TITLE.head.src} width={ESTIENNE_TITLE.head.width} height={ESTIENNE_TITLE.head.height} alt={ESTIENNE_TITLE.head.alt} fetchpriority="high" decoding="async" />
-          </figure>
-        )}
-        <div class="pz-hd-row">
-          <div class="pz-hd-t">
-            <p class="pz-who">{name}</p>
-            <h1 class="pz-book">{heading}</h1>
-            <p class="pz-hd-line">{CAVE.headLine(marks[0], marks[marks.length - 1], translator, year)}</p>
-          </div>
-        </div>
-        {ESTIENNE_TITLE && <p class="pz-hd-cap pz-cap--phone"><span class="pz-cap">{CAVE.bandCap}</span> <span class="pz-credit">{ESTIENNE_TITLE.creditShort}</span></p>}
-      </header>
+      <PlatoHead lang="en" who={name} book={heading} line={CAVE.headLine(marks[0], marks[marks.length - 1], translator, year)} listen={CAVE.listen} />
       <nav class="pz-themes pz-themes--cave" aria-label="Parts of this page">
         {Object.entries(CAVE.nav).map(([id, l]) => <a href={`#${id}`}>{l}</a>)}
       </nav>
 
-      {paragraphs.map((para, i) => {
-        const at = notesAt(para);
-        const hang = para[0][0] === 'm' ? para[0][1] : '';
+      {cave.map((para, i) => {
+        const at = notesAt(paragraphs[i]);
         return (
           <>
-            <div class="pz-p pz-cp">
-              {hang && <span class="pz-cp-ref" aria-hidden="true">{hang}</span>}
-              <div class="pz-text"><p>{para.map(([kind, v], k) => (kind === 'm' ? <span class:list={['pz-sm', { 'pz-sm--first': k === 0 }]}>{v}</span> : curly(v)))}</p></div>
-              {(i === 0 || at.length > 0) && (
+            <div class:list={['pz-p', 'pz-cp', { 'po-turn': para.turn }]}>
+              <div class="pz-text"><p>{para.pieces.map((x) => (
+                x.k === 'm' ? <span class:list={['po-m', x.cont ? 'po-m--cont' : 'po-m--page']}><span class="po-pg">{x.pg}</span><span class="po-l">{x.l}</span></span>
+                : x.k === 'g' ? <span class="pz-g">{x.v}</span>
+                : x.k === 'init' ? <span class="po-init">{x.v}</span>
+                : curlyAll(x.v)
+              ))}</p></div>
+              {(i === 0 || at.length > 0 || para.glosses.length > 0) && (
                 <aside class="pz-notes">
-                  {i === 0 && <p class="pz-intro">{curly(live.howto)}</p>}
+                  {para.glosses.map(([w, g]) => <p class="pz-gl"><span class="pz-gw">{w}</span> {g}</p>)}
+                  {i === 0 && <p class="pz-intro">{curlyAll(howto)}</p>}
                   {at.length > 0 && (
                     <div class="pz-jm">
                       <p class="pz-jm-l">{CAVE.marginLabel}</p>
-                      {at.map((n) => <p class="pz-jm-t">{curly(n.text)}</p>)}
+                      {at.map((n) => <p class="pz-jm-t">{curlyAll(n.text)}</p>)}
                     </div>
                   )}
                 </aside>
               )}
             </div>
             {i === 0 && (
-              <p class="pz-key"><span class="pz-key-t">{CAVE.key[0]}<span class="pz-ink-l">{WORDS.inkLight}</span><span class="pz-ink-d">{WORDS.inkDark}</span>{CAVE.key[1]}</span> <button type="button" class="pz-hide" data-pz-hide aria-pressed="false" data-hide={WORDS.hide} data-show={WORDS.show}>{WORDS.hide}</button></p>
+              <>
+                <p class="pz-key"><span class="pz-key-t">{CAVE.key[0]}<span class="pz-ink-l">{CAVE.ink.light}</span><span class="pz-ink-d">{CAVE.ink.dark}</span>{CAVE.key[1]}</span> <button type="button" class="pz-hide" data-pz-hide aria-pressed="false" data-hide={WORDS.hide} data-show={WORDS.show}>{WORDS.hide}</button></p>
+                {(RAPHAEL || ESTIENNE_TITLE) && (
+                  <p class="po-credits po-below-xl"><span class="po-credits-h">{CAVE.creditsHead}</span>{RAPHAEL && <> <Cap parts={RAPHAEL.credit} /></>}{ESTIENNE_TITLE && ` ${ESTIENNE_TITLE.bandCap} ${ESTIENNE_TITLE.credit}`}</p>
+                )}
+                {ESTIENNE_514 && (
+                  <figure class="po-open po-narrow-only">
+                    <img src={ESTIENNE_514.opening.src} width={ESTIENNE_514.opening.width} height={ESTIENNE_514.opening.height} alt={ESTIENNE_514.opening.alt} loading="lazy" decoding="async" />
+                    <figcaption><span class="pz-cap">{ESTIENNE_514.opening.cap}</span> <span class="pz-credit">{ESTIENNE_514.credit}</span></figcaption>
+                  </figure>
+                )}
+              </>
+            )}
+            {i === engravingAt && SAENREDAM_CAVE && (
+              <figure class="po-cave">
+                <img src={SAENREDAM_CAVE.src} srcset={SAENREDAM_CAVE.srcset} sizes="(min-width: 1100px) 900px, 100vw" width={SAENREDAM_CAVE.width} height={SAENREDAM_CAVE.height} alt={SAENREDAM_CAVE.alt} loading="lazy" decoding="async" />
+                <figcaption><span class="pz-cap">{SAENREDAM_CAVE.cap}</span> <span class="pz-credit"><Cap parts={SAENREDAM_CAVE.credit} /></span></figcaption>
+              </figure>
             )}
           </>
         );
       })}
-      <ProseDoor figureId="plato" slug="plato" count="txt_cave" />
+      <section class="po-reading" aria-labelledby="po-reading-h">
+        <h2 id="po-reading-h">{CAVE.readingHead}</h2>
+        <p>{CAVE.reading}</p>
+      </section>
+      <ProseDoor figureId="plato" slug="plato" count="txt_cave" tie={CAVE.doorTie} />
     </div>
   </section>
 
@@ -121,56 +211,54 @@ const notesAt = (para: Run[]) => {
       {[...live.meaning.map((m) => ({ ...m, label: '' })), live.reading].map((m) => (
         <div class="pz-p pz-kp">
           <p class="pz-ref pz-kp-ref">{m.ref}</p>
-          <div class="pz-text"><p>“{curly(keyText(m.ref))}”</p></div>
-          <aside class="pz-notes">{m.label && <p class="pz-intro pz-kp-label">{m.label}</p>}<p class="pz-intro">{curly(m.lead)}</p></aside>
+          <div class="pz-text"><p>“{curlyAll(keyText(m.ref))}”</p></div>
+          <aside class="pz-notes">{m.label && <p class="pz-intro pz-kp-label">{m.label}</p>}<p class="pz-intro">{curlyAll(m.lead)}</p></aside>
         </div>
       ))}
     </div>
   </section>
 
   <section class="pz-op pz-th" id="before">
-    <div class="pz-left"><header class="pz-th-head"><h2>{live.beforeHead}</h2><p>{curly(live.beforeIntro)}</p></header></div>
+    <div class="pz-left"><header class="pz-th-head"><h2>{live.beforeHead}</h2><p>{curlyAll(live.beforeIntro)}</p></header></div>
     <div class="pz-main">
-      <div class="pz-sub"><h3>{live.sunHead}</h3><p>{curly(live.sunLead)}</p></div>
-      {(caveSun as Run[][]).map((para) => (
-        <div class="pz-p pz-cp">
-          {para[0][0] === 'm' && <span class="pz-cp-ref" aria-hidden="true">{para[0][1]}</span>}
-          <div class="pz-text"><p>{para.map(([kind, v], k) => (kind === 'm' ? <span class:list={['pz-sm', { 'pz-sm--first': k === 0 }]}>{v}</span> : curly(v)))}</p></div>
-        </div>
-      ))}
-      <div class="pz-sub"><h3>{live.lineHead}</h3><p>{curly(live.lineLead)}</p></div>
-      {(caveLine as Run[][]).map((para) => (
-        <div class="pz-p pz-cp">
-          {para[0][0] === 'm' && <span class="pz-cp-ref" aria-hidden="true">{para[0][1]}</span>}
-          <div class="pz-text"><p>{para.map(([kind, v], k) => (kind === 'm' ? <span class:list={['pz-sm', { 'pz-sm--first': k === 0 }]}>{v}</span> : curly(v)))}</p></div>
-        </div>
+      {[[live.sunHead, live.sunLead, sun], [live.lineHead, live.lineLead, line]].map(([head, lead, paras]) => (
+        <>
+          <div class="pz-sub"><h3>{head as string}</h3><p>{curlyAll(lead as string)}</p></div>
+          {(paras as Para[]).map((para) => (
+            <div class:list={['pz-p', 'pz-cp', { 'po-turn': para.turn }]}>
+              <div class="pz-text"><p>{para.pieces.map((x) => (
+                x.k === 'm' ? <span class:list={['po-m', x.cont ? 'po-m--cont' : 'po-m--page']}><span class="po-pg">{x.pg}</span><span class="po-l">{x.l}</span></span>
+                : curlyAll((x as { v: string }).v)
+              ))}</p></div>
+            </div>
+          ))}
+        </>
       ))}
     </div>
   </section>
 
   <section class="pz-op pz-th" id="margin">
-    <div class="pz-left"><header class="pz-th-head"><h2>{live.marginHead}</h2><p>{curly(live.marginIntro)}</p></header></div>
+    <div class="pz-left"><header class="pz-th-head"><h2>{live.marginHead}</h2><p>{curlyAll(live.marginIntro)}</p></header></div>
     <div class="pz-main">
-      <ol class="pz-find pz-jnotes">{notes.map((n) => <li><span class="pz-f-ref">{n.at}</span><span class="pz-f-words">{curly(n.text)}</span></li>)}</ol>
+      <ol class="pz-find pz-jnotes">{notes.map((n) => <li><span class="pz-f-ref">{n.at}</span><span class="pz-f-words">{curlyAll(n.text)}</span></li>)}</ol>
     </div>
   </section>
 
   <section class="pz-op pz-end" id="source">
     <div class="pz-left">
       <header class="pz-th-head"><h2>{WORDS.sourceHead}</h2></header>
-      {ESTIENNE_TIMAEUS && (
-        <figure class="pz-fig pz-fig-tim">
-          <img class="pz-tpage pz-only-wide" src={ESTIENNE_TIMAEUS.page.src} width={ESTIENNE_TIMAEUS.page.width} height={ESTIENNE_TIMAEUS.page.height} alt={ESTIENNE_TIMAEUS.page.alt} loading="lazy" decoding="async" />
-          <img class="pz-band-img pz-only-phone" src={ESTIENNE_TIMAEUS.strip.src} width={ESTIENNE_TIMAEUS.strip.width} height={ESTIENNE_TIMAEUS.strip.height} alt={ESTIENNE_TIMAEUS.strip.alt} loading="lazy" decoding="async" />
-          <figcaption><span class="pz-cap"><Cap parts={CAVE.timaeusCap} /></span> <span class="pz-credit">{ESTIENNE_TIMAEUS.credit}</span></figcaption>
+      {ESTIENNE_TITLE && (
+        <figure class="pz-fig pz-fig-tpage po-hide-xl">
+          <img class="pz-tpage" src={ESTIENNE_TITLE.page.src} width={ESTIENNE_TITLE.page.width} height={ESTIENNE_TITLE.page.height} alt={ESTIENNE_TITLE.page.alt} loading="lazy" decoding="async" />
+          <figcaption><span class="pz-cap"><Cap parts={CAVE.pageCap} /></span> <span class="pz-credit">{ESTIENNE_TITLE.credit}</span></figcaption>
         </figure>
       )}
     </div>
     <div class="pz-main">
       <section class="pz-ends pz-ours-block">
-        <p>{curly(live.sourceNote)}</p>
+        <p>{curlyAll(live.sourceNote)}</p>
         <h2>{CAVE.sourcesHead}</h2>
-        {live.sources.map((s) => <p><a href={s.href} rel="noopener">{s.label}</a>. {curly(s.note)}</p>)}
+        {live.sources.map((s) => <p><a href={s.href} rel="noopener">{s.label}</a>. {curlyAll(s.note)}</p>)}
         <h2>{live.citeHead}</h2>
         <p class="pz-cite-line"><span class="pz-his">{live.cite}</span> <button type="button" data-pz-copy data-text={live.cite}>{WORDS.copy}</button><span class="pz-copied" data-pz-copied data-ok={WORDS.copied} data-fail={WORDS.copyFailed} aria-live="polite"></span></p>
         <p class="pz-ways"><a href="/figures/plato/">{CAVE.wayFigure(name, storyCount)}</a></p>
@@ -179,4 +267,5 @@ const notesAt = (para: Run[]) => {
     </div>
   </section>
   <ProseScript />
+  <PlatoScript />
 </div>

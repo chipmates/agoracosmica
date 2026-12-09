@@ -1,0 +1,48 @@
+---
+// The head of Plato's reading pages: Raphael's Plato facing the head of the 1578 title page, with the page's own
+// title and Listen as it will stand. From 1400 px the English face becomes the whole figure, placed by the page's
+// grid (the German caption does not speak of Aristotle's hand, so its page keeps the head). A
+// picture whose switch is off leaves with its caption and credit.
+import Cap from './Cap.astro';
+import { RAPHAEL, ESTIENNE_TITLE } from './prose';
+
+interface Props {
+  lang: 'en' | 'de';
+  who: string;
+  book: string;
+  line: string;
+  listen: { t: string; what: string };
+}
+
+const { lang, who, book, line, listen } = Astro.props;
+const face = RAPHAEL && (lang === 'de' ? { ...RAPHAEL, ...RAPHAEL.de, capWide: RAPHAEL.de.cap } : RAPHAEL);
+const band = ESTIENNE_TITLE && (lang === 'de' ? { ...ESTIENNE_TITLE, head: { ...ESTIENNE_TITLE.head, alt: ESTIENNE_TITLE.de.alt }, ...ESTIENNE_TITLE.de } : ESTIENNE_TITLE);
+---
+<header class:list={['pz-hd', 'po-hd', { 'po-hd--de': lang === 'de', 'po-noface': !face }]}>
+  {face && (
+    <figure class="po-face">
+      <picture>
+        {lang === 'en' && <source media="(min-width: 1400px)" srcset={face.wide.src} width={face.wide.width} height={face.wide.height} />}
+        <img src={face.narrow.src} width={face.narrow.width} height={face.narrow.height} alt={face.alt} fetchpriority="high" decoding="async" />
+      </picture>
+      <figcaption class="po-face-fig"><span class="pz-cap">{face.capWide}</span> <span class="pz-credit"><Cap parts={face.credit} /></span></figcaption>
+    </figure>
+  )}
+  <div class="po-hd-side">
+    {band && (
+      <figure class="po-band">
+        <img src={band.head.src} width={band.head.width} height={band.head.height} alt={band.head.alt} decoding="async" />
+        <figcaption><span class="pz-cap">{band.bandCap}</span><span class="pz-credit po-xl-only"> {band.credit}</span></figcaption>
+      </figure>
+    )}
+    <div class="pz-hd-row">
+      <div class="pz-hd-t">
+        <p class="pz-who">{who}</p>
+        <h1 class="pz-book">{book}</h1>
+        <p class="pz-hd-line">{line}</p>
+      </div>
+    </div>
+    <p class="po-listen"><button type="button" class="po-listen-btn" disabled><span class="pz-tri" aria-hidden="true"></span><span class="po-listen-t">{listen.t}</span> <span class="po-listen-w">{listen.what}</span></button></p>
+  </div>
+  {face && <p class="po-face-cap"><span class="pz-cap">{face.cap}</span></p>}
+</header>

@@ -4,6 +4,8 @@
 // each with its Stephanus number and speaker; links to the cave, Apology and
 // Socrates quotes pages (none of their lines repeated); then the lines
 // Wikiquote lists as misattributed or disputed. English single page, no twin.
+// In his look (looks/plato/): Raphael's Plato and the head of the 1578 title page,
+// and the prose door to story 1.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
@@ -12,9 +14,18 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BackLink from '../../../components/BackLink.astro';
 import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
 import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import Cap from '../../../components/prose-page/Cap.astro';
+import ProseDoor from '../../../components/prose-page/ProseDoor.astro';
 import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+// The house door came with the player's stylesheet; the prose door does not bring it.
+import '../../../player/player.css';
+import '../../../looks/plato/look.css';
+import '../../../looks/base.css';
+import '../../../components/prose-page/prose.css';
+import '../../../components/prose-page/plato-pages.css';
+import { RAPHAEL, ESTIENNE_TITLE } from '../../../components/prose-page/prose';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
 import { isStoryCompanionPath } from '../../../player/pages';
@@ -42,6 +53,9 @@ const metaTitle = 'Plato Quotes: Passages From the Dialogues, With Sources';
 const metaDescription =
   'Plato in Jowett’s translation: love, the soul, the charioteer, writing, justice, each passage with its Stephanus number, and twelve lines false or in doubt.';
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
+// The house story box gave way to the prose door. Its import stays, so the site's shared style chunks (and with them
+// every other text page) are built as before.
+void TextPageStories;
 
 const GROUPS = [
   {
@@ -181,6 +195,7 @@ const sources = [
 ];
 ---
 <Public
+  look="plato"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -208,12 +223,22 @@ const sources = [
     />
     <BackLink at="top" href="/figures/plato/" label="Plato" />
 
-    <header class="leo-hero">
+    <header class:list={['leo-hero', { 'po-qhero': RAPHAEL }]}>
+      {RAPHAEL && (
+        <figure class="po-qface"><img src={RAPHAEL.narrow.src} width={RAPHAEL.narrow.width} height={RAPHAEL.narrow.height} alt={RAPHAEL.alt} fetchpriority="high" decoding="async" /></figure>
+      )}
       <h1 class="leo-hero__title">{heading}</h1>
       <p class="leo-hero__fact">
         Eighteen passages from four dialogues in Benjamin Jowett’s translation, each
         with its Stephanus number and its speaker.
       </p>
+      {ESTIENNE_TITLE && (
+        <figure class="po-qband"><img src={ESTIENNE_TITLE.head.src} width={ESTIENNE_TITLE.head.width} height={ESTIENNE_TITLE.head.height} alt={ESTIENNE_TITLE.head.alt} decoding="async" /><figcaption>{ESTIENNE_TITLE.bandCap}</figcaption></figure>
+      )}
+      {RAPHAEL && (
+        <p class="po-qcap"><span class="po-qcap-t">{RAPHAEL.cap}</span> <Cap parts={RAPHAEL.credit} />{ESTIENNE_TITLE && <span class="po-qband-credit"> {ESTIENNE_TITLE.bandCap} {ESTIENNE_TITLE.credit}</span>}</p>
+      )}
+      {!RAPHAEL && ESTIENNE_TITLE && <p class="po-qcap po-qband-credit">{ESTIENNE_TITLE.bandCap} {ESTIENNE_TITLE.credit}</p>}
     </header>
 
     <nav class="leo-jump" aria-label="Parts of this page">
@@ -260,7 +285,9 @@ const sources = [
       <TextPageMyths items={myths} />
     </section>
 
-    <TextPageStories page="plato_quotes" figureId="plato" slug="plato" lang="en" life="Plato’s life" />
+    <div class="pz po-doorbox">
+      <ProseDoor figureId="plato" slug="plato" count="txt_plato_quotes" />
+    </div>
 
     <LeonardoSources
       sources={sources}

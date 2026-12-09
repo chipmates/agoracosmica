@@ -1,0 +1,6 @@
+---
+// Plato's margin script (plato-margin.js), loaded by its address: an inline script would need its hash in the
+// shared CSP header list, and a data address would not pass the CSP (no-inline keeps it a file).
+import marginUrl from './plato-margin.js?url&no-inline';
+---
+<script is:inline src={marginUrl} defer></script>

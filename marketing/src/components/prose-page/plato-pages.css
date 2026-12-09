@@ -1,0 +1,103 @@
+/* Plato's quotes page and his German page on the cave in his look: the house's text page (leo-, tp-, pq-) and essay
+   page (esy-) dressed by his look's values and face, with the reading page's head (prose.css, his variant) and its
+   door. Every rule hangs on [data-look="plato"], so no other page is touched. */
+
+/* The door from the reading page, standing in a house page: the reading page's box without its page margins. */
+[data-look="plato"] .pz.po-doorbox { padding: 0; margin: 44px 0 40px; max-width: none; background: none; font-size: 18px; line-height: 1.58; }
+[data-look="plato"] .pz.po-doorbox .pz-door { margin: 0; }
+[data-look="plato"] .pub-breadcrumbs, [data-look="plato"] .pub-breadcrumbs a, [data-look="plato"] .pub-breadcrumbs span { font-family: var(--look-face); font-size: 14px; color: var(--look-ink); letter-spacing: 0; text-transform: none; }
+[data-look="plato"] .pub-breadcrumbs a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+[data-look="plato"] .pub-back__link { font-family: var(--look-face); font-size: 17px; border-radius: 0; background: none; border: 1px solid var(--look-ink); color: var(--look-ink); box-shadow: none; }
+
+/* ---- the quotes page ---- */
+[data-look="plato"] .pub-content.leo { font-family: var(--look-face); color: var(--look-ink); background: var(--look-wall); }
+[data-look="plato"] .pub-content.leo * { font-weight: 400; }
+[data-look="plato"] .leo-hero { border: 0; }
+[data-look="plato"] .po-qhero { display: grid; grid-template-columns: 128px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 16px; align-items: start; }
+[data-look="plato"] .po-qface { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
+[data-look="plato"] .po-qface img { display: block; width: 100%; height: auto; }
+[data-look="plato"] .po-qhero .leo-hero__title, [data-look="plato"] .po-qhero .leo-hero__fact { grid-column: 2; margin-left: 0; }
+[data-look="plato"] .po-qhero .leo-hero__title { margin-top: 8px; }
+[data-look="plato"] .po-qband { grid-column: 2; grid-row: 3; align-self: start; margin: 12px 0 0; max-width: 320px; }
+[data-look="plato"] .po-qband img { display: block; width: 100%; height: auto; }
+[data-look="plato"] .po-qband figcaption { font-family: var(--look-face); font-style: italic; color: var(--look-ours); font-size: 15px; margin-top: 4px; }
+[data-look="plato"] .po-qcap { grid-column: 1 / -1; font-family: var(--look-face); font-size: 15px; line-height: 1.4; font-style: italic; color: var(--look-ink); margin: 10px 0 0; }
+[data-look="plato"] .po-qcap-t { font-style: italic; color: var(--look-ours); }
+[data-look="plato"] .po-qcap a { color: inherit; padding: 14px 0; margin: -14px 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; border-bottom: 0; box-shadow: none; background-image: none; }
+[data-look="plato"] .leo-hero__title { font-family: var(--look-face); font-size: 44px; line-height: 1.02; color: var(--look-ink); letter-spacing: 0; }
+[data-look="plato"] .leo-hero__fact { font-family: var(--look-face); font-style: italic; color: var(--look-ours); font-size: 16px; line-height: 1.5; }
+[data-look="plato"] .leo-jump { border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+[data-look="plato"] .leo-jump__link { font-family: var(--look-face); font-style: italic; font-size: 18px; color: var(--look-ours); text-transform: none; letter-spacing: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+[data-look="plato"] .leo-h2 { font-family: var(--look-face); font-size: 29px; line-height: 1.15; color: var(--look-ink); letter-spacing: 0; }
+[data-look="plato"] .pq-framing { font-family: var(--look-face); font-style: italic; color: var(--look-ours); font-size: 15.5px; }
+/* Each passage opens with the stroke the reading page sets at a change of speaker. */
+[data-look="plato"] .leo-quote { border-left: 0; padding-left: 0; position: relative; padding-top: 14px; background: none; }
+[data-look="plato"] .leo-quote::before { content: ''; position: absolute; left: 0; top: 0; width: 18px; border-top: 2px solid var(--look-mark); }
+[data-look="plato"] .leo-quote__text p { font-family: var(--look-face); font-size: 18.5px; line-height: 1.6; color: var(--look-ink); font-style: normal; }
+[data-look="plato"] .tp-where, [data-look="plato"] .tp-where cite { font-family: var(--look-face); font-size: 16px; font-style: normal; color: var(--look-ink); letter-spacing: 0.02em; font-variant-numeric: oldstyle-nums; }
+[data-look="plato"] .pq-who { font-family: var(--look-face); font-style: italic; color: var(--look-ours); font-size: 15px; }
+[data-look="plato"] .pub-content.leo :is(.leo-sources, .tp-myths) :is(h2, h3, p, span, li, a) { font-family: var(--look-face); }
+/* The text page's smallest lines and shortest links, brought to the look's floor. */
+[data-look="plato"] .pub-content.leo :is(.leo-sources__note, .leo-sources__text, .tp-myth__line) { font-size: max(15px, 1em); }
+[data-look="plato"] .pub-content.leo :is(.leo-sources__title, .leo-sources__cite-label, .tp-myth__line) { font-size: 15.5px; }
+[data-look="plato"] .pub-content.leo :is(.leo-sources a, .leo-sources__url) { display: inline-flex; align-items: center; min-height: 44px; }
+[data-look="plato"] .pub-content.leo :is(.tp-myth__verdict, .tp-myth__lead, .tp-myth__line) { color: var(--look-ink); opacity: 1; }
+/* The verdict line is ours: italic in the second ink, no tracked capitals. */
+[data-look="plato"] .pub-content.leo :is(.tp-myth__verdict, .tp-myth__lead) { font-family: var(--look-face); text-transform: none; letter-spacing: 0; font-style: italic; font-size: 16px; color: var(--look-ours); }
+@media (max-width: 599px) {
+  /* On a phone the face alone opens the quotes page, and the way back stands in the crumbs and at the end, so the
+     first passage stands on the first screen. */
+  [data-look="plato"] .po-qband, [data-look="plato"] .po-qband-credit { display: none; }
+  [data-look="plato"] .po-qface { grid-row: 1 / span 2; }
+  [data-look="plato"] .pub-content.leo .pub-back--top { display: none; }
+  [data-look="plato"] .pub-content.leo .po-qhero { margin-top: 8px; }
+  [data-look="plato"] .pub-content.leo .leo-jump { margin-top: 14px; }
+  [data-look="plato"] .pub-content.leo #symposium { margin-top: 14px; }
+  [data-look="plato"] .pub-content.leo #symposium .leo-h2 { margin-top: 0; }
+  [data-look="plato"] .pub-content.leo #symposium .pq-framing { margin-bottom: 14px; }
+}
+@media (min-width: 1100px) {
+  [data-look="plato"] .leo-hero__title { font-size: 62px; }
+  [data-look="plato"] .po-qhero { grid-template-columns: 180px minmax(0, 1fr); column-gap: 28px; }
+  [data-look="plato"] .leo-quote__text p { font-size: 22px; line-height: 1.5; }
+}
+
+/* ---- the German page ---- */
+[data-look="plato"] .pub-content.esy { font-family: var(--look-face); color: var(--look-ink); }
+[data-look="plato"] .pub-content.esy :is(h1, h2, h3, p, li, a, summary, span) { font-family: var(--look-face); }
+[data-look="plato"] .po-hd--de { margin: 6px 0 0; }
+[data-look="plato"] .po-hd--de .pz-book { hyphens: manual; }
+[data-look="plato"] .po-hd--de .pz-hd-line { font-size: 15px; }
+[data-look="plato"] .po-hd--de .po-listen-w { font-size: 15px; }
+[data-look="plato"] .po-dehero { margin: 0; padding: 0; border: 0; text-align: left; }
+[data-look="plato"] .pub-content.esy .po-credits { margin-top: 14px; }
+[data-look="plato"] .pub-content.esy .esy-hero__lead { font-size: 19px; line-height: 1.55; margin-top: 18px; }
+[data-look="plato"] .pub-content.esy .esy-h2 { font-weight: 400; font-size: 27px; line-height: 1.15; letter-spacing: 0; text-transform: none; color: var(--look-ink); }
+[data-look="plato"] .pub-content.esy :is(.esy-p, .esy-stage__desc, .esy-faq__a) { font-size: 18.5px; line-height: 1.58; color: var(--look-ink); }
+[data-look="plato"] .pub-content.esy .esy-faq__q { font-weight: 400; font-style: italic; font-size: 20px; }
+[data-look="plato"] .pub-content.esy a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+[data-look="plato"] .pub-content.esy .esy-stages li::marker { color: var(--look-mark); }
+[data-look="plato"] .pub-content.esy :is(.esy-hero__lead, .esy-p) a { padding: 10px 0; margin: -10px 0; border-bottom: 0; box-shadow: none; background-image: none; text-decoration: underline; }
+[data-look="plato"] .pub-content.esy .po-cave figcaption { font-size: 14.5px; line-height: 1.42; }
+[data-look="plato"] .pub-content.esy .po-cave .pz-cap { color: var(--look-ours); font-style: italic; }
+[data-look="plato"] .pub-content.esy .po-cave .pz-credit { display: block; font-style: italic; margin-top: 4px; }
+[data-look="plato"] .pub-content.esy .po-cave a { padding: 14px 0; margin: -14px 0; }
+[data-look="plato"] .po-colophon { font-style: italic; font-size: 15px; line-height: 1.45; color: var(--look-ink); border-top: 1px solid var(--look-rule); padding-top: 12px; margin-top: 30px; }
+/* From a tablet up, the German head stands in the essay's column: the face beside the band and the title, its caption
+   and the credits under them (the reading page's wide head needs its own grid, which this column has not). */
+@media (min-width: 600px) {
+  [data-look="plato"] .po-hd.po-hd--de { display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 24px; margin-top: 18px; }
+  [data-look="plato"] .po-hd--de .po-face { position: static; width: auto; grid-column: 1; grid-row: 1; }
+  [data-look="plato"] .po-hd--de .po-hd-side { display: flex; flex-direction: column; grid-column: 2; grid-row: 1; }
+  [data-look="plato"] .po-hd--de .po-band { margin: 0; }
+  [data-look="plato"] .po-hd--de .po-listen { align-self: flex-start; margin-top: 14px; }
+  [data-look="plato"] .po-hd--de .po-face-fig, [data-look="plato"] .po-hd--de .po-xl-only { display: none; }
+  [data-look="plato"] .po-hd--de .po-face-cap { display: block; grid-column: 1 / -1; grid-row: 2; font-size: 15px; }
+  [data-look="plato"] .po-hd.po-hd--de .pz-who { font-size: 22px; line-height: 26px; margin-top: 16px; }
+  [data-look="plato"] .po-hd.po-hd--de .pz-book { font-size: 44px; line-height: 1.02; margin: 2px 0 8px; }
+  [data-look="plato"] .pub-content.esy .po-below-xl { display: block; }
+}
+@media (max-width: 599px) {
+  [data-look="plato"] .pub-content.esy .po-cave { margin-left: -16px; margin-right: -16px; }
+  [data-look="plato"] .pub-content.esy .po-cave figcaption { padding: 0 16px; }
+}

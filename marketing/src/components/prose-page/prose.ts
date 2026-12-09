@@ -2,11 +2,11 @@
 // texts, the Greek, the live headings, intros and source notes come from the data modules and the routes; what
 // stands here is ours, each sentence read by a fact check before it went live.
 import { COLOPHON as AURELIUS_COLOPHON } from '../../looks/aurelius/look';
-import { COLOPHON as PLATO_COLOPHON } from '../../looks/plato/look';
+import { COLOPHON as PLATO_COLOPHON, COLOPHON_DE as PLATO_COLOPHON_DE, INK_WORD as PLATO_INK, LISTEN as PLATO_LISTEN } from '../../looks/plato/look';
 
 /* Each figure's pictures, with their rights switches, and its colophon stand in its look (looks/<slug>/look.ts). */
 export { BUST_RA61B, FIRST_PRINTING, TITLE_1558, AUREUS_174, SCAN_NOTE, INK_WORD, LISTEN } from '../../looks/aurelius/look';
-export { SHOW_ESTIENNE_TITLE, SHOW_ESTIENNE_TIMAEUS, ESTIENNE_TITLE, ESTIENNE_TIMAEUS } from '../../looks/plato/look';
+export { SHOW_ESTIENNE_TITLE, SHOW_ESTIENNE_TIMAEUS, ESTIENNE_TITLE, ESTIENNE_TIMAEUS, RAPHAEL, ESTIENNE_514, SAENREDAM_CAVE } from '../../looks/plato/look';
 
 export interface Pic {
   src: string;
@@ -97,7 +97,6 @@ export const MED = {
 
 export const CAVE = {
   headLine: (first: string, last: string, translator: string, year: number) => `Republic VII, ${first} to ${last}, whole, in ${translator}’s English of ${year}`,
-  bandCap: 'Henri Estienne’s Plato, 1578. Its pages number this text.',
   pageCap: [
     'The title page of Henri Estienne’s Plato, 1578. It gives the title twice, in Greek and in Latin: ',
     ['grc', 'ΠΛΑΤΩΝΟΣ ΑΠΑΝΤΑ ΤΑ ΣΩΖΟΜΕΝΑ'],
@@ -107,24 +106,62 @@ export const CAVE = {
   ] as Part[],
   nav: { meaning: 'What it means', before: 'Sun and line', margin: 'Jowett’s notes' } as Record<string, string>,
   marginLabel: 'Jowett’s margin',
-  key: ['The words are Plato’s, in Jowett’s English. The lines under Jowett’s margin are Jowett’s, and the small numbers are the pages of Estienne’s edition. Whatever is ', ' or in italics is ours.'],
-  timaeusCap: [
-    'A page of the same edition: the Greek on the left, a Latin translation on the right, and letters in the margin between them, here an ',
-    ['A'],
-    '. A number like 514a names a page and the part beside one letter. We found no single page of the Republic from this printing on Wikimedia Commons. This page is from the Timaeus.',
-  ] as Part[],
+  key: ['The words are Plato’s, in Jowett’s English. The lines under Jowett’s margin are Jowett’s, and the numbers in the margin are the pages of Estienne’s edition. Whatever is ', ' or in italics is ours, apart from words in quotation marks.'],
+  ink: PLATO_INK,
+  /** Replaces the live how-to's second sentence, now that the margin carries strokes. */
+  howtoStroke: 'Our short stroke in the margin marks each change of speaker. A papyrus of the Phaedo copied in the third century BC already marks a change of speaker with a short stroke, set under the start of a line.',
+  creditsHead: 'The pictures at the top.',
+  listen: PLATO_LISTEN.en,
+  /** Old or hard words in Jowett's text, glossed at their first place in the passage. */
+  glosses: [
+    ['marionette players', 'puppeteers. They stand hidden behind a screen and hold the puppets up above it.'],
+    ['felicitate', 'congratulate. Here: think himself lucky.'],
+    ['vessels', 'pots, jars and other containers'],
+    ['beatific vision', 'a blessed sight. Christian writers use the phrase for seeing God. Here it is the sight of the good.'],
+    ['circumcision of such natures', 'a cutting away. Socrates means cutting away from such natures, while they are young, the pleasures that weigh them down.'],
+    ['den', 'a cave, a hollow in the ground where animals live'],
+    ['misapprehend', 'misunderstand'],
+  ] as Array<[string, string]>,
+  /** The engraving stands after the paragraph that has drawn the whole scene. */
+  engravingAfter: 'opposite wall of the cave',
+  readingHead: 'Our reading',
+  reading: 'The passage gives a picture first and its meaning after. Prisoners who have only ever seen shadows take the shadows for the things themselves. One is set free, turns round, and is hurt by the light. He is dragged up into the daylight, sees the things of the upper world, and at last the sun. Then he goes back down, and the others laugh at him, and they would kill anyone who tried to free them. From 517b Socrates explains it himself. The cave is the world of sight, the climb is the soul rising to what only thought can grasp, and the sun stands for the idea of the good. So education does not put sight into the soul. It turns the whole soul round toward the light.',
+  doorTie: 'The freed prisoner is dragged up a steep, rough slope into the light. Story 1 of Plato’s life begins after a long climb up a mountain.',
   sourcesHead: 'Source',
   wayFigure: (name: string, countWord: string) => `${name}: his life in ${countWord} short stories`,
   colophon: PLATO_COLOPHON,
+};
+
+/** The German page on the cave (a retelling of its own): the head's line and our words around its pictures and door. */
+export const CAVE_DE = {
+  line: 'Politeia, siebtes Buch, mit eigenen Worten erzählt',
+  creditsHead: 'Die Bilder oben.',
+  listen: PLATO_LISTEN.de,
+  doorTie: 'Der Befreite wird den steilen, rauen Gang hinauf ans Licht gezogen. Geschichte 1 aus Platons Leben beginnt nach einem langen Aufstieg auf einen Berg.',
+  colophon: PLATO_COLOPHON_DE,
 };
 
 /** The door's line, the text pages' own sentence (components/textpage/TextPageStories.astro). */
 export const doorWhat = (life: string, countWord: string) =>
   `Agora Cosmica also tells ${life} in ${countWord} short stories, written with AI from the sources and read by a synthetic voice.`;
 
+/** The same line in German, the German text pages' own sentence (components/textpage/TextPageStories.astro). */
+export const doorWhatDe = (life: string, countWord: string) =>
+  `Agora Cosmica erzählt ${life} auch in ${countWord} kurzen Geschichten, mit KI aus den Quellen geschrieben und von einer synthetischen Stimme gelesen.`;
+
 /** Typographic apostrophes between letters and double quotes, for prose the data holds with straight ones.
  *  The edition's own dashes and every other mark stay. */
 export const curly = (s: string) => s.replace(/(\p{L})'(\p{L})/gu, '$1’$2').replace(/"([^"]*)"/g, '“$1”');
+
+/** Every straight quote and apostrophe set typographic, for Jowett's text on the cave page (its colophon says so). An
+ *  opening mark follows the start, a space, a bracket or a dash. */
+export const curlyAll = (s: string) =>
+  s
+    .replace(/([\p{L}\p{N}])'([\p{L}\p{N}])/gu, '$1’$2')
+    .replace(/(^|[\s(\[—–-])'/g, '$1‘')
+    .replace(/'/g, '’')
+    .replace(/(^|[\s(\[—–-])"/g, '$1“')
+    .replace(/"/g, '”');
 
 /** One paragraph cut into runs, each glossed word marked at its first place in the passage. */
 export function marked(paras: string[], words: string[]): Array<Array<{ t: string; g?: boolean }>> {

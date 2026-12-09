@@ -3,7 +3,7 @@
 // in Jowett's third edition (1888), rendered from the text module verbatim with
 // its Stephanus marks. Then Plato's own key, the sun and the line just before,
 // and Jowett's margin notes. The page is the prose reading page
-// (components/prose-page/), beside the title page of Estienne's Plato of 1578.
+// (components/prose-page/) in his look (looks/plato/), set as Estienne's Plato of 1578.
 // English single page without a DE twin (the German page on the cave is a
 // retelling, not this text), so no hreflang block.
 
@@ -108,7 +108,6 @@ const live = {
   reading={true}
   schemas={schemas}
 >
-  <link slot="head" rel="preload" href="/fonts/libre-caslon-text-v5-latin-italic.woff2" as="font" type="font/woff2" crossorigin />
   <PlayerDock slot="dock" lang="en" persist={false} portraits={false} />
   <CavePage name={parentName} heading={heading} live={live} />
 </Public>

@@ -3,7 +3,8 @@
    gold on the dark one) or italics. Latin letters in the house's Libre Caslon Text, Greek in a subset of GFS Didot.
    Every rule hangs on .pz, a page without it is untouched. The colours and the faces are the figure's look
    (data-look="aurelius" or "plato": client/src/index.css and looks/), the house's bar, footer and dock are dressed
-   by looks/base.css. Marcus Aurelius's pages add his own variant (.pz-aur, near the end), in his own face. */
+   by looks/base.css. Marcus Aurelius's pages add his own variant (.pz-aur, near the end), in his own face, and
+   Plato's pages theirs (under [data-look="plato"], at the end). */
 
 /* The Greek letters the pages set, and only those (tools: port greek-font.py writes the file and this range). */
 @font-face {
@@ -498,6 +499,187 @@
 }
 /* With our notes hidden, the head's caption goes with them and the credit link stays. */
 .pz.is-bare .pz-mside .pz-cap { display: none; }
+
+/* Plato's variant (his pages only, keyed to his look): the dialogue as Estienne's Plato of 1578 sets it, opened by
+   the face Raphael gave him. The text in one column, the page numbers and the letters a to e in a narrow column beside
+   it, our notes in the outer margin, a stroke at each change of speaker as a papyrus marks it. One face at every width.
+   Four width states: under 600, 600 to 1099, 1100 to 1399 (no left column), 1400 and wider (the whole figure and the
+   book of 1578 in the left column). */
+[data-look="plato"] .pz, [data-look="plato"] .pz :where(h1, h2, h3, p, a, button, figcaption, span) { font-family: var(--look-face); }
+[data-look="plato"] .pz { font-size: 18px; line-height: 1.58; }
+[data-look="plato"] .pz-themes { border-top: 0; padding-top: 0; }
+[data-look="plato"] .pz figcaption .pz-cap, [data-look="plato"] .po-hd .pz-cap { color: var(--look-ours); font-style: italic; }
+[data-look="plato"] .pz figcaption .pz-credit, [data-look="plato"] .po-hd .pz-credit, [data-look="plato"] .po-credits { color: var(--look-ink); font-style: italic; }
+[data-look="plato"] .pz figcaption { font-size: 15px; line-height: 1.42; }
+[data-look="plato"] .pz .pz-door-min { font-size: 16px; }
+/* A link inside a credit keeps its line and gets a 44 px tall hit area. */
+[data-look="plato"] :is(.po-credits, .po-face-fig, .po-qcap, .po-cave figcaption, .pz figcaption) a { padding: 14px 0; margin: -14px 0; }
+[data-look="plato"] .pz-key { border-top: 1px solid var(--look-rule); }
+[data-look="plato"] .pz-door { border: 1px solid var(--look-ink); }
+[data-look="plato"] .pz-th-head, [data-look="plato"] .pz-themes { border-top-color: var(--look-ink); }
+[data-look="plato"] .pz :is(.pz-intro, .pz-jm-l, .pz-key, .pz-door-what, .pz-sub p, .pz-th-head p, .pz-ends p) { font-size: 15.5px; line-height: 1.45; }
+[data-look="plato"] .pz .pz-gl { font-size: 15.5px; line-height: 1.4; }
+[data-look="plato"] .pz .pz-themes a { min-height: 44px; display: inline-flex; align-items: center; }
+[data-look="plato"] .pz .pz-ways a, [data-look="plato"] .pz .pz-door-alt { min-height: 44px; display: inline-flex; align-items: center; }
+[data-look="plato"] .po-wide-only { display: none; }
+
+/* The head: Raphael's Plato facing the head of the 1578 title page. */
+[data-look="plato"] .po-hd { display: grid; grid-template-columns: 47% minmax(0, 1fr); column-gap: 12px; align-items: start; margin-top: 12px; }
+[data-look="plato"] .po-hd.po-noface { grid-template-columns: minmax(0, 1fr); }
+[data-look="plato"] .po-face { grid-column: 1; grid-row: 1; margin: 0; }
+[data-look="plato"] .po-face img { display: block; width: 100%; height: auto; }
+[data-look="plato"] .po-hd-side { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; min-width: 0; }
+[data-look="plato"] .po-noface .po-hd-side { grid-column: 1; }
+[data-look="plato"] .po-band { margin: 0; }
+[data-look="plato"] .po-band img { display: block; width: 100%; height: auto; }
+[data-look="plato"] .po-band figcaption { font-family: var(--look-face); font-size: 14px; line-height: 1.35; margin-top: 4px; }
+[data-look="plato"] .po-hd .pz-hd-row, [data-look="plato"] .po-hd .pz-hd-t { margin: 0; display: block; }
+[data-look="plato"] .po-hd .pz-who { font-family: var(--look-face); font-size: 19px; line-height: 22px; margin: 12px 0 0; color: var(--look-ink); }
+[data-look="plato"] .po-hd .pz-book { font-family: var(--look-face); font-weight: 400; font-size: 29px; line-height: 1.02; margin: 2px 0 6px; color: var(--look-ink); letter-spacing: 0; }
+[data-look="plato"] .po-hd .pz-hd-line { font-family: var(--look-face); font-style: italic; color: var(--look-ours); font-size: 14px; line-height: 1.34; margin: 0; }
+/* Listen, as it will stand: a control that says a synthetic voice reads, and that the reading is still to come. */
+[data-look="plato"] .po-listen { margin: 10px 0 0; }
+[data-look="plato"] .po-listen .po-listen-btn { display: flex; margin: 0; min-width: 0; background: none; border-radius: 0; box-shadow: none; font-size: inherit; font-weight: 400; align-items: center; flex-wrap: wrap; column-gap: 6px; min-height: 44px; width: 100%; padding: 4px 10px; border: 1px solid var(--look-rule); font-family: var(--look-face); font-style: normal; line-height: 1.2; color: var(--look-ink); text-decoration: none; text-align: left; cursor: default; }
+[data-look="plato"] .po-listen-btn .pz-tri { border-left-width: 10px; border-top-width: 6px; border-bottom-width: 6px; }
+[data-look="plato"] .po-listen-t { color: var(--look-ink); font-size: 17px; }
+[data-look="plato"] .po-listen-w { color: var(--look-ours); font-style: italic; font-size: 15px; }
+[data-look="plato"] .po-face-cap { grid-column: 1 / -1; grid-row: 2; font-family: var(--look-face); font-size: 15px; line-height: 1.38; margin: 8px 0 0; }
+[data-look="plato"] .po-credits { font-family: var(--look-face); font-size: 13px; line-height: 1.4; margin: 10px 0 14px; }
+[data-look="plato"] .po-credits a, [data-look="plato"] .po-face-cap a, [data-look="plato"] .po-band a { color: inherit; }
+[data-look="plato"] .po-credits-h { font-style: normal; }
+
+/* Estienne's margin: the full number on narrow screens; on wide ones the page, then the letter alone. */
+[data-look="plato"] .pz-cp { position: relative; }
+[data-look="plato"] .pz-cp .pz-text { position: relative; }
+[data-look="plato"] .po-m { position: absolute; font-family: var(--look-face); font-size: 15px; line-height: inherit; letter-spacing: 0.02em; color: var(--look-ink); white-space: nowrap; font-variant-numeric: oldstyle-nums; }
+[data-look="plato"] .po-m--down { transform: translateY(0.95em); }
+/* The stroke at a change of speaker, as a papyrus of Plato marks it: ours, so in the second ink. */
+[data-look="plato"] .po-turn::before { content: ''; position: absolute; top: 0.86em; width: 12px; border-top: 2px solid var(--look-mark); }
+[data-look="plato"] .po-face-fig { display: none; }
+[data-look="plato"] .po-init { float: left; font-family: var(--look-face); font-size: 4.3em; line-height: 0.76; margin: 0.08em 0.08em -0.05em 0; color: var(--look-ink); }
+
+/* The engraving of the cave, our reading, the door's tie. */
+[data-look="plato"] .po-cave { margin: 22px 0 28px; }
+[data-look="plato"] .po-cave img { display: block; width: 100%; height: auto; }
+[data-look="plato"] .po-cave figcaption { margin-top: 8px; }
+[data-look="plato"] .po-reading { margin: 36px 0 30px; border-top: 1px solid var(--look-rule); padding-top: 14px; }
+[data-look="plato"] .po-reading h2 { font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 21px; line-height: 1.2; color: var(--look-ours); margin: 0 0 8px; letter-spacing: 0; text-transform: none; }
+[data-look="plato"] .po-reading p { font-style: italic; color: var(--look-ink); font-size: 17.5px; line-height: 1.55; margin: 0; }
+[data-look="plato"] .pz .pz-door-tie { font-family: var(--look-face); font-style: italic; color: var(--look-ours); font-size: 16px; line-height: 1.45; margin: 0 0 10px; }
+/* With our notes hidden, our reading and the face caption go with them; the credits stay. */
+[data-look="plato"] .pz.is-bare .po-reading, [data-look="plato"] .pz.is-bare .po-face-cap { display: none; }
+[data-look="plato"] .po-open { margin: 16px 0 26px; }
+[data-look="plato"] .po-open img { display: block; width: 100%; height: auto; }
+
+@media (max-width: 1099px) {
+  [data-look="plato"] .pz-p0, [data-look="plato"] .pz-op--first .pz-left { display: none; }
+  [data-look="plato"] .pz-themes--cave { margin-top: 10px; }
+  [data-look="plato"] .pz-cp { padding-left: 48px; }
+  [data-look="plato"] .pz-cp .pz-text { position: static; }
+  [data-look="plato"] .po-m { left: 0; width: 46px; font-size: 14.5px; }
+  [data-look="plato"] .po-m--beside { left: 17px; }
+  [data-look="plato"] .po-turn::before { left: 0; }
+  [data-look="plato"] .pz-cp .pz-notes { padding-left: 0; }
+  [data-look="plato"] .po-cave, [data-look="plato"] .po-open { margin-left: -16px; margin-right: -16px; }
+  [data-look="plato"] .po-cave figcaption, [data-look="plato"] .po-open figcaption { padding: 0 16px; }
+  [data-look="plato"] .pz-fig-tpage { max-width: 320px; }
+}
+@media (max-width: 359px) {
+  [data-look="plato"] .po-hd { grid-template-columns: 44% minmax(0, 1fr); column-gap: 10px; }
+  [data-look="plato"] .po-hd .pz-book { font-size: 24px; }
+  [data-look="plato"] .po-hd .pz-who { font-size: 17px; margin-top: 8px; }
+  [data-look="plato"] .po-hd .pz-hd-line { font-size: 14px; }
+  [data-look="plato"] .po-listen-w { font-size: 14.5px; }
+  [data-look="plato"] .pz { font-size: 17px; }
+}
+/* Tablets: one centred column at a reading measure. */
+@media (min-width: 600px) and (max-width: 1099px) {
+  [data-look="plato"] .pz { max-width: 680px; margin-left: auto; margin-right: auto; font-size: 19px; }
+  [data-look="plato"] .po-hd { grid-template-columns: 250px minmax(0, 1fr); column-gap: 22px; }
+  [data-look="plato"] .po-hd .pz-book { font-size: 42px; }
+  [data-look="plato"] .po-hd .pz-who { font-size: 22px; margin-top: 18px; }
+  [data-look="plato"] .po-hd .pz-hd-line { font-size: 16px; }
+  [data-look="plato"] .po-cave, [data-look="plato"] .po-open { margin-left: 0; margin-right: 0; }
+  [data-look="plato"] .po-cave figcaption, [data-look="plato"] .po-open figcaption { padding: 0; }
+}
+
+/* Wide: the text column, the letters between it and the outer margin, as in 1578. */
+@media (min-width: 1100px) {
+  [data-look="plato"] .po-wide-only { display: inline; }
+  [data-look="plato"] .po-narrow-only { display: none !important; }
+  [data-look="plato"] .pz { font-size: 21px; line-height: 33px; }
+  [data-look="plato"] .pz-op { grid-template-columns: minmax(0, 1fr); }
+  [data-look="plato"] .pz-op--first .pz-left { display: none; }
+  [data-look="plato"] .pz-th .pz-left, [data-look="plato"] .pz-end .pz-left { position: static; }
+  [data-look="plato"] .pz-main > :not(.pz-p) { margin-left: 44px; max-width: 600px; }
+  [data-look="plato"] .pz-main > .pz-hd { margin-left: 0; max-width: none; }
+  [data-look="plato"] .po-hd { grid-template-columns: 260px minmax(0, 1fr); column-gap: 24px; margin-top: 18px; }
+  [data-look="plato"] .po-hd-side { display: grid; grid-template-columns: 600px 64px minmax(0, 1fr); align-items: start; }
+  [data-look="plato"] .po-hd .pz-hd-row { grid-column: 1; grid-row: 1; }
+  [data-look="plato"] .po-band { grid-column: 3; grid-row: 1 / span 2; margin-top: 6px; }
+  [data-look="plato"] .po-band figcaption { font-size: 14.5px; }
+  [data-look="plato"] .po-listen { grid-column: 1; grid-row: 2; justify-self: start; margin-top: 14px; }
+  [data-look="plato"] .po-listen .po-listen-btn { width: auto; padding: 4px 14px; }
+  [data-look="plato"] .po-listen-w { font-size: 15px; }
+  [data-look="plato"] .po-hd .pz-who { font-size: 24px; line-height: 28px; margin-top: 4px; }
+  [data-look="plato"] .po-hd .pz-book { font-size: 58px; line-height: 1; margin: 2px 0 10px; }
+  [data-look="plato"] .po-hd .pz-hd-line { font-size: 17px; }
+  [data-look="plato"] .po-face-cap { font-size: 14.5px; line-height: 1.42; margin-top: 10px; grid-column: 1; }
+  [data-look="plato"] .pz-cp, [data-look="plato"] .pz-kp { grid-template-columns: 44px 600px 64px minmax(0, 1fr); }
+  [data-look="plato"] .pz-cp .pz-text, [data-look="plato"] .pz-kp .pz-text { grid-column: 2; }
+  [data-look="plato"] .pz-cp .pz-notes, [data-look="plato"] .pz-kp .pz-notes { grid-column: 4; padding-left: 0; }
+  [data-look="plato"] .pz-kp .pz-ref { grid-column: 3; text-align: left; padding: 0 0 0 16px; font-family: var(--look-face); font-variant-numeric: oldstyle-nums; }
+  [data-look="plato"] .po-m { left: calc(100% + 16px); }
+  [data-look="plato"] .po-m--cont .po-pg { display: none; }
+  [data-look="plato"] .po-turn::before { left: 18px; width: 14px; }
+  [data-look="plato"] .po-face-cap { display: none; }
+  [data-look="plato"] .po-face-fig { display: block; font-size: 14.5px; line-height: 1.42; margin-top: 10px; }
+  [data-look="plato"] .po-face-fig .pz-credit { display: block; font-size: 13.5px; margin-top: 6px; }
+  [data-look="plato"] .po-cave { margin: 30px 0 34px 44px; max-width: 920px; }
+  [data-look="plato"] .po-cave figcaption { max-width: 664px; }
+  [data-look="plato"] .pz .pz-gl { font-size: 15.5px; line-height: 22px; margin: 0 0 8px; }
+  [data-look="plato"] .pz :is(.pz-intro, .pz-jm-l, .pz-key, .pz-door-what, .pz-sub p, .pz-th-head p) { font-size: 16px; line-height: 23px; }
+  [data-look="plato"] .pz .pz-themes a { font-size: 18px; }
+  [data-look="plato"] .pz-fig-tpage { max-width: 340px; }
+}
+/* Very wide: Raphael's whole figure and the book of 1578 in the left column, held beside the dialogue. */
+@media (min-width: 1400px) {
+  [data-look="plato"] .pz-op { grid-template-columns: 300px minmax(0, 1fr); }
+  [data-look="plato"] .pz-op--first { position: relative; }
+  [data-look="plato"] .pz-op--first .pz-left { display: block; position: static; align-self: stretch; padding-top: var(--po-face-h, 900px); }
+  [data-look="plato"] .pz-th .pz-left, [data-look="plato"] .pz-end .pz-left { position: sticky; }
+  [data-look="plato"] .pz-p0 { position: sticky; top: 88px; }
+  [data-look="plato"] .po-hd { display: block; }
+  [data-look="plato"] .po-face { position: absolute; left: 0; top: 4px; width: 300px; }
+  [data-look="plato"] .pz-op--first { --po-face-h: 900px; }
+  [data-look="plato"] .pz-cp, [data-look="plato"] .pz-kp { grid-template-columns: 44px 600px 64px minmax(0, 300px); }
+  [data-look="plato"] .po-hd-side { grid-template-columns: 44px 600px 64px minmax(0, 300px); }
+  [data-look="plato"] .po-hd .pz-hd-row { grid-column: 2; }
+  [data-look="plato"] .po-listen { grid-column: 2; }
+  [data-look="plato"] .po-band { grid-column: 4; }
+  [data-look="plato"] .po-hide-xl { display: none; }
+}
+[data-look="plato"] .po-xl-only { display: none; }
+@media (min-width: 1400px) {
+  [data-look="plato"] .po-xl-only { display: inline; }
+  [data-look="plato"] .po-below-xl { display: none; }
+}
+@media (min-width: 600px) and (max-width: 1099px) {
+  [data-look="plato"] .po-hd { grid-template-columns: 250px minmax(0, 1fr); }
+}
+@media (min-width: 1100px) and (max-width: 1399px) {
+  [data-look="plato"] .po-hd { grid-template-columns: 210px minmax(0, 1fr); column-gap: 28px; }
+  [data-look="plato"] .po-hd-side { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 24px; }
+  [data-look="plato"] .po-hd .pz-hd-row { grid-column: 1; grid-row: 1; }
+  [data-look="plato"] .po-band { grid-column: 2; grid-row: 1 / span 2; }
+  [data-look="plato"] .po-listen { grid-column: 1; grid-row: 2; }
+  [data-look="plato"] .po-hd .pz-book { font-size: 50px; }
+  [data-look="plato"] .po-face-fig { display: none; }
+  [data-look="plato"] .po-face-cap { display: block; grid-column: 1 / -1; grid-row: 2; font-size: 15px; max-width: 760px; }
+  [data-look="plato"] .po-credits { max-width: 600px; margin-left: 44px; font-size: 14px; }
+}
+/* Links with a padded hit area draw their line as text decoration, so the line stays under the word. */
+[data-look="plato"] :is(.po-credits, .po-face-fig, .po-qcap, .po-cave figcaption, .pz figcaption) a { border-bottom: 0; box-shadow: none; background-image: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 @media print {
   .pz-themes, .pz-door, .pz-key .pz-hide, .pz-ways, .pz-all, .pz-cite button, .pz-cite-line button { display: none; }

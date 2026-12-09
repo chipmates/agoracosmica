@@ -12,9 +12,10 @@ import { VOICE_DESC_ID, playerStrings } from '../../player/strings';
 import { publicUrl } from '../../lib/urls';
 import { storyPick } from '../../data/poems/storyPicks.mjs';
 import { firstSentence } from '../sonnets/words';
-import { curly, doorWhat } from './prose';
+import { curly, doorWhat, doorWhatDe } from './prose';
 import storiesAurelius from '@client/data/public/stories/en/aurelius.json';
 import storiesPlato from '@client/data/public/stories/en/plato.json';
+import storiesPlatoDe from '@client/data/public/stories/de/plato.json';
 
 interface Props {
   figureId: string;
@@ -25,10 +26,11 @@ interface Props {
   tie?: string;
   /** The text page's counting label (txt_<page>), where the live page counted its door so. */
   count?: string;
+  /** The page's language; the door's other link goes to the stories in the other one. */
+  lang?: 'en' | 'de';
 }
 
-const { figureId, slug, pickKey, tie, count } = Astro.props;
-const lang = 'en' as const;
+const { figureId, slug, pickKey, tie, count, lang = 'en' } = Astro.props;
 const P = playerStrings(lang);
 const name = getFigureById(figureId, lang)?.name ?? '';
 const queue = buildStoryQueue(figureId, slug, name, lang);
@@ -38,22 +40,28 @@ const entry = queue.entries.find((e) => e.n === (pick?.n ?? 1)) ?? queue.entries
 if (!entry) throw new Error(`ProseDoor: no story for ${figureId}`);
 const n = entry.n;
 const countWord = numberWord(queue.entries.filter((e) => e.n > 0).length, lang);
-const STORIES: Record<string, { chapters: Array<{ segment: number | string; opening: string }> }> = {
-  aurelius: storiesAurelius,
-  plato: storiesPlato,
+type Stories = { chapters: Array<{ segment: number | string; opening: string }> };
+const STORIES: Record<string, Record<string, Stories>> = {
+  en: { aurelius: storiesAurelius, plato: storiesPlato },
+  de: { plato: storiesPlatoDe },
 };
-const chapter = STORIES[figureId]?.chapters.find((c) => Number(c.segment) === n);
+const chapter = STORIES[lang]?.[figureId]?.chapters.find((c) => Number(c.segment) === n);
 const head = pick?.hook ? `${curly(pick.hook)}.` : P.storyN(n);
 const label = storyLabel(lang, false);
-const what = entry.minutes ? `story ${n}, ${P.minutes(entry.minutes)}` : `story ${n}`;
+const minutes = entry.minutes;
+const storyWord = lang === 'de' ? P.storyN(n) : `story ${n}`;
+const what = minutes ? `${storyWord}, ${P.minutes(minutes)}` : storyWord;
+const life = lang === 'de' ? `${name}s Leben` : queue.she ? 'her life' : 'his life';
+const [open, close] = lang === 'de' ? ['„', '“'] : ['“', '”'];
+const storiesHome = publicUrl(lang, `/figures/${slug}/`);
 const mark = count ? { 'data-agc-cta': 'start-exploring', 'data-agc-door': count } : {};
 ---
 <section class="pz-door" aria-labelledby="pz-door-h" data-story-lead-scope data-nosnippet>
   <script is:inline type="application/json" data-story-lead-queue set:html={queueJson} />
   {tie && <p class="pz-door-tie">{tie}</p>}
   <h2 class="pz-door-h" id="pz-door-h">{head}</h2>
-  {chapter && <p class="pz-door-first">“{curly(firstSentence(chapter.opening))}”</p>}
-  <p class="pz-door-what">{doorWhat(queue.she ? 'her life' : 'his life', countWord)} {P.retellingNote(!!queue.she)}</p>
+  {chapter && <p class="pz-door-first">{open}{curly(firstSentence(chapter.opening))}{close}</p>}
+  <p class="pz-door-what">{lang === 'de' ? doorWhatDe(life, countWord) : doorWhat(life, countWord)} {P.retellingNote(!!queue.she)}</p>
   <details class="pz-label">
     <summary><span class="pz-door-i" aria-hidden="true">i</span><span><LabelItems brief={label.brief} half="pz-label-half" sr="pz-sr" /></span></summary>
     <p>{label.expanded}</p>
@@ -64,9 +72,11 @@ const mark = count ? { 'data-agc-cta': 'start-exploring', 'data-agc-door': count
       <span data-lead-do>{P.begin}</span>
       <span class="pz-door-min" data-lead-what>{what}</span>
     </button>
-    <a class="pz-door-alt" href={`/figures/${slug}/#story-${n}`} data-door="prose_read" {...mark}>{P.readInstead}</a>
-    <a class="pz-door-alt" href={`/figures/${slug}/`} data-door="prose_all_stories" {...mark}>{P.allStories(countWord)}</a>
-    {/* The house door's way to the same stories in German. */}
-    <a class="pz-door-alt" href={publicUrl('de', `/figures/${slug}/`)} lang="de" hreflang="de" data-door="prose_german" {...mark}>Die Geschichten auf Deutsch</a>
+    <a class="pz-door-alt" href={`${storiesHome}#story-${n}`} data-door="prose_read" {...mark}>{P.readInstead}</a>
+    <a class="pz-door-alt" href={storiesHome} data-door="prose_all_stories" {...mark}>{P.allStories(countWord)}</a>
+    {/* The house door's way to the same stories in the other language. */}
+    {lang === 'de'
+      ? <a class="pz-door-alt" href={publicUrl('en', `/figures/${slug}/`)} lang="en" hreflang="en" data-door="prose_english" {...mark}>The stories in English</a>
+      : <a class="pz-door-alt" href={publicUrl('de', `/figures/${slug}/`)} lang="de" hreflang="de" data-door="prose_german" {...mark}>Die Geschichten auf Deutsch</a>}
   </div>
 </section>

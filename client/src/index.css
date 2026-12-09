@@ -604,25 +604,26 @@ button {
 }
 /* look:end aurelius */
 
-/* look:plato (Sikkens RIJKS, as the sonnet pages) */
+/* look:plato (Raphael's robes and the page of 1578). Light: the 1578 ink on the grey-violet of his tunic, ours in his
+   mantle's red. Dark: the 1578 ink as the ground, its paper as the letters, ours in the mantle's lit red. */
 [data-look="plato"] {
-  --look-wall: #d3d2c8;
-  --look-ink: #433d3f;
-  --look-prose: #433d3f;
-  --look-ours: #813f31;
-  --look-mark: #813f31;
-  --look-rule: #7a7371;
-  --look-faint: #a8a49b;
+  --look-wall: #d7cdc9;
+  --look-ink: #2b2219;
+  --look-prose: #2b2219;
+  --look-ours: #64220c;
+  --look-mark: #64220c;
+  --look-rule: #7d6f6a;
+  --look-faint: #b2a7a4;
 }
 @media (prefers-color-scheme: dark) {
   [data-look="plato"] {
-    --look-wall: #433d3f;
-    --look-ink: #f0eed7;
-    --look-prose: #f0eed7;
-    --look-ours: #ccad59;
-    --look-mark: #ccad59;
-    --look-rule: #a8a49b;
-    --look-faint: #7a7371;
+    --look-wall: #1e1914;
+    --look-ink: #ece0c8;
+    --look-prose: #ece0c8;
+    --look-ours: #eba17a;
+    --look-mark: #eba17a;
+    --look-rule: #8a7c66;
+    --look-faint: #463d32;
   }
 }
 /* look:end plato */
