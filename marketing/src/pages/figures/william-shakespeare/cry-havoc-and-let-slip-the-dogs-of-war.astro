@@ -18,6 +18,10 @@ import TextPageNoteFold from '../../../components/textpage/TextPageNoteFold.astr
 import { keepBlocks } from '../../../components/textpage/keepHyphens';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -117,8 +121,12 @@ const sources = [
     note: 'Its line count, its sentence on the scene, and its wording of line 271.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -135,7 +143,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -152,6 +160,7 @@ const sources = [
         Mark Antony, alone with Caesar’s body, prophesies that Caesar’s spirit will cry it, in
         Shakespeare’s Julius Caesar, Act III, Scene 1, line 274 of the Cambridge edition of 1865.
       </p>
+      <ShakespeareKey />
     </header>
 
     <div class="tq-lead" id="line">
@@ -262,7 +271,7 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="cry_havoc" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="cry_havoc" />
 
     <LeonardoSources
       sources={sources}
@@ -270,6 +279,7 @@ const sources = [
       path={PAGE_PATH}
       note={`The speech and the lines around it are the text of ${havocSource.title}, as Project Gutenberg ebook ${havocSource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. Its footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

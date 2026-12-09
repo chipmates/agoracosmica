@@ -15,6 +15,10 @@ import TextPageScene from '../../../components/textpage/TextPageScene.astro';
 import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -107,8 +111,12 @@ const sources = [
     note: 'A list of titles that use the “bubble” form.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -125,7 +133,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -142,6 +150,7 @@ const sources = [
         The three Witches chant it together over their cauldron in Shakespeare’s Macbeth,
         Act IV, Scene 1, at lines 10, 20 and 35 of the Cambridge edition of 1865.
       </p>
+      <ShakespeareKey />
     </header>
 
     <section class="leo-section" id="chant">
@@ -258,7 +267,7 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="double_double" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="double_double" />
 
     <LeonardoSources
       sources={sources}
@@ -266,6 +275,7 @@ const sources = [
       path={PAGE_PATH}
       note={`The chant and the lines after it are the text of ${doubleSource.title}, as Project Gutenberg ebook ${doubleSource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. Its footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

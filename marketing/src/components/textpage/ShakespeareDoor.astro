@@ -1,0 +1,35 @@
+---
+// The door to his stories on a play or quote page, as his sonnet pages carry it: the figure's line for story 1,
+// that story's own first sentence, the sentence on AI and the voice, then the shared door that starts story 1.
+// With a page label the shared door script counts its buttons and links as txt_<page>, as the live pages did.
+import StoryDoor from '../player/StoryDoor.astro';
+import { storyPick } from '../../data/poems/storyPicks.mjs';
+import { numberWord } from '../../lib/figureWorld';
+import { playerStrings } from '../../player/strings';
+import storiesEn from '@client/data/public/stories/en/shakespeare.json';
+import { WORDS, firstSentence } from '../sonnets/words';
+import '../../player/player.css';
+
+interface Props {
+  /** The page's counting label after txt_: lowercase letters and underscores only (agc-public.js DOOR_RE). */
+  page?: string;
+}
+
+const { page } = Astro.props;
+if (page !== undefined && !/^[a-z_]{1,36}$/.test(page)) {
+  throw new Error(`ShakespeareDoor: the label "${page}" must be lowercase letters and underscores`);
+}
+// The figure's one line for story 1, the same on all of his pages (storyPicks.mjs). Every door opens story 1.
+const pick = storyPick('page:sonnets') as { n: number; hook: string };
+if (!pick || pick.n !== 1) throw new Error('ShakespeareDoor: the figure line must belong to story 1');
+const stories = storiesEn as { chapters: Array<{ segment: number; opening: string }> };
+const chapter = stories.chapters.find((c) => c.segment === 1);
+const count = numberWord(stories.chapters.filter((c) => c.segment > 0).length, 'en');
+---
+<section class="wsp-door" aria-labelledby="wsp-door-h" data-leo-stories={page ? `txt_${page}` : undefined}>
+  <h2 id="wsp-door-h">{pick.hook}.</h2>
+  {chapter && <p class="wsp-door__first">“{firstSentence(chapter.opening)}”</p>}
+  <p class="wsp-door__what">{WORDS.en.begins(1, count)} {playerStrings('en').retellingNote(false)}</p>
+  <StoryDoor figureId="shakespeare" slug="william-shakespeare" lang="en" portraits={false} start={1} />
+</section>
+{page && <script src="/leonardo/leonardo-doors.js" is:inline defer></script>}

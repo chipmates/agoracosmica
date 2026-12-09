@@ -18,6 +18,10 @@ import TextPageNoteFold from '../../../components/textpage/TextPageNoteFold.astr
 import { keepBlocks } from '../../../components/textpage/keepHyphens';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -105,8 +109,12 @@ const sources = [
     note: 'A study site’s reading of the phrase, and its word “balcony”.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -123,7 +131,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -140,6 +148,7 @@ const sources = [
         Juliet says it to Romeo from her window as she bids him good night, in Shakespeare’s
         Romeo and Juliet, Act II, Scene 2, lines 185 and 186 of the Cambridge edition of 1865.
       </p>
+      <ShakespeareKey />
     </header>
 
     <div class="tq-lead" id="line">
@@ -293,7 +302,7 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="parting_sweet_sorrow" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="parting_sweet_sorrow" />
 
     <LeonardoSources
       sources={sources}
@@ -301,6 +310,7 @@ const sources = [
       path={PAGE_PATH}
       note={`The scene, an earlier good night and the early wordings are the text of ${partingSource.title}, as Project Gutenberg ebook ${partingSource.gutenbergEbook} transcribes it, with its spelling, its italics and its speech prefixes. The 1597 wording is the editors’ reprint of the First Quarto, and the 1599 and 1609 wordings are as their Note VI quotes them, not a facsimile, and we have not checked them against one. Their footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

@@ -15,6 +15,10 @@ import TextPageScene from '../../../components/textpage/TextPageScene.astro';
 import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -115,8 +119,12 @@ const sources = [
     note: 'Saint Crispin and Saint Crispinian, their feast day, and the date of Agincourt.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -133,7 +141,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -151,6 +159,7 @@ const sources = [
         in Shakespeare’s Henry V, Act IV, Scene 3, lines 18 to 67 of the Cambridge edition
         of 1864.
       </p>
+      <ShakespeareKey />
     </header>
 
     <section class="leo-section" id="speech">
@@ -286,7 +295,7 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="st_crispins_day" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="st_crispins_day" />
 
     <LeonardoSources
       sources={sources}
@@ -294,6 +303,7 @@ const sources = [
       path={PAGE_PATH}
       note={`The speech, the lines around it and the 1600 version are the text of ${crispinSource.title}, as Project Gutenberg ebook ${crispinSource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. The 1600 version is the editors’ literal reprint of the Quarto, not a facsimile, and we have not checked it against one. Their footnote marks are left out. The notes in the folds are the editors’, word for word, each with the line it is about. One mark, on Pope’s “Crispian’s”, stands on the stage direction after line 67 in the transcription, and we give it to line 67, the line with that word. The headings and the lines under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

@@ -15,6 +15,10 @@ import TextPageVerse from '../../../components/textpage/TextPageVerse.astro';
 import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -97,8 +101,12 @@ const sources = [
     note: 'The court room in Venice and the spelling “Balthasar”.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -115,7 +123,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo qm-page">
+  <div class="pub-content leo wsp qm-page">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -132,6 +140,7 @@ const sources = [
         Portia speaks it to Shylock in Shakespeare’s The Merchant of Venice, Act IV,
         Scene 1, lines 179 to 200 of the Cambridge edition of 1863.
       </p>
+      <ShakespeareKey />
     </header>
 
     <nav class="leo-jump" aria-label="Parts of this page">
@@ -222,7 +231,7 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="quality_of_mercy" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="quality_of_mercy" />
 
     <LeonardoSources
       sources={sources}
@@ -230,6 +239,7 @@ const sources = [
       path={PAGE_PATH}
       note={`Every line is the text of ${mercySource.title}, as Project Gutenberg ebook ${mercySource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. Its footnote marks are left out. The notes are the editors’, word for word. The headings and the lines under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

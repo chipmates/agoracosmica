@@ -15,6 +15,10 @@ import TextPageVerse from '../../../components/textpage/TextPageVerse.astro';
 import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -129,8 +133,12 @@ const sources = [
     note: 'That the Latin words were not devised for this play.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -147,7 +155,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -165,6 +173,7 @@ const sources = [
         Shakespeare’s Julius Caesar, Act III, Scene 1, line 77 of the Cambridge
         edition of 1865.
       </p>
+      <ShakespeareKey />
     </header>
 
     <blockquote class="leo-quote et-line" id="line">
@@ -307,7 +316,7 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="et_tu_brute" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="et_tu_brute" />
 
     <LeonardoSources
       sources={sources}
@@ -315,6 +324,7 @@ const sources = [
       path={PAGE_PATH}
       note={`The line and the scene are the text of ${etTuSource.title}, as Project Gutenberg ebook ${etTuSource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. Its long dashes are printed as short ones and its footnote marks are left out. Suetonius is quoted in Rolfe’s translation (${etTuSuetonius.translatorDates}) and in Maximilian Ihm’s Latin of 1907 as the Loeb edition prints it, both as LacusCurtius transcribes them, without Rolfe’s section numbers and note marks, and with curly quotation marks for straight ones in his English. The notes in the fold are the editors’, word for word. The headings and the lines under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

@@ -1,0 +1,10 @@
+---
+// The key under the head of a Shakespeare play or quote page: whose words are whose, as the sonnet pages' key
+// says it. The clause on the type stands only where his lines are set in it (from 1100 px).
+interface Props {
+  /** What on the page is his, as the sentence's subject. */
+  his?: string;
+}
+const { his = 'The lines from the play are his' } = Astro.props;
+---
+<p class="wsp-key">{his}<span class="wsp-only-wide">, set in a revival of an old printing type</span>. Whatever is <b><span class="wsp-ink-l">red</span><span class="wsp-ink-d">gold</span></b> is ours.</p>

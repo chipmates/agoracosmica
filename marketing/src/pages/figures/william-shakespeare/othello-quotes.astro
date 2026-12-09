@@ -14,6 +14,10 @@ import TextPageStories from '../../../components/textpage/TextPageStories.astro'
 import TextPageQuote from '../../../components/textpage/TextPageQuote.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -128,8 +132,12 @@ const sources = [
     note: 'Shakespeare perhaps first in English with the beast, and “green-eyed jealousy” as the earlier use. A reference site, the weakest kind of source on this page.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -146,7 +154,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -163,6 +171,7 @@ const sources = [
         Twenty-eight lines from Shakespeare’s Othello in the play’s order, each with who
         speaks to whom and its act, scene and line in the Cambridge edition of 1866.
       </p>
+      <ShakespeareKey />
     </header>
 
     <nav class="leo-jump" aria-label="Acts of the play">
@@ -227,7 +236,7 @@ const sources = [
       </p>
     </section>
 
-    <TextPageStories page="othello_quotes" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="othello_quotes" />
 
     <LeonardoSources
       sources={sources}
@@ -235,6 +244,7 @@ const sources = [
       path={PAGE_PATH}
       note={`Every line is the text of ${othelloSource.title}, as Project Gutenberg ebook ${othelloSource.gutenbergEbook} transcribes it, with its spelling. Each verse line stands on a line of its own, and a quote that starts or ends inside a line is cut there. Where the transcription turns a long line over, as in the first line of the willow song, the line is joined again. Its footnote marks are left out. The notes are the editors’, word for word, kept where the words they discuss stand in the quote. The headings, the lines under each quote and the notes under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

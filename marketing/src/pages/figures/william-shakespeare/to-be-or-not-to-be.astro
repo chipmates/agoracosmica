@@ -15,6 +15,10 @@ import TextPageStories from '../../../components/textpage/TextPageStories.astro'
 import TextPageVerse from '../../../components/textpage/TextPageVerse.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -80,8 +84,12 @@ const sources = [
     note: 'The speech with the edition’s line numbers, its reprint of the 1603 First Quarto, its collation notes for the 1604 Quarto and the 1623 Folio, and its preface on the three printings.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -97,7 +105,7 @@ const sources = [
   schemas={schemas}
 >
   <PlayerDock slot="dock" lang="en" persist={false} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -114,6 +122,7 @@ const sources = [
         Hamlet’s speech in Act III, Scene 1 of Shakespeare’s Hamlet, lines 56 to 90,
         as the Cambridge edition of 1866 prints it.
       </p>
+      <ShakespeareKey />
     </header>
 
     <nav class="leo-jump" aria-label="Parts of this page">
@@ -232,7 +241,7 @@ const sources = [
       </details>
     </section>
 
-    <TextPageStories page="to_be" figureId="shakespeare" slug="william-shakespeare" lang="en" life="his life" />
+    <ShakespeareDoor page="to_be" />
 
     <LeonardoSources
       sources={sources}
@@ -240,6 +249,7 @@ const sources = [
       path={PAGE_PATH}
       note={`Everything on this page comes from one book: ${toBeSource.title}, now in the public domain, as Project Gutenberg ebook ${toBeSource.gutenbergEbook} transcribes it. The speech is their text with their line numbers. The 1603 version is their reprint of the First Quarto, not a facsimile, and we have not checked it against one. The 1604 and 1623 readings are from their notes. Their footnote marks are left out, and the speech prefix “Ham.” is kept as they print it. The headings, the lines under them and the table’s layout are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

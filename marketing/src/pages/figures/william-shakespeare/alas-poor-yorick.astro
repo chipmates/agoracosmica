@@ -18,6 +18,10 @@ import TextPageNoteFold from '../../../components/textpage/TextPageNoteFold.astr
 import { keepBlocks } from '../../../components/textpage/keepHyphens';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -115,8 +119,12 @@ const sources = [
     note: 'A reading of the speech.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -133,7 +141,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -150,6 +158,7 @@ const sources = [
         Hamlet says it to Horatio over the skull of Yorick, the king’s jester, in
         Shakespeare’s Hamlet, Act V, Scene 1, lines 173 and 174 of the Cambridge edition of 1866.
       </p>
+      <ShakespeareKey />
     </header>
 
     <div class="tq-lead" id="line">
@@ -300,7 +309,7 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="alas_poor_yorick" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="alas_poor_yorick" />
 
     <LeonardoSources
       sources={sources}
@@ -308,6 +317,7 @@ const sources = [
       path={PAGE_PATH}
       note={`The passage, the lines around it and the 1603 wording are the text of ${yorickSource.title}, as Project Gutenberg ebook ${yorickSource.gutenbergEbook} transcribes it, with its spelling, its italics and its speech prefixes. The 1603 wording is the editors’ reprint of the First Quarto, not a facsimile, and we have not checked it against one. Their footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

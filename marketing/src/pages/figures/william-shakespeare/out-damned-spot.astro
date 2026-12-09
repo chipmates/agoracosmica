@@ -16,6 +16,10 @@ import TextPageDrama from '../../../components/textpage/TextPageDrama.astro';
 import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -103,8 +107,12 @@ const sources = [
     note: 'A reading of her lines. The post numbers the lines it quotes 5.1.27-35. The Cambridge edition counts them 28 to 37.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -121,7 +129,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -138,6 +146,7 @@ const sources = [
         Lady Macbeth says it in her sleep, watched by a Doctor and a Gentlewoman, in
         Shakespeare’s Macbeth, Act V, Scene 1, line 31 of the Cambridge edition of 1865.
       </p>
+      <ShakespeareKey />
     </header>
 
     <section class="leo-section" id="scene">
@@ -261,7 +270,7 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="out_damned_spot" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="out_damned_spot" />
 
     <LeonardoSources
       sources={sources}
@@ -269,6 +278,7 @@ const sources = [
       path={PAGE_PATH}
       note={`The scene and the lines from Act V, Scenes 5 and 8 are the text of ${spotSource.title}, as Project Gutenberg ebook ${spotSource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. Its prose runs on here, its footnote marks are left out, and its line numbers stand where the printed lines begin. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

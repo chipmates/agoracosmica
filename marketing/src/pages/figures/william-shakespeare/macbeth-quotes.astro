@@ -13,6 +13,10 @@ import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro'
 import TextPageStories from '../../../components/textpage/TextPageStories.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -138,8 +142,12 @@ const sources = [
     note: 'The misquotes “Bubble bubble” and “Hubble bubble” and the DuckTales theory, and “At one foul swoop”. An education blog, the weakest kind of source on this page.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -156,7 +164,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -173,6 +181,7 @@ const sources = [
         {lineCount} famous lines from Shakespeare’s Macbeth in the play’s order, each
         with its speaker and its act, scene and line in the Cambridge edition of 1865.
       </p>
+      <ShakespeareKey />
     </header>
 
     <nav class="leo-jump" aria-label="Acts of the play">
@@ -274,7 +283,7 @@ const sources = [
       </p>
     </section>
 
-    <TextPageStories page="macbeth_quotes" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="macbeth_quotes" />
 
     <LeonardoSources
       sources={sources}
@@ -282,6 +291,7 @@ const sources = [
       path={PAGE_PATH}
       note={`Every line is the text of ${macbethSource.title}, as Project Gutenberg ebook ${macbethSource.gutenbergEbook} transcribes it, with its spelling. Each verse line stands on a line of its own, and a quote that starts or ends inside a verse line is cut there. The edition’s long dashes are printed as short ones and its footnote marks are left out. The notes are theirs, word for word, kept only where the words they discuss stand in the quote. The headings, the lines under them and the notes on the misquotes are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

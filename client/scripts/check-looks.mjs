@@ -28,6 +28,7 @@ const FAMILY_CSS = [
   'components/tao/tao.css',
   'components/prose-page/aurelius-quotes.css',
   'components/prose-page/plato-pages.css',
+  'components/textpage/shakespeare-pages.css',
 ].map((p) => join(MARKETING, 'src', p));
 const PUBLIC_ROOTS = [join(MARKETING, 'public'), join(REPO, 'client', 'public')];
 

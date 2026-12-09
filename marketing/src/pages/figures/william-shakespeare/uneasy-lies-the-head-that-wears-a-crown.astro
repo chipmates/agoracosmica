@@ -19,6 +19,10 @@ import TextPageNoteFold from '../../../components/textpage/TextPageNoteFold.astr
 import { keepBlocks } from '../../../components/textpage/keepHyphens';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -103,8 +107,12 @@ const sources = [
     note: 'What the saying means, its alternative forms, and its quotation in old spelling.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -121,7 +129,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -138,6 +146,7 @@ const sources = [
         King Henry IV says it alone, at the end of his speech to sleep, in Shakespeare’s The
         Second Part of King Henry IV, Act III, Scene 1, line 31 of the Cambridge edition of 1864.
       </p>
+      <ShakespeareKey />
     </header>
 
     <div class="tq-lead" id="line">
@@ -234,7 +243,7 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="uneasy_lies_head" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="uneasy_lies_head" />
 
     <LeonardoSources
       sources={sources}
@@ -242,6 +251,7 @@ const sources = [
       path={PAGE_PATH}
       note={`The speech and the lines after it are the text of ${uneasySource.title}, as Project Gutenberg ebook ${uneasySource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. Its footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

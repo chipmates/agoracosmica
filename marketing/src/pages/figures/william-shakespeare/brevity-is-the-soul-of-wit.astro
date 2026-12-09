@@ -16,6 +16,10 @@ import TextPageScene from '../../../components/textpage/TextPageScene.astro';
 import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -108,8 +112,12 @@ const sources = [
     note: 'A phrase site. Its date for the expression.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -126,7 +134,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -144,6 +152,7 @@ const sources = [
         Hamlet, Act II, Scene 2, line 90 of the Cambridge edition of 1866, as he comes to
         tell them that Hamlet is mad.
       </p>
+      <ShakespeareKey />
     </header>
 
     <section class="leo-section" id="speech">
@@ -276,7 +285,7 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="brevity_soul_wit" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="brevity_soul_wit" />
 
     <LeonardoSources
       sources={sources}
@@ -284,6 +293,7 @@ const sources = [
       path={PAGE_PATH}
       note={`The speech, the lines around it and the 1603 wording are the text of ${brevitySource.title}, as Project Gutenberg ebook ${brevitySource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. The 1603 wording is the editors’ reprint of the First Quarto, not a facsimile, and we have not checked it against one. A line the transcription turns over is joined back, as the edition counts it, and the footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

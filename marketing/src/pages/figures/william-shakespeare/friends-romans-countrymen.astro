@@ -16,6 +16,10 @@ import TextPageQuote from '../../../components/textpage/TextPageQuote.astro';
 import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -93,8 +97,12 @@ const sources = [
     note: 'The parts of the scene on this page, with their line numbers, the scene heading, the editors’ notes, and their preface on the first printing. The same edition as the Romeo and Juliet quotes page.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -111,7 +119,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo fr-page">
+  <div class="pub-content leo wsp fr-page">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -128,6 +136,7 @@ const sources = [
         Mark Antony speaks it to the people of Rome in the Forum, in Shakespeare’s
         Julius Caesar, Act III, Scene 2, lines 72 to 106 of the Cambridge edition of 1865.
       </p>
+      <ShakespeareKey />
     </header>
 
     <nav class="leo-jump" aria-label="Parts of this page">
@@ -244,7 +253,7 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="friends_romans" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="friends_romans" />
 
     <LeonardoSources
       sources={sources}
@@ -252,6 +261,7 @@ const sources = [
       path={PAGE_PATH}
       note={`Every line is the text of ${friendsSource.title}, as Project Gutenberg ebook ${friendsSource.gutenbergEbook} transcribes it, with its spelling. The speech prefixes, such as “Ant.” and “First Cit.”, are kept as it prints them. Its long dashes are printed as short ones and its footnote marks are left out. Brutus’s prose runs on, with the crowd’s answer set apart. The notes are the editors’, word for word, kept where the words they discuss stand in these lines. The headings and the lines under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

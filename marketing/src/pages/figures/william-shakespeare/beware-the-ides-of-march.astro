@@ -16,6 +16,10 @@ import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import { keepBlocks } from '../../../components/textpage/keepHyphens';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -113,8 +117,12 @@ const sources = [
     note: 'The soothsayer’s warning as Plutarch tells it.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -131,7 +139,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -148,6 +156,7 @@ const sources = [
         A Soothsayer calls it to Caesar from the crowd, twice, in Shakespeare’s Julius Caesar,
         Act I, Scene 2, lines 18 and 23 of the Cambridge edition of 1865.
       </p>
+      <ShakespeareKey />
     </header>
 
     <section class="leo-section" id="scene">
@@ -270,7 +279,7 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="ides_of_march" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="ides_of_march" />
 
     <LeonardoSources
       sources={sources}
@@ -278,6 +287,7 @@ const sources = [
       path={PAGE_PATH}
       note={`The two passages are the text of ${idesSource.title}, as Project Gutenberg ebook ${idesSource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. Its footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

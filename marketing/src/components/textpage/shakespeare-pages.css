@@ -1,0 +1,213 @@
+/* His type, then the house dressed by a look, pulled in here and not imported by the pages: an import from a page
+   would move look.css and base.css into other style chunks on the sonnet and lab pages. */
+@import '../../looks/shakespeare/look.css';
+@import '../../looks/base.css';
+
+/* Shakespeare's play and quote pages in his look, as his sonnet pages set it: one wall, two inks. His lines take the
+   text ink and the 1609 face; ours take the second ink (red on the light wall, gold on the dark one) or the prose ink.
+   Every rule hangs on .wsp under [data-look="shakespeare"], so the shared text-page parts stay as they are on every
+   other page. The root form carries enough weight to win over the parts' scoped rules. Colours only by var(--look-*). */
+
+@font-face {
+  font-family: 'Wsp Reader';
+  src: url('/fonts/literata/literata-400-latin.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Wsp Reader';
+  src: url('/fonts/literata/literata-400i-latin.woff2') format('woff2');
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+
+/* On phones and tablets the running text is set in Literata, the house's reading face (the 1609 face is wide with a
+   small eye); titles and heads keep the 1609 face. From 1100 px everything is set in it. */
+:root[data-look="shakespeare"] .wsp {
+  --wsp-read: 'Wsp Reader', Georgia, serif;
+  --wsp-vs: 16.5px;
+  --wsp-ours: 17px;
+  --wsp-small: 15px;
+  --wsp-h2: 19px;
+  max-width: 46rem;
+  padding: 0 16px 36px;
+  background: var(--look-wall);
+  color: var(--look-ink);
+  font-family: var(--wsp-read);
+  font-size: var(--wsp-ours);
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  font-variant-ligatures: common-ligatures;
+  text-align: left;
+}
+@media (min-width: 1100px) {
+  :root[data-look="shakespeare"] .wsp {
+    --wsp-read: var(--look-face);
+    --wsp-vs: 21px;
+    --wsp-ours: 18.5px;
+    --wsp-small: 16px;
+    --wsp-h2: 21px;
+    padding: 0 24px 72px;
+    font-variant-numeric: oldstyle-nums;
+  }
+}
+@media (min-width: 1280px) {
+  :root[data-look="shakespeare"] .wsp { --wsp-vs: 22px; }
+}
+
+/* Every part inherits the page's face; the heads and his lines set their own below. */
+:root[data-look="shakespeare"] .wsp :is(p, li, td, th, dd, dt, blockquote, summary, cite, span, a, em, small, strong, div, figcaption, button) {
+  font-family: inherit;
+  font-weight: 400;
+}
+:root[data-look="shakespeare"] .wsp :is(h1, h2, h3, h4) {
+  font-family: var(--look-face);
+  font-weight: 400;
+  text-wrap: balance;
+}
+:root[data-look="shakespeare"] .wsp a { color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:root[data-look="shakespeare"] .wsp :focus-visible { outline: 2px solid var(--look-ours); outline-offset: 2px; }
+:root[data-look="shakespeare"] .wsp-only-wide { display: none; }
+@media (min-width: 1100px) {
+  :root[data-look="shakespeare"] .wsp-only-wide { display: inline; }
+}
+:root[data-look="shakespeare"] .wsp .wsp-ink-d { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root[data-look="shakespeare"] .wsp .wsp-ink-l { display: none; }
+  :root[data-look="shakespeare"] .wsp .wsp-ink-d { display: inline; }
+}
+
+/* The way in: the crumbs and the way back as a quiet line of ours. */
+:root[data-look="shakespeare"] .wsp .pub-breadcrumbs { padding-top: 14px; font-size: var(--wsp-small); font-style: italic; color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp .pub-breadcrumbs li { font-size: inherit; }
+:root[data-look="shakespeare"] .wsp .pub-breadcrumbs a { color: var(--look-ours); text-decoration: none; }
+:root[data-look="shakespeare"] .wsp .pub-breadcrumbs a:hover { text-decoration: underline; }
+:root[data-look="shakespeare"] .wsp .pub-breadcrumbs [aria-current] { color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp .pub-back__link {
+  min-height: 44px; padding: 0; gap: 0.4em; border: 0; border-radius: 0; background: none;
+  font-family: var(--look-face); font-style: italic; font-size: 16.5px; font-weight: 400; color: var(--look-ours);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+:root[data-look="shakespeare"] .wsp .pub-back__link :is(svg, .pub-back__chev) { display: none; }
+:root[data-look="shakespeare"] .wsp .pub-back--end { margin-top: 18px; }
+:root[data-look="shakespeare"] .wsp .pub-back--end .pub-back__link { flex: 0 0 auto; justify-content: flex-start; }
+
+/* The head as the book heads its own: a double rule, the title in the 1609 face, then our one sentence and the key. */
+:root[data-look="shakespeare"] .wsp :is(.leo-hero, .esy-hero) { margin: 0 0 22px; padding-top: 14px; border-top: 3px double var(--look-ink); }
+:root[data-look="shakespeare"] .wsp :is(.leo-hero__title, .esy-hero__title) {
+  margin: 0 0 10px; font-size: 26px; line-height: 1.12; letter-spacing: 0.01em; color: var(--look-ink);
+}
+:root[data-look="shakespeare"] .wsp :is(.leo-hero__fact, .esy-hero__lead) { max-width: 40rem; margin: 0; font-size: var(--wsp-ours); line-height: 1.45; color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp .esy-hero__eyebrow { margin: 0 0 4px; font-style: italic; font-size: var(--wsp-small); letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+@media (min-width: 1100px) {
+  :root[data-look="shakespeare"] .wsp :is(.leo-hero__title, .esy-hero__title) { font-size: 36px; }
+  :root[data-look="shakespeare"] .wsp :is(.leo-hero, .esy-hero) { padding-top: 22px; }
+}
+
+/* The key: whose words are whose, under a hair rule, as on the sonnet pages. */
+:root[data-look="shakespeare"] .wsp .wsp-key { margin: 14px 0 0; padding: 8px 0 0; border-top: 1px solid var(--look-rule); font-style: italic; font-size: var(--wsp-small); line-height: 1.4; color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp .wsp-key b { font-weight: 400; color: var(--look-ours); }
+
+/* The jump list: a row of ours. */
+:root[data-look="shakespeare"] .wsp :is(.leo-jump, .sq-jump) { margin: 0 0 32px; padding: 0; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="shakespeare"] .wsp :is(.leo-jump__list, .sq-jump__list) { column-gap: 22px; }
+:root[data-look="shakespeare"] .wsp :is(.leo-jump__link, .sq-jump__link) { min-height: 44px; min-width: 44px; font-style: italic; font-size: 16.5px; color: var(--look-ours); text-decoration: none; }
+:root[data-look="shakespeare"] .wsp :is(.leo-jump__link, .sq-jump__link):is(:hover, :focus-visible) { color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; }
+
+/* Our sections: a head in our ink, never larger than his lines; our prose in the prose ink. */
+:root[data-look="shakespeare"] .wsp :is(.leo-section, .esy-section) { margin: 0 0 34px; }
+:root[data-look="shakespeare"] .wsp :is(.leo-h2, .esy-h2) { margin: 0 0 8px; font-style: italic; font-size: var(--wsp-h2); line-height: 1.3; letter-spacing: 0; color: var(--look-ours); }
+:root[data-look="shakespeare"] .wsp .leo-h3 { margin: 22px 0 6px; font-style: italic; font-size: var(--wsp-ours); line-height: 1.35; color: var(--look-ink); }
+:root[data-look="shakespeare"] .wsp :is(.leo-p, .esy-p, .leo-list, .tpm, .sq-quote__meaning) { max-width: 40rem; margin: 0 0 12px; font-size: var(--wsp-ours); line-height: 1.5; color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp .leo-list li::marker, :root[data-look="shakespeare"] .wsp .tp-fold li::marker { color: var(--look-ours); }
+:root[data-look="shakespeare"] .wsp .tpm a { min-height: 44px; font-size: var(--wsp-ours); color: var(--look-ours); }
+:root[data-look="shakespeare"] .wsp .leo-ours { font-style: italic; font-size: var(--wsp-small); letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+
+/* His lines: the 1609 face from 1100 px, upright, the largest running text on the page. */
+:root[data-look="shakespeare"] .wsp :is(.tp-verse, .tpd-prose, .leo-quote__text, .sq-quote__text, .tpq-verse) {
+  --tp-fs: var(--wsp-vs);
+  font-family: var(--wsp-read);
+  font-size: var(--wsp-vs);
+  line-height: 1.5;
+  color: var(--look-ink);
+}
+:root[data-look="shakespeare"] .wsp .tpq .leo-quote__text { font-size: var(--wsp-vs); }
+:root[data-look="shakespeare"] .wsp .tpq-verse { font-size: 1em; }
+:root[data-look="shakespeare"] .wsp :is(.tp-line__n, .tpd-n) {
+  font-style: normal; font-size: 14.5px; line-height: calc(var(--wsp-vs) * 1.5); font-variant-numeric: oldstyle-nums tabular-nums; color: var(--look-prose);
+}
+/* The edition's speech prefixes and stage directions stay in his ink: they are the printed play's, not ours. */
+:root[data-look="shakespeare"] .wsp .tp-speaker { font-variant: normal; font-size: 0.9em; letter-spacing: 0.06em; color: var(--look-ink); }
+:root[data-look="shakespeare"] .wsp .tp-dir { font-family: inherit; font-style: italic; font-size: calc(var(--wsp-vs) * 0.9); line-height: 1.45; color: var(--look-prose); }
+/* A line linked from elsewhere keeps his ink; our mark stands at it. */
+:root[data-look="shakespeare"] .wsp .tp-verse .tp-line:target { color: var(--look-ink); }
+:root[data-look="shakespeare"] .wsp .tp-verse .tp-line:target::before { content: ''; position: absolute; left: -12px; top: 0.55em; width: 7px; height: 9px; background: var(--look-mark); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
+/* Quoted texts: a hair rule beside them in the rule ink. His in his face; others' in the reading face of the page. */
+:root[data-look="shakespeare"] .wsp :is(.leo-quote, .sq-quote, .sq-myth, .tp-myth, .tpb, .mq-myth) { border-left: 1px solid var(--look-rule); padding-left: 16px; }
+:root[data-look="shakespeare"] .wsp blockquote:not(.leo-quote):not(.sq-quote__text) { border-left-color: var(--look-rule); color: var(--look-prose); font-size: var(--wsp-ours); }
+:root[data-look="shakespeare"] .wsp :is(.tp-prose, .tpb-text, .tp-myth__line, .sq-myth__line, .mq-myth__line) { font-size: var(--wsp-ours); line-height: 1.5; color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp :is(.sq-myth__line, .mq-myth__line) { font-family: var(--wsp-read); }
+:root[data-look="shakespeare"] .wsp :is(.tp-where, .tp-known, .sq-quote__where, .tp-howto, .tp-pair__note, .tpn-key) { max-width: 40rem; font-style: italic; font-size: var(--wsp-small); line-height: 1.45; color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp :is(.tp-where cite, .sq-quote__work, .leo-quote__where cite) { font-style: italic; color: var(--look-ours); }
+:root[data-look="shakespeare"] .wsp :is(.tp-pair__h, .tpb-label, .tp-myth__verdict, .sq-myth__verdict, .mq-myth__verdict, .tpn-lab) {
+  font-style: italic; font-size: var(--wsp-small); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--look-ours);
+}
+:root[data-look="shakespeare"] .wsp .tp-pair__h { font-size: var(--wsp-h2); }
+:root[data-look="shakespeare"] .wsp .tp-myth__lead { color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp .tp-notes li { font-size: var(--wsp-ours); color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp .tp-notes__at { font-style: italic; font-size: var(--wsp-small); color: var(--look-ours); }
+
+/* Tables of readings: a rule under each row, the heads in our ink. The class is doubled to outweigh the pages'
+   own scoped table rules, which carry the scope attribute on every part. */
+:root[data-look="shakespeare"] .wsp .leo-table.leo-table { font-size: var(--wsp-small); color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp .leo-table.leo-table :is(th, td) { border-bottom: 1px solid var(--look-faint); }
+:root[data-look="shakespeare"] .wsp .leo-table.leo-table thead th { font-style: italic; font-size: var(--wsp-small); letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="shakespeare"] .wsp .leo-table.leo-table tbody th { font-size: var(--wsp-small); color: var(--look-ours); }
+:root[data-look="shakespeare"] .wsp .leo-table.leo-table td { font-size: var(--wsp-ours); color: var(--look-ink); }
+:root[data-look="shakespeare"] .wsp .leo-table.leo-table td[class*="--none"] { font-style: italic; font-size: var(--wsp-small); color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp .leo-table.leo-table td[data-label]::before { color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp .leo-table.leo-table tr { border-bottom-color: var(--look-faint); }
+
+/* Folds: the summary reads as a link of ours. */
+:root[data-look="shakespeare"] .wsp .tp-fold summary { min-height: 44px; font-style: italic; font-size: var(--wsp-ours); color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:root[data-look="shakespeare"] .wsp .tp-fold ul { font-size: var(--wsp-small); color: var(--look-prose); }
+
+/* Sources: our closing notes under a hair rule, small, in the prose ink. */
+:root[data-look="shakespeare"] .wsp :is(.leo-sources, .esy-sources) { margin: 30px 0 0; padding-top: 14px; border-top: 1px solid var(--look-rule); }
+:root[data-look="shakespeare"] .wsp :is(.leo-sources__title, .leo-sources__cite-label) { font-style: italic; font-size: var(--wsp-h2); letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="shakespeare"] .wsp .leo-sources__cite-label { font-size: var(--wsp-small); }
+:root[data-look="shakespeare"] .wsp :is(.leo-sources__list, .leo-sources__text, .leo-sources__cite, .esy-sources p) { font-size: 15px; line-height: 1.45; color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp .leo-sources__list a { color: var(--look-ours); }
+:root[data-look="shakespeare"] .wsp .leo-sources__list li::marker { color: var(--look-ours); }
+
+/* The door to his stories: outlined in the page's inks, as on the sonnet pages. */
+:root[data-look="shakespeare"] .wsp .wsp-door { margin: 30px 0 34px; padding: 16px 0 6px; border-top: 3px double var(--look-ink); border-bottom: 1px solid var(--look-ink); }
+:root[data-look="shakespeare"] .wsp .wsp-door h2 { margin: 0; font-size: 22px; line-height: 1.2; color: var(--look-ink); }
+:root[data-look="shakespeare"] .wsp .wsp-door__first { margin: 8px 0; font-style: italic; font-size: var(--wsp-ours); line-height: 1.42; color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp .wsp-door__what { max-width: 40rem; margin: 0 0 6px; font-style: italic; font-size: var(--wsp-small); line-height: 1.4; color: var(--look-ours); }
+:root[data-look="shakespeare"] .wsp .wsp-door .sp-door { margin: 0; padding: 0; border: 0; background: none; text-align: left; --sp-accent: var(--look-ours); --sp-ink: var(--look-ink); --sp-ink-2: var(--look-prose); --sp-ink-3: var(--look-prose); --sp-plate: transparent; --sp-plate-hover: transparent; --sp-hair-strong: var(--look-ink); --sp-hair: var(--look-faint); --sp-disc: transparent; --sp-disc-hover: transparent; --sp-disc-ink: var(--look-ours); --sp-ring: var(--look-ours); --sp-ring-track: var(--look-faint); }
+:root[data-look="shakespeare"] .wsp .wsp-door .sp-door__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-look="shakespeare"] .wsp .wsp-door .sp-door__note { display: none; }
+:root[data-look="shakespeare"] .wsp .wsp-door .sp-plate { width: 100%; max-width: 26em; min-height: 56px; padding: 4px 14px 4px 4px; gap: 6px; border-radius: 0; border: 1px solid var(--look-ink); background: none; box-shadow: none; }
+:root[data-look="shakespeare"] .wsp .wsp-door .sp-disc { width: 48px; height: 48px; }
+:root[data-look="shakespeare"] .wsp .wsp-door .sp-disc__core { width: 40px; height: 40px; border-radius: 0; box-shadow: none; background: none; color: var(--look-ours); }
+:root[data-look="shakespeare"] .wsp .wsp-door .sp-plate__do { font-family: var(--look-face); font-size: 18px; color: var(--look-ink); }
+:root[data-look="shakespeare"] .wsp .wsp-door .sp-plate__what { font-family: var(--look-face); font-style: italic; font-size: 15.5px; color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp .wsp-door :is(.sp-label, .sp-label > summary, .sp-label > p) { font-family: var(--look-face); color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp .wsp-door .sp-label__i { border-radius: 0; }
+:root[data-look="shakespeare"] .wsp .wsp-door .sp-textlink { font-family: var(--look-face); font-style: italic; font-size: 17px; color: var(--look-ours); text-decoration-color: var(--look-ours); }
+:root[data-look="shakespeare"] .wsp .wsp-door .sp-hero__links { column-gap: 22px; }
+@media (min-width: 1100px) {
+  :root[data-look="shakespeare"] .wsp .wsp-door { padding: 20px 0 10px; }
+  :root[data-look="shakespeare"] .wsp .wsp-door h2 { font-size: 26px; }
+}
+
+/* The ways on and the colophon. */
+:root[data-look="shakespeare"] .wsp .wsp-ways { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 22px 0 0; padding-top: 4px; border-top: 1px solid var(--look-rule); font-style: italic; font-size: 16.5px; line-height: 1.3; }
+:root[data-look="shakespeare"] .wsp .wsp-ways a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+:root[data-look="shakespeare"] .wsp .wsp-foot { margin: 30px 0 0; padding: 14px 0 0; border-top: 1px solid var(--look-rule); font-size: 15px; line-height: 1.45; color: var(--look-prose); }
+:root[data-look="shakespeare"] .wsp .wsp-foot p { max-width: 40rem; margin: 0 0 6px; }
+
+@media print {
+  :root[data-look="shakespeare"] .wsp :is(.wsp-door, .wsp-ways, .leo-jump, .sq-jump) { display: none; }
+}

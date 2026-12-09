@@ -17,6 +17,10 @@ import TextPageScene from '../../../components/textpage/TextPageScene.astro';
 import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -112,8 +116,12 @@ const sources = [
     note: 'Dryden, the “glitters” form, and its spelling of the House of Fame line. The weakest kind of source on this page.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -130,7 +138,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -148,6 +156,7 @@ const sources = [
         gold”. It opens the scroll the Prince of Morocco finds in the gold casket and reads
         aloud: Act II, Scene 7, lines 65 to 73 of the Cambridge edition of 1863.
       </p>
+      <ShakespeareKey />
     </header>
 
     <section class="leo-section" id="scroll">
@@ -301,7 +310,7 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="all_that_glitters" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="all_that_glitters" />
 
     <LeonardoSources
       sources={sources}
@@ -309,6 +318,7 @@ const sources = [
       path={PAGE_PATH}
       note={`The scroll and the lines around it are the text of ${glittersSource.title}, as Project Gutenberg ebook ${glittersSource.gutenbergEbook} transcribes it, with its spelling and its speech prefixes. Its stage directions are set on lines of their own. The Folio wording is Wikisource’s transcription, line for line, in its old spelling. The notes in the fold are the editors’, word for word. The headings and the lines under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

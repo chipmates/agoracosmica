@@ -16,6 +16,10 @@ import TextPageQuote from '../../../components/textpage/TextPageQuote.astro';
 import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -142,8 +146,12 @@ const sources = [
     note: 'The misquote with “methinks” first, the Quarto and Folio wordings, and the older sense of “protest”.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -160,7 +168,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -178,6 +186,7 @@ const sources = [
         speaks to whom and its act, scene and line in the Cambridge edition of 1866.
       </p>
       <p class="tp-where hq-tobe"><a href={`${TO_BE_PATH}/`}>“To be, or not to be” has a page of its own</a></p>
+      <ShakespeareKey />
     </header>
 
     <nav class="leo-jump" aria-label="Acts of the play">
@@ -249,7 +258,7 @@ const sources = [
       </p>
     </section>
 
-    <TextPageStories page="hamlet_quotes" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="hamlet_quotes" />
 
     <LeonardoSources
       sources={sources}
@@ -257,6 +266,7 @@ const sources = [
       path={PAGE_PATH}
       note={`Every line is the text of ${hamletSource.title}, as Project Gutenberg ebook ${hamletSource.gutenbergEbook} transcribes it, with its spelling. Each verse line stands on a line of its own, and a quote that starts or ends inside a verse line is cut there. The notes are the editors’, word for word, kept only where the words they discuss stand in the quote, and two notes on the longer passages these lines stand in. The headings, the lines under each quote, the notes under them and the notes on the misquotes are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

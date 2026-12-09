@@ -15,6 +15,10 @@ import TextPageStories from '../../../components/textpage/TextPageStories.astro'
 import TextPageQuote from '../../../components/textpage/TextPageQuote.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -141,8 +145,12 @@ const sources = [
     note: 'Dekker’s Patient Grissel of 1603 and the Latin “Graecum est, non legitur”.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -159,7 +167,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -178,6 +186,7 @@ const sources = [
       </p>
       <p class="tp-where jq-own"><a href={`${ET_TU_PATH}/`}>“Et tu, Brute?” has a page of its own</a></p>
       <p class="tp-where jq-own2"><a href={`${FRIENDS_PATH}/`}>“Friends, Romans, countrymen” has a page of its own</a></p>
+      <ShakespeareKey />
     </header>
 
     <nav class="leo-jump" aria-label="Acts of the play">
@@ -238,7 +247,7 @@ const sources = [
       </p>
     </section>
 
-    <TextPageStories page="julius_caesar_quotes" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="julius_caesar_quotes" />
 
     <LeonardoSources
       sources={sources}
@@ -246,6 +255,7 @@ const sources = [
       path={PAGE_PATH}
       note={`Every line is the text of ${juliusCaesarSource.title}, as Project Gutenberg ebook ${juliusCaesarSource.gutenbergEbook} transcribes it, with its spelling. Each verse line stands on a line of its own, and a quote that starts or ends inside a line is cut there. Its long dashes are printed as short ones and its footnote marks are left out. The notes are the editors’, word for word, kept where the words they discuss stand in the quote. Suetonius is quoted in Rolfe’s translation as LacusCurtius transcribes it. The headings, the lines under each quote and the notes under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>

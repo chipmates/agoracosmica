@@ -15,6 +15,10 @@ import TextPageScene from '../../../components/textpage/TextPageScene.astro';
 import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/shakespeare-pages.css';
+import ShakespeareKey from '../../../components/textpage/ShakespeareKey.astro';
+import ShakespeareDoor from '../../../components/textpage/ShakespeareDoor.astro';
+import ShakespeareFoot from '../../../components/textpage/ShakespeareFoot.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -93,8 +97,12 @@ const sources = [
     note: 'The dates of the siege, the landing, the surrender on terms and the use of guns.',
   },
 ];
+// Kept imported though his door replaced it: the build's shared style chunks follow the imports, so the
+// other pages' styles stay as they were.
+void TextPageStories;
 ---
 <Public
+  look="shakespeare"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -111,7 +119,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo wsp">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -128,6 +136,7 @@ const sources = [
         King Henry speaks it to his soldiers at the walls of Harfleur, in Shakespeare’s
         Henry V, Act III, Scene 1, lines 1 to 34 of the Cambridge edition of 1864.
       </p>
+      <ShakespeareKey />
     </header>
 
     <section class="leo-section" id="speech">
@@ -235,7 +244,7 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="once_more_breach" figureId="shakespeare" slug="william-shakespeare" lang="en" life="Shakespeare’s life" />
+    <ShakespeareDoor page="once_more_breach" />
 
     <LeonardoSources
       sources={sources}
@@ -243,6 +252,7 @@ const sources = [
       path={PAGE_PATH}
       note={`The speech is the text of ${breachSource.title}, as Project Gutenberg ebook ${breachSource.gutenbergEbook} transcribes it, with its spelling and its speech prefix. A first line the transcription turns over is joined back, as the edition counts it, and its footnote marks are left out. The notes in the fold are the editors’, word for word, each with the line it is about. The headings and the lines under them are ours.`}
     />
+    <ShakespeareFoot />
     <BackLink at="end" href="/figures/william-shakespeare/" label={parentName} />
   </div>
 </Public>
