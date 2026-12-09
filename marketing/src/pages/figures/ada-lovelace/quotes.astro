@@ -3,10 +3,12 @@
 // the Analytical Engine, each with its Note letter and the page of the 1843
 // offprint as printed; Turing's loose wording traced, one lead. Her own English.
 // English single page without a DE twin, so no hreflang block.
+// Set in her look (looks/lovelace/): the passages as the numbered rows of her ruled sheet, our notes at the line.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
 import PlayerDock from '../../../components/player/PlayerDock.astro';
+import StoryDoor from '../../../components/player/StoryDoor.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BackLink from '../../../components/BackLink.astro';
 import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
@@ -16,10 +18,16 @@ import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
 import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/lovelace-pages.css';
+import hideUrl from '../../../components/textpage/lovelace-hide.js?url&no-inline';
 import { getFigureById } from '@client/data/public/figuresCatalog';
+import storiesEn from '@client/data/public/stories/en/lovelace.json';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { numberWord } from '../../../lib/figureWorld';
 import { isStoryCompanionPath } from '../../../player/pages';
+import { playerStrings } from '../../../player/strings';
+import { firstSentence } from '../../../components/sonnets/words';
 import {
   LOVELACE_QUOTES_PATH,
   lovelaceQuotes,
@@ -28,6 +36,18 @@ import {
   notByLovelace,
 } from '../../../data/texts/lovelace-quotes.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import {
+  COLOPHON,
+  ENGINE_MODEL,
+  KEY,
+  MEMOIR_PAGE,
+  NOTE_G_TABLE,
+  SHEET,
+  WATERCOLOUR,
+} from '../../../looks/lovelace/look';
+
+// Kept imported so the shared style chunks of the other text pages stay as they were.
+void [TextPageStories, TextPagePassage, TextPageMyths, TextPageMore, BackLink];
 
 const lang = 'en' as const;
 const parentName = getFigureById('lovelace', lang)!.name;
@@ -48,6 +68,7 @@ const S = lovelaceSource;
 const WQ = lovelaceWikiquote;
 const ORIGINATE = quotes.find((q) => q.text.startsWith('The Analytical Engine has no pretensions'))!.id;
 const pageLabel = (p: string) => (p.includes(' to ') ? `pages ${p}` : `page ${p}`);
+const cite = (q: Quote) => `Note ${q.note}, ${pageLabel(q.page)} of the 1843 offprint`;
 
 const NOT: Record<string, { verdict: string; body: string; links: { href: string; label: string; external?: boolean }[] }> = {
   'no-pretensions-to-originate-anything': {
@@ -64,6 +85,62 @@ const NOT: Record<string, { verdict: string; body: string; links: { href: string
 type Not = { id: string; line: string; lead: boolean };
 const nots = notByLovelace as Not[];
 for (const n of nots) if (!NOT[n.id]) throw new Error(`lovelace: no account for ${n.id}`);
+const shown = (line: string) => line.replace(/\s*\.\.\.\s*$/, ' …').replace(/\s\.\.\.\s/g, ' … ');
+const LEAD_LABEL = 'A lead, not traced';
+// The loose wording's account stands at the row it loosens, beside her printed words.
+const turing = nots.find((n) => n.id === 'no-pretensions-to-originate-anything')!;
+
+// The first passage, at display size before the sheet: her loom sentence.
+const FIRST = quotes.findIndex((q) => q.text.startsWith('We may say most aptly'));
+if (FIRST < 0) throw new Error('lovelace: the first passage is not in the data');
+
+// Our notes at the line. A gloss's headword is hers: the dotted line falls on her own letters, her text unchanged.
+const GLOSS: Record<string, [string, string][]> = {
+  'those-who-view-mathematical-science': [['connexion', 'an older spelling of connection, standard in Britain in her day.']],
+  'we-may-say-most-aptly': [['Jacquard-loom', 'a loom that weaves a pattern by following a chain of punched cards. The Engine was to take its orders from cards of the same kind.']],
+  'here-it-seems-to-us': [['Difference Engine', 'Babbage’s earlier calculating machine, designed to work out tables of numbers by adding differences.']],
+  'we-will-terminate-these-notes': [['Numbers of Bernoulli', 'a series of numbers named after Jacob Bernoulli. Each one can be worked out from those before it.']],
+  'but-the-science-of-operations': [['peculiar', 'its own, belonging to it alone.']],
+  'again-it-might-act-upon': [['susceptible of', 'able to take.']],
+  'the-bounds-of-arithmetic-were': [['the cards', 'the punched cards that were to give the Engine its orders.']],
+  'a-new-a-vast-and': [['hitherto', 'until now.']],
+  'in-considering-any-new-subject': [['tenable', 'able to be held.']],
+  'its-province-is-to-assist': [['province', 'its proper work.']],
+};
+for (const id of Object.keys(GLOSS)) if (!quotes.some((q) => q.id === id)) throw new Error(`lovelace: no passage ${id} for a gloss`);
+const KNOWN = new Set(SHEET.knownRows);
+const TURING_LEAD = 'The same sentence, as it is often given:';
+const READING = {
+  head: 'Our reading',
+  paras: [
+    'Note G ends with a table. Row by row it sets out the twenty-five operations by which the Engine would work out one of the Numbers of Bernoulli: the numbers each operation takes, where its result goes, and each value as it changes. One line of the sheet tells the Engine to go through operations thirteen to twenty-three again.',
+    'The table is often called the first published program for a computer. The Engine it was written for was never finished.',
+    'In the same Note she marks a limit. The Engine makes no claim to originate anything. It can do whatever we know how to order it to do. In 1950 Alan Turing took this up and called it Lady Lovelace’s objection.',
+  ],
+};
+
+/** Her text in parts, the glossed words marked: their letters joined give the data's text exactly. */
+const hersParts = (q: Quote) => {
+  const parts: { t: string; w?: boolean }[] = [{ t: q.text }];
+  for (const [w] of GLOSS[q.id] ?? []) {
+    const last = parts.pop()!;
+    const at = last.t.indexOf(w);
+    if (at < 0) throw new Error(`lovelace: "${w}" is not in ${q.id}`);
+    parts.push({ t: last.t.slice(0, at) }, { t: w, w: true }, { t: last.t.slice(at + w.length) });
+  }
+  return parts.filter((p) => p.t);
+};
+const pageMark = (p: string) => p.split(' to ');
+const notesOf = (n: 'A' | 'G') => quotes.map((q, i) => ({ ...q, n: i + 1 })).filter((q) => q.note === n);
+const ASIDE_OPS = NOTE_G_TABLE?.ops.beside;
+const ASIDE_ENGINE = ENGINE_MODEL?.beside;
+
+// The door: what the stories are, story 1's own first line, then the shared door that starts story 1.
+const storyCount = (storiesEn as { chapters: Array<{ segment: number }> }).chapters.filter((c) => c.segment > 0).length;
+const story1 = (storiesEn as { chapters: Array<{ segment: number; opening: string }> }).chapters.find((c) => c.segment === 1);
+if (!story1) throw new Error('lovelace: no story 1');
+const doorWhat = `Agora Cosmica also tells Ada Lovelace’s life in ${numberWord(storyCount, lang)} short stories, written with AI from the sources and read by a synthetic voice.`;
+const retelling = playerStrings(lang).retellingNote(true);
 
 const lovelace = {
   '@type': 'Person',
@@ -106,6 +183,11 @@ const sources = [
   },
   { label: WQ.title, href: WQ.url, note: 'Turing’s quotation of 1950, and the book title.' },
 ];
+const jump = [
+  { href: '#note-a', label: 'Note A' },
+  { href: '#note-g', label: 'Note G' },
+  { href: `#${NOT_ID}`, label: 'A loose wording and a lead' },
+];
 ---
 <Public
   title={metaTitle}
@@ -121,76 +203,173 @@ const sources = [
   stickyCta={false}
   reading={true}
   schemas={schemas}
+  look="lovelace"
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
-    <Breadcrumbs
-      lang={lang}
-      items={[
-        { label: 'Figures', path: '/figures' },
-        { label: parentName, path: '/figures/ada-lovelace' },
-        { label: heading },
-      ]}
-    />
-    <BackLink at="top" href="/figures/ada-lovelace/" label={parentName} />
+  <div class:list={['pub-content', 'al', { 'al--noface': !WATERCOLOUR }]}>
+    {NOTE_G_TABLE && (
+      <figure class="al-band al-paper">
+        <picture class="al-band__pic">
+          <source media="(min-width: 600px)" srcset={NOTE_G_TABLE.band.wide.src} width={NOTE_G_TABLE.band.wide.width} height={NOTE_G_TABLE.band.wide.height} />
+          <img src={NOTE_G_TABLE.band.narrow.src} width={NOTE_G_TABLE.band.narrow.width} height={NOTE_G_TABLE.band.narrow.height} alt={NOTE_G_TABLE.band.alt} />
+        </picture>
+        <figcaption>{NOTE_G_TABLE.band.cap} <a href="#the-sheet">{NOTE_G_TABLE.band.more}</a></figcaption>
+      </figure>
+    )}
 
-    <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        Seventeen passages from the Notes Ada Lovelace added to her translation of L. F.
-        Menabrea’s Sketch of the Analytical Engine, printed in 1843, each with its Note and page.
-      </p>
+    <header class:list={['al-head', { 'al-head--bare': !WATERCOLOUR }]}>
+      {WATERCOLOUR && (
+        <figure class="al-portrait">
+          <picture>
+            <source media="(min-width: 1100px)" srcset={WATERCOLOUR.wide.src} width={WATERCOLOUR.wide.width} height={WATERCOLOUR.wide.height} />
+            <img src={WATERCOLOUR.narrow.src} width={WATERCOLOUR.narrow.width} height={WATERCOLOUR.narrow.height} alt={WATERCOLOUR.alt} />
+          </picture>
+          <figcaption class="al-cap">
+            {WATERCOLOUR.cap} <span class="al-only-light">{WATERCOLOUR.ink.light}</span>{' '}<span class="al-only-dark">{WATERCOLOUR.ink.dark}</span>
+            <span class="al-credit">{WATERCOLOUR.credit}</span>
+          </figcaption>
+        </figure>
+      )}
+      <h1 class="al-title">{heading}</h1>
     </header>
+    <p class="al-key al-ours">{KEY.hers} <span class="al-only-light">{KEY.ours.light}</span>{' '}<span class="al-only-dark">{KEY.ours.dark}</span></p>
 
-    <nav class="leo-jump" aria-label="Parts of this page">
-      <ul class="leo-jump__list">
-        <li><a class="leo-jump__link" href="#note-a">Note A</a></li>
-        <li><a class="leo-jump__link" href="#note-g">Note G</a></li>
-        <li><a class="leo-jump__link" href={`#${NOT_ID}`}>A loose wording and a lead</a></li>
-      </ul>
+    <section class="al-first" aria-label={cite(quotes[FIRST])}>
+      <blockquote class="al-hers"><p class="al-first__text">{quotes[FIRST].text}</p></blockquote>
+      <p class="al-place"><cite>{cite(quotes[FIRST])}</cite>. <a href={`#${quotes[FIRST].id}`}>{SHEET.firstPlace(FIRST + 1)}</a></p>
+    </section>
+    <nav class="al-jump" aria-label="Parts of this page">
+      <span class="al-jump__label">{SHEET.jumpLabel}</span>
+      {jump.map((l) => <a href={l.href}>{l.label}</a>)}
     </nav>
 
-    <p class="tp-howto">
-      Her own English, in Notes signed “{S.signed}” The page numbers are those of the 1843
-      offprint from the Scientific Memoirs, as Project Gutenberg transcribes it with its page
-      marks.
-    </p>
+    <section class="al-door" data-leo-stories="txt_lovelace_quotes" aria-label="The stories">
+      <p class="al-door__what">{doorWhat} {retelling}</p>
+      <p class="al-door__first"><span class="al-door__label">{SHEET.storyLabel(1)}</span> <span class="al-door__line">“{firstSentence(story1.opening)}”</span></p>
+      <StoryDoor figureId="lovelace" slug="ada-lovelace" lang="en" portraits={false} start={1} />
+    </section>
+
+    <div class="al-side">
+      <section class="al-lede">
+        <p>
+          Seventeen passages from the Notes Ada Lovelace added to her translation of L. F.
+          Menabrea’s Sketch of the Analytical Engine, printed in 1843, each with its Note and page.
+        </p>
+        <p>
+          Her own English, in Notes signed “{S.signed}” The page numbers are those of the 1843
+          offprint from the Scientific Memoirs, as Project Gutenberg transcribes it with its page
+          marks. <span class="al-ours">{SHEET.offprint}</span>
+        </p>
+        <p class="al-lede__hide"><button type="button" class="al-hide" data-al-hide data-hide={SHEET.hide} data-show={SHEET.show} aria-pressed="false">{SHEET.hide}</button></p>
+      </section>
+    </div>
 
     {(['A', 'G'] as const).map((n) => (
-      <section class="leo-section" id={`note-${n.toLowerCase()}`}>
-        <h2 class="leo-h2">Note {n}</h2>
-        <div class="lq-list">
-          {quotes.filter((q) => q.note === n).map((q) => (
-            <TextPagePassage id={q.id} paras={[q.text]} cite={`Note ${q.note}, ${pageLabel(q.page)} of the 1843 offprint`} />
+      <section class={`al-note al-note--${n.toLowerCase()}`} id={`note-${n.toLowerCase()}`}>
+        {n === 'A' && MEMOIR_PAGE && (
+          <figure class="al-fig al-memoir al-paper">
+            <img src={MEMOIR_PAGE.src} width={MEMOIR_PAGE.width} height={MEMOIR_PAGE.height} loading="lazy" alt={MEMOIR_PAGE.alt} />
+            <figcaption class="al-cap">{MEMOIR_PAGE.cap} <span class="al-credit">{MEMOIR_PAGE.credit}</span></figcaption>
+          </figure>
+        )}
+        <h2 class="al-h2">Note {n}</h2>
+        <div class="al-sheet">
+          <div class="al-sheet__heads" aria-hidden="true">
+            <span>{SHEET.heads[0]}</span><span>{SHEET.heads[1]}{n === 'A' && ` ${SHEET.pages}`}</span><span>{SHEET.heads[2]}</span>
+          </div>
+          {notesOf(n).map((q) => (
+            <div class:list={['al-row', { 'al-row--known': KNOWN.has(q.id) }]} id={q.id}>
+              <div class="al-n">
+                <span class="al-n__no" aria-label={`Passage ${q.n}`}>{q.n}</span><span class="al-n__p" aria-hidden="true">p. {pageMark(q.page)[0]}{pageMark(q.page)[1] && <Fragment><br />to {pageMark(q.page)[1]}</Fragment>}</span>
+              </div>
+              <div class="al-q">
+                <blockquote class="al-hers"><p>{hersParts(q).map((p) => (p.w ? <span class="al-w">{p.t}</span> : p.t))}</p></blockquote>
+                <p class="al-sr"><cite>{cite(q)}</cite></p>
+              </div>
+              <div class="al-m">{KNOWN.has(q.id) && <p class="al-known">{SHEET.known}</p>}{(GLOSS[q.id] ?? []).map(([w, g]) => <p class="al-gloss"><span class="al-gloss__w">{w}</span> {g}</p>)}{q.id === ORIGINATE && (
+                  <div class="al-ver" id={`not-${turing.id}`}>
+                    <p class="al-ver__lead">{TURING_LEAD}</p>
+                    <p class="al-ver__line">“{shown(turing.line)}”</p>
+                    <p class="al-ver__body">{NOT[turing.id].body}</p>
+                  </div>
+                )}</div>
+              {q.id === ASIDE_OPS && NOTE_G_TABLE && (
+                <figure class="al-aside al-paper">
+                  <img src={NOTE_G_TABLE.ops.src} width={NOTE_G_TABLE.ops.width} height={NOTE_G_TABLE.ops.height} loading="lazy" alt={NOTE_G_TABLE.ops.alt} />
+                  <figcaption class="al-cap">{NOTE_G_TABLE.ops.cap} <span class="al-credit">{NOTE_G_TABLE.ops.credit}</span></figcaption>
+                </figure>
+              )}
+              {q.id === ASIDE_ENGINE && ENGINE_MODEL && (
+                <figure class="al-aside al-engine">
+                  <img src={ENGINE_MODEL.src} width={ENGINE_MODEL.width} height={ENGINE_MODEL.height} loading="lazy" alt={ENGINE_MODEL.alt} />
+                  <figcaption class="al-cap">{ENGINE_MODEL.cap} <span class="al-credit">{ENGINE_MODEL.credit}</span></figcaption>
+                </figure>
+              )}
+            </div>
           ))}
         </div>
+        {n === 'G' && (
+          <aside class="al-reading" aria-labelledby="al-reading-h">
+            <h3 class="al-h3" id="al-reading-h">{READING.head}</h3>
+            {READING.paras.map((p) => <p>{p}</p>)}
+          </aside>
+        )}
       </section>
     ))}
 
-    <section class="leo-section" id={NOT_ID}>
-      <h2 class="leo-h2">A loose wording and a lead</h2>
-      <p class="leo-p">
+    {NOTE_G_TABLE && (
+      <section class="al-near" aria-label="How to read the sheet">
+        <figure class="al-near__rows al-paper">
+          <picture>
+            <source media="(min-width: 600px)" srcset={NOTE_G_TABLE.rows.wide.src} width={NOTE_G_TABLE.rows.wide.width} height={NOTE_G_TABLE.rows.wide.height} />
+            <img src={NOTE_G_TABLE.rows.narrow.src} width={NOTE_G_TABLE.rows.narrow.width} height={NOTE_G_TABLE.rows.narrow.height} loading="lazy" alt={NOTE_G_TABLE.rows.alt} />
+          </picture>
+          <figcaption class="al-cap" set:html={NOTE_G_TABLE.rows.capHtml} />
+        </figure>
+        <figure class="al-line al-paper">
+          <img src={NOTE_G_TABLE.line.src} width={NOTE_G_TABLE.line.width} height={NOTE_G_TABLE.line.height} loading="lazy" alt={NOTE_G_TABLE.line.alt} />
+          <figcaption class="al-cap">{NOTE_G_TABLE.line.cap}</figcaption>
+        </figure>
+      </section>
+    )}
+
+    {NOTE_G_TABLE && (
+      <figure class="al-doc al-paper" id="the-sheet">
+        <p class="al-cap al-doc__hint">{NOTE_G_TABLE.whole.move}</p>
+        <div class="al-doc__frame" tabindex="0" role="region" aria-label={NOTE_G_TABLE.whole.label}>
+          <img src={NOTE_G_TABLE.whole.src} width={NOTE_G_TABLE.whole.width} height={NOTE_G_TABLE.whole.height} loading="lazy" alt={NOTE_G_TABLE.whole.alt} />
+        </div>
+        <figcaption class="al-doc__notes">
+          <p class="al-cap"><Fragment set:html={NOTE_G_TABLE.whole.capHtml} /> <span class="al-credit">{NOTE_G_TABLE.whole.credit}</span></p>
+          <p class="al-cap">{NOTE_G_TABLE.whole.printing}</p>
+        </figcaption>
+      </figure>
+    )}
+
+    <section class="al-note al-nothers" id={NOT_ID}>
+      <h2 class="al-h2">A loose wording and a lead</h2>
+      <p class="al-p">
         Her letters are not on this page: we have not read a free printed edition of them.
       </p>
-      <TextPageMyths
-        items={nots.map((n) => ({
-          id: n.id,
-          line: n.line,
-          lead: n.lead,
-          verdict: NOT[n.id].verdict,
-          body: NOT[n.id].body,
-          links: NOT[n.id].links,
-        }))}
-      />
+      <div class="al-nots">
+        {nots.map((m) => (
+          <article class="al-not" id={m === turing ? undefined : `not-${m.id}`}>
+            <p class="al-not__line">“{shown(m.line)}”</p>
+            <p class="al-not__verdict">{NOT[m.id].verdict}{m.lead && <span class="al-not__lead"> · {LEAD_LABEL}</span>}</p>
+            {m !== turing && <p class="al-not__body">{NOT[m.id].body}</p>}
+            <p class="al-not__links">
+              {NOT[m.id].links.map((l) => <a href={l.href} {...(l.external ? { rel: 'noopener', target: '_blank' } : {})}>{l.label}</a>)}
+            </p>
+          </article>
+        ))}
+      </div>
     </section>
 
-    <TextPageMore
-      title="More of Ada Lovelace on this site"
-      links={[{ href: '/figures/ada-lovelace/', label: parentName }]}
-    />
-
-    <TextPageStories page="lovelace_quotes" figureId="lovelace" slug="ada-lovelace" lang="en" life="Ada Lovelace’s life" />
+    <section class="al-note al-more" id="more">
+      <h2 class="al-h2">More of Ada Lovelace on this site</h2>
+      <ul><li><a href="/figures/ada-lovelace/">{parentName}</a></li></ul>
+    </section>
 
     <LeonardoSources
       sources={sources}
@@ -198,14 +377,18 @@ const sources = [
       path={PAGE_PATH}
       note="Every passage is copied word for word from the 1843 offprint as Project Gutenberg transcribes it, without its page marks. Where a passage runs over two pages, both are named. The headings and the notes are ours."
     />
-    <BackLink at="end" href="/figures/ada-lovelace/" label={parentName} />
+    <footer class="al-colophon"><p>{COLOPHON.quotes}</p></footer>
+    <div class="al-back">
+      <Breadcrumbs
+        lang={lang}
+        items={[
+          { label: 'Figures', path: '/figures' },
+          { label: parentName, path: '/figures/ada-lovelace' },
+          { label: heading },
+        ]}
+      />
+    </div>
   </div>
+  <script src="/leonardo/leonardo-doors.js" is:inline defer></script>
+  <script is:inline src={hideUrl} defer></script>
 </Public>
-
-<style>
-  .lq-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2.2rem;
-  }
-</style>

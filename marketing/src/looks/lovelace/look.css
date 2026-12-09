@@ -1,0 +1,32 @@
+/* Ada Lovelace's look: its faces. Its colours stand in client/src/index.css under [data-look="lovelace"]. Values
+   only: no layout here. Old Standard sets the title, the heads, the numbers and the first passage, and her passages
+   from 1100 px: a cut of the regular to Basic Latin, Latin-1 and the curly quotes, with its licence beside it.
+   Literata, the house's reading face (its files and licence in public/fonts/literata/), sets the running text below
+   that, our notes and every italic. */
+/* type:start */
+@font-face {
+  font-family: 'Lovelace Modern';
+  src: url('./fonts/lovelace-modern-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lovelace Reader';
+  src: url('/fonts/literata/literata-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lovelace Reader';
+  src: url('/fonts/literata/literata-400i-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */
+[data-look="lovelace"] {
+  --look-face: 'Lovelace Reader', Georgia, 'Times New Roman', serif;
+  --look-face-modern: 'Lovelace Modern', 'Old Standard TT', Georgia, 'Times New Roman', serif;
+}

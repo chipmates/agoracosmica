@@ -1,0 +1,399 @@
+/* Her type, then the house dressed by a look, pulled in here and not imported by the page, so the two files reach
+   only her page's own style chunk. */
+@import '../../looks/lovelace/look.css';
+@import '../../looks/base.css';
+
+/* Ada Lovelace's quotes page as a ruled sheet: her passages stand as numbered rows between hairlines, as the
+   operations stand in her table of Note G. Under 1100 px one column; from 1100 px three: pictures and our reading
+   at the left, her rows in the middle, our notes at the line on the right. Every rule hangs on .al under
+   [data-look="lovelace"], so the shared parts stay as they are on every other page. Colours only by var(--look-*). */
+:root[data-look="lovelace"] .al {
+  --al-modern: var(--look-face-modern);
+  --al-pad: max(16px, calc((100vw - 680px) / 2));
+  max-width: none;
+  margin: 0;
+  padding: 0 0 3rem;
+  color: var(--look-ink);
+  font-family: var(--look-face);
+  font-size: 16.5px;
+  line-height: 1.6;
+  font-synthesis: none;
+}
+:root[data-look="lovelace"] :where(.al) :is(p, figure, blockquote, h1, h2, h3, ol, ul, li) { margin: 0; padding: 0; }
+:root[data-look="lovelace"] :where(.al) :is(ol, ul) { list-style: none; }
+:root[data-look="lovelace"] :where(.al) img { display: block; max-width: 100%; height: auto; }
+:root[data-look="lovelace"] .al a { color: var(--look-ours); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+:root[data-look="lovelace"] .al a:focus-visible,
+:root[data-look="lovelace"] .al button:focus-visible,
+:root[data-look="lovelace"] .al [tabindex]:focus-visible { outline: 2px solid var(--look-ours); outline-offset: 2px; }
+:root[data-look="lovelace"] .al-ours { color: var(--look-ours); font-style: italic; }
+:root[data-look="lovelace"] .al-only-dark { display: none; }
+:root[data-look="lovelace"] .al-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-color-scheme: dark) {
+  :root[data-look="lovelace"] .al-only-dark { display: inline; }
+  :root[data-look="lovelace"] .al-only-light { display: none; }
+  /* The photographs of paper are the brightest things on the night ground: dimmed in the browser, the files unchanged. */
+  :root[data-look="lovelace"] .al-paper img { filter: brightness(0.76); }
+}
+
+/* The band: the head of her table, flush under the house bar. */
+:root[data-look="lovelace"] .al-band__pic { display: block; }
+:root[data-look="lovelace"] .al-band__pic img { width: 100%; }
+:root[data-look="lovelace"] .al-band figcaption,
+:root[data-look="lovelace"] .al-cap {
+  color: var(--look-ours);
+  font-style: italic;
+  font-size: 13px;
+  line-height: 1.45;
+}
+:root[data-look="lovelace"] .al-band figcaption { padding: 5px var(--al-pad) 0; border-top: 1px solid var(--look-rule); }
+:root[data-look="lovelace"] .al-cap a,
+:root[data-look="lovelace"] .al-band figcaption a { display: inline-block; padding: 14px 0; margin: -14px 0; }
+:root[data-look="lovelace"] .al-credit { display: block; font-size: 12.5px; padding-top: 2px; }
+/* An index keeps the notes' smallest size, 12.5 px: it is set lower, not smaller. */
+:root[data-look="lovelace"] .al-cap sub { font-size: 12.5px; line-height: 0; vertical-align: -0.28em; }
+
+/* The head: her likeness beside the title, the caption that gives the violet its reason under the title. */
+:root[data-look="lovelace"] .al-head {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  grid-template-areas: 'face title' 'face cap';
+  grid-template-rows: auto 1fr;
+  column-gap: 14px;
+  padding: 11px var(--al-pad) 0;
+  align-items: start;
+}
+:root[data-look="lovelace"] .al-portrait { display: contents; }
+:root[data-look="lovelace"] .al-portrait picture { grid-area: face; display: block; }
+:root[data-look="lovelace"] .al-portrait img { width: 132px; border: 1px solid var(--look-rule); }
+:root[data-look="lovelace"] .al-portrait figcaption { grid-area: cap; padding-top: 7px; font-size: 12.5px; line-height: 1.36; }
+:root[data-look="lovelace"] .al-title {
+  grid-area: title;
+  font-family: var(--al-modern);
+  font-weight: 400;
+  font-size: 1.9rem;
+  line-height: 1.04;
+  color: var(--look-ink);
+}
+:root[data-look="lovelace"] .al-title::after {
+  content: '';
+  display: block;
+  width: 4.5rem;
+  margin: 10px 0 0;
+  border-top: 1px solid var(--look-rule);
+}
+:root[data-look="lovelace"] .al-key { padding: 8px var(--al-pad) 0; font-size: 13px; line-height: 1.4; }
+
+/* The first passage, at display size in the modern face. */
+:root[data-look="lovelace"] .al-first { padding: 10px var(--al-pad) 0; }
+:root[data-look="lovelace"] .al-first .al-first__text {
+  font-family: var(--al-modern);
+  font-size: 25px;
+  line-height: 1.28;
+  color: var(--look-ink);
+  overflow-wrap: break-word;
+}
+:root[data-look="lovelace"] .al-place { margin-top: 6px; font-size: 13.5px; line-height: 1.45; color: var(--look-ours); font-style: italic; }
+:root[data-look="lovelace"] .al-place cite { font-style: inherit; }
+:root[data-look="lovelace"] .al-place a { display: inline-block; padding: 13px 0; margin: -13px 0; }
+
+/* The way to the seventeen, on the first screen. */
+:root[data-look="lovelace"] .al-jump { padding: 2px var(--al-pad) 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.1rem; font-size: 14.5px; }
+:root[data-look="lovelace"] .al-jump__label { display: none; color: var(--look-ours); font-style: italic; }
+:root[data-look="lovelace"] .al-jump a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-style: italic; }
+
+/* The door, after the first read: what the stories are, the label, the story's own first line under its own
+   name, then the shared door, dressed as the house's text pages dress it. */
+:root[data-look="lovelace"] .al-door { margin: 8px var(--al-pad) 0; padding: 13px 0 4px; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="lovelace"] .al-door__what { font-size: 13.5px; line-height: 1.45; color: var(--look-ours); font-style: italic; }
+:root[data-look="lovelace"] .al-door__first { margin: 4px 0 10px; color: var(--look-ours); font-style: italic; font-size: 16.5px; line-height: 1.4; }
+:root[data-look="lovelace"] .al-door__label { font-size: 13.5px; }
+:root[data-look="lovelace"] .al-door__line { display: block; }
+:root[data-look="lovelace"] .al-door .sp-door { margin: 8px 0 0; padding: 0; border: 0; background: none; text-align: left; max-width: none; --sp-accent: var(--look-ours); --sp-ink: var(--look-ink); --sp-ink-2: var(--look-prose); --sp-ink-3: var(--look-prose); --sp-plate: transparent; --sp-plate-hover: transparent; --sp-hair-strong: var(--look-rule); --sp-hair: var(--look-faint); --sp-disc: transparent; --sp-disc-hover: transparent; --sp-disc-ink: var(--look-ours); --sp-ring: var(--look-ours); --sp-ring-track: var(--look-faint); }
+:root[data-look="lovelace"] .al-door .sp-door__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-look="lovelace"] .al-door .sp-door__note { display: none; }
+:root[data-look="lovelace"] .al-door .sp-plate { width: 100%; max-width: 26em; min-height: 56px; padding: 4px 14px 4px 4px; gap: 6px; border-radius: 0; border: 1px solid var(--look-rule); background: none; box-shadow: none; }
+:root[data-look="lovelace"] .al-door .sp-disc { width: 48px; height: 48px; }
+:root[data-look="lovelace"] .al-door .sp-disc__core { width: 40px; height: 40px; border-radius: 0; box-shadow: none; background: none; color: var(--look-ours); }
+:root[data-look="lovelace"] .al-door .sp-plate__do { font-family: var(--al-modern); font-size: 19px; color: var(--look-ink); }
+:root[data-look="lovelace"] .al-door .sp-plate__what { font-family: var(--look-face); font-style: italic; font-size: 15px; color: var(--look-ours); }
+:root[data-look="lovelace"] .al-door :is(.sp-label, .sp-label > summary, .sp-label > p) { font-family: var(--look-face); color: var(--look-ours); }
+:root[data-look="lovelace"] .al-door .sp-label__i { border-radius: 0; }
+:root[data-look="lovelace"] .al-door .sp-textlink { font-family: var(--look-face); font-style: italic; font-size: 15.5px; color: var(--look-ours); text-decoration-color: var(--look-ours); }
+:root[data-look="lovelace"] .al-door .sp-hero__links { column-gap: 22px; }
+
+/* What the page holds, and the memoir's first page as it was printed. */
+:root[data-look="lovelace"] .al-lede { padding: 22px var(--al-pad) 0; color: var(--look-prose); }
+:root[data-look="lovelace"] .al-lede p { font-size: 15px; line-height: 1.55; }
+:root[data-look="lovelace"] .al-lede p + p { margin-top: 8px; }
+:root[data-look="lovelace"] .al-lede .al-ours { font-size: 14px; }
+:root[data-look="lovelace"] .al-hide {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--look-rule);
+  border-radius: 0;
+  background: none;
+  color: var(--look-ours);
+  font: italic 15px/1 var(--look-face);
+  cursor: pointer;
+}
+:root[data-look="lovelace"] .al-lede__hide { margin-top: 12px; }
+
+/* A picture with its caption. */
+:root[data-look="lovelace"] .al-fig { padding: 22px var(--al-pad) 0; }
+:root[data-look="lovelace"] .al-note > .al-fig { padding: 0 0 26px; }
+:root[data-look="lovelace"] .al-fig img { width: 100%; border: 1px solid var(--look-rule); }
+:root[data-look="lovelace"] .al-fig .al-cap { padding-top: 7px; }
+
+/* A Note: its head centred, in upper and lower case with a full point, as her sheet sets "Data." and "See Note G."
+   Then the ruled sheet: the number and the page in the ruled column, her words, our notes at the line. */
+:root[data-look="lovelace"] .al-h2::after,
+:root[data-look="lovelace"] .al-h3::after { content: '.'; }
+:root[data-look="lovelace"] .al-note { padding: 30px var(--al-pad) 0; scroll-margin-top: 4.5rem; position: relative; }
+:root[data-look="lovelace"] .al-h2 {
+  font-family: var(--al-modern);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--look-ink);
+  padding-bottom: 12px;
+}
+:root[data-look="lovelace"] .al-sheet { border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="lovelace"] .al-sheet__heads,
+:root[data-look="lovelace"] .al-row { display: grid; grid-template-columns: 3.05rem minmax(0, 1fr); }
+:root[data-look="lovelace"] .al-sheet__heads { font-size: 12.5px; line-height: 1.35; color: var(--look-ours); font-style: italic; border-bottom: 1px solid var(--look-rule); }
+:root[data-look="lovelace"] .al-sheet__heads > * { padding: 5px 0 6px; }
+:root[data-look="lovelace"] .al-sheet__heads > :first-child { text-align: center; border-right: 1px solid var(--look-rule); }
+:root[data-look="lovelace"] .al-sheet__heads > :nth-child(2) { padding-left: 12px; }
+:root[data-look="lovelace"] .al-sheet__heads > :nth-child(3) { display: none; }
+:root[data-look="lovelace"] .al-row { position: relative; border-top: 1px solid var(--look-faint); scroll-margin-top: 4.5rem; }
+:root[data-look="lovelace"] .al-row:first-of-type { border-top: 0; }
+:root[data-look="lovelace"] .al-n {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  text-align: center;
+  padding-top: 10px;
+  color: var(--look-ours);
+  border-right: 1px solid var(--look-rule);
+}
+:root[data-look="lovelace"] .al-n__no {
+  display: inline-block;
+  min-width: 1.75em;
+  font-family: var(--al-modern);
+  font-size: 17px;
+  line-height: 1.55;
+  font-variant-numeric: lining-nums;
+  border: 1px solid transparent;
+}
+/* A line often quoted: its number stands in a box, as her table boxes the values it is given. */
+:root[data-look="lovelace"] .al-row--known .al-n__no { border-color: var(--look-ours); }
+:root[data-look="lovelace"] .al-n__p { display: block; margin-top: 3px; font-style: italic; font-size: 12.5px; line-height: 1.3; }
+:root[data-look="lovelace"] .al-q { grid-column: 2; padding: 11px 0 12px 12px; min-width: 0; }
+:root[data-look="lovelace"] .al-hers { margin: 0; quotes: none; }
+:root[data-look="lovelace"] .al-hers p { font-size: 16.5px; line-height: 1.6; color: var(--look-ink); overflow-wrap: break-word; }
+:root[data-look="lovelace"] .al-w { text-decoration: underline dotted var(--look-ours) 1px; text-underline-offset: 0.24em; }
+:root[data-look="lovelace"] .al-row:target .al-n__no { background: var(--look-ours); color: var(--look-wall); }
+
+/* Our notes at the line: under the passage on a phone, in their own ruled column from 1100 px. */
+:root[data-look="lovelace"] .al-m { grid-column: 2; padding: 0 0 13px 12px; margin-top: -4px; color: var(--look-ours); font-style: italic; font-size: 13.5px; line-height: 1.45; }
+:root[data-look="lovelace"] .al-m:empty { display: none; }
+:root[data-look="lovelace"] .al-m > * + * { margin-top: 5px; }
+:root[data-look="lovelace"] .al-gloss__w { font-style: normal; color: var(--look-ink); }
+:root[data-look="lovelace"] .al-ver { margin-top: 8px; padding: 2px 0 2px 12px; border-left: 1px dashed var(--look-rule); scroll-margin-top: 6rem; }
+:root[data-look="lovelace"] .al-ver__line { font-family: var(--al-modern); font-style: normal; font-size: 17px; line-height: 1.35; color: var(--look-prose); margin: 3px 0 4px; }
+
+/* A picture beside the passage it explains: small beside its caption on a phone, in the left column from 1100 px. */
+:root[data-look="lovelace"] .al-aside {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: start;
+  padding: 12px 0 16px;
+  border-top: 1px solid var(--look-faint);
+}
+:root[data-look="lovelace"] .al-aside img { width: 150px; border: 1px solid var(--look-rule); }
+
+/* Our reading, after the rows of Note G. */
+:root[data-look="lovelace"] .al-reading { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--look-rule); color: var(--look-prose); }
+:root[data-look="lovelace"] .al-h3 { font-family: var(--al-modern); font-weight: 400; font-size: 1.25rem; line-height: 1.25; color: var(--look-prose); padding-bottom: 6px; }
+:root[data-look="lovelace"] .al-reading p { font-size: 15px; line-height: 1.55; }
+:root[data-look="lovelace"] .al-reading p + p { margin-top: 8px; }
+
+/* "Hide our notes": the rows stand alone. */
+:root[data-look="lovelace"] .al.is-bare :is(.al-m, .al-reading) { display: none; }
+:root[data-look="lovelace"] .al.is-bare .al-w { text-decoration: none; }
+:root[data-look="lovelace"] .al.is-bare .al-row--known .al-n__no { border-color: transparent; }
+:root[data-look="lovelace"] .al.is-bare .al-sheet__heads > :nth-child(3) { visibility: hidden; }
+
+/* How to read the sheet: its first seven rows nearer, and the line that sends the Engine back. */
+:root[data-look="lovelace"] .al-near { padding: 30px var(--al-pad) 0; }
+:root[data-look="lovelace"] .al-near img { border: 1px solid var(--look-rule); }
+:root[data-look="lovelace"] .al-near__rows img { width: 100%; max-width: 780px; }
+:root[data-look="lovelace"] .al-near .al-cap { padding-top: 7px; }
+:root[data-look="lovelace"] .al-line { display: block; margin-top: 18px; }
+:root[data-look="lovelace"] .al-line img { width: 100%; max-width: 560px; }
+
+/* The document: the whole sheet. Under 1100 px it stays at reading size in a frame that moves sideways. */
+:root[data-look="lovelace"] .al-doc { padding: 26px 0 0; scroll-margin-top: 4.5rem; }
+:root[data-look="lovelace"] .al-doc__frame { overflow-x: auto; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="lovelace"] .al-doc__frame img { width: 1180px; max-width: none; }
+:root[data-look="lovelace"] .al-doc__notes { display: block; padding: 8px var(--al-pad) 0; }
+:root[data-look="lovelace"] .al-doc__notes > * + * { margin-top: 12px; }
+:root[data-look="lovelace"] .al-doc__hint { display: block; padding: 0 var(--al-pad) 6px; }
+
+/* What she is said to have said. A dashed rule, so these never read as her words. */
+:root[data-look="lovelace"] .al-nots { display: flex; flex-direction: column; }
+:root[data-look="lovelace"] .al-not { padding: 13px 0 12px 14px; border-left: 1px dashed var(--look-rule); margin-top: 14px; scroll-margin-top: 4.5rem; color: var(--look-prose); }
+:root[data-look="lovelace"] .al-not__line { font-family: var(--al-modern); font-size: 19px; line-height: 1.35; }
+:root[data-look="lovelace"] .al-not__verdict { margin-top: 5px; font-size: 13.5px; color: var(--look-ours); font-style: italic; }
+:root[data-look="lovelace"] .al-not__body { margin-top: 6px; font-size: 15px; line-height: 1.55; }
+:root[data-look="lovelace"] .al-not__links { display: flex; flex-wrap: wrap; column-gap: 1.4rem; font-size: 15px; }
+:root[data-look="lovelace"] .al-not__links a,
+:root[data-look="lovelace"] .al-more a { display: inline-flex; align-items: center; min-height: 44px; font-style: italic; }
+:root[data-look="lovelace"] .al-p { font-size: 15px; line-height: 1.55; color: var(--look-prose); }
+:root[data-look="lovelace"] .al-more ul { font-size: 15px; }
+:root[data-look="lovelace"] .al-nothers .al-h2,
+:root[data-look="lovelace"] .al-more .al-h2 { text-align: left; }
+
+/* The colophon and the way back. */
+:root[data-look="lovelace"] .al-colophon { margin: 22px var(--al-pad) 0; padding-top: 12px; border-top: 1px solid var(--look-faint); font-size: 13.5px; line-height: 1.5; color: var(--look-ours); font-style: italic; }
+:root[data-look="lovelace"] .al-back { padding: 14px var(--al-pad) 0; }
+
+/* The narrowest phones: her likeness a little smaller, so the caption beside it runs shorter. */
+@media (max-width: 359.98px) {
+  :root[data-look="lovelace"] .al-head { grid-template-columns: 104px minmax(0, 1fr); column-gap: 12px; }
+  :root[data-look="lovelace"] .al-portrait img { width: 104px; }
+  :root[data-look="lovelace"] .al-title { font-size: 1.75rem; }
+}
+
+/* Between a phone and the three columns: the same column, a little larger. */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root[data-look="lovelace"] .al-head { grid-template-columns: 176px minmax(0, 1fr); column-gap: 22px; padding-top: 22px; }
+  :root[data-look="lovelace"] .al-portrait img { width: 176px; }
+  :root[data-look="lovelace"] .al-title { font-size: 2.7rem; }
+  :root[data-look="lovelace"] .al-portrait figcaption { font-size: 13.5px; }
+  :root[data-look="lovelace"] .al-key { font-size: 14px; }
+  :root[data-look="lovelace"] .al-jump__label { display: inline; }
+  :root[data-look="lovelace"] .al-first .al-first__text { font-size: 30px; }
+  :root[data-look="lovelace"] .al-aside { grid-template-columns: 220px minmax(0, 1fr); }
+  :root[data-look="lovelace"] .al-aside img { width: 220px; }
+}
+
+/* From 1100 px: three columns. Her words take the modern face at reading size, our notes their own ruled column,
+   the pictures and our reading the left column beside the passages they belong to, the whole sheet across. */
+@media (min-width: 1100px) {
+  :root[data-look="lovelace"] .al {
+    --al-pad: 0px;
+    --al-side: 245px;
+    --al-gap: 36px;
+    display: grid;
+    grid-template-columns: var(--al-side) minmax(0, 1fr) var(--al-side);
+    grid-template-rows: auto auto auto auto auto auto 1fr;
+    column-gap: var(--al-gap);
+    padding: 22px 24px 4rem;
+    align-items: start;
+  }
+  :root[data-look="lovelace"] .al-jump__label { display: inline; }
+  :root[data-look="lovelace"] .al-band { grid-column: 1 / -1; grid-row: 1; }
+  :root[data-look="lovelace"] .al-band__pic img { border: 1px solid var(--look-rule); }
+  :root[data-look="lovelace"] .al-band figcaption { border-top: 0; padding: 7px 0 0; }
+  :root[data-look="lovelace"] .al-head { display: contents; }
+  :root[data-look="lovelace"] .al-portrait { display: block; grid-column: 1; grid-row: 2 / span 6; padding-top: 30px; }
+  :root[data-look="lovelace"] .al-portrait img { width: 100%; }
+  :root[data-look="lovelace"] .al-portrait figcaption { padding-top: 7px; font-size: 13px; line-height: 1.45; }
+  :root[data-look="lovelace"] .al-title { grid-column: 2; grid-row: 2; padding-top: 34px; font-size: 3.5rem; line-height: 1.04; }
+  :root[data-look="lovelace"] .al-title::after { margin-top: 13px; }
+  :root[data-look="lovelace"] .al-key { grid-column: 2; grid-row: 3; font-size: 15px; padding-top: 9px; }
+  :root[data-look="lovelace"] .al-first { grid-column: 2; grid-row: 4; padding-top: 22px; }
+  :root[data-look="lovelace"] .al-first .al-first__text { font-size: 30px; line-height: 1.27; }
+  :root[data-look="lovelace"] .al-place { font-size: 15px; }
+  :root[data-look="lovelace"] .al-jump { grid-column: 2; grid-row: 5; font-size: 15px; padding-top: 4px; }
+  :root[data-look="lovelace"] .al-door { grid-column: 2; grid-row: 6; margin-top: 14px; }
+  :root[data-look="lovelace"] .al-side { grid-column: 3; grid-row: 2 / span 6; padding-top: 44px; }
+  :root[data-look="lovelace"] .al-lede { padding-top: 0; }
+  :root[data-look="lovelace"] .al-note > .al-memoir { position: absolute; right: calc(100% + var(--al-gap)); top: 58px; width: var(--al-side); padding: 0; }
+  :root[data-look="lovelace"] .al-note { grid-column: 2 / span 2; padding-top: 44px; }
+  :root[data-look="lovelace"] .al-note--a { grid-row: 8; }
+  :root[data-look="lovelace"] .al-note--g { grid-row: 9; }
+  :root[data-look="lovelace"] .al-h2 { font-size: 1.75rem; padding-bottom: 14px; }
+  :root[data-look="lovelace"] .al-sheet__heads,
+:root[data-look="lovelace"] .al-row { grid-template-columns: 4rem minmax(0, 1fr) var(--al-side); }
+  :root[data-look="lovelace"] .al-sheet__heads > :nth-child(3) { display: block; padding-left: 16px; border-left: 1px solid var(--look-rule); }
+  :root[data-look="lovelace"] .al-sheet__heads > :nth-child(2) { padding-left: 18px; }
+  :root[data-look="lovelace"] .al-n { grid-row: 1; padding-top: 13px; }
+  :root[data-look="lovelace"] .al-n__no { font-size: 20px; }
+  :root[data-look="lovelace"] .al-n__p { font-size: 13px; }
+  :root[data-look="lovelace"] .al-q { padding: 13px 24px 16px 18px; }
+  :root[data-look="lovelace"] .al-row .al-hers p { font-family: var(--al-modern); font-size: 20px; line-height: 1.5; }
+  :root[data-look="lovelace"] .al-m,
+:root[data-look="lovelace"] .al-m:empty { display: block; grid-column: 3; grid-row: 1; margin: 0; padding: 17px 0 14px 16px; border-left: 1px solid var(--look-rule); font-size: 14px; align-self: stretch; }
+  :root[data-look="lovelace"] .al-ver__line { font-size: 18px; }
+  :root[data-look="lovelace"] .al-aside { position: absolute; right: calc(100% + var(--al-gap)); top: 14px; width: var(--al-side); display: block; padding: 0; border: 0; }
+  :root[data-look="lovelace"] .al-aside img { width: 100%; }
+  :root[data-look="lovelace"] .al-aside .al-cap { padding-top: 7px; }
+  :root[data-look="lovelace"] .al-reading { position: absolute; right: calc(100% + var(--al-gap)); top: 102px; width: var(--al-side); margin: 0; }
+  :root[data-look="lovelace"] .al-near { grid-column: 1 / -1; grid-row: 10; padding-top: 44px; display: grid; grid-template-columns: var(--al-side) minmax(0, 1fr) var(--al-side); column-gap: var(--al-gap); row-gap: 18px; align-items: start; }
+  :root[data-look="lovelace"] .al-near__rows,
+:root[data-look="lovelace"] .al-line { display: contents; }
+  :root[data-look="lovelace"] .al-near__rows picture { grid-column: 2 / span 2; grid-row: 1; }
+  :root[data-look="lovelace"] .al-near__rows figcaption { grid-column: 1; grid-row: 1; padding-top: 0; }
+  :root[data-look="lovelace"] .al-line img { grid-column: 2; grid-row: 2; width: 560px; }
+  :root[data-look="lovelace"] .al-line figcaption { grid-column: 1; grid-row: 2; padding-top: 0; }
+  :root[data-look="lovelace"] .al-doc { grid-column: 1 / -1; grid-row: 11; padding-top: 26px; }
+  :root[data-look="lovelace"] .al-doc__frame { overflow: visible; border: 1px solid var(--look-rule); }
+  :root[data-look="lovelace"] .al-doc__frame img { width: 100%; }
+  :root[data-look="lovelace"] .al-doc__notes { display: grid; grid-template-columns: var(--al-side) minmax(0, 1fr) var(--al-side); column-gap: var(--al-gap); padding-top: 10px; align-items: start; }
+  :root[data-look="lovelace"] .al-doc__notes > * + * { margin-top: 0; }
+  :root[data-look="lovelace"] .al-doc__hint { display: none; }
+  :root[data-look="lovelace"] .al-nothers { grid-column: 2; grid-row: 12; }
+  :root[data-look="lovelace"] .al-more { grid-column: 1; grid-row: 12; }
+  :root[data-look="lovelace"] .al-more .al-h2 { font-size: 1.25rem; }
+  :root[data-look="lovelace"] .al-colophon { grid-column: 2 / span 2; grid-row: 14; max-width: 760px; }
+  :root[data-look="lovelace"] .al-back { grid-column: 1; grid-row: 14; padding-top: 22px; }
+}
+@media (min-width: 1340px) {
+  :root[data-look="lovelace"] .al {
+    --al-side: 300px;
+    --al-gap: 60px;
+    grid-template-columns: 300px 600px 300px;
+    justify-content: center;
+    padding: 22px 48px 4rem;
+  }
+  :root[data-look="lovelace"] .al-first .al-first__text { font-size: 33px; }
+}
+
+/* Without her likeness (its rights switch off) the title takes the head's whole width. */
+:root[data-look="lovelace"] .al-head--bare { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'title'; }
+
+/* The story's own first line stands before the shared door. */
+:root[data-look="lovelace"] .al-door > .al-door__first { margin: 10px 0 0; }
+
+/* The shared sources block, set as the sheet's foot. */
+:root[data-look="lovelace"] .al .leo-sources { margin: 30px var(--al-pad) 0; padding-top: 14px; border-top: 1px solid var(--look-rule); color: var(--look-prose); font-size: 14.5px; line-height: 1.55; }
+:root[data-look="lovelace"] .al .leo-sources__title { margin: 0; padding-bottom: 6px; font-family: var(--al-modern); font-weight: 400; font-size: 1.25rem; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--look-ink); }
+:root[data-look="lovelace"] .al .leo-sources__title::after { content: '.'; }
+:root[data-look="lovelace"] .al .leo-sources__list { display: block; margin: 0; padding: 0; list-style: none; font-size: inherit; line-height: inherit; max-width: none; }
+:root[data-look="lovelace"] .al .leo-sources__list li { padding: 5px 0; }
+:root[data-look="lovelace"] .al .leo-sources__list a { display: inline-block; padding: 12px 0; margin: -8px 0; color: var(--look-ours); overflow-wrap: anywhere; }
+:root[data-look="lovelace"] .al :is(.leo-sources__text, .leo-sources__cite) { max-width: none; margin: 10px 0 0; font-size: inherit; line-height: inherit; color: var(--look-prose); }
+:root[data-look="lovelace"] .al .leo-sources__cite { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--look-faint); }
+:root[data-look="lovelace"] .al .leo-sources__cite-label { margin: 0; font-family: var(--look-face); font-size: inherit; letter-spacing: 0; text-transform: none; color: var(--look-ours); font-style: italic; }
+
+/* The way back: the house's crumbs at the foot of the sheet. */
+:root[data-look="lovelace"] .al-back .pub-breadcrumbs { margin: 0; padding: 0; font-size: 12.5px; line-height: 1.4; color: var(--look-ours); font-style: italic; }
+:root[data-look="lovelace"] .al-back .pub-breadcrumbs ol { display: flex; flex-wrap: wrap; justify-content: flex-start; column-gap: 0.1em; margin: 0; padding: 0; list-style: none; }
+:root[data-look="lovelace"] .al-back .pub-breadcrumbs li { display: inline-flex; align-items: center; column-gap: 0.45em; font-size: inherit; }
+:root[data-look="lovelace"] .al-back .pub-breadcrumbs a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; margin: 0; padding: 0 0.2em; color: var(--look-ours); text-decoration: none; }
+:root[data-look="lovelace"] .al-back .pub-breadcrumbs__sep { font-style: normal; font-size: 16px; color: var(--look-ours); }
+:root[data-look="lovelace"] .al-back .pub-breadcrumbs [aria-current] { color: var(--look-ours); padding: 0 0.2em; }
+
+@media (min-width: 1100px) {
+  :root[data-look="lovelace"] .al-head--bare { display: contents; }
+  /* Without her likeness the head starts at the band's left edge, over the left column and her words' column. */
+  :root[data-look="lovelace"] .al--noface :is(.al-title, .al-key, .al-first, .al-jump, .al-door) { grid-column: 1 / span 2; max-width: 46rem; }
+  :root[data-look="lovelace"] .al .leo-sources { position: relative; grid-column: 2 / span 2; grid-row: 13; margin: 44px 0 0; max-width: 760px; }
+  /* The cite line in the left column beside the sources, as the pictures hang beside the rows. */
+  :root[data-look="lovelace"] .al .leo-sources__cite { position: absolute; right: calc(100% + var(--al-gap)); top: 0; width: var(--al-side); margin: 0; border-top-color: var(--look-rule); }
+}

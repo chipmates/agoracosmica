@@ -30,6 +30,7 @@ const FAMILY_CSS = [
   'components/prose-page/plato-pages.css',
   'components/textpage/shakespeare-pages.css',
   'components/textpage/galileo-pages.css',
+  'components/textpage/lovelace-pages.css',
 ].map((p) => join(MARKETING, 'src', p));
 const PUBLIC_ROOTS = [join(MARKETING, 'public'), join(REPO, 'client', 'public')];
 

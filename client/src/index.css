@@ -699,6 +699,32 @@ button {
 }
 /* look:end galileo */
 
+/* look:lovelace (the watercolour of about 1840 and the table of Note G, on the house's greys). Light: her words in
+   the black of her lace, ours in the violet of her dress, the lines in the table's print. Dark: the black lace of her
+   veil as the ground, her glove as the letters, ours in the dress where the light falls, the lines in the brass of
+   the Engine's trial model. */
+[data-look="lovelace"] {
+  --look-wall: #d3d2c8;  /* RIJKS cool gray */
+  --look-ink: #1b1a24;   /* the black of her lace */
+  --look-prose: #463365; /* the dress, deep violet */
+  --look-ours: #463365;  /* the dress, deep violet */
+  --look-mark: #463365;  /* the dress, deep violet */
+  --look-rule: #322f25;  /* the table's print, as its ruled lines */
+  --look-faint: #a8a49b; /* RIJKS mid gray */
+}
+@media (prefers-color-scheme: dark) {
+  [data-look="lovelace"] {
+    --look-wall: #0a1118;  /* the black lace of her veil */
+    --look-ink: #e4ebe4;   /* her glove */
+    --look-prose: #9e9bc9; /* the dress in the light */
+    --look-ours: #9e9bc9;  /* the dress in the light */
+    --look-mark: #9e9bc9;  /* the dress in the light */
+    --look-rule: #a3975c;  /* the Engine's brass */
+    --look-faint: #41413d; /* the veil where it thins */
+  }
+}
+/* look:end lovelace */
+
 /* =================
    COSMIC PARTICLES (Battery Optimized)
    Paused by default - activate only when needed
