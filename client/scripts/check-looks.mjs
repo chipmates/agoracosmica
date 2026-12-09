@@ -25,6 +25,7 @@ const FAMILY_CSS = [
   'components/poem-page/poem.css',
   'components/prose-page/prose.css',
   'components/poems-hub/hub.css',
+  'components/tao/tao.css',
 ].map((p) => join(MARKETING, 'src', p));
 const PUBLIC_ROOTS = [join(MARKETING, 'public'), join(REPO, 'client', 'public')];
 

@@ -1,0 +1,127 @@
+---
+// Lao Tzu quotes in Laozi's look: every line beside the Chinese it renders, a small leaf ruled in red, grouped as the
+// live page groups them, then the lines that are not his. The door into story 1 follows the first group. The quotes
+// come from the data module, the live headings, accounts and sources from the route, our words from tao.ts.
+import TaoLeaf from './TaoLeaf.astro';
+import TaoDoor from './TaoDoor.astro';
+import Runs from './Runs.astro';
+import { OX, QUOTES, QVAR, TAO, WAYS, quoteZh, zhRuns, type Chapter } from './tao';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { numberWord } from '../../lib/figureWorld';
+import { buildStoryQueue } from '../../player/queue';
+import '../../looks/laozi/look.css';
+import '../../looks/base.css';
+import './tao.css';
+
+type Quote = { id: string; chapter: number; group: string; text: string; lines: string[] | null; modern: string | null };
+
+interface Props {
+  name: string;
+  heading: string;
+  quotes: Quote[];
+  chapters: Chapter[];
+  taoPath: string;
+  live: {
+    fact: string;
+    howto: string;
+    jumps: Array<{ href: string; label: string }>;
+    groups: Array<{ id: string; key: string; title: string; framing: string }>;
+    modernLabel: (q: Quote) => string;
+    notHisId: string;
+    notHisHead: string;
+    notHisLead: string;
+    notHis: Array<{ id: string; line: string; verdict: string; body: string; near?: { href: string; label: string } }>;
+    sources: Array<{ label: string; href: string; note: string }>;
+    sourceNote: string;
+    count: string;
+  };
+}
+
+const { name, heading, quotes, chapters, taoPath, live } = Astro.props;
+const chapterZh = (n: number) => {
+  const c = chapters.find((x) => x.n === n);
+  if (!c) throw new Error(`TaoQuotes: no chapter ${n}`);
+  return c.zh;
+};
+const cards = quotes.map((q) => ({ q, zh: quoteZh(q.id, chapterZh(q.chapter)) }));
+const countWord = numberWord(buildStoryQueue('laozi', 'laozi', getFigureById('laozi', 'en')?.name ?? name, 'en').entries.filter((e) => e.n > 0).length, 'en');
+---
+<div class="lz lz-quotes">
+  <div class="lz-qpage">
+    <aside class="lz-rail" aria-label={QUOTES.pictureLabel}>
+      {OX && (
+        <figure class="lz-paint">
+          <img src={OX.leaf.src} width={OX.leaf.width} height={OX.leaf.height} loading="lazy" decoding="async" alt={OX.leaf.alt} />
+          <figcaption class="lz-ours">{OX.cap} <span class="lz-credit">{OX.credit}</span></figcaption>
+        </figure>
+      )}
+    </aside>
+    <div class="lz-main">
+      {OX && (
+        <figure class="lz-paint lz-band">
+          <picture>
+            <source media="(min-width: 700px)" srcset={OX.band.wide} width={OX.band.wideWidth} height={OX.band.wideHeight} />
+            <img src={OX.band.src} width={OX.band.width} height={OX.band.height} fetchpriority="high" decoding="async" alt={OX.band.alt} />
+          </picture>
+          <figcaption class="lz-ours">{OX.cap}</figcaption>
+        </figure>
+      )}
+      <header class="lz-head">
+        <p class="lz-slip" lang="zh-Hant">道德經</p>
+        <h1>{heading}</h1>
+        <p class="lz-by">{live.fact}</p>
+        <nav class="lz-ctl lz-jumps" aria-label="Parts of this page">{live.jumps.map((j) => <a class="lz-jump" href={j.href}>{j.label}</a>)}</nav>
+        <p class="lz-qhow">{live.howto} <span class="lz-ours">{QUOTES.beside}</span></p>
+      </header>
+
+      {live.groups.map((g, gi) => (
+        <>
+          <section class="lz-grp" id={g.id}>
+            <h2>{g.title}</h2>
+            <p class="lz-ours">{g.framing}</p>
+            {cards.filter((x) => x.q.group === g.key).map(({ q, zh }) => (
+              <blockquote class="lz-q" id={q.id}>
+                <div class="lz-qt">
+                  <p class="lz-ql">{q.lines ? q.lines.map((l, i) => (i ? <><br />{l}</> : l)) : q.text}</p>
+                  {q.modern && <p class="lz-qm"><span class="lz-ours">{live.modernLabel(q)}</span> {q.modern}</p>}
+                  {QVAR[q.id] && <p class="lz-qv lz-ours"><Runs runs={zhRuns(QVAR[q.id])} /></p>}
+                  <p class="lz-qref lz-ours"><cite>{QUOTES.where(q.chapter)}</cite> <a href={`${taoPath}/#chapter-${q.chapter}`}>{QUOTES.whole}</a></p>
+                </div>
+                <TaoLeaf zh={zh} small />
+              </blockquote>
+            ))}
+          </section>
+          {gi === 0 && (
+            <>
+              <div class="lz-inks"><p class="lz-ours">{QUOTES.inks}</p></div>
+              <TaoDoor tie={QUOTES.doorTie(chapters.length)} count={live.count} />
+            </>
+          )}
+        </>
+      ))}
+
+      <section class="lz-nothis" id={live.notHisId} aria-labelledby="lz-not-his-h">
+        <h2 id="lz-not-his-h">{live.notHisHead}</h2>
+        <p class="lz-ours">{live.notHisLead}</p>
+        <ul>
+          {live.notHis.map((f) => (
+            <li id={`not-${f.id}`}>
+              <p class="lz-nl">“{f.line}”</p>
+              <p class="lz-ns lz-ours"><span class="lz-verdict">{f.verdict}.</span> {f.body}{f.near && <> <a href={f.near.href}>{f.near.label}</a></>}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <nav class="lz-ways" aria-label={WAYS.label(name)}>
+        <a href="/figures/laozi/">{WAYS.figure(name, countWord)}</a>
+        <a href="/figures/">{WAYS.figures}</a>
+      </nav>
+      <footer class="lz-colophon">
+        <h2 class="lz-ours">{TAO.sourcesHead}</h2>
+        <ul>{live.sources.map((s) => <li><a class="lz-src" href={s.href} rel="noopener">{s.label}</a><span class="lz-src-n">{s.note}</span></li>)}</ul>
+        <p>{live.sourceNote}</p>
+        {OX && <p>{TAO.credits.painting}{OX.creditLong}</p>}
+      </footer>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,19 @@
+---
+// A leaf of Chinese: clause columns between red rules, read from the top, column by column, right to left, in
+// registers of nine columns at most. Rings mark the characters a note speaks of.
+import { leaf } from './tao';
+
+interface Props {
+  zh: string;
+  /** The chapter, for its rings; 0 for none. */
+  n?: number;
+  small?: boolean;
+}
+
+const { zh, n = 0, small = false } = Astro.props;
+const { regs, g } = leaf(zh, n);
+// The column height comes from a data attribute: the site's CSP allows no inline style. tao.css holds a rule for
+// each height up to 20; a longer clause column fails the build here instead of drawing a broken leaf.
+if (!Number.isInteger(g) || g < 1 || g > 20) throw new Error(`TaoLeaf: column height ${g} has no rule in tao.css`);
+---
+<div class:list={['lz-leaf', { 'lz-qleaf': small }]} lang="zh-Hant" data-g={g}>{regs.map((reg) => <span class="lz-reg">{reg.map((col) => <span class="lz-col">{col.map((x) => (x.ring ? <span class="lz-ring">{x.c}</span> : x.c))}</span>)}</span>)}</div>

@@ -1,27 +1,23 @@
 ---
-// Lao Tzu quotes: lines of the Tao Te Ching in James Legge's translation,
-// rendered from the text module verbatim, each with its chapter and a link to
-// that chapter on the Tao Te Ching page; beside six of them a modern wording,
-// labelled as one that circulates or as ours (no translator named); then the
-// lines Wikiquote lists as misattributed or disputed. English single page.
+// Lao Tzu quotes: lines of the Tao Te Ching in James Legge's translation, rendered from the text module verbatim,
+// each beside the Chinese it renders and with its chapter and a link to that chapter on the Tao Te Ching page;
+// beside six of them a modern wording, labelled as one that circulates or as ours (no translator named); then the
+// lines Wikiquote lists as misattributed or disputed. In Laozi's look (components/tao/). English single page.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
 import PlayerDock from '../../../components/player/PlayerDock.astro';
-import Breadcrumbs from '../../../components/Breadcrumbs.astro';
-import BackLink from '../../../components/BackLink.astro';
-import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
-import TextPageStories from '../../../components/textpage/TextPageStories.astro';
-import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
-import '../../../components/leonardo/leonardo.css';
-import '../../../components/textpage/textpage.css';
+import TaoQuotes from '../../../components/tao/TaoQuotes.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
 import { isStoryCompanionPath } from '../../../player/pages';
 import { LAOZI_QUOTES_PATH, laoziQuotes, laoziSource, laoziWikiquote, notByLaozi } from '../../../data/texts/laozi-quotes.mjs';
-import { TAO_PATH, taoSources } from '../../../data/texts/tao-te-ching.mjs';
+import { TAO_PATH, taoChapters, taoSources } from '../../../data/texts/tao-te-ching.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import type { Chapter } from '../../../components/tao/tao';
+import zhFirst from '../../../looks/laozi/fonts/noto-serif-tc/zh-0.woff2?url';
+import zhQuotes from '../../../looks/laozi/fonts/noto-serif-tc/zh-1.woff2?url';
 
 const lang = 'en' as const;
 const parentName = getFigureById('laozi', lang)!.name;
@@ -112,15 +108,6 @@ const NEVER: Record<string, { verdict: string; body: string; near?: { href: stri
 for (const f of fakes) {
   if (!NEVER[f.id]) throw new Error(`laozi quotes: no account for the line ${f.id}`);
 }
-const myths = fakes.map((f) => ({
-  id: f.id,
-  line: f.line,
-  lead: f.lead,
-  verdict: NEVER[f.id].verdict,
-  body: NEVER[f.id].body,
-  links: [{ href: laoziWikiquote.url, label: 'Wikiquote', external: true }, ...(NEVER[f.id].near ? [NEVER[f.id].near!] : [])],
-}));
-
 const laozi = {
   '@type': 'Person',
   '@id': `${PAGE_URL}#laozi`,
@@ -170,8 +157,29 @@ const sources = [
     note: 'The lines that are not in the book or are in doubt, with what it reports about each one.',
   },
 ];
+
+// The live page's own lines, set in the quotes page's places.
+const live = {
+  fact: 'Twenty-seven lines of the Tao Te Ching, the book ascribed to Laozi (Lao Tzu), in James Legge’s translation of 1891.',
+  howto: 'Words in round brackets are Legge’s own additions.',
+  jumps: [
+    { href: '#water', label: 'Water' },
+    { href: '#ch-64', label: 'A thousand miles' },
+    { href: `#${NEVER_ID}`, label: 'Lines not his' },
+  ],
+  groups: GROUPS,
+  modernLabel,
+  notHisId: NEVER_ID,
+  notHisHead: 'Lines Lao Tzu is not known to have written',
+  notHisLead: 'These travel under his name. Wikiquote lists eleven of them as misattributed and one as disputed. Six have no traced origin.',
+  notHis: fakes.map((f) => ({ id: f.id, line: f.line, verdict: NEVER[f.id].verdict, body: NEVER[f.id].body, near: NEVER[f.id].near })),
+  sources,
+  sourceNote: `Legge’s lines are Gutenberg’s transcription of his translation, which Wikisource gives as published in The Sacred Books of the East, volume 39 (1891). James Legge lived ${laoziSource.translatorDates.replace('-', ' to ')}. His brackets are his, his long dashes are printed as short ones, and straight quotes are set as curly ones. Chapter 44 is set in two lines as he sets it. Six lines carry a modern wording. Four are wordings these lines circulate in today, two are in our own words, and each is labelled. The group titles, the lines under them and the notes on the false lines are ours.`,
+  count: 'txt_laozi_quotes',
+};
 ---
 <Public
+  look="laozi"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -187,108 +195,9 @@ const sources = [
   schemas={schemas}
 >
   {storyDock && <PlayerHead slot="head" />}
+  <link slot="head" rel="preload" href="/fonts/literata/literata-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link slot="head" rel="preload" href={zhFirst} as="font" type="font/woff2" crossorigin />
+  <link slot="head" rel="preload" href={zhQuotes} as="font" type="font/woff2" crossorigin />
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
-    <Breadcrumbs
-      lang={lang}
-      items={[
-        { label: 'Figures', path: '/figures' },
-        { label: parentName, path: '/figures/laozi' },
-        { label: heading },
-      ]}
-    />
-    <BackLink at="top" href="/figures/laozi/" label={parentName} />
-
-    <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        Twenty-seven lines of the Tao Te Ching, the book ascribed to Laozi (Lao Tzu),
-        in James Legge’s translation of 1891.
-      </p>
-    </header>
-
-    <nav class="leo-jump" aria-label="Parts of this page">
-      <ul class="leo-jump__list">
-        <li><a class="leo-jump__link" href="#water">Water</a></li>
-        <li><a class="leo-jump__link" href="#ch-64">A thousand miles</a></li>
-        <li><a class="leo-jump__link" href={`#${NEVER_ID}`}>Lines not his</a></li>
-      </ul>
-    </nav>
-
-    <p class="tp-howto">Words in round brackets are Legge’s own additions.</p>
-
-    {GROUPS.map((group) => (
-      <section class="leo-section" id={group.id}>
-        <h2 class="leo-h2">{group.title}</h2>
-        <p class="leo-p lq-framing">{group.framing}</p>
-        <div class="lq-list">
-          {quotes.filter((q) => q.group === group.key).map((q) => (
-            <blockquote class="leo-quote" id={q.id}>
-              <div class="leo-quote__text">
-                {q.lines ? <p>{q.lines.map((l, i) => (i ? <><br />{l}</> : l))}</p> : <p>{q.text}</p>}
-              </div>
-              {q.modern && <p class="lq-modern"><span class="lq-modern__label">{modernLabel(q)}</span> {q.modern}</p>}
-              <p class="tp-where lq-where">
-                <cite>Tao Te Ching, chapter {q.chapter}</cite>
-                <a href={`${TAO_PATH}/#chapter-${q.chapter}`}>The whole chapter</a>
-              </p>
-            </blockquote>
-          ))}
-        </div>
-      </section>
-    ))}
-
-    <section class="leo-section" id={NEVER_ID}>
-      <h2 class="leo-h2">Lines Lao Tzu is not known to have written</h2>
-      <p class="leo-p lq-framing">
-        These travel under his name. Wikiquote lists eleven of them as misattributed
-        and one as disputed. Six have no traced origin, and we mark them as leads.
-      </p>
-      <TextPageMyths items={myths} />
-    </section>
-
-    <TextPageStories page="laozi_quotes" figureId="laozi" slug="laozi" lang="en" life="Laozi’s life" />
-
-    <LeonardoSources
-      sources={sources}
-      title={heading}
-      path={PAGE_PATH}
-      note={`Legge’s lines are Gutenberg’s transcription of his translation, which Wikisource gives as published in The Sacred Books of the East, volume 39 (1891). James Legge lived ${laoziSource.translatorDates.replace('-', ' to ')}. His brackets are his, his long dashes are printed as short ones, and straight quotes are set as curly ones. Chapter 44 is set in two lines as he sets it. Six lines carry a modern wording. Four are wordings these lines circulate in today, two are in our own words, and each is labelled. The group titles, the lines under them and the notes on the false lines are ours.`}
-    />
-    <BackLink at="end" href="/figures/laozi/" label={parentName} />
-  </div>
+  <TaoQuotes name={parentName} heading={heading} quotes={quotes} chapters={taoChapters as Chapter[]} taoPath={TAO_PATH} live={live} />
 </Public>
-
-<style>
-  .lq-framing {
-    margin-bottom: 1.75rem;
-  }
-  .lq-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2.2rem;
-  }
-  .lq-where {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: 1.25rem;
-    margin-top: 0.3rem;
-  }
-  .lq-modern {
-    margin: 0.55rem 0 0;
-    max-width: 34rem;
-    color: var(--text-secondary);
-    font-size: var(--text-base);
-    line-height: var(--leading-relaxed);
-  }
-  .lq-modern__label {
-    display: block;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-medium);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-tertiary);
-  }
-</style>

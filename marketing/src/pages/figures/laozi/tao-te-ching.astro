@@ -1,24 +1,21 @@
 ---
-// The Tao Te Ching whole: 81 chapters, the Chinese beside James Legge's English
-// (one under the other on a phone), Dwight Goddard's version for ten chapters,
-// a chapter list, and four lines the book does not contain. Rendered from the
-// text module verbatim. English single page without a DE twin, so no hreflang.
+// The Tao Te Ching whole: 81 chapters, each a leaf of Chinese ruled in red beside James Legge's English, Dwight
+// Goddard's version for ten chapters, a chapter grid, and four lines the book does not contain. Rendered from the
+// text module verbatim in Laozi's look (components/tao/). English single page without a DE twin, so no hreflang.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
 import PlayerDock from '../../../components/player/PlayerDock.astro';
-import Breadcrumbs from '../../../components/Breadcrumbs.astro';
-import BackLink from '../../../components/BackLink.astro';
-import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
-import TextPageStories from '../../../components/textpage/TextPageStories.astro';
-import '../../../components/leonardo/leonardo.css';
-import '../../../components/textpage/textpage.css';
+import TaoPage from '../../../components/tao/TaoPage.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
 import { isStoryCompanionPath } from '../../../player/pages';
-import { TAO_PATH, taoChapters, taoGoddardChapters, taoLeggeDiffs, taoSources } from '../../../data/texts/tao-te-ching.mjs';
+import { TAO_PATH, taoChapters, taoLeggeDiffs, taoSources } from '../../../data/texts/tao-te-ching.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import type { Chapter } from '../../../components/tao/tao';
+const literata = '/fonts/literata/literata-400-latin.woff2';
+import zhFirst from '../../../looks/laozi/fonts/noto-serif-tc/zh-0.woff2?url';
 
 const lang = 'en' as const;
 const parentName = getFigureById('laozi', lang)!.name;
@@ -30,10 +27,6 @@ const metaDescription =
   'All 81 chapters of the Tao Te Ching: the Chinese text beside James Legge’s 1891 English translation, with Dwight Goddard’s 1919 version of ten chapters.';
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
 
-type Block =
-  | { n: number | null; kind: 'p'; text: string }
-  | { n: number | null; kind: 'v'; lines: { text: string; indent?: boolean }[] };
-type Chapter = { n: number; zh: string; legge: Block[]; goddard?: { title: string; url: string; paras: string[] } };
 const chapters = taoChapters as Chapter[];
 if (chapters.length !== 81) throw new Error('Tao Te Ching: 81 chapters expected');
 const PARTS = [
@@ -41,7 +34,6 @@ const PARTS = [
   { id: 'part-2', title: 'Part II', range: 'chapters 38 to 81', from: 38, to: 81 },
 ];
 const diff1 = (taoLeggeDiffs as { chapter: number; gutenberg: string; wikisource: string }[]).find((d) => d.chapter === 1)!;
-const goddardSet = new Set(taoGoddardChapters as number[]);
 // Lines often given as Laozi's, with what Wikiquote says of each.
 const NOT_HIS = [
   { line: 'Give a man a fish and you feed him for a day. Teach him how to fish and you feed him for a lifetime.', says: 'Its origin is unknown.' },
@@ -114,8 +106,24 @@ const sources = [
     note: 'The four lines that are not in the book, and “a journey of a thousand li” as a rendering of chapter 64.',
   },
 ];
+
+// The live page's own lines, set in the Tao page's places.
+const live = {
+  parts: PARTS,
+  diff1,
+  note64: 'Paragraph 2 holds the line often quoted as “A journey of a thousand miles starts with a single step”. Legge writes “the journey of a thousand li”.',
+  notHisHead: 'Lines that are not in the book',
+  notHisLead: 'These four often travel under Laozi’s name. Wikiquote lists them as misattributed.',
+  notHis: NOT_HIS,
+  sources,
+  sourceNote:
+    'The Chinese is Project Gutenberg’s text, which names no base edition. For ten chapters we looked for its characters, in order, in the Siku Quanshu copy with Wang Bi’s commentary. The saved copy mixes the commentary into the text without marks, so we searched both together. All were found in six chapters, and 92 to 99 percent in the other four. This shows how much of the Gutenberg text that copy holds, not that the two texts are the same. Four small or narrow punctuation marks of the file are set in their usual full-width form, and the heading of the second part, which the file puts at the end of chapter 37, stands as a heading here. Legge’s English is Gutenberg’s transcription. Wikisource gives his translation as published in The Sacred Books of the East, volume 39 (1891). The two transcriptions differ in two words of the ten chapters compared, “trodden” and “described” in chapter 1, “hold” and “bold” in chapter 64. We have not checked either against a scan of 1891. Legge’s paragraph numbers and brackets are his, his wrapped lines are joined, and his long dashes are printed as short ones. Goddard’s chapters follow the sacred-texts.com transcription of his 1919 book, with the page numbers of the printed book left out. His chapter titles are his. The headings, the notes under chapters 1, 11 and 64, and the reading of chapter 1 are ours.',
+  url: `${PAGE_URL}`,
+  count: 'txt_tao_te_ching',
+};
 ---
 <Public
+  look="laozi"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -131,348 +139,8 @@ const sources = [
   schemas={schemas}
 >
   {storyDock && <PlayerHead slot="head" />}
+  <link slot="head" rel="preload" href={literata} as="font" type="font/woff2" crossorigin />
+  <link slot="head" rel="preload" href={zhFirst} as="font" type="font/woff2" crossorigin />
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
-    <Breadcrumbs
-      lang={lang}
-      items={[
-        { label: 'Figures', path: '/figures' },
-        { label: parentName, path: '/figures/laozi' },
-        { label: heading },
-      ]}
-    />
-    <BackLink at="top" href="/figures/laozi/" label={parentName} />
-
-    <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        The 81 chapters of the book ascribed to Laozi, the Chinese text beside James
-        Legge’s English translation of 1891.
-      </p>
-    </header>
-
-    <details class="tao-jump" id="chapters">
-      <summary>Go to a chapter</summary>
-      {PARTS.map((p) => (
-        <div class="tao-jump__part">
-          <a class="tao-jump__label" href={`#${p.id}`}>{p.title}</a>
-          <ul class="tao-jump__list">
-            {chapters.filter((c) => c.n >= p.from && c.n <= p.to).map((c) => (
-              <li><a class="tao-jump__n" href={`#chapter-${c.n}`}>{c.n}</a></li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </details>
-
-    <p class="tp-howto tao-howto">
-      Words in round brackets are Legge’s own additions. Ten chapters also have the
-      freer version Dwight Goddard published in 1919.
-    </p>
-
-    <div class="tao-book">
-      {PARTS.map((p) => (
-        <section class="tao-part" id={p.id}>
-          <h2 class="tao-part__h">{p.title}<span class="tao-part__range">, {p.range}</span></h2>
-          {chapters.filter((c) => c.n >= p.from && c.n <= p.to).map((c) => (
-            <article class="tao-ch" id={`chapter-${c.n}`}>
-              <h3 class="tao-ch__h">Chapter {c.n}</h3>
-              <div class="tao-ch__pair">
-                <div class="tao-zh-col">
-                  {c.n === 1 && <p class="tao-label">Chinese</p>}
-                  <p class="tao-zh" lang="zh-Hant">{c.zh}</p>
-                </div>
-                <div class="tao-en">
-                  {(c.n === 1 || goddardSet.has(c.n)) && <p class="tao-label">James Legge, 1891</p>}
-                  {c.legge.map((b) =>
-                    b.kind === 'p' ? (
-                      <p class="tao-p">{b.n !== null && <span class="tao-n">{b.n}</span>}{b.text}</p>
-                    ) : (
-                      <div class="tao-v">
-                        {b.n !== null && <span class="tao-n tao-n--own">{b.n}</span>}
-                        {b.lines.map((l) => <span class:list={['tao-vl', { 'tao-vl--in': l.indent }]}>{l.text}</span>)}
-                      </div>
-                    ),
-                  )}
-                  {c.n === 1 && (
-                    <p class="tao-note">
-                      The Wikisource transcription of Legge reads “{diff1.wikisource}” where
-                      this text has “{diff1.gutenberg}”.
-                    </p>
-                  )}
-                  {c.n === 64 && (
-                    <p class="tao-note">
-                      Paragraph 2 holds the line often quoted as “A journey of a thousand miles
-                      starts with a single step”. Legge writes “the journey of a thousand li”.
-                    </p>
-                  )}
-                  {c.goddard && (
-                    <div class="tao-god">
-                      <p class="tao-label">Dwight Goddard, 1919</p>
-                      <p class="tao-god__title">{c.goddard.title}</p>
-                      {c.goddard.paras.map((t) => <p class="tao-p">{t}</p>)}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </article>
-          ))}
-        </section>
-      ))}
-    </div>
-
-    <section class="leo-section" id="not-in-the-book">
-      <h2 class="leo-h2">Lines that are not in the book</h2>
-      <p class="leo-p">
-        These four often travel under Laozi’s name. Wikiquote lists them as
-        misattributed.
-      </p>
-      <ul class="tao-not">
-        {NOT_HIS.map((x) => (
-          <li>
-            <p class="tao-not__line">“{x.line}”</p>
-            <p class="tp-known">{x.says}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <TextPageStories page="tao_te_ching" figureId="laozi" slug="laozi" lang="en" life="Laozi’s life" />
-
-    <LeonardoSources
-      sources={sources}
-      title={heading}
-      path={PAGE_PATH}
-      note="The Chinese is Project Gutenberg’s text, which names no base edition. For ten chapters we looked for its characters, in order, in the Siku Quanshu copy with Wang Bi’s commentary. The saved copy mixes the commentary into the text without marks, so we searched both together. All were found in six chapters, and 92 to 99 percent in the other four. This shows how much of the Gutenberg text that copy holds, not that the two texts are the same. Four small or narrow punctuation marks of the file are set in their usual full-width form, and the heading of the second part, which the file puts at the end of chapter 37, stands as a heading here. Legge’s English is Gutenberg’s transcription. Wikisource gives his translation as published in The Sacred Books of the East, volume 39 (1891). The two transcriptions differ in two words of the ten chapters compared, “trodden” and “described” in chapter 1, “hold” and “bold” in chapter 64. We have not checked either against a scan of 1891. Legge’s paragraph numbers and brackets are his, his wrapped lines are joined, and his long dashes are printed as short ones. Goddard’s chapters follow the sacred-texts.com transcription of his 1919 book, with the page numbers of the printed book left out. His chapter titles are his. The headings and the notes under chapters 1 and 64 are ours."
-    />
-    <BackLink at="end" href="/figures/laozi/" label={parentName} />
-  </div>
+  <TaoPage name={parentName} heading={heading} chapters={chapters} live={live} />
 </Public>
-
-<style>
-  /* The chapter list, folded so the text comes first: every number a full
-     touch target. */
-  .tao-jump {
-    margin: 0 0 1.5rem;
-    padding: 0.5rem 0;
-    border-top: 1px solid color-mix(in srgb, var(--gold-subtle) 20%, transparent);
-    border-bottom: 1px solid color-mix(in srgb, var(--gold-subtle) 20%, transparent);
-  }
-  .tao-jump summary {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    cursor: pointer;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-sm);
-    color: var(--gold-primary);
-  }
-  .tao-jump__part + .tao-jump__part {
-    margin-top: 0.35rem;
-  }
-  .tao-jump__label {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-medium);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--gold-subtle);
-    text-decoration: none;
-  }
-  .tao-jump__list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
-  }
-  .tao-jump__n {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-sm);
-    font-variant-numeric: tabular-nums;
-    color: var(--gold-primary);
-    text-decoration: none;
-  }
-  .tao-jump__n:hover,
-  .tao-jump__n:focus-visible {
-    color: var(--gold-hover);
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
-  .tao-howto {
-    margin-bottom: 2.25rem;
-  }
-
-  .tao-part {
-    margin: 0 0 3rem;
-    scroll-margin-top: 5.5rem;
-  }
-  .tao-part__h {
-    margin: 0 0 1.5rem;
-    font-family: var(--font-content, 'Libre Caslon Text', serif);
-    font-weight: 400;
-    font-size: clamp(1.4rem, 3.5vw, 1.85rem);
-    line-height: 1.25;
-    color: var(--gold-primary);
-  }
-  .tao-part__range {
-    color: var(--text-tertiary);
-    font-size: 0.7em;
-  }
-  .tao-ch {
-    padding: 1.75rem 0 2rem;
-    border-top: 1px solid color-mix(in srgb, var(--gold-subtle) 15%, transparent);
-    scroll-margin-top: 4.5rem;
-  }
-  .tao-ch__h {
-    margin: 0 0 1rem;
-    font-family: var(--font-content, 'Libre Caslon Text', serif);
-    font-weight: 400;
-    font-size: 1.3rem;
-    line-height: 1.3;
-    color: var(--text-primary);
-  }
-  .tao-ch__pair {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-  .tao-label {
-    margin: 0 0 0.45rem;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-medium);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--gold-subtle);
-  }
-  .tao-zh {
-    margin: 0;
-    font-family: 'Songti TC', 'STSong', 'Noto Serif TC', 'Noto Serif CJK TC', 'Source Han Serif TC', 'PMingLiU', 'MingLiU', serif;
-    font-size: 1.22rem;
-    line-height: 1.95;
-    letter-spacing: 0.04em;
-    color: var(--text-primary);
-    max-width: 30rem;
-    line-break: strict;
-  }
-  .tao-en {
-    max-width: 37rem;
-  }
-  .tao-p {
-    margin: 0 0 0.8em;
-    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
-    font-size: 1.08rem;
-    line-height: 1.7;
-    color: var(--text-primary);
-    overflow-wrap: break-word;
-  }
-  .tao-n {
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: 0.66em;
-    line-height: 0;
-    vertical-align: 0.4em;
-    margin-right: 0.4em;
-    color: var(--gold-subtle);
-  }
-  .tao-n--own {
-    display: block;
-    line-height: 1.4;
-    vertical-align: baseline;
-    margin: 0 0 0.2rem;
-  }
-  .tao-v {
-    margin: 0 0 0.9em;
-    padding-left: 1.1rem;
-    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
-    font-size: 1.08rem;
-    line-height: 1.7;
-    color: var(--text-primary);
-  }
-  .tao-vl {
-    display: block;
-    padding-left: 1.25em;
-    text-indent: -1.25em;
-  }
-  .tao-vl--in {
-    padding-left: 2.5em;
-  }
-  .tao-note {
-    margin: 0.4rem 0 0.8rem;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-sm);
-    line-height: 1.55;
-    color: var(--text-tertiary);
-  }
-  .tao-god {
-    margin-top: 1.25rem;
-    padding-left: 1rem;
-    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 25%, transparent);
-  }
-  .tao-god__title {
-    margin: 0 0 0.5rem;
-    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
-    font-size: 0.92rem;
-    letter-spacing: 0.08em;
-    color: var(--text-secondary);
-  }
-  .tao-god .tao-p {
-    color: var(--text-secondary);
-  }
-  .tao-not {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1.4rem;
-    max-width: 40rem;
-  }
-  .tao-not li {
-    border-left: 2px solid color-mix(in srgb, var(--text-tertiary) 45%, transparent);
-    padding-left: 1.25rem;
-  }
-  .tao-not__line {
-    margin: 0;
-    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
-    font-size: 1.1rem;
-    line-height: 1.6;
-    color: var(--text-primary);
-  }
-
-  @media (max-width: 699px) {
-    .tao-zh {
-      font-size: 1.15rem;
-    }
-    .tao-p,
-    .tao-v {
-      font-size: 1.04rem;
-    }
-    .tao-v {
-      padding-left: 0.6rem;
-    }
-  }
-  /* Side by side once both columns have room; the book spreads wider than the
-     reading column for it. */
-  @media (min-width: 1100px) {
-    .tao-book {
-      margin-inline: calc((100% - min(72rem, 100vw - 6rem)) / 2);
-    }
-    .tao-ch__pair {
-      display: grid;
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-      column-gap: 3rem;
-    }
-    .tao-zh {
-      position: sticky;
-      top: 5.5rem;
-    }
-  }
-</style>

@@ -1,0 +1,11 @@
+---
+// Text in runs: a word where the versions part is underlined in dotted red, Chinese set in its own face.
+import type { Run } from './tao';
+
+interface Props {
+  runs: Run[];
+}
+
+const { runs } = Astro.props;
+---
+{runs.map((r) => (r.w ? <span class="lz-w">{r.t}</span> : r.zh ? <span lang="zh-Hant">{r.t}</span> : r.t))}

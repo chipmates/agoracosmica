@@ -636,6 +636,29 @@ button {
 }
 /* look:end poems */
 
+/* look:laozi (the bank in the painting on his pages, the black of the 1667 print, the painter's seal) */
+[data-look="laozi"] {
+  --look-wall: #dae3d8;  /* pale qing */
+  --look-ink: #131a16;   /* block black */
+  --look-prose: #3a4a3f; /* quiet green */
+  --look-ours: #96230f;  /* seal red */
+  --look-mark: #96230f;  /* seal red */
+  --look-rule: #131a16;  /* block black */
+  --look-faint: #8fa392; /* hair green */
+}
+@media (prefers-color-scheme: dark) {
+  [data-look="laozi"] {
+    --look-wall: #183322;  /* deep green, the bank in shadow */
+    --look-ink: #e3ebe0;   /* pale qing */
+    --look-prose: #adc0b5; /* quiet green */
+    --look-ours: #f2926f;  /* seal red, lit */
+    --look-mark: #f2926f;  /* seal red, lit */
+    --look-rule: #c9d6cc;  /* pale rule */
+    --look-faint: #4f7360; /* hair green */
+  }
+}
+/* look:end laozi */
+
 /* =================
    COSMIC PARTICLES (Battery Optimized)
    Paused by default - activate only when needed

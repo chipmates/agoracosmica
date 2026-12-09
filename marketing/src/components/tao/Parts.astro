@@ -1,0 +1,11 @@
+---
+// A credit in parts: English as it stands, Japanese in its own face.
+import type { Part } from './tao';
+
+interface Props {
+  parts: Part[];
+}
+
+const { parts } = Astro.props;
+---
+{parts.map((p) => (typeof p === 'string' ? p : <span lang="ja">{p[1]}</span>))}

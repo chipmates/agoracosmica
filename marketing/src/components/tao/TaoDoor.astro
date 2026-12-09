@@ -1,0 +1,58 @@
+---
+// The door into Laozi's story 1, where the first read ends: our line tying it to what was just read, the story's
+// own opening words, what the stories are, the label, then the button that plays story 1 in place (player/lead.ts,
+// with the figure's own queue) and the ways to read it, to all stories and to the German stories. Every button and
+// link here carries the page's counting label (txt_<page>), as the live page's door did.
+import LabelItems from '../player/LabelItems.astro';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { numberWord } from '../../lib/figureWorld';
+import { buildStoryQueue } from '../../player/queue';
+import { storyLabel } from '../../player/label';
+import { VOICE_DESC_ID, playerStrings } from '../../player/strings';
+import { publicUrl } from '../../lib/urls';
+import { doorWhat, firstWords } from './tao';
+import storyOne from '@client/assets/stories/laozi/en/laozi_1_en.txt?raw';
+
+interface Props {
+  /** Our line over the door, tying the stories to what was just read. */
+  tie: string;
+  /** The text page's counting label (txt_<page>). */
+  count: string;
+}
+
+const { tie, count } = Astro.props;
+const lang = 'en' as const;
+const figureId = 'laozi';
+const P = playerStrings(lang);
+const name = getFigureById(figureId, lang)?.name ?? '';
+const queue = buildStoryQueue(figureId, figureId, name, lang);
+const queueJson = JSON.stringify(queue).replace(/</g, '\\u003c');
+// Every door on a reading page opens story 1: the stories build on each other.
+const entry = queue.entries.find((e) => e.n === 1);
+if (!entry) throw new Error('TaoDoor: no story 1 for Laozi');
+const countWord = numberWord(queue.entries.filter((e) => e.n > 0).length, lang);
+const label = storyLabel(lang, false);
+const what = [P.storyN(1), entry.title, entry.minutes ? P.minutes(entry.minutes) : ''].filter(Boolean).join(', ');
+const mark = { 'data-agc-cta': 'start-exploring', 'data-agc-door': count };
+---
+<section class="lz-door" aria-labelledby="lz-door-h" data-story-lead-scope data-nosnippet>
+  <script is:inline type="application/json" data-story-lead-queue set:html={queueJson} />
+  <h2 class="lz-door-tie lz-ours" id="lz-door-h">{tie}</h2>
+  <p class="lz-door-first">“{firstWords(storyOne)}”</p>
+  <p class="lz-door-what lz-ours">{doorWhat(countWord, name)} {P.retellingNote(false)}</p>
+  <details class="lz-label">
+    <summary><span class="lz-i" aria-hidden="true">i</span><span><LabelItems brief={label.brief} half="lz-label-half" sr="lz-sr" /></span></summary>
+    <p>{label.expanded}</p>
+  </details>
+  <button type="button" class="lz-begin" data-story-lead data-story-n="1" data-door="lead_play" data-state="idle" aria-pressed="false" aria-describedby={VOICE_DESC_ID} {...mark}>
+    <span class="lz-sq" aria-hidden="true"><span class="lz-tri"></span></span>
+    <span class="lz-b-do" data-lead-do>{P.begin}</span>
+    <span class="lz-b-what" data-lead-what>{what}</span>
+  </button>
+  <p class="lz-door-links lz-ours">
+    <a href="/figures/laozi/#story-1" data-door="text_read" {...mark}>{P.readInstead}</a>
+    <a href="/figures/laozi/" data-door="text_all_stories" {...mark}>{P.allStories(countWord)}</a>
+    {/* The house door's way to the same stories in German. */}
+    <a href={publicUrl('de', '/figures/laozi/')} lang="de" hreflang="de" data-door="text_german" {...mark}>Die Geschichten auf Deutsch</a>
+  </p>
+</section>

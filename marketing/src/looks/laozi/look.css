@@ -1,0 +1,83 @@
+/* Laozi's look: the type of his pages. Its colours stand in client/src/index.css under [data-look="laozi"]. Values
+   only: no layout here.
+
+   The Chinese is a cut of Noto Serif TC, split by the signs each file holds, so a phone fetches only the file of the
+   signs on its screen. Old Standard sets the title, the headings and the numerals; Literata, the house's reading
+   face, the English. Each face's licence stands beside its files. */
+[data-look="laozi"] {
+  --look-face: 'Laozi Reader', Georgia, serif;
+  --lz-zh: 'Laozi Ming', 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+  --lz-ja: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+  --lz-title: 'Laozi Title', 'Old Standard TT', 'Laozi Reader', Georgia, serif;
+}
+/* type:start (written by the placing script with the files: the ranges are the signs each file holds) */
+@font-face {
+  font-family: 'Laozi Ming';
+  src: url('./fonts/noto-serif-tc/zh-0.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+3001-3002, U+300C-300F, U+4E00, U+4E03, U+4E09, U+4E4B, U+4E5D, U+4E8C, U+4E94, U+4EE5, U+5169, U+516B, U+516D, U+5176, U+51FA, U+5341, U+53C8, U+53EF, U+540C-540D, U+56DB, U+5730, U+5929, U+5999, U+59CB, U+5B50, U+5E38, U+5FB7, U+5FBC, U+6545, U+6709, U+6B32, U+6B64, U+6BCD, U+7121, U+7269, U+7384, U+7570, U+773E, U+7AE0, U+7B2C, U+7D93, U+8001, U+8005, U+800C, U+842C, U+89C0, U+8B02, U+9053, U+9580, U+975E, U+FF01, U+FF08-FF09, U+FF0C, U+FF1A-FF1B, U+FF1F;
+}
+@font-face {
+  font-family: 'Laozi Ming';
+  src: url('./fonts/noto-serif-tc/zh-1.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+4E0A-4E0B, U+4E0D, U+4E5F, U+4E8B, U+4EBA, U+4F01, U+4F10, U+4FDD, U+4FE1, U+5109, U+5148, U+5165, U+5171, U+529B, U+529F, U+52DD, U+5343, U+5408, U+5584, U+570B, U+5716, U+571F, U+5805, U+591A, U+5927, U+592A-592B, U+59D3, U+5B78, U+5BCC, U+5BE1, U+5BF6, U+5C0F, U+5C64, U+5F31, U+5F37, U+5F70, U+5FC5, U+5FD7, U+6148, U+6210-6211, U+6236, U+62B1, U+6301, U+640D, U+653B, U+6559, U+6562, U+65BC, U+65E5, U+660E, U+6613, U+662F, U+667A, U+66F0, U+6728, U+672B, U+67D4, U+6B7B, U+6BEB, U+6C34, U+6CBB, U+70BA, U+70F9, U+7136, U+7256, U+751F, U+7528, U+7576, U+75C5, U+767E, U+7686, U+76CA, U+77DC, U+77E5, U+7ABA, U+7ACB, U+7D2F-7D30, U+7F8E, U+8056, U+80FD, U+81EA, U+81F3, U+81FA, U+82E5, U+83AB, U+8655, U+884C, U+898B, U+8A00, U+8AFE, U+8D77, U+8DB3, U+8DE8, U+8EAB, U+8ECA, U+8F15, U+8F3B, U+8F42, U+8FB1, U+9000, U+9042, U+91CC, U+9577, U+9592, U+96E3, U+99B3, U+9A01, U+9BAE;
+}
+@font-face {
+  font-family: 'Laozi Ming';
+  src: url('./fonts/noto-serif-tc/zh-2.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+4E14, U+4E2D, U+4E45, U+4E4E, U+4E82, U+4EC1, U+4ECA, U+4EE4, U+4F3C, U+4F55, U+4F5C, U+4F7F, U+50BE, U+513C, U+5149, U+5152, U+516E, U+51AC, U+51B0, U+5229, U+5247, U+524D, U+52D5, U+52E4, U+53BB, U+53CA, U+53D6, U+53E3-53E4, U+543E, U+5473, U+548C, U+548E, U+552F, U+5668, U+57CF, U+57F4, U+57F7, U+5802, U+5875, U+58EB, U+5916, U+5931, U+5937, U+5982, U+59A8, U+5B30, U+5B58, U+5B70, U+5B88, U+5B97, U+5BA2, U+5BA4, U+5BB0, U+5BB9, U+5BC4, U+5BE6, U+5BF5, U+5C07-5C08, U+5C1A, U+5C24, U+5C45, U+5C48, U+5DDD, U+5DF2, U+5E0C, U+5E1D, U+5E7E, U+5F17, U+5F7C, U+5F8C, U+5F90, U+5F97, U+5FA1, U+5FA9, U+5FAE, U+5FC3, U+6043, U+604D, U+60A3, U+60DA, U+60E1, U+6108, U+611B, U+6216, U+6240, U+6258, U+632B, U+63E3, U+640F, U+6566, U+6578, U+65AF, U+6627, U+6642, U+66E0, U+6839, U+68B2, U+6A38, U+6A50, U+6B63, U+6B78, U+6C11, U+6C23, U+6C96, U+6D89, U+6DF1, U+6DF5, U+6DF7, U+6E05, U+6E19, U+6E3E, U+6E5B, U+6ECC, U+6EFF, U+6FC1, U+7109, U+71DF, U+722D, U+723D, U+725D, U+72C0, U+72C2, U+72D7, U+7336, U+7375, U+7389, U+754B, U+754F, U+755C, U+75B5, U+767C-767D, U+76A6, U+76C8, U+76DC, U+76EE, U+76F2, U+76F8, U+77ED, U+795E, U+79C1, U+7AAE, U+7C65, U+7D00, U+7D1B, U+7DBF, U+7E69, U+8033, U+805E, U+8072, U+807D-807E, U+8179, U+81F4, U+8207, U+8272, U+82BB, U+865B, U+8996, U+89BD, U+89E3, U+8A70, U+8AB0, U+8B58, U+8C37, U+8C61, U+8C6B, U+8CA8, U+8CB4, U+8CE2, U+8F03, U+8F09, U+8FAD, U+8FCE, U+901A, U+9054, U+907A, U+90AA, U+9130, U+91CB, U+91D1, U+92B3, U+947F, U+958B, U+9593, U+95D4, U+9664, U+96A8, U+96CC, U+96E2, U+975C, U+97F3, U+9996, U+9A55, U+9A5A, U+9AA8, U+9AD8, U+9B44;
+}
+@font-face {
+  font-family: 'Laozi Ming';
+  src: url('./fonts/noto-serif-tc/zh-3.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+3014-3015, U+4E26, U+4E3B, U+4E43, U+4E58, U+4EA1, U+4EA6, U+4EAB, U+4F50, U+4F73, U+4FAE-4FAF, U+4FD7, U+500D, U+504F, U+507D, U+5121, U+5146, U+5168, U+516C, U+5175, U+51A5, U+51F6, U+5236, U+5272, U+52FF, U+53CD, U+53F0, U+53F3, U+5404, U+5409, U+541B, U+5439, U+5468, U+547D, U+54C0, U+54C9, U+55AA, U+5728, U+5747, U+57DF, U+58EF, U+58FD, U+592E, U+5948, U+5962, U+597D, U+5984, U+5B54, U+5B57, U+5B5D, U+5B69, U+5B89, U+5B98, U+5BB6, U+5BC2, U+5BDF, U+5BE5, U+5C11, U+5C6C, U+5DE6-5DE7, U+5E2B, U+5E74, U+5EE2, U+5F0F, U+5F80, U+5F9E, U+5FD2, U+5FE0, U+606C, U+60A0, U+60B2, U+60B6, U+60D1, U+60DF, U+611A, U+6167, U+6182, U+6230, U+6539, U+6551, U+6557, U+655D, U+6563, U+6587, U+65B0, U+65E2, U+65E9, U+660F, U+6625, U+662D, U+66F2, U+671D, U+672A, U+672C, U+6789, U+679C, U+68C4, U+68D8, U+6957, U+6975, U+69AE, U+6A02, U+6B21, U+6B54, U+6B62, U+6B86, U+6BBA, U+6C3E, U+6C5F, U+6C8C, U+6C92, U+6CC1, U+6CCA, U+6CD5, U+6CE3, U+6CF0, U+6D77, U+6DE1, U+6FB9, U+7199, U+71D5, U+7262, U+7368, U+738B, U+7455, U+7518, U+751A, U+752B, U+767B, U+76F4, U+771F, U+77E3, U+7965, U+79AE, U+7A88, U+7AAA, U+7B56, U+7BE4, U+7C4C, U+7CBE, U+7D04, U+7D20, U+7D42, U+7D50, U+7D55, U+7FA9, U+7FB8, U+81E3, U+82B8, U+834A, U+8352, U+853D, U+8863, U+8972, U+8981, U+89AA, U+8AA0, U+8B2B, U+8B6C, U+8B7D, U+8C3F, U+8C48, U+8CC7, U+8CCA, U+8CD3, U+8D05, U+8D85, U+8DE1, U+8E81, U+8ECD, U+8F1C, U+8F4D, U+8FF7, U+901D, U+9060, U+9119, U+91CD, U+9589, U+95B1, U+95DC, U+963F, U+964D, U+96B3, U+96C4, U+96D6, U+96E8, U+9732, U+9811, U+98A8, U+98C2, U+98C4, U+98DF, U+990A, U+9918, U+9A5F, U+9ED1;
+}
+@font-face {
+  font-family: 'Laozi Ming';
+  src: url('./fonts/noto-serif-tc/zh-4.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+4E08, U+4E91, U+4EA4, U+4EAD, U+4ECB, U+4F0E-4F0F, U+4FEE, U+5009, U+501A, U+5077, U+50B7, U+514B-514D, U+5155, U+517C, U+5203, U+5206, U+525B, U+528C-528D, U+52A0, U+52C7, U+52E2, U+5316, U+537B, U+539A, U+53AD, U+542B, U+55C4, U+55C7, U+56FA, U+5750, U+57FA, U+5831, U+585E, U+5938, U+5947, U+5967, U+596A, U+5996, U+5B64, U+5B6B, U+5B9A, U+5B9C, U+5BB3, U+5BD2, U+5BE7, U+5C0A, U+5E02, U+5E36, U+5E73, U+5EC9, U+5EE3, U+5EFA, U+5F0A, U+5F35, U+5F4C, U+5F62, U+5F91-5F92, U+5FCC, U+6028, U+6050, U+614E, U+61C9, U+620E, U+6254, U+6295, U+62D4, U+62D9, U+62F1, U+63A8, U+63AA, U+63E1, U+64DA, U+6518, U+651D, U+652B, U+653F, U+65B9, U+65BD, U+6614, U+665A, U+666E, U+670D, U+67E2, U+6881, U+6B47, U+6B59, U+6B83, U+6BD2, U+6BD4, U+6C42, U+6CE8, U+6CEE, U+6D41, U+6DF3, U+6E1D, U+6EC5, U+6ECB, U+6FDF, U+71B1, U+71FF, U+722A, U+7236, U+7261, U+731B, U+7378, U+73DE, U+742D, U+74A7, U+7530, U+7532, U+758F, U+77F3, U+793A, U+7940, U+796D, U+798D, U+798F, U+7A31, U+7A3D, U+7A40, U+7A4D, U+7AED, U+7B11, U+7B4B, U+7CDE, U+7DB5, U+7E87, U+7F3A, U+7F6A, U+7F6E, U+7FD2, U+8086, U+8096, U+80B2, U+8106, U+812B, U+81C2, U+8208, U+820D, U+83EF, U+849E, U+84CB, U+856A, U+8584, U+85CF, U+864E, U+865F, U+867A, U+86C7, U+8702, U+87AB, U+8806, U+88AB, U+88C2, U+8986, U+89D2, U+8A25, U+8AF1, U+8B00, U+8C50, U+8C9E, U+8CA0-8CA1, U+8CA7, U+8CB8, U+8CBB, U+8CE4, U+8CEA, U+8D64, U+8D70, U+8E76, U+8F14, U+8F1F, U+8F3F, U+8FAF, U+9032, U+9047, U+904E, U+90CA, U+9109, U+93AE, U+9670, U+9678, U+967D, U+9685, U+96B1, U+9748, U+9806, U+98F2, U+990C, U+99AC, U+99DF, U+9B3C, U+9B5A, U+9CE5;
+}
+@font-face {
+  font-family: 'Laozi Ming';
+  src: url('./fonts/noto-serif-tc/zh-5.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+4EC0, U+4EE3, U+4F2F, U+4F86, U+5320, U+535A, U+53D7, U+53EC, U+53F8, U+57A2, U+5949, U+5951, U+5A01, U+5BF8, U+5C3A, U+5DF1, U+5F13, U+5F99, U+5FB9, U+6012, U+6062, U+61F7, U+61FC, U+624B, U+6291, U+6297, U+6575, U+65B2, U+671B, U+67AF, U+69C1, U+6B66, U+6D3B, U+72AC, U+72CE, U+793E, U+7A05, U+7A37, U+7DB2, U+7E5F, U+8209, U+821F, U+8349, U+885B, U+88DC, U+8910, U+8CAC, U+914D, U+9673, U+96DE, U+9951;
+}
+@font-face {
+  font-family: 'Laozi Title';
+  src: url('./fonts/old-standard/oldstandard-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Laozi Reader';
+  src: url('/fonts/literata/literata-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Laozi Reader';
+  src: url('/fonts/literata/literata-400i-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */

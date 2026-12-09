@@ -1,0 +1,242 @@
+---
+// The Tao Te Ching whole, as a Chinese book on the green of the painting's bank: each chapter a leaf ruled in red,
+// the fold strip with its number, Legge's English beside it (Goddard's under it for ten chapters). Beside chapter 1
+// the older witnesses: the 1667 printing of the same chapter and the silk from Mawangdui (words and a link). Then the
+// door into story 1, the 81 chapters held in the rail on a wide screen, the lines not in the book, the end return,
+// the cite and the sources. The texts come from the data module, the live lines from the route, our words from
+// tao.ts, the pictures from the look.
+import TaoLeaf from './TaoLeaf.astro';
+import TaoDoor from './TaoDoor.astro';
+import Runs from './Runs.astro';
+import Parts from './Parts.astro';
+import { MARKS, OX, PRINT_1667, SILK, TAO, WAYS, markFirst, markRuns, zhNum, zhRuns, type Chapter } from './tao';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { numberWord } from '../../lib/figureWorld';
+import { buildStoryQueue } from '../../player/queue';
+import { playerStrings } from '../../player/strings';
+import storiesLaozi from '@client/data/public/stories/en/laozi.json';
+import '../../looks/laozi/look.css';
+import '../../looks/base.css';
+import './tao.css';
+
+interface Props {
+  name: string;
+  heading: string;
+  chapters: Chapter[];
+  /** The live lines: the two parts, the chapter-1 difference, the note under 64, the false lines, the sources. */
+  live: {
+    parts: Array<{ id: string; title: string; range: string; from: number; to: number }>;
+    diff1: { gutenberg: string; wikisource: string };
+    note64: string;
+    notHisHead: string;
+    notHisLead: string;
+    notHis: Array<{ line: string; says: string }>;
+    sources: Array<{ label: string; href: string; note: string }>;
+    sourceNote: string;
+    url: string;
+    count: string;
+  };
+}
+
+const { name, heading, chapters, live } = Astro.props;
+const P = playerStrings('en');
+const queue = buildStoryQueue('laozi', 'laozi', name, 'en');
+const stories = queue.entries.filter((e) => e.n > 0);
+const countWord = numberWord(stories.length, 'en');
+const one = stories.find((e) => e.n === 1)!;
+const twelve = (storiesLaozi as { chapters: Array<{ segment: number | string; opening: string }> }).chapters.find((c) => Number(c.segment) === 12);
+if (!one || !twelve || !/water buffalo/.test(twelve.opening)) throw new Error('TaoPage: the end return names story 12 by its opening');
+const part2 = live.parts[1];
+const first = chapters[0];
+if (!/gate/.test(first.legge[first.legge.length - 1].kind === 'p' ? (first.legge[first.legge.length - 1] as { text: string }).text : '')) {
+  throw new Error('TaoPage: the door says chapter 1 ends at a gate');
+}
+const wu = [...chapters[10].zh].filter((c) => c === '無').length;
+const notes: Record<number, string[]> = {
+  1: [TAO.note1(live.diff1.wikisource, live.diff1.gutenberg)],
+  11: [TAO.note11(numberWord(wu, 'en'))],
+  64: [live.note64],
+};
+const total = chapters.length;
+const endLinks = [
+  { href: '/figures/laozi/#story-1', text: [P.storyN(1), one.title, one.minutes ? P.minutes(one.minutes) : ''].filter(Boolean).join(', ') },
+  { href: '/figures/laozi/', text: P.allStories(countWord) },
+];
+const mark = { 'data-agc-cta': 'start-exploring', 'data-agc-door': live.count };
+const cite = TAO.cite(live.url);
+---
+<div class="lz lz-tao">
+  <div class="lz-spread">
+    <aside class="lz-rail" aria-label={TAO.picturesLabel}>
+      {OX && (
+        <figure class="lz-paint">
+          <img src={OX.leaf.src} width={OX.leaf.width} height={OX.leaf.height} loading="lazy" decoding="async" alt={OX.leaf.alt} />
+          <figcaption class="lz-ours">{OX.cap} <span class="lz-credit">{OX.credit}</span></figcaption>
+        </figure>
+      )}
+      <div class="lz-docs">
+        {PRINT_1667 && (
+          <figure class="lz-print" id="as-printed-rail">
+            <img src={PRINT_1667.wide} width={PRINT_1667.wideWidth} height={PRINT_1667.wideHeight} loading="lazy" decoding="async" alt={PRINT_1667.alt} />
+            <figcaption class="lz-ours">{PRINT_1667.cap} <a class="lz-credit" href={PRINT_1667.credit.href} rel="noopener"><Parts parts={PRINT_1667.credit.parts} /></a></figcaption>
+          </figure>
+        )}
+        <section class="lz-silk" aria-label={SILK.head}>
+          <h2 class="lz-silk-h">{SILK.head}</h2>
+          {SILK.words.map((w) => <p class="lz-ours">{w}</p>)}
+          <p class="lz-ours"><a href={SILK.link.href} rel="noopener">{SILK.link.text}</a></p>
+        </section>
+      </div>
+    </aside>
+    <div class="lz-main">
+      {OX && (
+        <figure class="lz-paint lz-band">
+          <picture>
+            <source media="(min-width: 700px)" srcset={OX.band.wide} width={OX.band.wideWidth} height={OX.band.wideHeight} />
+            <img src={OX.band.src} width={OX.band.width} height={OX.band.height} fetchpriority="high" decoding="async" alt={OX.band.alt} />
+          </picture>
+          <figcaption class="lz-ours">{OX.cap}</figcaption>
+        </figure>
+      )}
+      <header class="lz-head">
+        <p class="lz-slip" lang="zh-Hant">道德經</p>
+        <h1>{heading}</h1>
+        <p class="lz-by"><a href="/figures/laozi/">{name}</a>{TAO.by[1]}</p>
+        <div class="lz-ctl">
+          <button class="lz-listen" type="button" disabled aria-describedby="lz-listen-what">
+            <span class="lz-sq" aria-hidden="true"><span class="lz-tri"></span></span>
+            <span class="lz-l-t"><span class="lz-l-do">{P.listen}</span><span class="lz-l-what lz-ours" id="lz-listen-what">{TAO.listenWhat}</span></span>
+          </button>
+          <details class="lz-toc">
+            <summary><span>{TAO.menu(total)}</span><span class="lz-chev" aria-hidden="true"></span></summary>
+            <ol class="lz-nine lz-nine-menu">{chapters.map((c) => <li><a href={`#chapter-${c.n}`} class:list={{ 'lz-p2': c.n === part2.from }}>{c.n}</a></li>)}</ol>
+            <p class="lz-nine-l lz-ours">{TAO.menuNote(part2.from, part2.title)}</p>
+          </details>
+        </div>
+      </header>
+
+      {[first].map((c) => (
+        <article class="lz-ch lz-ch1" id={`chapter-${c.n}`} aria-labelledby={`lz-ch-${c.n}-h`}>
+          <div class="lz-zhrow">
+            <h3 class="lz-fold" id={`lz-ch-${c.n}-h`}><span class="lz-fold-zh" lang="zh-Hant">第{zhNum(c.n)}章</span><span class="lz-fold-n"><span class="lz-sr">{TAO.chapterWord}</span>{c.n}</span></h3>
+            <TaoLeaf zh={c.zh} n={c.n} />
+          </div>
+          <div class="lz-en" lang="en">
+            <p class="lz-who lz-ours">{TAO.legge}</p>
+            {c.legge.map((b, k) => (
+              <p class:list={['lz-lg', { 'lz-verse': b.kind === 'v' }]}>
+                {b.n !== null && <span class="lz-pn" aria-hidden="true">{b.n}</span>}
+                {b.kind === 'p'
+                  ? <Runs runs={k === 0 && MARKS[c.n]?.first ? markFirst(b.text, live.diff1.gutenberg) : markRuns(b.text, MARKS[c.n]?.reL)} />
+                  : b.lines.map((l) => <span class:list={['lz-vl', { 'lz-in': l.indent }]}><Runs runs={markRuns(l.text, MARKS[c.n]?.reL)} /></span>)}
+              </p>
+            ))}
+            {c.goddard && (
+              <div class="lz-gd">
+                <p class="lz-who lz-ours">{TAO.goddard}</p>
+                <p class="lz-gd-t">{c.goddard.title}</p>
+                {c.goddard.paras.map((p) => <p class="lz-lg"><Runs runs={markRuns(p, MARKS[c.n]?.reG)} /></p>)}
+              </div>
+            )}
+          </div>
+          <aside class="lz-notes lz-ours">
+            <p>{TAO.how} {PRINT_1667 && <a class="lz-asp" href="#as-printed">{TAO.howLink}</a>}</p>
+            {notes[1].map((t) => <p><Runs runs={zhRuns(t)} /></p>)}
+          </aside>
+          <section class="lz-reading" aria-labelledby="lz-reading-h">
+            <h2 id="lz-reading-h" class="lz-ours">{TAO.readingHead}</h2>
+            <p><Runs runs={zhRuns(TAO.reading)} /></p>
+          </section>
+        </article>
+      ))}
+      <div class="lz-inks">
+        <p class="lz-ours">{TAO.inks}</p>
+        <label class="lz-hide"><input type="checkbox" id="lz-hide" /> {TAO.hide}</label>
+      </div>
+      <TaoDoor tie={TAO.doorTie} count={live.count} />
+      <div class="lz-docs lz-in-flow">
+        {PRINT_1667 && (
+          <figure class="lz-print" id="as-printed">
+            <img src={PRINT_1667.src} srcset={`${PRINT_1667.src} ${PRINT_1667.width}w, ${PRINT_1667.wide} ${PRINT_1667.wideWidth}w`} sizes="(min-width: 700px) 330px, calc(100vw - 32px)" width={PRINT_1667.width} height={PRINT_1667.height} loading="lazy" decoding="async" alt={PRINT_1667.alt} />
+            <figcaption class="lz-ours">{PRINT_1667.cap} <a class="lz-credit" href={PRINT_1667.credit.href} rel="noopener"><Parts parts={PRINT_1667.credit.parts} /></a></figcaption>
+          </figure>
+        )}
+        <section class="lz-silk" aria-label={SILK.head}>
+          <h2 class="lz-silk-h">{SILK.head}</h2>
+          {SILK.words.map((w) => <p class="lz-ours">{w}</p>)}
+          <p class="lz-ours"><a href={SILK.link.href} rel="noopener">{SILK.link.text}</a></p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="lz-book">
+    <nav class="lz-railnav" aria-label={TAO.chaptersLabel}>
+      <h2 class="lz-railnav-h">{TAO.railHead(total)}</h2>
+      <ol class="lz-nine lz-nine-rail">{chapters.map((c) => <li><a href={`#chapter-${c.n}`} class:list={{ 'lz-p2': c.n === part2.from }}>{c.n}</a></li>)}</ol>
+      <p class="lz-nine-l lz-ours">{TAO.menuNote(part2.from, part2.title)}</p>
+    </nav>
+    <div class="lz-chapters">
+      {chapters.slice(1).map((c) => (
+        <>
+          {c.n === part2.from && <h2 class="lz-part" id={part2.id}><span lang="zh-Hant">德經</span> <span>{part2.title}, {part2.range}</span></h2>}
+          <article class="lz-ch" id={`chapter-${c.n}`} aria-labelledby={`lz-ch-${c.n}-h`}>
+            <div class="lz-zhrow">
+              <h3 class="lz-fold" id={`lz-ch-${c.n}-h`}><span class="lz-fold-zh" lang="zh-Hant">第{zhNum(c.n)}章</span><span class="lz-fold-n"><span class="lz-sr">{TAO.chapterWord}</span>{c.n}</span></h3>
+              <TaoLeaf zh={c.zh} n={c.n} />
+            </div>
+            <div class="lz-en" lang="en">
+              <p class="lz-who lz-ours">{TAO.legge}</p>
+              {c.legge.map((b) => (
+                <p class:list={['lz-lg', { 'lz-verse': b.kind === 'v' }]}>
+                  {b.n !== null && <span class="lz-pn" aria-hidden="true">{b.n}</span>}
+                  {b.kind === 'p'
+                    ? <Runs runs={markRuns(b.text, MARKS[c.n]?.reL)} />
+                    : b.lines.map((l) => <span class:list={['lz-vl', { 'lz-in': l.indent }]}><Runs runs={markRuns(l.text, MARKS[c.n]?.reL)} /></span>)}
+                </p>
+              ))}
+              {c.goddard && (
+                <div class="lz-gd">
+                  <p class="lz-who lz-ours">{TAO.goddard}</p>
+                  <p class="lz-gd-t">{c.goddard.title}</p>
+                  {c.goddard.paras.map((p) => <p class="lz-lg"><Runs runs={markRuns(p, MARKS[c.n]?.reG)} /></p>)}
+                </div>
+              )}
+            </div>
+            {notes[c.n] && <aside class="lz-notes lz-ours">{notes[c.n].map((t) => <p><Runs runs={zhRuns(t)} /></p>)}</aside>}
+          </article>
+        </>
+      ))}
+
+      <section class="lz-nothis" aria-labelledby="lz-not-h">
+        <h2 id="lz-not-h">{live.notHisHead}</h2>
+        <p class="lz-ours">{live.notHisLead}</p>
+        <ul>{live.notHis.map((x) => <li><p class="lz-nl">“{x.line}”</p><p class="lz-ns lz-ours">{x.says}</p></li>)}</ul>
+      </section>
+      <section class="lz-end" aria-label={P.allStories(countWord)}>
+        <p class="lz-ours">{TAO.endTie(twelve.opening)}</p>
+        <p class="lz-end-links lz-ours">{endLinks.map((l) => <a href={l.href} {...mark}>{l.text}</a>)}</p>
+      </section>
+      <section class="lz-cite" aria-labelledby="lz-cite-h">
+        <h2 id="lz-cite-h" class="lz-ours">{TAO.citeHead}</h2>
+        <p>{cite}</p>
+      </section>
+      <nav class="lz-ways" aria-label={WAYS.label(name)}>
+        <a href="/figures/laozi/">{WAYS.figure(name, countWord)}</a>
+        <a href="/figures/">{WAYS.figures}</a>
+      </nav>
+      <footer class="lz-colophon">
+        <h2 class="lz-ours">{TAO.sourcesHead}</h2>
+        <ul>
+          {live.sources.map((s) => <li><a class="lz-src" href={s.href} rel="noopener">{s.label}</a><span class="lz-src-n">{s.note}</span></li>)}
+        </ul>
+        <p>{live.sourceNote}</p>
+        <p>
+          {OX && <>{TAO.credits.painting}{OX.creditLong} </>}
+          {PRINT_1667 && <>{TAO.credits.printing}<Parts parts={PRINT_1667.creditLong} /> <a href={PRINT_1667.credit.href} rel="noopener"><Parts parts={PRINT_1667.credit.parts} /></a>. {PRINT_1667.creditEnd}</>}
+        </p>
+        <p>{TAO.colophon}</p>
+      </footer>
+    </div>
+  </div>
+</div>
