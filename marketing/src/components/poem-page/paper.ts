@@ -7,7 +7,7 @@ import { numberWord } from '../../lib/figureWorld';
 import { dickinsonFacsimileLeaves } from '../../data/poems/dickinson.mjs';
 /* The rights switches stand in each poet's look (looks/<slug>/look.ts), the hub's pictures' switches too, so one
    change governs every page. Each picture shows only while its switch is true, and the page reads whole without it. */
-import { SHOW_BLAKE_TITLE_PLATE, SHOW_SICK_ROSE_PLATE, SHOW_TYGER_PLATE, SHOW_BLAKE_PORTRAIT, FACE as BLAKE_FACE, COLOPHON as BLAKE_COLOPHON } from '../../looks/blake/look';
+import { SHOW_SICK_ROSE_PLATE, SHOW_TYGER_PLATE, FACE as BLAKE_FACE, COLOPHON as BLAKE_COLOPHON, CUTS as BLAKE_CUTS, TITLE_PAGE as BLAKE_TITLE_PAGE } from '../../looks/blake/look';
 import {
   SHOW_FLY_BUZZ_SHEET,
   SHOW_DICKINSON_PORTRAIT,
@@ -55,8 +55,12 @@ export interface Paper {
   lines?: Array<[number, number, number]>;
   /** The bars at lines that read otherwise, one class each in poem.css (the place on the cut). */
   bars?: Array<{ cut: number; cls: string }>;
-  /** The head of the paper, over the title on a phone. */
+  /** The head of the paper, over the title on a phone (on his pages: over the verse at every width). */
   head?: Pic & { caption: string };
+  /** The foot of the paper, right under the verse (his plate, opened around our setting). */
+  foot?: Pic & { caption: string };
+  /** The object's true size, under its foot and under it whole. */
+  size?: string;
   /** While the paper stands in the text's place, the first cut starts below what the head already shows. */
   clipFirst?: boolean;
   /** The control below 1100 px: the paper in the text's place, and back. */
@@ -195,7 +199,8 @@ export const PAPER: Record<string, Paper | null> = {
         hint: 'Pointing at a line of the poem lights it on the plate.',
         lines: band([360, 408, 456, 502, 592, 640, 688, 732, 820, 870, 920, 968, 1060, 1110, 1160, 1210, 1304, 1354, 1400, 1452, 1540, 1590, 1636, 1686], 0, 2420, 27, 0),
         bars: [{ cut: 0, cls: 'pp-mk-wb-1' }, { cut: 0, cls: 'pp-mk-wb-8' }, { cut: 0, cls: 'pp-mk-wb-20' }],
-        head: { src: `${B}/songs-copy-l/tyger-foot-720.webp`, width: 720, height: 289, alt: 'A hand-coloured tiger walking to the left under a tree, with a mild, almost puzzled face.', caption: 'The animal under the poem, cut from Blake’s own plate.' },
+        ...(BLAKE_CUTS.tyger && { head: BLAKE_CUTS.tyger.head, foot: BLAKE_CUTS.tyger.foot }),
+        size: 'The plate itself is 111 millimetres tall and 64 wide.',
         asPaper: 'As on the plate',
         asText: 'In type',
       }
@@ -309,6 +314,8 @@ export const POET: Record<Poet, {
   who: 'woman' | 'man';
   back: string;
   key: readonly [string, string];
+  /** The key on a poem page that carries our note in the reading ink, where the look sets it so. */
+  keyNote?: readonly [string, string];
   keyAll: readonly [string, string];
   colophon: string;
   colophonAll: string;
@@ -330,6 +337,7 @@ export const POET: Record<Poet, {
     who: 'man',
     back: 'All his poems',
     key: ['The poem is his. Whatever is ', ' or in italics is ours.'],
+    keyNote: ['The poem is his. Our note, and whatever is ', ' or in italics, is ours.'],
     keyAll: ['The poems are his. Whatever is ', ' or in italics is ours.'],
     colophon: BLAKE_COLOPHON.one,
     colophonAll: BLAKE_COLOPHON.all,
@@ -375,17 +383,15 @@ export const OVERVIEW: Record<Poet, {
     by: '1757 to 1827, London',
     lede: (count) => `${count} poems from his Songs of Innocence and of Experience.`,
     trio: [
-      ...(SHOW_BLAKE_PORTRAIT ? [{ pic: { src: `${B}/portrait-jeens-1880-480.webp`, width: 480, height: 521, alt: 'William Blake as an old man, head and shoulders, turned to the left, in a dark coat. An engraving.', paper: true }, label: 'His face, 1827' }] : []),
-      ...(SHOW_BLAKE_TITLE_PLATE ? [{ pic: { src: `${B}/songs-copy-l/title-360.webp`, smaller: [{ src: `${B}/songs-copy-l/title-240.webp`, width: 240 }], width: 360, height: 560, alt: 'Hand-coloured title page with lettering among flames: SONGS Of INNOCENCE and Of EXPERIENCE, Shewing the Two Contrary States of the Human Soul.' }, label: 'His title page, etched and coloured by hand' }] : []),
+      ...(BLAKE_FACE ? [{ pic: BLAKE_FACE, label: 'His face, 1827' }] : []),
+      ...(BLAKE_TITLE_PAGE ? [{ pic: BLAKE_TITLE_PAGE, label: 'His title page, etched and coloured by hand' }] : []),
     ],
     first: 'tyger',
-    above: (paper) => (paper ? 'stands at the top of this page, beside his plate.' : 'stands at the top of this page.'),
+    above: (paper) => (paper ? 'stands at the top of this page, with the foot of his plate under it.' : 'stands at the top of this page.'),
     tie: 'the man who wrote these poems',
     printHead: 'How he made them',
     print: ['Blake needed no printer. He put the words and the picture on one copper plate, printed it himself and coloured the prints by hand.'],
-    title: SHOW_BLAKE_TITLE_PLATE
-      ? { src: `${B}/songs-copy-l/title-520.webp`, smaller: [{ src: `${B}/songs-copy-l/title-240.webp`, width: 240 }, { src: `${B}/songs-copy-l/title-360.webp`, width: 360 }], width: 520, height: 809, alt: 'Hand-coloured title page with lettering among flames: SONGS Of INNOCENCE and Of EXPERIENCE, Shewing the Two Contrary States of the Human Soul.', caption: 'The title page of Songs of Innocence and of Experience, copy L, plate 2.', credit: 'Yale Center for British Art, via Wikimedia Commons, public domain.' }
-      : undefined,
+    title: BLAKE_TITLE_PAGE ?? undefined,
   },
 };
 
@@ -411,6 +417,7 @@ export const WORDS = {
   pause: 'Pause',
   voice: 'a synthetic voice',
   contents: (count: string) => `The ${count}, by first line`,
+  byTitle: (count: string) => `The ${count}, by title`,
   lines: (n: number) => `${n} lines`,
   printed: (year: number, died: number) => (year <= died ? `first printed ${year}, while she lived` : `first printed ${year}`),
   own: (title: string) => `${title}, on its own page`,

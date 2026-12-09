@@ -527,3 +527,217 @@
   .pp.pp-ed.is-bare .pp-ed-leaf .pp-l[data-syl]::after { content: none; }
   .pp-ed-stroke { margin-left: 0; width: 430px; max-width: 62%; }
 }
+
+/* His plate, opened (.pp-wb, Blake's look). The reading column takes the plate's own order at every width: its head
+   (his title and first stanza, in his lettering) right over the verse, its foot right under it, and a plain rule of
+   ours carries the plate's frame down both sides of the type. What is ours stands outside that frame wherever the
+   screen has a margin. Every rule from here hangs on .pp-wb, so the other poet's pages are untouched. */
+.pp-wb {
+  --plate: 100%;
+  --inset: 13px;                                   /* the type's distance from the frame */
+  --mat: color-mix(in srgb, var(--look-wall) 78%, var(--look-rule)); /* under a sheet that is not the wall's tone */
+  --bed: transparent;                              /* under the opened plate: none on its own paper */
+  font-variant-numeric: oldstyle-nums;             /* takes effect once the type file carries them */
+}
+@media (prefers-color-scheme: dark) {
+  /* On the dark page the mat is darker than the wall, near the plate's darkest ink, so our yellow keeps its contrast on it. */
+  .pp-wb { --mat: var(--look-leaf); --bed: var(--look-leaf); }
+}
+
+/* The tag: what the page is, and its controls. */
+.pp-wb .pp-tag { order: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; max-width: 480px; padding-top: 7px; }
+.pp-wb .pp-tag > * { flex: 0 0 100%; min-width: 0; }
+.pp-wb .pp-tag > h1 { flex: 1 1 auto; font-size: 22px; line-height: 28px; }
+.pp-wb .pp-tag > .pp-by { flex: 0 0 auto; white-space: nowrap; margin: 0; line-height: 20px; }
+/* The controls: the two links, and Listen under them on a row of its own. */
+.pp-wb .pp-ways { flex-wrap: wrap; row-gap: 2px; column-gap: 12px; margin: 5px 0 8px; }
+/* Listen as it will be. Until the reading exists the control says so and does nothing. */
+.pp-wb .pp-ways .pp-listen { flex: 0 0 100%; max-width: max-content; min-height: 46px; text-align: left; }
+.pp-wb .pp-listen-t { display: flex; flex-direction: row; align-items: baseline; column-gap: 10px; line-height: 1.16; }
+.pp-wb .pp-listen[aria-disabled='true'] { border-color: var(--look-rule); cursor: default; }
+/* Where the English labels fit, the three controls share one row and Listen stacks its words. */
+@media (min-width: 388px) and (max-width: 1099.98px) {
+  html[lang='en'] .pp-wb .pp-ways { column-gap: 8px; }
+  html[lang='en'] .pp-wb .pp-ways .pp-listen { flex: 0 0 auto; padding: 5px 10px; gap: 8px; }
+  html[lang='en'] .pp-wb .pp-listen-t { flex-direction: column; align-items: flex-start; }
+  html[lang='en'] .pp-wb .pp-listen-v { font-size: 12.5px; line-height: 1.2; max-width: 7em; }
+}
+.pp-wb .pp-listen[aria-disabled='true'] .pp-tri { border-left-color: var(--look-rule); }
+
+/* The plate, opened. */
+.pp-wb .pp-top { max-width: 480px; }
+.pp-wb .pp-note { order: 3; }
+.pp-wb .pp-end { display: contents; }
+.pp-wb .pp-end > .pp-colophon { order: 7; margin: 22px 0 0; }
+.pp-wb .pp-about { margin-top: 0; }
+.pp-wb .pp-top .pp-strip { margin: 0; display: flex; flex-direction: column; }
+.pp-wb .pp-strip img { width: 100%; position: relative; box-shadow: 0 0 0 8px var(--bed); }
+.pp-wb .pp-head figcaption { order: -1; margin: 0 0 5px; }
+.pp-wb .pp-tail figcaption { margin: 7px 0 0; }
+.pp-wb .pp-size { display: block; margin-top: 3px; font-style: italic; color: var(--look-ours); font-size: 13.5px; line-height: 1.32; }
+.pp-wb .pp-top .pp-v { --side: calc(16px + var(--inset)); position: relative; margin: 0; padding: 10px 0 12px; }
+.pp-wb .pp-top .pp-v > * { position: relative; z-index: 1; }
+.pp-wb .pp-top .pp-l { padding-left: calc(1.4em + var(--inset)); padding-right: var(--inset); }
+.pp-wb .pp-top .pp-n { margin-left: calc(1.4em + var(--inset)); margin-right: var(--inset); }
+.pp-wb .pp-top .pp-key { margin-top: 10px; }
+/* The bed (dark only) and the frame: the plate's own line stands about one hundredth in from the cut's edge. */
+.pp-wb .pp-top .pp-v::before { content: ''; position: absolute; z-index: 0; top: 0; bottom: 0; left: -8px; width: calc(var(--plate) + 16px); background: var(--bed); pointer-events: none; }
+.pp-wb .pp-top .pp-v::after { content: ''; position: absolute; z-index: 0; top: 0; bottom: 0; left: calc(var(--plate) * .009); width: calc(var(--plate) * .983); border-left: 1.5px solid var(--look-rule); border-right: 1.5px solid var(--look-rule); pointer-events: none; }
+@media (prefers-color-scheme: dark) {
+  .pp-wb .pp-head figcaption { margin-bottom: 13px; }
+  .pp-wb .pp-tail figcaption { margin-top: 15px; }
+  /* A slip of the plate's paper on the dark wall sits on the same mat. */
+  .pp-wb .pp-slip { box-shadow: 0 0 0 3px var(--mat); margin: 5px 3px 6px; }
+}
+/* Under 360 px the type needs the whole measure: no inset and no frame. */
+@media (max-width: 359.98px) {
+  .pp-wb { --inset: 0px; }
+  .pp-wb .pp-top .pp-v::after { display: none; }
+}
+
+/* As on the plate: the plate whole takes the opened plate's place, with its bars and its size. */
+.pp-wb .pp-open > .pp-obj { display: none; }
+.pp-wb.is-paper .pp-top > :not(.pp-key) { display: none; }
+.pp-wb.is-paper .pp-top { order: 2; }
+/* The plate column (.pp-col) is no box of its own on a phone: its parts keep the page's order. */
+.pp-wb .pp-col { display: contents; }
+.pp-wb.is-paper .pp-col > .pp-obj { display: block; order: 1; max-width: 480px; margin: 4px 0 0; }
+.pp-wb .pp-obj .pp-hint { display: none; }
+.pp-wb .pp-obj .pp-pages { box-shadow: 0 0 0 8px var(--bed); }
+@media (prefers-color-scheme: dark) {
+  .pp-wb .pp-obj figcaption { margin-top: 15px; }
+  /* The bars stand on the plate's light paper: on the dark page the yellow takes an edge of the wall's ink. */
+  .pp-wb .pp-mk { outline: 1.5px solid var(--look-wall); }
+}
+
+/* A scan is shown as given: no blend, no dimming. Its white sheet sits on a mat. */
+.pp-wb img.pp-paper { filter: none; mix-blend-mode: normal; padding: 6px; background: var(--mat); }
+
+/* Our running prose at the house's reading size. Our note is long, so it stands in the reading ink under its label
+   in the second ink, and the key line says so. */
+.pp-wb .pp-note p, .pp-wb .pp-door-first { font-size: 16.5px; }
+.pp-wb .pp-note p { line-height: 1.5; color: var(--look-prose); }
+
+/* The door's label opens on a target that shows its size. */
+.pp-wb .pp-door-i { width: 44px; height: 44px; font-size: 19px; border-color: var(--look-rule); }
+.pp-wb .pp-label summary { gap: 12px; margin: 4px 0; }
+.pp-wb .pp-label p { margin-left: 56px; }
+
+@media (min-width: 1100px) {
+  .pp-wb { --rail: 300px; --plate: 500px; --inset: 30px; }
+  .pp-wb .pp-open { grid-template-columns: var(--rail) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 56px; }
+  /* The rail: the label, the controls, his face, our note. */
+  .pp-wb .pp-tag { grid-column: 1; grid-row: 1; flex-direction: column; flex-wrap: nowrap; align-items: stretch; max-width: none; padding-top: 0; }
+  .pp-wb .pp-tag > * { flex: none; }
+  .pp-wb .pp-tag > h1 { font-size: 30px; line-height: 1.16; margin-top: -4px; }
+  .pp-wb .pp-tag > .pp-by { white-space: normal; font-size: 16px; line-height: 1.45; margin: 4px 0 4px; }
+  .pp-wb .pp-ways { margin: 0; }
+  .pp-wb .pp-as { display: inline-flex; }
+  .pp-wb .pp-listen { margin-top: 2px; }
+  .pp-wb .pp-face { grid-column: 1; grid-row: 2; display: block; margin: 18px 0 0; }
+  .pp-wb .pp-face img { width: 196px; }
+  .pp-wb .pp-face figcaption { margin-top: 8px; }
+  .pp-wb .pp-note { grid-column: 1; grid-row: 3; align-self: start; margin: 26px 0 0; max-width: none; }
+  /* The type and the sources close the rail on the line of the ways on. */
+  .pp-wb .pp-end { display: block; grid-column: 1; grid-row: 4; align-self: start; margin-top: 4px; }
+  .pp-wb .pp-end > .pp-colophon { margin: 0 0 18px; }
+  .pp-wb .pp-note p { font-size: 15.5px; }
+  .pp-wb .pp-about { margin: 0 0 28px; }
+  /* The plate and the door run as one column beside the rail, so a short poem keeps the door right under it. */
+  .pp-wb .pp-col { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; grid-column: 2; grid-row: 1 / span 3; }
+  .pp-wb .pp-about .pp-source { margin-top: 0; }
+  /* The plate column. */
+  .pp-wb .pp-top { grid-column: 1; max-width: none; }
+  .pp-wb .pp-top .pp-strip { display: flex; max-width: var(--plate); }
+  .pp-wb .pp-top .pp-v { --side: 0px; font-size: 19.5px; padding: 14px 0 16px; margin: 0; }
+  .pp-wb .pp-top .pp-key { max-width: var(--plate); margin-top: 12px; }
+  .pp-wb .pp-after { grid-column: 1; margin-top: 4px; max-width: var(--plate); }
+  .pp-wb .pp-rest { grid-column: 2; grid-row: 4; max-width: var(--plate); padding-bottom: 52px; }
+  /* The ways on as two rows under the door: the two poems, then the three ways up. */
+  .pp-wb .pp-where { display: grid; grid-template-columns: repeat(3, max-content); justify-content: start; column-gap: 28px; }
+  .pp-wb .pp-where-step + .pp-where-step { grid-column: 2 / span 2; }
+  .pp-wb .pp-door { max-width: var(--plate); }
+  .pp-wb.is-paper .pp-col > .pp-obj { grid-column: 1; grid-row: 1; max-width: var(--plate); margin: 0 0 12px; }
+  .pp-wb.is-paper .pp-top { grid-row: 2; }
+}
+@media (min-width: 1340px) {
+  /* The margin: the plate's column, then ours. The key, the captions and the glosses stand outside the frame. */
+  .pp-wb .pp-top { display: grid; grid-template-columns: var(--plate) minmax(200px, 400px); column-gap: 40px; align-content: start; }
+  .pp-wb .pp-top > * { grid-column: 1 / -1; }
+  .pp-wb .pp-top .pp-key { grid-column: 2; grid-row: 1; align-self: start; margin: 0; max-width: none; }
+  .pp-wb .pp-top .pp-head { grid-row: 1; }
+  .pp-wb:not(.pp-over) .pp-top .pp-v { grid-template-columns: var(--plate) minmax(200px, 400px); column-gap: 40px; }
+  .pp-wb .pp-top .pp-strip { display: grid; grid-template-columns: var(--plate) minmax(200px, 400px); column-gap: 40px; max-width: none; }
+  .pp-wb .pp-top .pp-strip img { grid-column: 1; grid-row: 1; }
+  .pp-wb .pp-top .pp-strip figcaption { grid-column: 2; grid-row: 1; order: 0; margin: 0; align-self: end; padding-bottom: 2px; }
+  .pp-wb .pp-top .pp-n { margin-left: 0; margin-right: 0; }
+  /* As on the plate, on a wide screen: the plate whole in the plate's column, and the type beside it under the key,
+     so the two can be compared line by line (pointing at a line lights it on the plate, as on the live page). */
+  .pp-wb.is-paper .pp-col > .pp-obj { grid-row: 1; }
+  .pp-wb.is-paper .pp-obj figcaption { margin-top: 16px; }
+  .pp-wb.is-paper .pp-obj .pp-hint { display: block; margin-top: 3px; }
+  .pp-wb.is-paper .pp-top { grid-row: 1; pointer-events: none; }
+  .pp-wb.is-paper .pp-top .pp-key, .pp-wb.is-paper .pp-top > .pp-v { pointer-events: auto; }
+  .pp-wb.is-paper .pp-top > .pp-v { display: grid; grid-column: 2; grid-row: 2; grid-template-columns: minmax(0, 1fr); padding: 0; margin-top: 16px; }
+  .pp-wb.is-paper .pp-top .pp-v::before, .pp-wb.is-paper .pp-top .pp-v::after { display: none; }
+  .pp-wb.is-paper .pp-top .pp-l { grid-column: 1; padding-left: 1.4em; padding-right: 0; }
+  .pp-wb.is-paper .pp-top .pp-n { grid-column: 1; height: auto; margin: 1px 0 4px 1.4em; padding-top: 0; }
+}
+
+/* A plate in hand without its cuts (The Sick Rose): the plate whole right under the verse, where a foot would stand.
+   "As on the plate" moves it out of the column into the verse's place (PoemScript). */
+.pp-wb .pp-top > .pp-obj { display: block; max-width: 480px; margin: 8px 0 4px; }
+@media (min-width: 1100px) {
+  .pp-wb .pp-top > .pp-obj { max-width: var(--plate); }
+}
+@media (min-width: 1340px) {
+  .pp-wb .pp-top > .pp-obj { grid-column: 1; }
+}
+
+/* A poem whose widest line needs more than the plate's measure: the frame widens for it (--w, that line in em, stands
+   on the page's root too), so no line of his turns where a screen has the room. */
+/* On a phone a poem with no cut of the plate over it gives the type the page's whole measure, as before: the frame's
+   rule stands in the page's margin instead. */
+@media (min-width: 360px) and (max-width: 479.98px) {
+  .pp-wb:not(.pp-over):not(.pp-wb-cut) { --inset: 0px; }
+  .pp-wb:not(.pp-over):not(.pp-wb-cut) .pp-top .pp-v::after { left: -8px; width: calc(100% + 16px); }
+}
+@media (min-width: 480px) and (max-width: 1099.98px) {
+  .pp-wb:not(.pp-over) .pp-top { max-width: max(480px, calc((var(--w, 19) + 0.4) * 17px + 2 * var(--inset))); }
+}
+@media (min-width: 1100px) {
+  .pp-wb:not(.pp-over) { --plate: max(500px, calc((var(--w, 19) + 0.4) * 19.5px + 2 * var(--inset))); }
+}
+
+/* His poems overview. */
+.pp-wb.pp-over .pp-o-intro { display: grid; grid-template-columns: 106px 84px minmax(0, 1fr); column-gap: 10px; align-items: start; margin: 8px 0 4px; }
+.pp-wb.pp-over .pp-o-intro .pp-trio { display: contents; }
+.pp-wb.pp-over .pp-o-intro .pp-trio figure:nth-child(1) { grid-column: 1; grid-row: 1; }
+.pp-wb.pp-over .pp-o-intro .pp-trio figure:nth-child(2) { grid-column: 2; grid-row: 1; }
+.pp-wb.pp-over .pp-o-intro .pp-lede { grid-column: 3; grid-row: 1; font-size: 14.5px; line-height: 1.36; }
+.pp-wb .pp-o-idx { border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); margin: 6px 0 2px; }
+.pp-wb .pp-o-idx ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 10px; }
+.pp-wb .pp-o-idx ul + ul { border-top: 1px solid var(--look-faint); }
+.pp-wb .pp-o-idx a { display: flex; align-items: center; min-height: 44px; font-size: 14.5px; line-height: 1.18; color: var(--look-ink); text-decoration-color: var(--look-ours); }
+.pp-wb .pp-o-phone { display: none; }
+.pp-wb.pp-over .pp-o-mid .pp-tail { display: block; max-width: 480px; margin: 0 0 12px; }
+.pp-wb.pp-over .pp-o-mid .pp-tail figcaption { margin-top: 7px; }
+@media (prefers-color-scheme: dark) {
+  .pp-wb.pp-over .pp-o-mid .pp-tail { margin: 10px 8px 12px; }
+  .pp-wb.pp-over .pp-o-mid .pp-tail figcaption { margin-top: 15px; }
+  .pp-wb.pp-over .pp-o-intro .pp-trio figure:nth-child(2) img, .pp-wb.pp-over .pp-o-title img { box-shadow: 0 0 0 6px var(--mat); }
+  .pp-wb.pp-over .pp-o-intro { column-gap: 16px; padding: 6px 6px 0 0; }
+  .pp-wb.pp-over .pp-o-title { padding: 6px; }
+}
+@media (min-width: 1100px) {
+  .pp-wb.pp-over .pp-o-intro { display: block; margin: 0; padding: 0; }
+  .pp-wb.pp-over .pp-o-intro .pp-trio { display: none; }
+  .pp-wb.pp-over .pp-o-intro .pp-lede { font-size: 17px; line-height: 1.4; }
+  .pp-wb.pp-over .pp-o-wall .pp-o-title { margin-top: 30px; }
+  /* The title page stands on the wall at the top, so it is not shown a second time at the foot. */
+  .pp-wb.pp-over .pp-o-print .pp-o-title { display: none; }
+  .pp-wb.pp-over .pp-o-print .pp-o-print-text { grid-column: 2; }
+}
+@media (min-width: 1340px) {
+  .pp-wb .pp-o-idx { display: none; }
+}

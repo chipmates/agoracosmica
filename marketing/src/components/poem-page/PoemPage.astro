@@ -1,9 +1,9 @@
 ---
-// One Dickinson or Blake poem on its page. Dickinson's look sets its own body (PoemLeaf.astro); what follows is the
-// family's: the poet's own paper on the wall (a cut of its head over the title on a
-// phone), our setting of the poem beside it with notes at the lines, then the door into the stories, our note,
-// the poet, the ways on, the type and the sources. Verse, titles, dates, the page's name, address and description
-// come from the poem data module. A poem without its paper in hand reads whole without it.
+// One Dickinson or Blake poem on its page. Dickinson's look sets its own body (PoemLeaf.astro). Blake's is his plate
+// opened: the label and the controls, then the plate's head over our setting of the poem in a frame, its foot under
+// it, the key, the door into the stories, our note, the poet, the ways on, the type and the sources. Verse, titles,
+// dates, the page's name, address and description come from the poem data module. A poem without its paper in hand
+// reads whole without it.
 import Public from '../../layouts/Public.astro';
 import PlayerHead from '../player/PlayerHead.astro';
 import PlayerDock from '../player/PlayerDock.astro';
@@ -13,6 +13,7 @@ import PoemDoor from './PoemDoor.astro';
 import PoemLeaf from './PoemLeaf.astro';
 import PoemScript from './PoemScript.astro';
 import { FACE, NOTES, OUR_NOTE, PAPER, POET, WORDS, houghtonPaper, srcsetOf, typo, type Poet } from './paper';
+import { LISTEN, cutSrcset } from '../../looks/blake/look';
 import { figureImage } from '../../lib/figureImages';
 import { breadcrumbSchema } from '../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../lib/urls';
@@ -102,7 +103,11 @@ const schemas = [
     { name: poem.title, url: PAGE_URL },
   ]),
 ];
-const two = paper?.kind === 'print' && paper.cuts.length > 1;
+// His plate's head shows its first lines as he lettered them: a slip of the plate at one of those lines is not shown again.
+const head = paper?.head;
+const drop = head ? (NOTES[ref] ?? []).filter((x) => x.line <= 4 && x.slip && !x.glosses).map((x) => x.line) : [];
+const key = notes.length > 0 && P.keyNote ? P.keyNote : P.key;
+const CUT_SIZES = '(min-width: 1100px) 500px, (min-width: 512px) 480px, calc(100vw - 32px)';
 ---
 <Public
   look={id}
@@ -126,36 +131,48 @@ const two = paper?.kind === 'print' && paper.cuts.length > 1;
   <link slot="head" rel="preload" href="/fonts/libre-caslon-text-v5-latin-italic.woff2" as="font" type="font/woff2" crossorigin />
   {storyDock && <PlayerDock slot="dock" lang={lang} portraits={false} />}
   {id === 'dickinson' ? <PoemLeaf poem={poem} paper={paper} held={held} notes={notes} by={by} storyDock={storyDock} previous={previous} next={next} cite={cite} /> : (
-  <div class:list={['pp', id === 'dickinson' ? 'pp-ed' : 'pp-wb', paper ? (two ? 'pp-o-1890' : `pp-o-${paper.kind}`) : 'pp-noobj', `pp-k-${poem.key}`]}>
+  <div class:list={['pp', 'pp-wb', paper ? `pp-o-${paper.kind}` : 'pp-noobj', `pp-k-${poem.key}`, `pp-w-${id}-${poem.key}`, { 'pp-wb-cut': !!head }]}>
     <div class="pp-open">
-      <article class="pp-top">
-        {paper?.head && (
-          <figure class="pp-strip">
-            <img src={paper.head.src} width={paper.head.width} height={paper.head.height} alt={paper.head.alt} class={paper.head.paper ? 'pp-paper' : undefined} fetchpriority="high" decoding="async" />
-            <figcaption>{paper.head.caption}</figcaption>
-          </figure>
-        )}
+      <header class="pp-tag">
+        <h1>{poem.title}</h1>
+        <p class="pp-by">{by}{poem.collectionLine && <span class="pp-by-from">{poem.collectionLine}</span>}</p>
         <p class="pp-ways">
           <a class="pp-back" href={poet.collectionPath}>{P.back}</a>
           {paper && <button type="button" class="pp-as" data-pp-as aria-pressed="false" data-off={paper.asPaper} data-on={paper.asText}>{paper.asPaper}</button>}
+          <button type="button" class="pp-listen" aria-disabled="true"><span class="pp-tri" aria-hidden="true"></span><span class="pp-listen-t">{LISTEN.word}<span class="pp-listen-v">{LISTEN.what}</span></span></button>
         </p>
-        <h1>{poem.title}</h1>
-        <p class="pp-by">{by}{poem.collectionLine && <span class="pp-by-from">{poem.collectionLine}</span>}</p>
-        <PoemVerse poemRef={ref} text={poem.text} heldNote={poem.note || undefined} heldAfter={held} lit={!!paper?.lines} />
+      </header>
+      <div class="pp-col">
+      <article class="pp-top">
+        {head && (
+          <figure class="pp-strip pp-head">
+            <img src={head.src} srcset={cutSrcset(head)} sizes={CUT_SIZES} width={head.width} height={head.height} alt={head.alt} fetchpriority="high" decoding="async" />
+            <figcaption>{head.caption}</figcaption>
+          </figure>
+        )}
+        <PoemVerse poemRef={ref} text={poem.text} heldNote={poem.note || undefined} lit={!!paper?.lines} drop={drop} />
+        {paper?.foot && (
+          <figure class="pp-strip pp-tail">
+            <img src={paper.foot.src} srcset={cutSrcset(paper.foot)} sizes={CUT_SIZES} width={paper.foot.width} height={paper.foot.height} alt={paper.foot.alt} loading="lazy" decoding="async" />
+            <figcaption>{paper.foot.caption}{paper.size && <span class="pp-size">{paper.size}</span>}<span class="pp-credit">{paper.credit}</span></figcaption>
+          </figure>
+        )}
+        {paper && !paper.foot && <PoemPaper paper={paper} cls="pp-obj" sizes={CUT_SIZES} />}
+        <p class="pp-key">{key[0]}<span class="pp-ink-l">{WORDS.inkLight}</span><span class="pp-ink-d">{WORDS.inkDark}</span>{key[1]} {(NOTES[ref] || poem.note) && <button type="button" class="pp-hide" data-pp-hide aria-pressed="false" data-hide={WORDS.hide} data-show={WORDS.show}>{WORDS.hide}</button>}</p>
       </article>
 
       <section class="pp-after">
-        <p class="pp-key">{P.key[0]}<span class="pp-ink-l">{WORDS.inkLight}</span><span class="pp-ink-d">{WORDS.inkDark}</span>{P.key[1]} {(NOTES[ref] || poem.note) && <button type="button" class="pp-hide" data-pp-hide aria-pressed="false" data-hide={WORDS.hide} data-show={WORDS.show}>{WORDS.hide}</button>}</p>
         {storyDock && storyPick(ref) && <PoemDoor poet={id} pickKey={ref} tie={P.tie(paper)} id="pp-door-h" />}
-        {notes.length > 0 && (
-          <section class="pp-note">
-            <h2>{WORDS.ourNote}</h2>
-            {notes.map((t) => <p>{typo(t)}</p>)}
-          </section>
-        )}
       </section>
+      </div>
+      {notes.length > 0 && (
+        <section class="pp-note">
+          <h2>{WORDS.ourNote}</h2>
+          {notes.map((t) => <p>{typo(t)}</p>)}
+        </section>
+      )}
 
-      {paper && <PoemPaper paper={paper} cls="pp-obj" sizes="(min-width: 1100px) 470px, calc(100vw - 32px)" eager={!paper.head} />}
+      {paper?.foot && <PoemPaper paper={paper} cls="pp-obj" sizes={CUT_SIZES} />}
 
       {face && (
         <figure class="pp-face">
@@ -183,10 +200,12 @@ const two = paper?.kind === 'print' && paper.cuts.length > 1;
         </section>
       </section>
 
-      <section class="pp-about">
+      <div class="pp-end">
         <p class="pp-colophon">{P.colophon}</p>
-        <p class="pp-source">{typo(poet.sourceNote)}</p>
-      </section>
+        <section class="pp-about">
+          <p class="pp-source">{typo(poet.sourceNote)}</p>
+        </section>
+      </div>
     </div>
   </div>
   )}

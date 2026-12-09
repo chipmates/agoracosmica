@@ -42,7 +42,7 @@ const [before, after] = caption.split('{ink}');
   </div>
   <figcaption>
     <span class="pp-cap">{before}{after !== undefined && <Fragment><span class="pp-ink-l">{ink.light}</span><span class="pp-ink-d">{ink.dark}</span>{after}</Fragment>}</span>
-    {paper.hint && !firstOnly && <span class="pp-hint">{paper.hint}</span>}
+    {paper.size && !firstOnly && <span class="pp-size">{paper.size}</span>}{paper.hint && !firstOnly && <span class="pp-hint">{paper.hint}</span>}
     <span class="pp-credit">{paper.credit}</span>
     {cuts[0].more && cuts[0].more.length > 0 && (
       <span class="pp-more">{cuts[0].more.map((href, i) => <a href={href} target="_blank" rel="noopener">{WORDS.page(i + 2)}</a>)}</span>

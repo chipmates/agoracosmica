@@ -14,6 +14,8 @@ import LeonardoSources from '../../../../components/leonardo/LeonardoSources.ast
 import TextPageStories from '../../../../components/textpage/TextPageStories.astro';
 import TextPageVerse from '../../../../components/textpage/TextPageVerse.astro';
 import TextPageMore from '../../../../components/textpage/TextPageMore.astro';
+import '../../../../looks/blake/look.css';
+import '../../../../looks/base.css';
 import '../../../../components/leonardo/leonardo.css';
 import '../../../../components/textpage/textpage.css';
 import { articleSchema, breadcrumbSchema } from '../../../../lib/schemas';
@@ -109,6 +111,7 @@ const sources = [
 ];
 ---
 <Public
+  look="blake"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -262,9 +265,18 @@ const sources = [
 </Public>
 
 <style>
-  /* The poem set as on the other Blake poem pages: a quiet rule at its left. */
+  /* A look takes the house's padding off the main area, so the page keeps its own room under the bar. */
+  .leo {
+    padding: 1rem 1rem 0;
+  }
+  @media (min-width: 641px) {
+    .leo {
+      padding-top: 3.5rem;
+    }
+  }
+  /* His look's paper, ink and type. The poem was never etched, so it takes no plate's frame: a quiet rule of ours at its left. */
   .au-poem {
-    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 30%, transparent);
+    border-left: 1.5px solid var(--look-rule);
     padding-left: 1.5rem;
     max-width: 34rem;
   }

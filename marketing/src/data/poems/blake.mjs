@@ -62,7 +62,7 @@ export const blakeGroups = [
         key: 'lamb',
         title: 'The Lamb',
         intro:
-          'A child asks a lamb who made it, then answers the question. The counter-question lives in Experience, in The Tyger below.',
+          'A child asks a lamb who made it, then answers the question. The counter-question comes in Experience, in The Tyger.',
       },
       {
         key: 'chimneyi',
@@ -74,7 +74,7 @@ export const blakeGroups = [
         key: 'divine',
         title: 'The Divine Image',
         intro:
-          'A hymn to Mercy, Pity, Peace, and Love, and to where they actually live. Blake finds the divine nowhere but in the human form.',
+          'A hymn to Mercy, Pity, Peace, and Love, and to where they actually live. Blake finds the divine in the human form.',
       },
       {
         key: 'infantjoy',
@@ -106,13 +106,13 @@ export const blakeGroups = [
         key: 'sickrose',
         title: 'The Sick Rose',
         intro:
-          'Eight lines, one image, no explanation. Whatever the invisible worm is in your life, the poem already knows about it.',
+          'Eight lines, one image, no explanation. The poem never says what the invisible worm is.',
       },
       {
         key: 'poisontree',
         title: 'A Poison Tree',
         intro:
-          'What happens to anger you do not speak. It gets watered, it grows, it bears bright fruit, and somebody eats it.',
+          'What happens to anger that is never spoken. It gets watered, it grows, it bears a bright apple, and in the morning the foe lies outstretched beneath the tree.',
       },
       {
         key: 'clodpebble',
@@ -130,7 +130,7 @@ export const blakeGroups = [
         key: 'chimneye',
         title: 'The Chimney Sweeper',
         intro:
-          'The Innocence poem of the same name, seen without the dream. The parents are at church, praising a God the child says is made of their misery.',
+          'The Innocence poem of the same name, seen without the dream. The parents are at church, praising God and his priest and king, who, in the child\'s words, "make up a heaven of our misery."',
       },
     ],
   },

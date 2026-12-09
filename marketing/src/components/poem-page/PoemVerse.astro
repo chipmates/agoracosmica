@@ -20,11 +20,13 @@ interface Props {
   asides?: Array<{ after: number; at: number; word: string; gloss: string; cls: string }>;
   /** A slip cut from a book stands on a mat of the book's cloth. */
   mat?: boolean;
+  /** Lines whose note is left out, where the page already shows the paper at that line. */
+  drop?: number[];
 }
 
-const { poemRef, text, heldNote, heldAfter, lit = false, syllables, asides = [], mat = false } = Astro.props;
+const { poemRef, text, heldNote, heldAfter, lit = false, syllables, asides = [], mat = false, drop = [] } = Astro.props;
 const [poet, key] = poemRef.split(':');
-const notes: LineNote[] = NOTES[poemRef] ?? [];
+const notes: LineNote[] = (NOTES[poemRef] ?? []).filter((x) => !drop.includes(x.line));
 
 type Part = { t: string; mark: boolean };
 const marked = (line: string, marks: string[]): Part[] => {

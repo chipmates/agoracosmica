@@ -1,6 +1,6 @@
 ---
-// A poet's poems on one page: the poet, three real objects and one poem whole beside its paper with the door into
-// the stories; then every poem by first line, and every poem whole, each beside its paper where one may be shown;
+// A poet's poems on one page: the poet, the real objects and one poem whole with its paper and the door into the
+// stories; then every poem in a list, and every poem whole, each beside its paper where one may be shown;
 // then how the poems reached paper, the type and the sources. Verse, titles, years and holders come from the data.
 import PoemVerse from './PoemVerse.astro';
 import PoemPaper from './PoemPaper.astro';
@@ -8,6 +8,7 @@ import PoemDoor from './PoemDoor.astro';
 import PoemScript from './PoemScript.astro';
 import { FACE, OVERVIEW, OVERVIEW_PAPER, PAPER, POET, WORDS, cap, houghtonPaper, inkOf, srcsetOf, typo, type Poet } from './paper';
 import { COVER } from '../../looks/dickinson/look';
+import { cutSrcset } from '../../looks/blake/look';
 import { poets, poemsByPoet } from '../../data/poems/index.mjs';
 import { dickinsonPoems } from '../../data/poems/dickinson.mjs';
 import { numberWord } from '../../lib/figureWorld';
@@ -51,6 +52,10 @@ const other: Poet = id === 'dickinson' ? 'blake' : 'dickinson';
 const ed = id === 'dickinson';
 const ink = inkOf(id);
 const band = ed ? COVER : null;
+// His look: one row of his face, his title page and what the page holds, the twelve by title, the foot of his plate
+// under The Tyger; on the wall his face and his title page.
+const wb = id === 'blake';
+const contents = wb ? WORDS.byTitle(count) : WORDS.contents(count);
 ---
 <div class:list={['pp', 'pp-over', id === 'dickinson' ? 'pp-ed' : 'pp-wb']}>
   <aside class="pp-o-wall">
@@ -60,7 +65,12 @@ const band = ed ? COVER : null;
         <figcaption><span class="pp-cap">{face.caption}</span><span class="pp-credit">{face.credit}</span></figcaption>
       </figure>
     )}
-    {firstPaper && <PoemPaper paper={firstPaper} firstOnly cls="pp-obj" sizes="300px" ink={ink} />}
+    {wb ? O.title && (
+      <figure class="pp-o-title">
+        <img src={O.title.src} srcset={srcsetOf(O.title)} sizes="340px" width={O.title.width} height={O.title.height} alt={O.title.alt} decoding="async" />
+        <figcaption><span class="pp-cap">{O.title.caption}</span><span class="pp-credit">{O.title.credit}</span></figcaption>
+      </figure>
+    ) : firstPaper && <PoemPaper paper={firstPaper} firstOnly cls="pp-obj" sizes="300px" ink={ink} />}
   </aside>
 
   <article class="pp-o-mid">
@@ -70,10 +80,24 @@ const band = ed ? COVER : null;
         <figcaption class="pp-ed-cap">{band.bandCaption}</figcaption>
       </figure>
     )}
-    <h1>{ed ? typo(heading) : heading}</h1>
+    <h1>{typo(heading)}</h1>
     <p class="pp-by">{O.by}</p>
-    <p class="pp-lede"><span>{O.lede(cap(count))}</span> <span class="pp-key">{P.keyAll[0]}<span class="pp-ink-l">{ink.light}</span><span class="pp-ink-d">{ink.dark}</span>{P.keyAll[1]}</span></p>
-    {!ed && O.trio.length > 0 && (
+    {wb ? (
+      <div class="pp-o-intro">
+        <p class="pp-lede"><span>{O.lede(cap(count))}</span> <span class="pp-key">{P.keyAll[0]}<span class="pp-ink-l">{ink.light}</span><span class="pp-ink-d">{ink.dark}</span>{P.keyAll[1]}</span></p>
+        {O.trio.length > 0 && (
+          <div class="pp-trio">
+            {O.trio.map((t) => (
+              <figure>
+                <img src={t.pic.src} srcset={srcsetOf(t.pic)} sizes="30vw" width={t.pic.width} height={t.pic.height} alt={t.pic.alt} class={t.pic.paper ? 'pp-paper' : undefined} decoding="async" />
+                <figcaption>{t.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
+    ) : <p class="pp-lede"><span>{O.lede(cap(count))}</span> <span class="pp-key">{P.keyAll[0]}<span class="pp-ink-l">{ink.light}</span><span class="pp-ink-d">{ink.dark}</span>{P.keyAll[1]}</span></p>}
+    {!ed && !wb && O.trio.length > 0 && (
       <div class="pp-trio">
         {O.trio.map((t) => (
           <figure>
@@ -98,8 +122,12 @@ const band = ed ? COVER : null;
           ))}
         </div>
       </details>
+    ) : wb ? (
+      <nav class="pp-o-idx" aria-label={contents}>
+        {groups.map((g) => <ul aria-label={g.title}>{g.keys.map((k) => <li><a href={`#p-${k}`}>{typo(byKey.get(k)!.title)}</a></li>)}</ul>)}
+      </nav>
     ) : <a class="pp-all-link" href="#list">{WORDS.contents(count)}</a>}
-    {firstPaper?.head && (
+    {!wb && firstPaper?.head && (
       <figure class="pp-strip">
         <img src={firstPaper.head.src} width={firstPaper.head.width} height={firstPaper.head.height} alt={firstPaper.head.alt} class={firstPaper.head.paper ? 'pp-paper' : undefined} loading="lazy" decoding="async" />
         <figcaption>{firstPaper.head.caption}</figcaption>
@@ -107,6 +135,12 @@ const band = ed ? COVER : null;
     )}
     <h2 class="pp-o-poem-h" id={`p-${first.key}`}>{typo(first.title)}</h2>
     {ed ? <div class="pp-ed-leaf"><PoemVerse poemRef={`${id}:${first.key}`} text={first.text} heldNote={first.note || undefined} heldAfter={heldAt(first)} mat={true} /></div> : <PoemVerse poemRef={`${id}:${first.key}`} text={first.text} heldNote={first.note || undefined} heldAfter={heldAt(first)} />}
+    {wb && firstPaper?.foot && (
+      <figure class="pp-strip pp-tail">
+        <img src={firstPaper.foot.src} srcset={cutSrcset(firstPaper.foot)} sizes="(min-width: 1100px) 500px, (min-width: 512px) 480px, calc(100vw - 32px)" width={firstPaper.foot.width} height={firstPaper.foot.height} alt={firstPaper.foot.alt} loading="lazy" decoding="async" />
+        <figcaption>{firstPaper.foot.caption}<span class="pp-credit">{firstPaper.credit}</span></figcaption>
+      </figure>
+    )}
     <p class="pp-key">{P.key[0]}<span class="pp-ink-l">{ink.light}</span><span class="pp-ink-d">{ink.dark}</span>{P.key[1]} <button type="button" class="pp-hide" data-pp-hide aria-pressed="false" data-hide={WORDS.hide} data-show={WORDS.show}>{WORDS.hide}</button></p>
     <p class="pp-own"><a href={first.path}>{WORDS.own(typo(first.title))}</a></p>
     {door && <PoemDoor poet={id} pickKey={`page:${id}`} tie={O.tie} id="pp-door-h" />}
@@ -120,11 +154,11 @@ const band = ed ? COVER : null;
         ))}
       </div>
     )}
-    {firstPaper && <div class="pp-o-phone"><PoemPaper paper={firstPaper} firstOnly cls="pp-obj" sizes="calc(100vw - 32px)" ink={ink} /></div>}
+    {!wb && firstPaper && <div class="pp-o-phone"><PoemPaper paper={firstPaper} firstOnly cls="pp-obj" sizes="calc(100vw - 32px)" ink={ink} /></div>}
   </article>
 
   <section class="pp-o-list" id="list">
-    <h2>{WORDS.contents(count)}</h2>
+    <h2>{contents}</h2>
     <div class="pp-themes">
       {groups.map((g) => (
         <section class="pp-theme">
@@ -138,7 +172,7 @@ const band = ed ? COVER : null;
     </div>
   </section>
 
-  <section class="pp-anth" id="whole" aria-label={WORDS.contents(count)}>
+  <section class="pp-anth" id="whole" aria-label={contents}>
     {groups.map((g) => (
       <section class="pp-a-theme" id={g.id}>
         <h2 class="pp-a-th">{g.title}</h2>
