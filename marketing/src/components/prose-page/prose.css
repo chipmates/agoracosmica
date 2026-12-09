@@ -290,6 +290,18 @@
   .pz-jnotes .pz-f-ref { width: 5.6em; }
 }
 
+/* From 1100 to 1379 px the wide grid (340 + 16 + 76 + 580 + 268 px with 96 px of margins) is wider than the window
+   and its notes column was cut off at the right edge: every column narrows there. */
+@media (min-width: 1100px) and (max-width: 1379.98px) {
+  .pz { padding-left: 32px; padding-right: 32px; }
+  .pz-op { grid-template-columns: 272px minmax(0, 1fr); }
+  .pz-main > :not(.pz-p) { margin-left: 56px; }
+  .pz-main > .pz-hd { grid-template-columns: minmax(0, 580px) 216px; column-gap: 28px; }
+  .pz-themes--med { margin-left: 344px; }
+  .pz-p { grid-template-columns: 56px minmax(0, 580px) 216px; }
+  .pz-notes { padding-left: 28px; }
+}
+
 @media print {
   .pz-themes, .pz-door, .pz-key .pz-hide, .pz-ways, .pz-all, .pz-cite button, .pz-cite-line button { display: none; }
 }
