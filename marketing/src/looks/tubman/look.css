@@ -1,0 +1,32 @@
+/* Harriet Tubman's look: its faces. Its colours stand in client/src/index.css under [data-look="tubman"]. Values only:
+   no layout here. Old Standard sets the title, the heads, the page numbers and everything Bradford printed: the Lovelace
+   look's cut, used by reference (one file for the looks that share it, its licence beside it there). Literata, the
+   house's reading face (files and licence in public/fonts/literata/), sets our notes and every italic. The open and the
+   condensed capitals of the 1869 title page have no face here: they stand only in the picture of that page. */
+/* type:start */
+@font-face {
+  font-family: 'Tubman Modern';
+  src: url('../lovelace/fonts/lovelace-modern-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Tubman Reader';
+  src: url('/fonts/literata/literata-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Tubman Reader';
+  src: url('/fonts/literata/literata-400i-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */
+[data-look="tubman"] {
+  --look-face: 'Tubman Reader', Georgia, 'Times New Roman', serif;
+  --look-face-modern: 'Tubman Modern', 'Old Standard TT', Georgia, 'Times New Roman', serif;
+}

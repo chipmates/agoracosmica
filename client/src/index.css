@@ -945,6 +945,33 @@ button {
 }
 /* look:end mozart */
 
+/* look:tubman (Scenes in the Life of Harriet Tubman, Auburn 1869, the New York Public Library's copy: its paper, its
+   cloth, its gold stamp and its print, measured on the scan, and the ink of the frontispiece).
+   Light: the book open. The ground is the paper of the blank page that faces the title page (PDF p. 8), at its shaded
+   inner edge by the fold. Bradford's printing stands in the frontispiece's black, ours in the cover's cloth.
+   Dark: the book closed. The cloth is the ground, the title page's paper the letters, ours the gold of the stamp. */
+[data-look="tubman"] {
+  --look-wall: #dfd3ac;  /* PDF p. 8, the tenth of its width by the fold, its darkest hundredth: the paper in shade */
+  --look-ink: #1e1813;   /* the frontispiece's ink, its darkest tenth: everything Bradford printed */
+  --look-prose: #463d2b; /* the print of the title page at its darkest hundredth: the house bar and footer */
+  --look-ours: #641609;  /* the cover's cloth, the median of its lower field: every word of ours */
+  --look-mark: #641609;  /* the cloth: the dotted line under a word italic in 1869, the line under a changed word */
+  --look-rule: #463d2b;  /* the print: the rules are its ink, as the short rule on the title page */
+  --look-faint: #c8b395; /* the flyleaf (PDF p. 5) at its darkest hundredth: the faintest lines */
+}
+@media (prefers-color-scheme: dark) {
+  [data-look="tubman"] {
+    --look-wall: #470800;  /* the cloth in the shadow of the stamp's frame (the stamp's part of the cover, darkest fiftieth) */
+    --look-ink: #f3e8c7;   /* the title page's paper, its median: everything Bradford printed */
+    --look-prose: #eddeb8; /* the same paper in its shade (darkest tenth): the house bar and footer */
+    --look-ours: #d2b377;  /* the gold stamp where the light catches it (lightest tenth #b28c52), lifted until small italics read */
+    --look-mark: #d2b377;  /* as ours */
+    --look-rule: #926932;  /* the gold stamp, its median */
+    --look-faint: #722517; /* the cloth where the light catches it (lightest tenth of the lower field) */
+  }
+}
+/* look:end tubman */
+
 /* =================
    COSMIC PARTICLES (Battery Optimized)
    Paused by default - activate only when needed

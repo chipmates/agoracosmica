@@ -40,6 +40,7 @@ const FAMILY_CSS = [
   'components/textpage/austen-pages.css',
   'components/textpage/woolf-pages.css',
   'components/textpage/mozart-pages.css',
+  'components/textpage/tubman-pages.css',
 ].map((p) => join(MARKETING, 'src', p));
 const PUBLIC_ROOTS = [join(MARKETING, 'public'), join(REPO, 'client', 'public')];
 

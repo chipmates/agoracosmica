@@ -1,0 +1,234 @@
+/* Her type, then the house dressed by a look, pulled in here and not imported by the page, so the two files reach
+   only her page's own style chunk. */
+@import '../../looks/tubman/look.css';
+@import '../../looks/base.css';
+
+/* Harriet Tubman's quotes page (.ht): a layout variant of the text-page family for a book read front to back (cover,
+   frontispiece and title page, her lines each with its printed page, the list of subscribers). Every rule hangs on .ht
+   under [data-look="tubman"], so the shared parts stay as they are on every other page. Reads only var(--look-*).
+   One rule for whose words these are: --look-ink and the upright book face are what Bradford printed, and nothing
+   else. Everything of ours is --look-ours: heads upright, every other word in italics. */
+:root[data-look="tubman"] .pub-content.ht {
+  --ht-pad: 16px;
+  --ht-modern: var(--look-face-modern);
+  --ht-margin: 400px;
+  max-width: none; margin: 0; padding: 0 0 44px;
+  font-family: var(--look-face); font-style: italic; font-size: 16px; line-height: 1.5; color: var(--look-ours);
+}
+:root[data-look="tubman"] .ht *, :root[data-look="tubman"] .ht *::before, :root[data-look="tubman"] .ht *::after { box-sizing: border-box; }
+:root[data-look="tubman"] .ht img { display: block; width: 100%; height: auto; }
+:root[data-look="tubman"] .ht figure { margin: 0; }
+:root[data-look="tubman"] .ht figcaption { margin-top: 6px; font-family: var(--look-face); font-style: italic; font-size: 13.5px; line-height: 1.42; color: var(--look-ours); }
+:root[data-look="tubman"] .ht .ht-credit { display: block; font-size: 12.5px; }
+:root[data-look="tubman"] .ht a { color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+:root[data-look="tubman"] .ht :is(.ht-only-wide, .ht-only-dark) { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root[data-look="tubman"] .ht .ht-only-light { display: none; }
+  :root[data-look="tubman"] .ht .ht-only-dark { display: inline; }
+  /* paper at night: dimmed so it sits on the cloth, nothing else */
+  :root[data-look="tubman"] .ht .ht-paper { filter: brightness(0.78); }
+}
+
+/* the way back, one quiet line */
+:root[data-look="tubman"] .ht .pub-breadcrumbs { margin: 0; padding: 0 var(--ht-pad); }
+:root[data-look="tubman"] .ht .pub-breadcrumbs li { font-family: var(--look-face); font-style: italic; font-size: 13.5px; color: var(--look-ours); }
+:root[data-look="tubman"] .ht .pub-breadcrumbs a { color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+:root[data-look="tubman"] .ht .pub-breadcrumbs :is(.pub-breadcrumbs__sep, [aria-current="page"]) { color: var(--look-ours); }
+:root[data-look="tubman"] .ht .pub-breadcrumbs li:last-child { display: none; }
+
+/* the opening: the cloth cover across the screen, then the frontispiece beside the title */
+:root[data-look="tubman"] .ht-open { display: grid; grid-template-columns: 118px minmax(0, 1fr); column-gap: 14px; align-items: start; padding: 0 var(--ht-pad); }
+:root[data-look="tubman"] .ht .ht-cover { grid-column: 1 / -1; margin: 0 calc(-1 * var(--ht-pad)) 11px; }
+:root[data-look="tubman"] .ht .ht-cover figcaption { margin: 5px var(--ht-pad) 0; font-size: 12.5px; }
+:root[data-look="tubman"] .ht-front { grid-column: 1; }
+:root[data-look="tubman"] .ht-head { grid-column: 2; }
+:root[data-look="tubman"] .ht-title { margin: -3px 0 0; font-family: var(--ht-modern); font-style: normal; font-weight: 400; font-size: 27px; line-height: 1.08; letter-spacing: 0; color: var(--look-ours); }
+:root[data-look="tubman"] .ht-lede { margin: 8px 0 0; font-size: 14.5px; line-height: 1.4; }
+
+/* a head as the 1869 book runs its heads: spaced capitals, the page number on the outer side */
+:root[data-look="tubman"] .ht-run { display: flex; align-items: baseline; column-gap: 8px; margin: 0 0 8px; min-height: 24px; font-family: var(--ht-modern); font-style: normal; font-weight: 400; font-size: 13px; line-height: 24px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: var(--look-ours); }
+:root[data-look="tubman"] .ht-run__t { flex: 1; text-align: center; }
+:root[data-look="tubman"] .ht-run__t::after { content: '.'; }
+:root[data-look="tubman"] .ht-run__no { font-size: 19px; letter-spacing: 0; }
+:root[data-look="tubman"] .ht-run--verso { flex-direction: row-reverse; }
+
+/* what Bradford printed: her words large, Bradford's own among them small, one ink */
+:root[data-look="tubman"] .ht-record { margin: 16px 0 0; }
+:root[data-look="tubman"] .ht-entry { margin: 0 var(--ht-pad) 30px; padding-top: 12px; border-top: 1px solid var(--look-rule); scroll-margin-top: 5.5rem; }
+:root[data-look="tubman"] .ht-entry--first { padding-top: 0; border-top: 0; }
+:root[data-look="tubman"] .ht-hers { margin: 0; padding: 0; border: 0; background: none; }
+:root[data-look="tubman"] .ht-hers p { margin: 0; font-family: var(--ht-modern); font-style: normal; font-size: 19px; line-height: 1.45; color: var(--look-ink); }
+:root[data-look="tubman"] .ht-entry--first .ht-hers p { font-size: 21px; line-height: 1.43; }
+:root[data-look="tubman"] .ht-b { font-size: 0.76em; }
+:root[data-look="tubman"] .ht-cut { font-family: var(--look-face); font-style: italic; color: var(--look-ours); }
+/* two marks of ours on her words, each named in its note */
+:root[data-look="tubman"] .ht-it { text-decoration: underline dotted var(--look-mark); text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
+:root[data-look="tubman"] .ht-chg { text-decoration: underline solid var(--look-mark); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+:root[data-look="tubman"] .ht-where { margin: 7px 0 0; font-size: 13.5px; line-height: 1.4; }
+:root[data-look="tubman"] .ht-where cite { font-style: inherit; }
+:root[data-look="tubman"] .ht-gloss { margin: 3px 0 0; font-size: 13.5px; line-height: 1.5; }
+:root[data-look="tubman"] .ht-gloss__w { font-family: var(--ht-modern); font-style: normal; font-size: 14.5px; color: var(--look-ink); }
+:root[data-look="tubman"] .ht .ht-print { margin-top: 12px; }
+:root[data-look="tubman"] .ht .ht-print__head { margin-bottom: 3px; }
+:root[data-look="tubman"] .ht-note { margin: 10px 0 0; max-width: 36rem; font-size: 14.5px; line-height: 1.48; }
+:root[data-look="tubman"] .ht-key { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--look-faint); max-width: 36rem; font-size: 13.5px; line-height: 1.45; }
+:root[data-look="tubman"] .ht-hidep { margin: 0; }
+:root[data-look="tubman"] .ht-hide { min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--look-ours); font: italic 15px/1 var(--look-face); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; cursor: pointer; }
+:root[data-look="tubman"] .ht-ver + .ht-ver { margin-top: 20px; }
+:root[data-look="tubman"] .ht-ver__h { margin: 0 0 3px; font-size: 13.5px; line-height: 1.4; }
+
+/* the way to every line */
+:root[data-look="tubman"] .ht-jump { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; margin: 12px 0 0; font-size: 15px; }
+:root[data-look="tubman"] .ht-jump a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* the door to her stories, after the first passage: the house's door in the look's inks */
+:root[data-look="tubman"] .ht-door { margin: 6px 0 0; padding: 13px 0 6px; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="tubman"] .ht-door__tie { margin: 0 0 7px; font-size: 15.5px; line-height: 1.45; }
+:root[data-look="tubman"] .ht-door__what { margin: 0; font-size: 13.5px; line-height: 1.45; }
+:root[data-look="tubman"] .ht-door__first { margin: 6px 0 10px; font-size: 16.5px; line-height: 1.4; }
+:root[data-look="tubman"] .ht-door__label { font-size: 13.5px; }
+:root[data-look="tubman"] .ht-door__line { display: block; }
+:root[data-look="tubman"] .ht-door .sp-door { margin: 8px 0 0; padding: 0; border: 0; background: none; text-align: left; max-width: none; --sp-accent: var(--look-ours); --sp-ink: var(--look-ours); --sp-ink-2: var(--look-ours); --sp-ink-3: var(--look-ours); --sp-plate: transparent; --sp-plate-hover: transparent; --sp-hair-strong: var(--look-rule); --sp-hair: var(--look-faint); --sp-disc: transparent; --sp-disc-hover: transparent; --sp-disc-ink: var(--look-ours); --sp-ring: var(--look-ours); --sp-ring-track: var(--look-faint); }
+:root[data-look="tubman"] .ht-door .sp-door__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-look="tubman"] .ht-door .sp-door__note { display: none; }
+:root[data-look="tubman"] .ht-door .sp-plate { width: 100%; max-width: 26em; min-height: 56px; padding: 4px 14px 4px 4px; gap: 6px; border-radius: 0; border: 1px solid var(--look-rule); background: none; box-shadow: none; }
+:root[data-look="tubman"] .ht-door .sp-disc { width: 48px; height: 48px; }
+:root[data-look="tubman"] .ht-door .sp-disc__core { width: 40px; height: 40px; border-radius: 0; box-shadow: none; background: none; color: var(--look-ours); }
+:root[data-look="tubman"] .ht-door .sp-plate__do { font-family: var(--ht-modern); font-style: normal; font-size: 19px; color: var(--look-ours); }
+:root[data-look="tubman"] .ht-door .sp-plate__what { font-family: var(--look-face); font-style: italic; font-size: 15px; color: var(--look-ours); }
+:root[data-look="tubman"] .ht-door :is(.sp-label, .sp-label > summary, .sp-label > p) { font-family: var(--look-face); font-style: italic; color: var(--look-ours); }
+:root[data-look="tubman"] .ht-door .sp-label__i { border-radius: 0; font-style: normal; }
+:root[data-look="tubman"] .ht-door .sp-textlink { font-family: var(--look-face); font-style: italic; font-size: 15.5px; color: var(--look-ours); text-decoration-color: var(--look-ours); }
+:root[data-look="tubman"] .ht-door .sp-hero__links { column-gap: 22px; }
+
+/* our sections: a head in the book face over the title page's short rule, our words in italics */
+:root[data-look="tubman"] .ht-sec { margin: 44px var(--ht-pad) 0; }
+:root[data-look="tubman"] .ht .leo-section { margin-top: 0; margin-bottom: 0; padding: 0; scroll-margin-top: 5.5rem; }
+:root[data-look="tubman"] .ht .ht-sec.leo-section { margin: 44px var(--ht-pad) 0; }
+:root[data-look="tubman"] .ht :is(.leo-h2, .leo-sources__title) { margin: 0 0 16px; max-width: 36rem; font-family: var(--ht-modern); font-style: normal; font-weight: 400; font-size: 22px; line-height: 1.25; letter-spacing: 0; text-transform: none; text-align: center; color: var(--look-ours); }
+:root[data-look="tubman"] .ht :is(.leo-h2, .leo-sources__title)::after { content: ''; display: block; width: 64px; margin: 11px auto 0; border-top: 1px solid var(--look-rule); }
+:root[data-look="tubman"] .ht :is(.leo-p, .ht-reading__p) { margin: 0 0 12px; max-width: 36rem; font-family: var(--look-face); font-style: italic; font-size: 16px; line-height: 1.55; color: var(--look-ours); }
+:root[data-look="tubman"] .ht .ht-reading__p { font-size: 16.5px; }
+:root[data-look="tubman"] .ht-sec__aside { margin-top: 22px; }
+:root[data-look="tubman"] .ht-readbooks__fig { margin-top: 18px; }
+:root[data-look="tubman"] .ht .ht-readbooks .ht-books { margin-top: 44px; }
+:root[data-look="tubman"] .ht-readbooks__figs { margin-top: 22px; }
+:root[data-look="tubman"] .ht-readbooks__figs > figure + figure { margin-top: 22px; }
+:root[data-look="tubman"] .ht .ht-titlefig { width: 62%; margin: 0 auto; }
+:root[data-look="tubman"] .ht .ht-titlefig figcaption { margin-left: -30%; margin-right: -30%; }
+/* lines not known to be hers: quoted in our notes, in our ink, behind a dotted rule */
+:root[data-look="tubman"] .ht .tb-fake { margin: 0 0 20px; max-width: 36rem; padding-left: 14px; border-left: 2px dotted var(--look-rule); }
+:root[data-look="tubman"] .ht .tb-fake__q { margin: 0; font-family: var(--look-face); font-style: italic; font-size: 16.5px; line-height: 1.5; color: var(--look-ours); }
+:root[data-look="tubman"] .ht .tp-known { margin: 6px 0 0; max-width: 36rem; font-family: var(--look-face); font-style: italic; font-size: 14.5px; line-height: 1.48; color: var(--look-ours); border: 0; padding: 0; background: none; }
+
+/* sources, pictures, colophon */
+:root[data-look="tubman"] .ht .ht-end { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--look-rule); }
+:root[data-look="tubman"] .ht .leo-sources { margin: 0; padding: 0; border: 0; }
+:root[data-look="tubman"] .ht .leo-sources__list { margin: 0 0 14px; padding-left: 1.1rem; gap: 9px; max-width: 36rem; font-family: var(--look-face); font-style: italic; font-size: 15px; line-height: 1.5; color: var(--look-ours); }
+:root[data-look="tubman"] .ht .leo-sources__list li::marker { color: var(--look-rule); }
+:root[data-look="tubman"] .ht .leo-sources__list a { display: block; padding: 11px 0; margin: -11px 0; color: var(--look-ours); }
+:root[data-look="tubman"] .ht .leo-sources__note { font-style: italic; color: var(--look-ours); }
+:root[data-look="tubman"] .ht :is(.leo-sources__text, .leo-sources__cite, .ht-colophon__p) { margin: 0 0 14px; max-width: 36rem; font-family: var(--look-face); font-style: italic; font-size: 15px; line-height: 1.5; color: var(--look-ours); }
+:root[data-look="tubman"] .ht .leo-sources__cite-label { display: block; margin: 0 0 2px; font-family: var(--ht-modern); font-style: normal; font-size: 17px; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="tubman"] .ht-colophon .leo-sources__title:not(:first-child) { margin-top: 30px; }
+:root[data-look="tubman"] .ht .pub-back--end { margin: 34px var(--ht-pad) 0; }
+:root[data-look="tubman"] .ht .pub-back__link { min-height: 48px; border-radius: 0; border: 1px solid var(--look-rule); background: none; font-family: var(--ht-modern); font-style: normal; font-weight: 400; font-size: 18px; color: var(--look-ours); }
+
+/* "Hide our notes": what Bradford printed stands alone under its heads, with its pages */
+:root[data-look="tubman"] .ht.is-bare :is(.ht-gloss, .ht-note, .ht-key, .ht-reading, .ht-readbooks__fig) { display: none; }
+:root[data-look="tubman"] .ht.is-bare .ht-readbooks .ht-books { margin-top: 0; }
+/* the dotted line stays: the caption of the printed page names it */
+:root[data-look="tubman"] .ht.is-bare .ht-chg { text-decoration: none; }
+
+/* the narrowest phones */
+@media (max-width: 359.98px) {
+  :root[data-look="tubman"] .ht-open { grid-template-columns: 96px minmax(0, 1fr); column-gap: 12px; }
+  :root[data-look="tubman"] .ht-title { font-size: 24px; }
+  :root[data-look="tubman"] .ht-lede { font-size: 13.5px; }
+  :root[data-look="tubman"] .ht-run { font-size: 12.5px; letter-spacing: 0.02em; }
+}
+
+/* between a phone and a desk: the phone's order in one column */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root[data-look="tubman"] .pub-content.ht { max-width: 640px; margin: 0 auto; }
+  :root[data-look="tubman"] .ht-open { grid-template-columns: 200px minmax(0, 1fr); column-gap: 24px; }
+  :root[data-look="tubman"] .ht .ht-cover { margin-bottom: 16px; }
+  :root[data-look="tubman"] .ht-title { font-size: 38px; margin-top: 4px; }
+  :root[data-look="tubman"] .ht-lede { margin-top: 14px; font-size: 17px; line-height: 1.5; }
+  :root[data-look="tubman"] .ht-run { font-size: 14px; letter-spacing: 0.14em; }
+  :root[data-look="tubman"] .ht .ht-titlefig { width: 46%; }
+  :root[data-look="tubman"] .ht .ht-titlefig figcaption { margin-left: -50%; margin-right: -50%; }
+}
+
+@media (min-width: 1100px) {
+  :root[data-look="tubman"] .pub-content.ht { --ht-pad: 0px; --ht-crumbs-h: 20px; --ht-open-top: calc(var(--ht-crumbs-h) + 4px); max-width: 1320px; margin: 0 auto; padding: 0 40px 64px; }
+  :root[data-look="tubman"] .ht .ht-only-narrow { display: none; }
+  :root[data-look="tubman"] .ht :is(figcaption, p, section, figure).ht-only-wide { display: block; }
+  :root[data-look="tubman"] .ht span.ht-only-wide { display: inline; }
+  :root[data-look="tubman"] .ht .pub-breadcrumbs { margin: 6px 0 4px; height: var(--ht-crumbs-h); }
+  :root[data-look="tubman"] .ht .pub-breadcrumbs li:last-child { display: flex; }
+  /* the book open: the frontispiece on the left, the title page on the right, the cover's stamp and the title between */
+  /* min-height: the title page with its caption, which stands outside the grid */
+  :root[data-look="tubman"] .ht-open { grid-template-columns: 250px minmax(0, 1fr) 250px; column-gap: 56px; padding: 0; min-height: 523px; }
+  :root[data-look="tubman"] .ht-front { grid-column: 1; grid-row: 1 / span 2; }
+  /* the title page is written once, beside the books; from 1100 px it lies in the open book's right-hand column,
+     at the top of the opening (the crumbs above it have a set height; the top is measured from this box's padding edge) */
+  :root[data-look="tubman"] .pub-content.ht { position: relative; }
+  :root[data-look="tubman"] .ht .ht-titlefig { position: absolute; top: var(--ht-open-top); right: 40px; width: 250px; margin: 0; }
+  :root[data-look="tubman"] .ht .ht-titlefig figcaption { margin-left: 0; margin-right: 0; }
+  :root[data-look="tubman"] .ht .ht-cover { grid-column: 2; grid-row: 1; align-self: end; justify-self: center; width: 340px; margin: 0; }
+  :root[data-look="tubman"] .ht .ht-cover figcaption { margin: 6px 0 0; font-size: 13.5px; text-align: center; }
+  :root[data-look="tubman"] .ht-head { grid-column: 2; grid-row: 2; text-align: center; }
+  :root[data-look="tubman"] .ht-title { margin-top: 20px; font-size: 44px; line-height: 1.05; }
+  :root[data-look="tubman"] .ht-title::after { content: ''; display: block; width: 72px; margin: 18px auto 0; border-top: 1px solid var(--look-rule); }
+  :root[data-look="tubman"] .ht-lede { margin: 16px auto 0; max-width: 30rem; font-size: 17px; line-height: 1.5; }
+  /* the way to every line: written once in the first entry, one row under the open book here */
+  :root[data-look="tubman"] .ht-entry--first > .ht-jump { grid-column: 1 / -1; grid-row: 1; justify-content: center; column-gap: 22px; margin: 0 0 12px; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+  :root[data-look="tubman"] .ht-entry--first > .ht-run { grid-row: 2; }
+  :root[data-look="tubman"] .ht-entry--first > .ht-entry__main { grid-row: 3; }
+  /* her words on the left, one margin column on the right for the printed page or our notes, down the whole page */
+  :root[data-look="tubman"] .ht-record { margin-top: 10px; }
+  :root[data-look="tubman"] .ht-entry { display: grid; grid-template-columns: minmax(0, 1fr) var(--ht-margin); column-gap: 56px; align-items: start; margin: 0 0 40px; padding-top: 14px; }
+  :root[data-look="tubman"] .ht-entry--first { padding-top: 0; }
+  :root[data-look="tubman"] .ht-entry > .ht-run { grid-column: 1 / -1; }
+  :root[data-look="tubman"] .ht-run { font-size: 14.5px; letter-spacing: 0.14em; }
+  :root[data-look="tubman"] .ht-run__no { font-size: 22px; }
+  :root[data-look="tubman"] .ht-entry__main { grid-column: 1; max-width: 700px; }
+  :root[data-look="tubman"] .ht-hers p { font-size: 21px; }
+  :root[data-look="tubman"] .ht-entry--first .ht-entry__main { max-width: none; }
+  :root[data-look="tubman"] .ht-entry--first .ht-hers p { font-size: 25px; line-height: 1.36; }
+  :root[data-look="tubman"] .ht-entry__aside { grid-column: 2; }
+  :root[data-look="tubman"] .ht-entry__aside > :first-child, :root[data-look="tubman"] .ht-ver__notes > :first-child { margin-top: 6px; }
+  :root[data-look="tubman"] .ht-entry--first > .ht-entry__aside { grid-row: 3 / span 2; }
+  :root[data-look="tubman"] .ht-entry--first > .ht-door { grid-column: 1; grid-row: 4; max-width: 36rem; margin-top: 44px; }
+  :root[data-look="tubman"] .ht-entry--pair { display: block; }
+  :root[data-look="tubman"] .ht-ver { display: grid; grid-template-columns: minmax(0, 1fr) var(--ht-margin); column-gap: 56px; align-items: start; }
+  :root[data-look="tubman"] .ht-ver__words { max-width: 700px; }
+  :root[data-look="tubman"] .ht-sec, :root[data-look="tubman"] .ht .ht-sec.leo-section { display: grid; grid-template-columns: minmax(0, 1fr) var(--ht-margin); column-gap: 56px; align-items: start; margin: 64px 0 0; }
+  :root[data-look="tubman"] .ht-sec__aside { margin-top: 0; }
+  /* our reading and the two books share the margin: the line of page 21 beside the reading, the subscribers beside the books */
+  :root[data-look="tubman"] .ht-reading { grid-column: 1; grid-row: 1; }
+  :root[data-look="tubman"] .ht-readbooks__fig { grid-column: 2; grid-row: 1; margin-top: 68px; }
+  :root[data-look="tubman"] .ht .ht-readbooks .ht-books { grid-column: 1; grid-row: 2; margin-top: 56px; }
+  :root[data-look="tubman"] .ht-readbooks__figs { grid-column: 2; grid-row: 1 / span 2; align-self: end; margin-top: 0; }
+  :root[data-look="tubman"] .ht .ht-end { margin-top: 72px; }
+  :root[data-look="tubman"] .ht-colophon__p { font-size: 14.5px; }
+  :root[data-look="tubman"] .ht .ht-reading__p { max-width: 40rem; font-size: 18px; line-height: 1.5; }
+  :root[data-look="tubman"] .ht-reading .leo-h2 { max-width: 40rem; }
+  :root[data-look="tubman"] .ht .pub-back--end { max-width: 36rem; }
+}
+@media (min-width: 1100px) and (max-width: 1279.98px) {
+  :root[data-look="tubman"] .ht-title { font-size: 38px; }
+}
+/* from 1280: the two versions side by side, the printed page and our count in the margin */
+@media (min-width: 1280px) {
+  :root[data-look="tubman"] .ht-entry--pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--ht-margin); column-gap: 48px; }
+  :root[data-look="tubman"] .ht-ver { display: contents; }
+  :root[data-look="tubman"] .ht-ver__words { grid-row: 2 / span 2; max-width: none; }
+  :root[data-look="tubman"] .ht-ver--a .ht-ver__words { grid-column: 1; }
+  :root[data-look="tubman"] .ht-ver--b .ht-ver__words { grid-column: 2; }
+  :root[data-look="tubman"] .ht-ver__notes { grid-column: 3; }
+  :root[data-look="tubman"] .ht-ver--a .ht-ver__notes { grid-row: 2; }
+  :root[data-look="tubman"] .ht-ver--b .ht-ver__notes { grid-row: 3; }
+  :root[data-look="tubman"] .ht-entry--pair .ht-hers p { font-size: 19px; }
+}

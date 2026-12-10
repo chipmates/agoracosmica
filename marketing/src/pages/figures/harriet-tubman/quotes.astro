@@ -3,21 +3,56 @@
 // with the book and, for 1869, the page; the two versions of two lines side by
 // side; where "never lost a passenger" comes from; then the lines credited to
 // her without a source in Bradford. English single page without a DE twin.
+// Set in her look (looks/tubman/): the book of 1869, its cover, frontispiece and title page, each 1869 line beside the
+// page that prints it. Two inks: what Bradford printed in --look-ink, everything of ours in --look-ours. Her lines are
+// rendered from the data module at build time.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
 import PlayerDock from '../../../components/player/PlayerDock.astro';
+import StoryDoor from '../../../components/player/StoryDoor.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BackLink from '../../../components/BackLink.astro';
 import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
 import TextPageStories from '../../../components/textpage/TextPageStories.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/tubman-pages.css';
+import hideUrl from '../../../components/textpage/lovelace-hide.js?url&no-inline';
+import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { numberWord } from '../../../lib/figureWorld';
+import { getStoryChapter } from '../../../lib/stories';
 import { isStoryCompanionPath } from '../../../player/pages';
+import { buildStoryQueue } from '../../../player/queue';
+import { playerStrings } from '../../../player/strings';
 import { TUBMAN_PATH, tubmanLines, tubmanSources } from '../../../data/texts/tubman-words.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import {
+  CHANGED,
+  COLOPHON,
+  COVER,
+  DOOR,
+  FIRST,
+  FRONTISPIECE,
+  GLOSS,
+  GLOSS_LEAD,
+  ITALIC_IN_1869,
+  JUMP_LABEL,
+  KEY,
+  NOTES,
+  NYPL,
+  PAGES,
+  PAGE_21_LINE,
+  PICTURES,
+  READING,
+  SUBSCRIBERS,
+  TITLE_PAGE,
+} from '../../../looks/tubman/look';
+
+// Kept imported so the shared style chunks of the other text pages stay as they were.
+void [TextPageStories];
 
 const lang = 'en' as const;
 const PAGE_PATH = TUBMAN_PATH;
@@ -29,7 +64,8 @@ const metaDescription =
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
 
 type Line = { id: string; book: 'scenes' | 'moses'; page: number | null; label: string; text: string; cut: boolean };
-const byId = Object.fromEntries((tubmanLines as Line[]).map((l) => [l.id, l]));
+const lines = tubmanLines as Line[];
+const byId = Object.fromEntries(lines.map((l) => [l.id, l]));
 const where = (l: Line) =>
   l.book === 'scenes' ? `Scenes in the Life of Harriet Tubman (1869), p. ${l.page}` : 'Harriet, the Moses of Her People, printing not named';
 
@@ -43,6 +79,136 @@ const entries: { id: string; title: string; ids: string[] }[] = [
   { id: 'six-troubles', title: 'Six troubles', ids: ['six-troubles'] },
   { id: 'passenger', title: 'Never lost a passenger', ids: ['never-lost-a-passenger'] },
 ];
+for (const e of entries) for (const id of e.ids) if (!byId[id]) throw new Error(`tubman: the line ${id} is not in the data`);
+if (entries.flatMap((e) => e.ids).length !== lines.length) throw new Error('tubman: a line of the data is on no entry');
+const firstEntry = entries.find((e) => e.id === FIRST);
+if (!firstEntry) throw new Error(`tubman: the opening entry ${FIRST} is missing`);
+const NOTE: Record<string, string> = {
+  'go-on':
+    'Her words, as Bradford tells it, when members of her party could not go on or wanted to turn back. Just before these words, Bradford has Harriet herself say a short sentence that contains a racial slur. We leave that sentence out, and the three dots mark where it stood.',
+  passenger:
+    'Where it comes from: the copy of Bradford’s later book that we read records it at a Woman’s Suffrage Meeting in Rochester “a year or two ago”, with Susan B. Anthony and Mrs. Stanton on the platform. The text gives no year, and the line is not in the 1869 book.',
+};
+
+/* Whose words are whose, read off the quotation marks: outside them is Bradford's narration, inside the speech she
+   prints as Harriet's. */
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const curl = (s: string) => s.replace(/(^|\s)'(?=[A-Za-z])/g, '$1‘').replace(/'/g, '’');
+const norm = (w: string) => w.toLowerCase().replace(/[^a-z’'‘]/g, '').replace(/[‘’]/g, "'");
+const parts = (text: string) => text.split('"').map((t, i, a) => ({ t, say: i % 2 === 1, last: i === a.length - 1 }));
+const speechWords = (text: string) =>
+  parts(text).filter((p) => p.say).flatMap((p) => p.t.split(/\s+/).filter(Boolean)).map(norm).filter(Boolean);
+/** The words of b that also stand in a, in order (the longest common run of words). Where a word of b matches but
+ *  skipping it keeps the same run length, it is skipped and a later one matched, so a word repeated in the later
+ *  version is kept at the place that follows the 1869 order. */
+function kept(a: string[], b: string[]) {
+  const L = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
+  for (let i = a.length - 1; i >= 0; i--)
+    for (let j = b.length - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const keep = new Set<number>();
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j] && L[i][j + 1] !== L[i][j]) { keep.add(j); i++; j++; }
+    else if (a[i] === b[j]) j++;
+    else if (L[i + 1][j] >= L[i][j + 1]) i++;
+    else j++;
+  }
+  return keep;
+}
+function passage(line: Line, against?: Line) {
+  const keep = against ? kept(speechWords(against.text), speechWords(line.text)) : null;
+  const ital = new Set(ITALIC_IN_1869[line.id] ?? []);
+  let k = 0;
+  let changed = 0;
+  let total = 0;
+  let html = line.cut ? '<span class="ht-cut">… </span>' : '';
+  for (const p of parts(line.text)) {
+    if (!p.say) {
+      html += p.t.trim() ? `${p.t.match(/^\s*/)![0]}<span class="ht-b">${esc(curl(p.t.trim()))}</span>${p.t.match(/\s*$/)![0]}` : p.t;
+      continue;
+    }
+    let run = '';
+    let open = false;
+    for (const piece of p.t.split(/(\s+)/)) {
+      if (!piece) continue;
+      if (/^\s+$/.test(piece)) { run += piece; continue; }
+      const word = norm(piece);
+      const mark = !!keep && !!word && !keep.has(k);
+      if (word) { k++; total++; if (mark) changed++; }
+      if (mark && !open) { run += '<span class="ht-chg">'; open = true; }
+      if (!mark && open && word) { run = run.replace(/(\s*)$/, '</span>$1'); open = false; }
+      if (ital.has(word)) {
+        ital.delete(word);
+        const m = piece.match(/^([^A-Za-z]*)(.*?)([^A-Za-z]*)$/)!;
+        run += `${esc(m[1])}<span class="ht-it">${esc(m[2])}</span>${esc(m[3])}`;
+      } else run += esc(piece);
+    }
+    if (open) run += '</span>';
+    html += `<span class="ht-say">“${curl(run)}${p.last ? '' : '”'}</span>`;
+  }
+  if (ital.size) throw new Error(`tubman: italic words not placed in ${line.id}: ${[...ital]}`);
+  return { html, changed, total };
+}
+// Each line as set, read back: with the typographic marks set straight again, it equals the data.
+const plain = (h: string) =>
+  h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+for (const l of lines) {
+  if (plain(passage(l).html) !== (l.cut ? '… ' : '') + l.text) throw new Error(`tubman: the line ${l.id} as set differs from the data`);
+}
+for (const [id, gs] of Object.entries(GLOSS)) for (const [w] of gs) if (!byId[id]?.text.includes(w)) throw new Error(`tubman: gloss "${w}" is not in ${id}`);
+for (const [id, ws] of Object.entries(ITALIC_IN_1869)) {
+  const l = byId[id];
+  for (const w of ws) {
+    if (!l?.text.includes(w)) throw new Error(`tubman: italic "${w}" is not in ${id}`);
+    if (PAGES && !PAGES[l.page!].cap.includes(`“${w}”`)) throw new Error(`tubman: the caption of page ${l.page} does not name "${w}"`);
+  }
+}
+for (const [id, q] of READING.quotes) {
+  if (!byId[id]?.text.includes(q)) throw new Error(`tubman: the reading quotes "${q}", which is not in ${id}`);
+  if (!READING.text.join(' ').includes(`“${q}”`)) throw new Error(`tubman: the reading does not quote "${q}"`);
+}
+if (lines.some((l) => l.book === 'scenes' && l.text.includes('passenger'))) throw new Error('tubman: a passenger line stands among the 1869 lines');
+
+const said = parts(byId['prayed'].text).find((p) => !p.say && p.t.trim())!.t.trim().replace(/[,;.]$/, '');
+const glossHtml = (l: Line) =>
+  GLOSS[l.id]
+    ? `<span class="ht-gloss__lead">${GLOSS_LEAD}</span> ${GLOSS[l.id].map(([w, g]) => `<span class="ht-gloss__w">${esc(curl(w))}</span> ${g}`).join(', ')}.`
+    : '';
+
+type Shown = { line: Line; html: string; gloss: string; note: string };
+const shown = (l: Line, against?: Line, note = ''): Shown & { changed: number; total: number } => {
+  const p = passage(l, against);
+  return { line: l, html: p.html, gloss: glossHtml(l), note, changed: p.changed, total: p.total };
+};
+const pairHead = (l: Line) => (l.book === 'scenes' ? `1869, p. ${l.page}` : 'The later book');
+const built = entries.map((e) => {
+  const ls = e.ids.map((id) => byId[id]);
+  if (ls.length === 1) return { e, single: shown(ls[0], undefined, NOTE[e.id] ?? ''), pair: null };
+  const a = shown(ls[0]);
+  const b = shown(ls[1], ls[0]);
+  return { e, single: null, pair: [a, { ...b, note: CHANGED(b.changed, b.total) }] as const };
+});
+const ordered = [built.find((x) => x.e.id === FIRST)!, ...built.filter((x) => x.e.id !== FIRST)];
+const jump = [...entries.filter((e) => e.id !== FIRST).map((e) => ({ href: `#${e.id}`, text: e.title })), { href: '#not-hers', text: 'Lines not known to be hers' }];
+const runClass = (page: number | null) => (page ? (page % 2 ? 'ht-run ht-run--recto' : 'ht-run ht-run--verso') : 'ht-run');
+
+// The door: story 1, its first sentence from the story file, cut where it truly ends.
+const parentName = getFigureById('tubman', lang)?.name ?? 'Harriet Tubman';
+const queue = buildStoryQueue('tubman', 'harriet-tubman', parentName, lang);
+const story1 = queue.entries.find((e) => e.n === 1) as (typeof queue.entries)[number] & { place?: string; year?: string; age?: string };
+if (!story1) throw new Error('tubman: no story 1 in the queue');
+if (story1.place !== DOOR.rests.place || story1.year !== DOOR.rests.year || story1.age !== DOOR.rests.age)
+  throw new Error(`tubman: story 1's place, year or age changed (${story1.place}, ${story1.year}, ${story1.age}): the door's tie rests on them`);
+const chapter1 = getStoryChapter('tubman', lang, 1);
+const sentenceOf = (opening: string) => {
+  const ends = [...opening.matchAll(/[.!?](?=["”’]?(\s|$))/g)].map((m) => m.index ?? 0);
+  const cut = ends.find((i) => !/\b(Mr|Mrs|Ms|Dr|St|Rev|Capt|Col|Esq)$/.test(opening.slice(0, i)));
+  return (cut === undefined ? opening : opening.slice(0, cut + 1)).trim();
+};
+const storyFirst = chapter1 ? sentenceOf(chapter1.opening) : null;
+const storyCount = queue.entries.filter((e) => e.n > 0).length;
+const doorWhat = `Agora Cosmica also tells her life in ${numberWord(storyCount, lang)} short stories, written with AI from the sources and read by a synthetic voice. ${playerStrings(lang).retellingNote(!!queue.she)}`;
 
 const WQ = 'https://en.wikiquote.org/wiki/Harriet_Tubman';
 const OBP = 'https://onlinebooks.library.upenn.edu/webbin/who/Bradford%2C%20Sarah%20H.%20%28Sarah%20Hopkins%29%2C%201818-1912';
@@ -97,6 +263,7 @@ const sources = [
     note: 'The disputed lines and what it reports about each, and the 1987 book for “I can’t die but once”.',
   },
 ];
+const frontSizes = '(min-width: 1100px) 250px, (min-width: 600px) 200px, (max-width: 359.98px) 96px, 118px';
 ---
 <Public
   title={metaTitle}
@@ -112,10 +279,11 @@ const sources = [
   stickyCta={false}
   reading={true}
   schemas={schemas}
+  look="tubman"
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo ht">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -124,164 +292,241 @@ const sources = [
         { label: heading },
       ]}
     />
-    <BackLink at="top" href="/figures/harriet-tubman/" label="Harriet Tubman" />
 
-    <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        Harriet Tubman’s words in the first part of this page come through Sarah
-        H. Bradford, who wrote them down in two books, the first printed in 1869.
-      </p>
+    <header class="ht-open">
+      {COVER && (
+        <figure class="ht-cover">
+          <img
+            class="ht-cover__img"
+            src={COVER.mid.src}
+            width={COVER.mid.width}
+            height={COVER.mid.height}
+            srcset={`${COVER.small.src} 390w, ${COVER.mid.src} 780w, ${COVER.large.src} 1170w`}
+            sizes="(min-width: 1100px) 340px, (min-width: 600px) 640px, 100vw"
+            alt={COVER.alt}
+          />
+          <figcaption><span class="ht-only-wide">{COVER.cap}</span><span class="ht-only-narrow">{COVER.capNarrow}</span> <span class="ht-credit">{COVER.credit}</span></figcaption>
+        </figure>
+      )}
+      {FRONTISPIECE && (
+        <figure class="ht-front">
+          <img
+            class="ht-paper ht-front__img"
+            src={FRONTISPIECE.large.src}
+            width={FRONTISPIECE.large.width}
+            height={FRONTISPIECE.large.height}
+            srcset={`${FRONTISPIECE.small.src} 300w, ${FRONTISPIECE.large.src} 640w`}
+            sizes={frontSizes}
+            alt={FRONTISPIECE.alt}
+          />
+          <figcaption class="ht-only-wide">{FRONTISPIECE.cap} <span class="ht-credit">{FRONTISPIECE.credit}</span></figcaption>
+        </figure>
+      )}
+      <div class="ht-head">
+        <h1 class="ht-title">{heading}</h1>
+        <p class="ht-lede">
+          Harriet Tubman’s words in the first part of this page come through Sarah
+          H. Bradford, who wrote them down in two books, the first printed in 1869.
+        </p>
+      </div>
     </header>
 
-    <nav class="leo-jump" aria-label="On this page">
-      <ul class="leo-jump__list">
-        <li><a class="leo-jump__link" href="#liberty">Liberty or death</a></li>
-        <li><a class="leo-jump__link" href="#passenger">Never lost a passenger</a></li>
-        <li><a class="leo-jump__link" href="#not-hers">Lines not known to be hers</a></li>
-      </ul>
-    </nav>
-
-    <section class="leo-section" id="words">
-      {entries.map((e) => (
-        <article class="tb-entry" id={e.id}>
-          <h2 class="tb-entry__h">{e.title}</h2>
-          {e.ids.length === 1 ? (
-            <blockquote class="leo-quote">
-              <p class="leo-quote__text">{byId[e.ids[0]].cut ? `… ${byId[e.ids[0]].text}` : byId[e.ids[0]].text}</p>
-              <p class="leo-quote__where"><cite>{where(byId[e.ids[0]])}</cite></p>
-            </blockquote>
-          ) : (
-            <div class="tp-pair tb-pair">
-              {e.ids.map((id) => (
-                <div>
-                  <p class="tp-pair__h">{byId[id].book === 'scenes' ? `1869, p. ${byId[id].page}` : 'The later book'}</p>
-                  <blockquote class="leo-quote">
-                    <p class="leo-quote__text">{byId[id].text}</p>
-                    <p class="leo-quote__where"><cite>{where(byId[id])}</cite></p>
-                  </blockquote>
-                </div>
-              ))}
+    <section class="ht-record" id="words">
+      {ordered.map(({ e, single, pair }) => {
+        const first = e.id === FIRST;
+        const head = (
+          <h2 class={runClass(byId[e.ids[0]].page)}>
+            <span class="ht-run__t">{e.title}</span>
+            {byId[e.ids[0]].page && <span class="ht-run__no" aria-hidden="true">{byId[e.ids[0]].page}</span>}
+          </h2>
+        );
+        const printFig = (l: Line, lazy: boolean) => {
+          const pg = l.book === 'scenes' && l.page && PAGES ? PAGES[l.page] : null;
+          return pg && (
+            <figure class="ht-print">
+              <img class="ht-paper ht-print__head" src={pg.head.src} width={pg.head.width} height={pg.head.height} alt={pg.headAlt} loading={lazy ? 'lazy' : undefined} />
+              <img class="ht-paper ht-print__img" src={pg.lines.src} width={pg.lines.width} height={pg.lines.height} alt={pg.alt} loading={lazy ? 'lazy' : undefined} />
+              <figcaption>{pg.cap} <span class="ht-credit">{NYPL}</span></figcaption>
+            </figure>
+          );
+        };
+        const under = (s: Shown) => (
+          <Fragment>
+            <p class="ht-where"><cite>{where(s.line)}</cite></p>
+            {s.gloss && <p class="ht-gloss" set:html={s.gloss} />}
+            {s.note && <p class="ht-note">{s.note}</p>}
+          </Fragment>
+        );
+        if (single) {
+          const paged = single.line.book === 'scenes';
+          return (
+            <article class:list={['ht-entry', { 'ht-entry--first': first, 'ht-entry--nopage': !paged }]} id={e.id}>
+              {head}
+              <div class="ht-entry__main">
+                <blockquote class="ht-hers"><p set:html={single.html} /></blockquote>
+                {paged && <div class="ht-under">{under(single)}</div>}
+              </div>
+              <div class="ht-entry__aside">
+                {paged ? printFig(single.line, !first) : under(single)}
+                {first && (
+                  <Fragment>
+                    <p class="ht-key"><span class="ht-only-light">{KEY.light(said)}</span><span class="ht-only-dark">{KEY.dark(said)}</span></p>
+                    <p class="ht-hidep"><button type="button" class="ht-hide" data-ht-hide data-hide={NOTES.hide} data-show={NOTES.show} aria-pressed="false">{NOTES.hide}</button></p>
+                  </Fragment>
+                )}
+              </div>
+              {first && (
+                <Fragment>
+                  <nav class="ht-jump" aria-label="On this page"><span class="ht-jump__label">{JUMP_LABEL}</span>{jump.map((j) => <a href={j.href}>{j.text}</a>)}</nav>
+                  <section class="ht-door" data-leo-stories="txt_tubman_quotes" aria-label="The stories">
+                    <p class="ht-door__tie">{DOOR.tie}</p>
+                    <p class="ht-door__what">{doorWhat}</p>
+                    {storyFirst && <p class="ht-door__first"><span class="ht-door__label">{DOOR.storyLabel(1)}</span> <span class="ht-door__line">“{storyFirst}”</span></p>}
+                    <StoryDoor figureId="tubman" slug="harriet-tubman" lang="en" portraits={false} start={1} />
+                  </section>
+                </Fragment>
+              )}
+            </article>
+          );
+        }
+        const [a, b] = pair!;
+        return (
+          <article class="ht-entry ht-entry--pair" id={e.id}>
+            {head}
+            <div class="ht-ver ht-ver--a">
+              <div class="ht-ver__words">
+                <p class="ht-ver__h">{pairHead(a.line)}</p>
+                <blockquote class="ht-hers"><p set:html={a.html} /></blockquote>
+                <div class="ht-under"><p class="ht-where"><cite>{where(a.line)}</cite></p>{a.gloss && <p class="ht-gloss" set:html={a.gloss} />}</div>
+              </div>
+              <div class="ht-ver__notes">{printFig(a.line, true)}</div>
             </div>
+            <div class="ht-ver ht-ver--b">
+              <div class="ht-ver__words">
+                <p class="ht-ver__h">{pairHead(b.line)}</p>
+                <blockquote class="ht-hers"><p set:html={b.html} /></blockquote>
+                <div class="ht-under"><p class="ht-where"><cite>{where(b.line)}</cite></p>{b.gloss && <p class="ht-gloss" set:html={b.gloss} />}</div>
+              </div>
+              <div class="ht-ver__notes"><p class="ht-note">{b.note}</p></div>
+            </div>
+          </article>
+        );
+      })}
+    </section>
+
+    <div class="ht-sec ht-readbooks">
+      <section class="ht-reading" id="reading" aria-labelledby="ht-reading-title">
+        <h2 class="leo-h2" id="ht-reading-title">{READING.head}</h2>
+        {READING.text.map((p) => <p class="ht-reading__p">{p}</p>)}
+      </section>
+      {PAGE_21_LINE && (
+        <div class="ht-readbooks__fig">
+          <figure class="ht-readfig">
+            <img class="ht-paper" src={PAGE_21_LINE.pic.src} width={PAGE_21_LINE.pic.width} height={PAGE_21_LINE.pic.height} alt={PAGE_21_LINE.alt} loading="lazy" />
+            <figcaption>{PAGE_21_LINE.cap} <span class="ht-credit">{NYPL}</span></figcaption>
+          </figure>
+        </div>
+      )}
+      <section class="leo-section ht-books" id="books">
+        <h2 class="leo-h2">Bradford’s two books</h2>
+        <p class="leo-p">
+          Scenes in the Life of Harriet Tubman was printed by W. J. Moses in Auburn
+          in 1869. A subscription paid for the printing, and a trustee agreed to
+          receive what the book earned and use it for her benefit.
+        </p>
+        <p class="leo-p">
+          The later book calls itself “this second edition of her story”, under the
+          new title The Moses of Her People, with a letter written for it, dated
+          New York, March 6, 1886. The Online Books Page lists printings of
+          1886, 1897 and 1901. The copy we read names no printing, so we cannot
+          tell which one it follows. That is why no line here is dated 1886.
+          Bradford lived from 1818 to 1912.
+        </p>
+      </section>
+      {(TITLE_PAGE || SUBSCRIBERS) && (
+        <div class="ht-readbooks__figs">
+          {TITLE_PAGE && (
+            <figure class="ht-titlefig">
+              <img class="ht-paper ht-titlefig__img" src={TITLE_PAGE.pic.src} width={TITLE_PAGE.pic.width} height={TITLE_PAGE.pic.height} alt={TITLE_PAGE.alt} loading="lazy" />
+              <figcaption>{TITLE_PAGE.cap} <span class="ht-credit">{TITLE_PAGE.credit}</span></figcaption>
+            </figure>
           )}
-          {e.id === 'go-on' && (
-            <p class="tp-known">
-              Her words, as Bradford tells it, when members of her party could not
-              go on or wanted to turn back. Just before these words, Bradford has
-              Harriet herself say a short sentence that contains a racial slur. We
-              leave that sentence out, and the three dots mark where it stood.
-            </p>
+          {SUBSCRIBERS && (
+            <figure class="ht-subs">
+              <img class="ht-paper ht-subs__img" src={SUBSCRIBERS.pic.src} width={SUBSCRIBERS.pic.width} height={SUBSCRIBERS.pic.height} alt={SUBSCRIBERS.alt} loading="lazy" />
+              <figcaption>{SUBSCRIBERS.cap} <span class="ht-credit">{NYPL}</span></figcaption>
+            </figure>
           )}
-          {e.id === 'passenger' && (
-            <p class="tp-known">
-              Where it comes from: the copy of Bradford’s later book that we read
-              records it at a Woman’s Suffrage Meeting in Rochester “a year or two ago”, with Susan B.
-              Anthony and Mrs. Stanton on the platform. The text gives no year, and
-              the line is not in the 1869 book.
-            </p>
-          )}
+        </div>
+      )}
+    </div>
+
+    <div class="ht-sec ht-nots">
+      <section class="leo-section ht-not ht-sec__main" id="not-hers">
+        <h2 class="leo-h2">Lines she is not known to have said</h2>
+        <p class="leo-p">These travel under her name. What is known about each:</p>
+        <article class="tb-fake">
+          <p class="tb-fake__q">“I freed thousands of slaves. I could have freed thousands more, if they had known they were slaves.”</p>
+          <p class="tp-known">
+            Wikiquote lists it as disputed. By its account, the line is first found
+            in a quotation book of 1993, which dates it “c. 1865” without a
+            citation, no earlier source is known, and Tubman specialists call it
+            spurious. The preface of Bradford’s
+            later book puts the number she led out at “only three or four hundred
+            slaves”.
+          </p>
         </article>
-      ))}
-    </section>
+        <article class="tb-fake">
+          <p class="tb-fake__q">“Children, if you are tired, keep going; if you are hungry, keep going; if you want to taste freedom, keep going.”</p>
+          <p class="tp-known">
+            Wikiquote lists it as disputed. The Tubman biographer Kate Clifford
+            Larson calls it made up, with no record from her time. It has been in
+            print since at least 1948.
+          </p>
+        </article>
+        <article class="tb-fake">
+          <p class="tb-fake__q">“I love all of the african americans like they are my children.”</p>
+          <p class="tp-known">
+            Wikiquote lists it as disputed. The term “African American” came into
+            wide use only in the 1980s, long after her lifetime.
+          </p>
+        </article>
+      </section>
+      <section class="leo-section ht-not ht-sec__aside" id="late-source">
+        <h2 class="leo-h2">A line quoted in a book of 1987</h2>
+        <article class="tb-fake">
+          <p class="tb-fake__q">“I can’t die but once.”</p>
+          <p class="tp-known">
+            Wikiquote lists it among her quotes and cites a book of 1987 for it,
+            which we have not read. We found it neither in the 1869 book nor in the
+            copy of the later book that we read.
+          </p>
+        </article>
+      </section>
+    </div>
 
-    <section class="leo-section" id="books">
-      <h2 class="leo-h2">Bradford’s two books</h2>
-      <p class="leo-p">
-        Scenes in the Life of Harriet Tubman was printed by W. J. Moses in Auburn
-        in 1869. A subscription paid for the printing, and a trustee agreed to
-        receive what the book earned and use it for her benefit.
-      </p>
-      <p class="leo-p">
-        The later book calls itself “this second edition of her story”, under the
-        new title The Moses of Her People, with a letter written for it, dated
-        New York, March 6, 1886. The Online Books Page lists printings of
-        1886, 1897 and 1901. The copy we read names no printing, so we cannot
-        tell which one it follows. That is why no line here is dated 1886.
-        Bradford lived from 1818 to 1912.
-      </p>
-    </section>
-
-    <section class="leo-section" id="not-hers">
-      <h2 class="leo-h2">Lines she is not known to have said</h2>
-      <p class="leo-p">These travel under her name. What is known about each:</p>
-      <article class="tb-fake">
-        <p class="tb-fake__q">“I freed thousands of slaves. I could have freed thousands more, if they had known they were slaves.”</p>
-        <p class="tp-known">
-          Wikiquote lists it as disputed. By its account, the line is first found
-          in a quotation book of 1993, which dates it “c. 1865” without a
-          citation, no earlier source is known, and Tubman specialists call it
-          spurious. The preface of Bradford’s
-          later book puts the number she led out at “only three or four hundred
-          slaves”.
-        </p>
-      </article>
-      <article class="tb-fake">
-        <p class="tb-fake__q">“Children, if you are tired, keep going; if you are hungry, keep going; if you want to taste freedom, keep going.”</p>
-        <p class="tp-known">
-          Wikiquote lists it as disputed. A Tubman biographer says it comes from
-          one of the many fictionalized biographies of her written for children.
-        </p>
-      </article>
-      <article class="tb-fake">
-        <p class="tb-fake__q">“I love all of the african americans like they are my children.”</p>
-        <p class="tp-known">
-          Wikiquote lists it as disputed: the term was seldom used before the
-          1970s.
-        </p>
-      </article>
-    </section>
-
-    <section class="leo-section" id="late-source">
-      <h2 class="leo-h2">A line from a book of 1987</h2>
-      <article class="tb-fake">
-        <p class="tb-fake__q">“I can’t die but once.”</p>
-        <p class="tp-known">
-          Wikiquote lists it among her quotes, from a book of 1987. We found it
-          neither in the 1869 book nor in the copy of the later book that we read.
-        </p>
-      </article>
-    </section>
-
-    <TextPageStories page="tubman_quotes" figureId="tubman" slug="harriet-tubman" lang="en" life="her life" />
-
-    <LeonardoSources
-      sources={sources}
-      title={heading}
-      path={PAGE_PATH}
-      note="Each line is copied word for word from Bradford’s books as Project Gutenberg transcribes them, in her spelling. Their long dashes are printed as short ones. In one line a sentence is left out, marked with three dots. The headings and the notes on this page are ours."
-    />
+    <div class="ht-sec ht-end">
+      <div class="ht-sec__main">
+        <LeonardoSources
+          sources={sources}
+          title={heading}
+          path={PAGE_PATH}
+          note="Each line from Bradford’s books is copied word for word as Project Gutenberg transcribes it, in Bradford’s spelling. The long dashes are printed as short ones. In one line a sentence is left out, marked with three dots. The headings and the notes on this page are ours."
+        />
+      </div>
+      <section class="ht-colophon ht-sec__aside" aria-labelledby="ht-colophon-title">
+        {PICTURES.text.length > 0 && (
+          <Fragment>
+            <h2 class="leo-sources__title" id="ht-pictures-title">{PICTURES.head}</h2>
+            {PICTURES.text.map((p) => <p class="ht-colophon__p">{p}</p>)}
+          </Fragment>
+        )}
+        <h2 class="leo-sources__title" id="ht-colophon-title">{COLOPHON.head}</h2>
+        <p class="ht-colophon__p">{COLOPHON.text}</p>
+      </section>
+    </div>
     <BackLink at="end" href="/figures/harriet-tubman/" label="Harriet Tubman" />
   </div>
+  <script src="/leonardo/leonardo-doors.js" is:inline defer></script>
+  <script is:inline src={hideUrl} defer></script>
 </Public>
-
-<style>
-  .tb-entry {
-    margin: 0 0 2.25rem;
-    scroll-margin-top: 5.5rem;
-  }
-  .tb-entry__h {
-    margin: 0 0 0.75rem;
-    font-family: var(--font-content, 'Libre Caslon Text', serif);
-    font-weight: 400;
-    font-size: 1.3rem;
-    line-height: 1.3;
-    color: var(--text-primary);
-  }
-  .tb-pair {
-    gap: 1.5rem;
-  }
-  .tb-pair .tp-pair__h {
-    margin-bottom: 0.5rem;
-  }
-  .tb-fake {
-    margin: 0 0 1.5rem;
-    max-width: 40rem;
-  }
-  .tb-fake__q {
-    margin: 0;
-    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
-    font-size: 1.08rem;
-    line-height: 1.6;
-    color: var(--text-secondary);
-  }
-</style>
