@@ -10,10 +10,10 @@ export const SHOW_GS_TITLE_1882 = true; // Wikimedia Commons, public domain (a r
 export const SHOW_TYPED_1882 = true; // Wikimedia Commons, public domain (facsimile of GSA 71/BW 275,5)
 export const SHOW_TITLE_1883 = false; // out: the one copy in hand names no library
 
-/* His German words: at the line, in the short reading and in the colophon. Empty and off until they are taken from a
-   source whose terms allow it; the page reads whole without them. GERMAN_SOURCE names the edition they are quoted from. */
-export const SHOW_GERMAN = false;
-export const GERMAN_SOURCE = '';
+/* His German words: at the line, in the short reading and in the colophon, as the 1899 edition prints them (ss, th,
+   todt). The page reads whole without them. GERMAN_SOURCE names the edition they are quoted from. */
+export const SHOW_GERMAN = true;
+export const GERMAN_SOURCE = 'Also sprach Zarathustra in Nietzsche’s Werke, volume VI, Leipzig: C. G. Naumann, 1899, in a Google Books scan on Wikimedia Commons';
 
 const P = `${MEDIA_URL}/images/nietzsche`;
 const COMMONS = 'via Wikimedia Commons, public domain.';
@@ -76,28 +76,28 @@ export const TYPED_1882 = SHOW_TYPED_1882
 
 /** A note at the line. `n` the section, `at` the words as the text has them, `mark` the part that takes the dotted
     line, `line` where a rule already runs under a line readers look for, `w` the word as the note names it, `t` the
-    note without his German (null: no note then), `de` the note with it (until the German is in: the same as `t`). */
+    note without his German (null: no note then), `de` the note with it. */
 type Gloss = { n: number; at: string; mark?: string; line?: boolean; w: string; t: string | null; de: string };
 const GLOSSES: Gloss[] = [
   { n: 1, at: 'fain', w: 'fain', t: 'gladly', de: 'gladly' },
-  { n: 1, at: 'GO DOWN', w: 'go down', t: null, de: '' },
-  { n: 1, at: 'down-going', w: 'down-going', t: null, de: '' },
-  { n: 2, at: 'holy cot', mark: 'cot', w: 'cot', t: 'a small hut', de: 'a small hut' },
-  { n: 2, at: 'anchorites', w: 'anchorites', t: 'hermits, people who live alone and away from others', de: 'hermits, people who live alone and away from others' },
-  { n: 2, at: 'GOD IS DEAD', line: true, w: 'God is dead', t: 'He had written it the year before, in The Gay Science.', de: 'He had written it the year before, in The Gay Science.' },
-  { n: 3, at: 'I TEACH YOU THE SUPERMAN', line: true, w: 'the Superman', t: 'Walter Kaufmann’s translation of 1954 writes “overman”.', de: 'Walter Kaufmann’s translation of 1954 writes “overman”.' },
-  { n: 3, at: 'inoculated', w: 'inoculated', t: 'given a small dose so that it takes hold, as with a vaccine', de: 'given a small dose so that it takes hold, as with a vaccine' },
-  { n: 4, at: 'rope over an abyss', line: true, w: 'a rope over an abyss', t: null, de: '' },
-  { n: 4, at: 'OVER-GOING and a DOWN-GOING', w: 'over-going, down-going', t: 'a going across and a going under', de: 'a going across and a going under' },
-  { n: 5, at: 'dancing star', line: true, w: 'a dancing star', t: null, de: '' },
-  { n: 5, at: 'THE LAST MAN', line: true, w: 'the last man', t: null, de: '' },
-  { n: 6, at: 'rope-dancer', w: 'rope-dancer', t: 'a tightrope walker', de: 'a tightrope walker' },
-  { n: 6, at: 'buffoon', w: 'buffoon', t: 'a clown, a jester', de: 'a clown, a jester' },
+  { n: 1, at: 'GO DOWN', w: 'go down', t: null, de: 'untergehen in his German, the word for what the sun does in the evening' },
+  { n: 1, at: 'down-going', w: 'down-going', t: null, de: 'Untergang in his German: “Also begann Zarathustra’s Untergang.” The word names the setting of the sun, and also a sinking or a downfall.' },
+  { n: 2, at: 'holy cot', mark: 'cot', w: 'cot', t: 'a small hut', de: 'a small hut (Hütte in his German)' },
+  { n: 2, at: 'anchorites', w: 'anchorites', t: 'hermits, people who live alone and away from others', de: 'hermits, people who live alone and away from others (Einsiedler in his German)' },
+  { n: 2, at: 'GOD IS DEAD', line: true, w: 'God is dead', t: 'He had written it the year before, in The Gay Science.', de: '“dass Gott todt ist” in his German. He had written it the year before, in The Gay Science.' },
+  { n: 3, at: 'I TEACH YOU THE SUPERMAN', line: true, w: 'the Superman', t: 'Walter Kaufmann’s translation of 1954 writes “overman”.', de: 'Übermensch in his German: “Ich lehre euch den Übermenschen.” Walter Kaufmann’s translation of 1954 writes “overman”.' },
+  { n: 3, at: 'inoculated', w: 'inoculated', t: 'given a small dose so that it takes hold, as with a vaccine', de: 'given a small dose so that it takes hold, as with a vaccine (geimpft in his German)' },
+  { n: 4, at: 'rope over an abyss', line: true, w: 'a rope over an abyss', t: null, de: '“ein Seil über einem Abgrunde” in his German' },
+  { n: 4, at: 'OVER-GOING and a DOWN-GOING', w: 'over-going, down-going', t: 'a going across and a going under', de: '“ein Übergang und ein Untergang” in his German: a going across and a going under' },
+  { n: 5, at: 'dancing star', line: true, w: 'a dancing star', t: null, de: '“einen tanzenden Stern” in his German' },
+  { n: 5, at: 'THE LAST MAN', line: true, w: 'the last man', t: null, de: '“der letzte Mensch” in his German' },
+  { n: 6, at: 'rope-dancer', w: 'rope-dancer', t: 'a tightrope walker', de: 'a tightrope walker (Seiltänzer in his German)' },
+  { n: 6, at: 'buffoon', w: 'buffoon', t: 'a clown, a jester', de: 'a clown, a jester (Possenreisser in his German)' },
   { n: 7, at: 'Sombre', w: 'sombre', t: 'dark and sad', de: 'dark and sad' },
   { n: 8, at: 'repast', w: 'repast', t: 'a meal', de: 'a meal' },
-  { n: 9, at: 'tables of values', mark: 'tables', w: 'tables', t: 'tablets, like the stone tablets of a law', de: 'tablets, like the stone tablets of a law' },
+  { n: 9, at: 'tables of values', mark: 'tables', w: 'tables', t: 'tablets, like the stone tablets of a law', de: 'tablets, like the stone tablets of a law (Tafeln in his German)' },
   { n: 9, at: 'Twixt', w: '’twixt', t: 'between', de: 'between' },
-  { n: 9, at: 'twain-dwellers', w: 'lone-dwellers, twain-dwellers', t: 'those who live alone and those who live in twos', de: 'those who live alone and those who live in twos' },
+  { n: 9, at: 'twain-dwellers', w: 'lone-dwellers, twain-dwellers', t: 'those who live alone and those who live in twos', de: 'those who live alone and those who live in twos (Einsiedler and Zweisiedler in his German)' },
   { n: 10, at: 'reconnoitre', w: 'reconnoitre', t: 'to look over the ground, to scout', de: 'to look over the ground, to scout' },
 ];
 /** The notes as the page shows them under SHOW_GERMAN. */
@@ -122,7 +122,9 @@ const DOWN_GOING_LINE = 'The first section and the last end with the same line: 
 const DOWN_GOING_REST = 'In section 1 Zarathustra says he must go down as the sun does in the evening, when it gives light to the world below. In section 4 the word comes back: those who go under are the ones who cross over.';
 export const READING = [
   'Zarathustra has lived ten years in the mountains. Now he goes down to give away what he has gathered. In the town he tells a crowd about the Superman and about the last man. They laugh at him, and a rope-dancer falls to his death beside him. By the next noon he knows whom he wants: companions, not a crowd.',
-  `${DOWN_GOING_LINE} ${DOWN_GOING_REST}`,
+  SHOW_GERMAN
+    ? `${DOWN_GOING_LINE} His German word is Untergang. It names the setting of the sun, and also a sinking or a downfall. ${DOWN_GOING_REST}`
+    : `${DOWN_GOING_LINE} ${DOWN_GOING_REST}`,
 ];
 
 /** The quiet end: one line and two links where a second door could stand. {place} and {year} from story 12's data. */
