@@ -808,6 +808,32 @@ button {
 }
 /* look:end gandhi */
 
+/* look:goethe (the plates of his Farbenlehre, Tübingen 1810, measured on the Internet Archive scan via Wikimedia
+   Commons, on the house's greys). Light: the black of Plate II on RIJKS cool gray, ours in the red at the top of his colour circle, its value
+   lowered until it reads at 6 to 1. Dark: the black ground of Plate II, the letters in the house's white gray, ours in
+   the yellow rim of that plate's discs. */
+[data-look="goethe"] {
+  --look-wall: #d3d2c8;  /* RIJKS cool gray */
+  --look-ink: #130900;   /* his words: the black ground of Plate II, its median on the scan */
+  --look-prose: #433d3f; /* our prose: RIJKS black gray */
+  --look-ours: #832919;  /* the circle's red (#99301d), hue and saturation kept, value lowered: 6.02 on the wall */
+  --look-mark: #832919;
+  --look-rule: #7a7371;  /* RIJKS warm gray */
+  --look-faint: #a8a49b; /* RIJKS mid gray */
+}
+@media (prefers-color-scheme: dark) {
+  [data-look="goethe"] {
+    --look-wall: #130900;  /* the black ground of Plate II */
+    --look-ink: #f0eed7;   /* RIJKS white gray */
+    --look-prose: #dedcc7; /* RIJKS light gray */
+    --look-ours: #af994d;  /* the yellow rim of Plate II's discs, its light end */
+    --look-mark: #af994d;
+    --look-rule: #7c6339;  /* the engraved line of Plate I */
+    --look-faint: #3b3323; /* that line at about a third of its strength */
+  }
+}
+/* look:end goethe */
+
 /* =================
    COSMIC PARTICLES (Battery Optimized)
    Paused by default - activate only when needed

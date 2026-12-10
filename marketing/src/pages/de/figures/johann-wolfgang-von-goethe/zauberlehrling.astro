@@ -14,6 +14,7 @@ import TextPageStories from '../../../../components/textpage/TextPageStories.ast
 import TextPageVerse from '../../../../components/textpage/TextPageVerse.astro';
 import '../../../../components/leonardo/leonardo.css';
 import '../../../../components/textpage/textpage.css';
+import '../../../../components/textpage/goethe-pages.css';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { getT } from '../../../../i18n';
 import { articleSchema, breadcrumbSchema } from '../../../../lib/schemas';
@@ -106,11 +107,12 @@ const sources = [
   robots="noindex, follow"
   stickyCta={false}
   reading={true}
+  look="goethe"
   schemas={schemas}
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="de" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo gt">
     <Breadcrumbs
       lang={lang}
       items={[

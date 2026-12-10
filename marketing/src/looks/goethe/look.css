@@ -1,0 +1,45 @@
+/* Goethe's look: its faces. Its colours stand in client/src/index.css under [data-look="goethe"]. Values only: no
+   layout here. Old Standard sets the title, the heads and his verse: two cuts of the regular already in the repo, used
+   by reference and stacked, since each lacks a sign the other has (the first the dashes, the second „). Their licences
+   stand beside them there. Literata, the house's reading face (files and licence in public/fonts/literata/), sets our
+   prose, our notes and every italic. */
+/* type:start */
+@font-face {
+  font-family: 'Goethe Modern';
+  src: url('../laozi/fonts/old-standard/oldstandard-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Goethe Modern B';
+  src: url('../lovelace/fonts/lovelace-modern-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Goethe Reader';
+  src: url('/fonts/literata/literata-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Goethe Reader';
+  src: url('/fonts/literata/literata-400i-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */
+/* Until the cut arrives, Georgia set to Old Standard's width, so no verse line breaks anew when it swaps. */
+@font-face {
+  font-family: 'Goethe Modern Fallback';
+  src: local('Georgia');
+  size-adjust: 98.42%;
+}
+[data-look="goethe"] {
+  --look-face: 'Goethe Modern', 'Goethe Modern B', 'Goethe Modern Fallback', 'Old Standard TT', Georgia, 'Times New Roman', serif;
+  --look-face-reader: 'Goethe Reader', Georgia, 'Times New Roman', serif;
+}

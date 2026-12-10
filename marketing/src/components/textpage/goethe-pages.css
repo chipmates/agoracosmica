@@ -1,0 +1,302 @@
+/* His type, then the house dressed by a look, pulled in here and not imported by the pages, so the two files reach
+   only his pages' own style chunk. */
+@import '../../looks/goethe/look.css';
+@import '../../looks/base.css';
+
+/* Goethe's text pages in his look: a layout variant of the text-page family. Every rule hangs on .gp (his Erlkönig
+   page) or .gt (his other text pages) under [data-look="goethe"], so the shared parts stay as they are on every other
+   page. Colours only by var(--look-*). What comes from the page of 1789: the spaced title with a short swelled rule
+   under it, the first line of each stanza set in (from 1100 px), the rest of a long verse turned over far to the right
+   (in the reading of 1789, and under 353 px), and the rule that ends the poem. */
+
+:root[data-look="goethe"] .gp {
+  --gp-modern: var(--look-face);
+  --gp-reader: var(--look-face-reader);
+  --gp-slip: transparent;
+  /* The widest verse runs 21.97 em in Old Standard: from 353 px up no verse wraps, and the size never falls under 14.4 px. */
+  --gp-vs: clamp(14.4px, calc((100vw - 32px) / 22.3), 17px);
+  /* our prose, never larger than his verse */
+  --gp-ps: clamp(14px, calc(var(--gp-vs) * 0.955), 16px);
+  padding: 0 16px 3.5rem;
+  color: var(--look-prose);
+  font-family: var(--gp-reader);
+  font-size: var(--gp-ps);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+/* A two-tone scan has no paper of its own: on the light wall its letters stand on the wall, on the dark wall on a
+   slip mixed from our prose's light gray and the wall. */
+@media (prefers-color-scheme: dark) {
+  :root[data-look="goethe"] .gp { --gp-slip: color-mix(in srgb, var(--look-prose) 84%, var(--look-wall)); }
+}
+:root[data-look="goethe"] .gp-main { max-width: 36rem; margin: 0 auto; }
+:root[data-look="goethe"] .gp-wide-only { display: none; }
+:root[data-look="goethe"] .gp-ours { color: var(--look-ours); font-family: var(--gp-reader); font-style: italic; }
+:root[data-look="goethe"] .gp-link {
+  display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none;
+  color: var(--look-ours); font: italic 15px/1.3 var(--gp-reader); cursor: pointer;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em;
+}
+:root[data-look="goethe"] .gp-link:focus-visible, :root[data-look="goethe"] .gp-inlink:focus-visible { outline: 2px solid var(--look-ours); outline-offset: 2px; }
+/* a link inside a running line: the line keeps its height, the link's own box is 44 px high */
+:root[data-look="goethe"] .gp-inlink { padding: 15px 0; color: inherit; text-decoration: underline; text-decoration-color: var(--look-rule); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+:root[data-look="goethe"] .gp-cap { margin: 7px 0 0; font-size: 13.5px; line-height: 1.45; }
+:root[data-look="goethe"] .gp-credit { margin: 0; color: var(--look-prose); font: normal 12.5px/1.45 var(--gp-reader); }
+
+/* the scans of 1789 */
+:root[data-look="goethe"] .gp-slip { padding: 8px 10px; background: var(--gp-slip); border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="goethe"] .gp-slip img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+:root[data-look="goethe"] .gp-leafhead { margin: 0; text-align: center; }
+/* at the head the leaf hangs from the bar's own rule */
+:root[data-look="goethe"] .gp-leafhead .gp-slip { padding: 4px 10px 6px; border-top: 0; }
+:root[data-look="goethe"] .gp-leafhead .gp-slip img { max-width: 292px; margin: 0 auto; }
+:root[data-look="goethe"] .gp-leafhead .gp-cap { margin-top: 5px; font-size: 13px; line-height: 1.4; }
+:root[data-look="goethe"] .gp-leafhead .gp-credit { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root[data-look="goethe"] .gp-leafhead { margin-top: 6px; }
+}
+:root[data-look="goethe"] .gp-leaves { margin: 1rem 0 1.1rem; }
+:root[data-look="goethe"] .gp-leaf { margin: 0 0 1rem; }
+
+/* the title, as the leaf sets it */
+:root[data-look="goethe"] .gp-head { margin: 6px 0 0; text-align: center; }
+:root[data-look="goethe"] .gp-title { margin: 0 -0.16em 0 0; color: var(--look-ink); font: 400 1.9rem/1.15 var(--gp-modern); letter-spacing: 0.16em; }
+:root[data-look="goethe"] .gp-swell {
+  width: 3.75rem; height: 5px; margin: 8px auto 8px; background: var(--look-ink);
+  clip-path: polygon(0 50%, 10% 22%, 50% 0, 90% 22%, 100% 50%, 90% 78%, 50% 100%, 10% 78%);
+}
+:root[data-look="goethe"] .gp-fact { margin: 0 auto; font-size: 14px; line-height: 1.45; text-wrap: balance; }
+
+/* his verse */
+:root[data-look="goethe"] .gp-poem { position: relative; margin: 12px 0 0; color: var(--look-ink); font-family: var(--gp-modern); font-size: var(--gp-vs); line-height: 1.62; }
+/* the one control above the verse shares the row of the first speaker's name */
+:root[data-look="goethe"] .gp-1789btn { position: absolute; top: -13px; right: 0; z-index: 1; font-size: 14px; white-space: nowrap; }
+:root[data-look="goethe"] .gp-stanza { margin: 0 0 0.9em; }
+:root[data-look="goethe"] .gp-row { position: relative; }
+:root[data-look="goethe"] .gp-who { display: block; margin: 0.3em 0 0; font-size: 13px; line-height: 1.5; }
+:root[data-look="goethe"] .gp-stanza > .gp-row:first-child > .gp-who { margin-top: 0; }
+/* Chromium reads a text-indent in percent from the line's own width (three fifths of the row), so two fifths of the
+   row is two thirds of it. A verse that has to break sets its rest far to the right, as the print of 1789 does. */
+:root[data-look="goethe"] .gp-line { margin: 0; padding-left: 40%; text-indent: -66.667%; hyphens: manual; }
+:root[data-look="goethe"] .gp-w { text-decoration: underline dotted var(--look-mark); text-decoration-thickness: 1.5px; text-underline-offset: 0.24em; }
+:root[data-look="goethe"] .gp-gloss { margin: 0 0 3px 1.2em; font-size: 13px; line-height: 1.45; }
+:root[data-look="goethe"] .gp-gloss__w { color: var(--look-prose); font-style: normal; }
+:root[data-look="goethe"] .gp-swell--end { width: 7rem; margin: 20px auto 16px; }
+:root[data-look="goethe"] .gp-where { margin: 0; font-size: 13.5px; line-height: 1.5; text-align: center; }
+:root[data-look="goethe"] .gp-where cite { font-style: italic; }
+:root[data-look="goethe"] .gp-keyrow { margin: 14px 0 0; }
+:root[data-look="goethe"] .gp-key { max-width: 34rem; margin: 0; font-size: 14px; line-height: 1.5; }
+:root[data-look="goethe"] .gp--bare :is(.gp-who, .gp-gloss) { display: none; }
+:root[data-look="goethe"] .gp--bare .gp-w { text-decoration: none; }
+
+/* the reading of 1789, in place */
+:root[data-look="goethe"] :is(.gp-then, .gp-1789note) { display: none; }
+:root[data-look="goethe"] .gp--1789 :is(.gp-now, .gp-where) { display: none; }
+:root[data-look="goethe"] .gp--1789 .gp-then { display: inline; }
+:root[data-look="goethe"] .gp--1789 .gp-1789note { display: block; }
+:root[data-look="goethe"] .gp-turn { display: block; text-indent: 0; }
+:root[data-look="goethe"] .gp-v { text-decoration: underline solid var(--look-mark); text-decoration-thickness: 1.5px; text-underline-offset: 0.24em; }
+:root[data-look="goethe"] .gp-1789note { max-width: 30rem; margin: 0 auto; font-size: 13.5px; line-height: 1.5; text-align: center; }
+
+/* the house's door to his life, after the first read, between two rules */
+:root[data-look="goethe"] .gp-door { margin-top: 2.2rem; padding: 1.3rem 0 1.2rem; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="goethe"] .gp-door .tp-stories { margin: 0; padding: 0; border: 0; }
+:root[data-look="goethe"] .gp-door .sp-door { margin-bottom: 0; padding-bottom: 0; }
+:root[data-look="goethe"] .gp-door .tp-stories__what { max-width: none; margin: 0 0 0.6rem; font: normal 15px/1.55 var(--gp-reader); color: var(--look-prose); }
+:root[data-look="goethe"] .gp-tie { margin: 0 0 0.6rem; font-size: 14px; line-height: 1.5; }
+
+/* our sections */
+:root[data-look="goethe"] .gp-section { margin: 2.6rem 0 0; }
+:root[data-look="goethe"] .gp-swell--sec { width: 2.6rem; height: 4px; margin: 0 0 14px; background: var(--look-prose); }
+:root[data-look="goethe"] .gp-h2 { margin: 0 0 0.6rem; color: var(--look-prose); font: 400 1.5rem/1.25 var(--gp-modern); letter-spacing: 0.01em; }
+:root[data-look="goethe"] .gp-label { margin: -0.3rem 0 0.7rem; font-size: 13.5px; }
+:root[data-look="goethe"] .gp-p { max-width: 34rem; margin: 0 0 0.9rem; }
+:root[data-look="goethe"] .gp-fig { margin: 0.3rem 0 1.2rem; }
+:root[data-look="goethe"] .gp-fig img { display: block; width: 100%; height: auto; }
+:root[data-look="goethe"] .gp-fig .gp-credit { display: block; margin-top: 4px; }
+:root[data-look="goethe"] .gp-circle { margin: 1.3rem 0 1.3rem; }
+:root[data-look="goethe"] .gp-circle img { display: block; width: 168px; height: 168px; margin: 0 0 10px; border-radius: 50%; }
+:root[data-look="goethe"] .gp-circle .gp-cap { margin: 0; }
+:root[data-look="goethe"] .gp-circle .gp-credit { display: block; margin-top: 4px; }
+/* his likeness with the history section: beside its words on the phone, in the notes' column from 1100 px */
+:root[data-look="goethe"] .gp-portrait { display: grid; grid-template-columns: 104px 1fr; column-gap: 14px; align-items: end; margin: 0.3rem 0 1.1rem; }
+:root[data-look="goethe"] .gp-portrait img { display: block; width: 104px; height: auto; }
+:root[data-look="goethe"] .gp-portrait .gp-cap { margin: 0; }
+:root[data-look="goethe"] .gp-portrait .gp-credit { display: block; margin-top: 4px; }
+
+/* the house's sources block, crumbs and way back in this family's dress */
+:root[data-look="goethe"] .gp .tp-sources { margin: 2.6rem 0 0; padding-top: 0; border-top: 0; }
+:root[data-look="goethe"] .gp .tp-sources::before {
+  content: ''; display: block; width: 2.6rem; height: 4px; margin: 0 0 14px; background: var(--look-prose);
+  clip-path: polygon(0 50%, 10% 22%, 50% 0, 90% 22%, 100% 50%, 90% 78%, 50% 100%, 10% 78%);
+}
+:root[data-look="goethe"] .gp .tp-sources__title { margin: 0 0 0.6rem; color: var(--look-prose); font: 400 1.5rem/1.25 var(--gp-modern); letter-spacing: 0.01em; text-transform: none; }
+:root[data-look="goethe"] .gp .tp-sources__list { display: block; max-width: none; margin: 0 0 1rem; padding-left: 1.1rem; color: var(--look-prose); font-size: 14.5px; line-height: 1.55; }
+:root[data-look="goethe"] .gp .tp-sources__list li { margin: 0 0 0.4rem; }
+:root[data-look="goethe"] .gp .tp-sources__list li::marker { color: var(--look-rule); }
+:root[data-look="goethe"] .gp .tp-sources__list a { display: block; box-sizing: border-box; min-height: 44px; padding: 11px 0 3px; color: var(--look-ours); font-style: italic; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+:root[data-look="goethe"] .gp .tp-sources__note { display: block; }
+:root[data-look="goethe"] .gp :is(.tp-sources__text, .tp-sources__cite) { max-width: 34rem; margin: 0 0 1rem; color: var(--look-prose); font-size: 14.5px; line-height: 1.6; }
+:root[data-look="goethe"] .gp .tp-sources__cite-label { display: block; margin-bottom: 0.2rem; color: var(--look-ours); font-family: var(--gp-reader); font-style: italic; font-size: 13.5px; letter-spacing: 0; text-transform: none; }
+:root[data-look="goethe"] .gp .tp-sources__url { overflow-wrap: anywhere; }
+:root[data-look="goethe"] .gp .pub-breadcrumbs { margin: 2.2rem 0 0; }
+:root[data-look="goethe"] .gp .pub-back--end { margin: 0.4rem 0 0; }
+
+@media (min-width: 640px) {
+  :root[data-look="goethe"] .gp-leafhead .gp-slip img { max-width: 22rem; }
+  :root[data-look="goethe"] .gp-leaves--pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; align-items: start; }
+  :root[data-look="goethe"] .gp-leaves--pair .gp-credit { grid-column: 1 / -1; }
+  :root[data-look="goethe"] .gp-fact { max-width: 26rem; font-size: 15px; }
+}
+
+/* from 1100 px: his verse larger with each stanza's first line set in, who speaks before the line, the word notes beside it */
+@media (min-width: 1100px) {
+  :root[data-look="goethe"] .gp { --gp-vs: 20px; --gp-ps: 16.5px; padding: 2.4rem 2rem 4.5rem; }
+  :root[data-look="goethe"] .gp-band { display: grid; grid-template-columns: 36rem 16rem; column-gap: 2.5rem; justify-content: center; align-items: start; }
+  :root[data-look="goethe"] .gp-main { grid-column: 1; width: 36rem; max-width: none; margin: 0; }
+  :root[data-look="goethe"] .gp-band--poem .gp-main { box-sizing: border-box; padding-left: 6rem; }
+  :root[data-look="goethe"] .gp-title { font-size: 3rem; }
+  :root[data-look="goethe"] .gp-swell { margin: 18px auto 16px; }
+  :root[data-look="goethe"] .gp-swell--sec { margin: 0 0 14px; }
+  :root[data-look="goethe"] .gp-fact { max-width: 30rem; font-size: 16.5px; line-height: 1.5; }
+  :root[data-look="goethe"] .gp-leafhead .gp-slip img { max-width: 19rem; }
+  :root[data-look="goethe"] .gp-poem { margin-top: 18px; line-height: 1.6; }
+  :root[data-look="goethe"] .gp-line { padding-left: 0; text-indent: 0; white-space: nowrap; }
+  :root[data-look="goethe"] .gp-row--first .gp-line { text-indent: 1.6em; }
+  :root[data-look="goethe"] .gp-turn { margin-left: 13em; }
+  :root[data-look="goethe"] .gp-stanza { margin-bottom: 1em; }
+  :root[data-look="goethe"] .gp-who { position: absolute; top: 0; right: calc(100% + 1.1rem); width: 5rem; margin: 0; font-size: 14.5px; line-height: 32px; text-align: right; white-space: nowrap; }
+  :root[data-look="goethe"] .gp-gloss { position: absolute; top: 0; left: calc(100% + 2.5rem); width: 16rem; margin: 0; font-size: 14.5px; line-height: 32px; white-space: nowrap; }
+  :root[data-look="goethe"] .gp-1789btn { top: -6px; right: auto; left: calc(100% + 2.5rem); font-size: 15px; }
+  :root[data-look="goethe"] .gp-swell--end { margin: 26px auto 18px; }
+  :root[data-look="goethe"] .gp-section { position: relative; }
+  :root[data-look="goethe"] .gp-circle { display: block; position: absolute; top: 0.4rem; left: calc(100% + 2.5rem); width: 16rem; margin: 0; }
+  :root[data-look="goethe"] .gp-circle img { width: 11rem; height: 11rem; margin: 0 0 10px; }
+  /* the door spans the whole column */
+  :root[data-look="goethe"] .gp-band--poem .gp-door { margin-left: -6rem; }
+  :root[data-look="goethe"] .gp-door .tp-stories__what { font-size: 15.5px; }
+  :root[data-look="goethe"] .gp-portrait { display: block; position: absolute; top: 0.4rem; left: calc(100% + 2.5rem); width: 15rem; margin: 0; }
+  :root[data-look="goethe"] .gp-portrait img { width: 15rem; margin: 0 0 8px; }
+  :root[data-look="goethe"] .gp-section--portrait { min-height: 29rem; }
+}
+/* from 1320 px: the two pages of 1789 stand beside the verse, and each picture beside the text it belongs to */
+@media (min-width: 1320px) {
+  :root[data-look="goethe"] .gp { --gp-left: clamp(19rem, calc(100vw - 63rem), 24rem); }
+  :root[data-look="goethe"] .gp-band { grid-template-columns: var(--gp-left) 36rem 16rem; }
+  :root[data-look="goethe"] .gp-main { grid-column: 2; }
+  :root[data-look="goethe"] .gp-left { display: block; grid-column: 1; grid-row: 1; }
+  :root[data-look="goethe"] .gp-narrow-only { display: none; }
+  :root[data-look="goethe"] .gp-leaves--stack { margin: 0; }
+  :root[data-look="goethe"] .gp-leaves--stack .gp-slip { padding: 10px 14px; }
+  :root[data-look="goethe"] .gp-leaves--stack .gp-credit { margin-top: -0.2rem; }
+  /* what the print of 1789 does differently stands under its two pages */
+  :root[data-look="goethe"] .gp-leftnote { margin: 1.5rem 0 0; }
+  :root[data-look="goethe"] .gp-leftnote .gp-h2 { font-size: 1.2rem; }
+  :root[data-look="goethe"] .gp-leftnote .gp-p { font-size: 14px; line-height: 1.55; }
+  :root[data-look="goethe"] .gp-fig--left { position: absolute; top: 0.4rem; right: calc(100% + 2.5rem); width: var(--gp-left); margin: 0; }
+  /* a picture stands outside its section's flow, so the section is at least as tall as the picture and its lines */
+  :root[data-look="goethe"] .gp-section--scene { min-height: calc(var(--gp-left) * 0.79 + 9.5rem); }
+  :root[data-look="goethe"] .gp-section--op1 { min-height: calc(var(--gp-left) * 0.732 + 6.5rem); }
+  :root[data-look="goethe"] .gp-section--plate2 { min-height: calc(var(--gp-left) * 0.36 + 7.5rem); }
+}
+
+/* His other text pages (.gt): the Erlkönig page's ground, inks, type, title setting and rules; their parts and words as
+   live. His words in his face and ink, our prose in the reading face, our labels and links in our italics. */
+:root[data-look="goethe"] .gt {
+  --font-ui: var(--look-face-reader);
+  --font-content: var(--look-face-reader);
+  color: var(--look-prose);
+  font-family: var(--look-face-reader);
+  font-synthesis: none;
+}
+:root[data-look="goethe"] .gt .pub-back--top { justify-content: center; }
+:root[data-look="goethe"] .gt .leo-hero { margin: 0.4rem 0 1.6rem; text-align: center; }
+:root[data-look="goethe"] .gt .leo-hero__title { margin: 0 -0.16em 0 0; color: var(--look-ink); font: 400 1.9rem/1.15 var(--look-face); letter-spacing: 0.16em; text-wrap: balance; }
+:root[data-look="goethe"] .gt .leo-hero__title::after {
+  content: ''; display: block; width: 3.75rem; height: 5px; margin: 10px auto 10px; background: var(--look-ink);
+  clip-path: polygon(0 50%, 10% 22%, 50% 0, 90% 22%, 100% 50%, 90% 78%, 50% 100%, 10% 78%);
+}
+:root[data-look="goethe"] .gt .leo-hero__fact { max-width: 30rem; margin: 0 auto; color: var(--look-prose); font-size: 14.5px; line-height: 1.5; text-wrap: balance; }
+/* the way through the page: its links between two rules */
+:root[data-look="goethe"] .gt .leo-jump { margin: 1.2rem 0 2.2rem; padding: 0; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="goethe"] .gt .leo-jump__list { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 22px; row-gap: 0; margin: 0; padding: 0; list-style: none; }
+:root[data-look="goethe"] .gt .leo-jump__list li { margin: 0; padding: 0; }
+:root[data-look="goethe"] .gt .leo-jump__link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none;
+  color: var(--look-ours); font: italic 15px/1.3 var(--look-face-reader); letter-spacing: 0; text-transform: none;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em;
+}
+/* our sections: a short swelled rule over each head */
+:root[data-look="goethe"] .gt .leo-h2 { margin: 0 0 0.6rem; color: var(--look-prose); font: 400 1.5rem/1.25 var(--look-face); letter-spacing: 0.01em; }
+:root[data-look="goethe"] .gt .leo-h2::before {
+  content: ''; display: block; width: 2.6rem; height: 4px; margin: 0 0 14px; background: var(--look-prose);
+  clip-path: polygon(0 50%, 10% 22%, 50% 0, 90% 22%, 100% 50%, 90% 78%, 50% 100%, 10% 78%);
+}
+:root[data-look="goethe"] .gt .leo-h3 { color: var(--look-prose); font-family: var(--look-face); }
+:root[data-look="goethe"] .gt :is(.leo-p, .leo-list) { color: var(--look-prose); font-family: var(--look-face-reader); }
+:root[data-look="goethe"] .gt :is(.leo-p, .leo-list, .tp-known, .tp-howto) a { color: var(--look-ours); }
+:root[data-look="goethe"] .gt .leo-list li::marker { color: var(--look-rule); }
+:root[data-look="goethe"] .gt .leo-ours { margin: -0.3rem 0 0.7rem; color: var(--look-ours); font: italic 13.5px/1.45 var(--look-face-reader); letter-spacing: 0; text-transform: none; }
+:root[data-look="goethe"] .gt :is(.tp-known, .tp-howto) { color: var(--look-ours); font: italic 14px/1.5 var(--look-face-reader); }
+:root[data-look="goethe"] .gt .tp-where { color: var(--look-prose); font: normal 13.5px/1.5 var(--look-face-reader); }
+:root[data-look="goethe"] .gt .tp-where cite { color: var(--look-prose); font-style: italic; }
+:root[data-look="goethe"] .gt .tp-where a { color: var(--look-ours); }
+:root[data-look="goethe"] .gt .tp-fold summary { color: var(--look-ours); font: italic 15px/1.3 var(--look-face-reader); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+/* his words */
+:root[data-look="goethe"] .gt :is(.tp-verse, .tp-prose, .leo-quote__text) { color: var(--look-ink); font-family: var(--look-face); }
+:root[data-look="goethe"] .gt .tp-speaker { color: var(--look-ink); font-variant: normal; letter-spacing: 0.16em; }
+:root[data-look="goethe"] .gt .tp-line__n { color: var(--look-ours); font-family: var(--look-face-reader); font-size: 12.5px; }
+:root[data-look="goethe"] .gt .leo-quote { border-left-color: var(--look-rule); }
+:root[data-look="goethe"] .gt .leo-quote__where { color: var(--look-prose); font-family: var(--look-face-reader); }
+:root[data-look="goethe"] .gt .leo-quote__where cite { color: var(--look-prose); font-style: italic; }
+/* the house's door, as on the Erlkönig page: between two rules */
+:root[data-look="goethe"] .gt .tp-stories { --font-ui: var(--look-face); --font-content: var(--look-face); margin: 2.6rem 0 2rem; padding: 1.3rem 0 1.2rem; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="goethe"] .gt .tp-stories .sp-door { margin-bottom: 0; padding-bottom: 0; }
+:root[data-look="goethe"] .gt .tp-stories__what { max-width: none; margin: 0 0 0.6rem; color: var(--look-prose); font: normal 15px/1.55 var(--look-face-reader); }
+@media (min-width: 640px) {
+  :root[data-look="goethe"] .gt .leo-hero__fact { font-size: 15px; }
+}
+@media (min-width: 1100px) {
+  :root[data-look="goethe"] .gt .leo-hero { margin-top: 1.2rem; }
+  :root[data-look="goethe"] .gt .leo-hero__title { font-size: 3rem; }
+  :root[data-look="goethe"] .gt .leo-hero__title::after { margin: 18px auto 16px; }
+  :root[data-look="goethe"] .gt .leo-hero__fact { font-size: 16.5px; }
+  :root[data-look="goethe"] .gt .tp-stories__what { font-size: 15.5px; }
+}
+/* On the Erlkönig page the house's way back is set as the page's own links: his name, in our italics. */
+:root[data-look="goethe"] .gp .pub-back__link {
+  gap: 0; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none;
+  color: var(--look-ours); font: italic 15px/1.3 var(--gp-reader); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em;
+}
+:root[data-look="goethe"] .gp .pub-back__link::before { content: none; }
+:root[data-look="goethe"] .gp .pub-back--end .pub-back__link { flex: 0 1 auto; justify-content: flex-start; }
+:root[data-look="goethe"] .gp .pub-back__link:hover { background: none; text-decoration-thickness: 2px; }
+/* his German beside a passage; a line set beside that is ours stays in our prose */
+:root[data-look="goethe"] .gt .tpb { border-left-color: var(--look-rule); }
+:root[data-look="goethe"] .gt .tpb-label { color: var(--look-ours); font: italic 13.5px/1.45 var(--look-face-reader); letter-spacing: 0; text-transform: none; }
+:root[data-look="goethe"] .gt .tpb-text { color: var(--look-ink); font-family: var(--look-face); }
+:root[data-look="goethe"] .gt .tpb--ours .tpb-text { color: var(--look-prose); font-family: var(--look-face-reader); }
+/* the lines that are not his: in the reading face and our prose ink, each verdict in our italics */
+:root[data-look="goethe"] .gt .tp-myth { border-left-color: var(--look-rule); }
+:root[data-look="goethe"] .gt .tp-myth__line { color: var(--look-prose); font-family: var(--look-face-reader); }
+:root[data-look="goethe"] .gt :is(.tp-myth__verdict, .tp-myth__lead) { color: var(--look-ours); font: italic 13.5px/1.45 var(--look-face-reader); letter-spacing: 0; text-transform: none; }
+:root[data-look="goethe"] .gt .tp-myth__body { color: var(--look-prose); }
+:root[data-look="goethe"] .gt .tpm a { color: var(--look-ours); font: italic 15px/1.4 var(--look-face-reader); }
+/* the house's sources block in the Erlkönig page's dress */
+:root[data-look="goethe"] .gt :is(.tp-sources, .leo-sources) { padding-top: 0; border-top: 0; }
+:root[data-look="goethe"] .gt :is(.tp-sources, .leo-sources)::before {
+  content: ''; display: block; width: 2.6rem; height: 4px; margin: 0 0 14px; background: var(--look-prose);
+  clip-path: polygon(0 50%, 10% 22%, 50% 0, 90% 22%, 100% 50%, 90% 78%, 50% 100%, 10% 78%);
+}
+:root[data-look="goethe"] .gt :is(.tp-sources__title, .leo-sources__title) { margin: 0 0 0.6rem; color: var(--look-prose); font: 400 1.5rem/1.25 var(--look-face); letter-spacing: 0.01em; text-transform: none; }
+:root[data-look="goethe"] .gt :is(.tp-sources__list, .leo-sources__list) { display: block; color: var(--look-prose); }
+:root[data-look="goethe"] .gt :is(.tp-sources__list, .leo-sources__list) li { margin: 0 0 0.4rem; }
+:root[data-look="goethe"] .gt :is(.tp-sources__list, .leo-sources__list) li::marker { color: var(--look-rule); }
+:root[data-look="goethe"] .gt :is(.tp-sources__list, .leo-sources__list) a { display: block; min-height: 44px; padding: 11px 0 3px; box-sizing: border-box; color: var(--look-ours); font-style: italic; }
+:root[data-look="goethe"] .gt :is(.tp-sources__text, .tp-sources__cite, .leo-sources__text, .leo-sources__cite) { color: var(--look-prose); }
+:root[data-look="goethe"] .gt :is(.tp-sources__cite-label, .leo-sources__cite-label) { color: var(--look-ours); font: italic 13.5px/1.45 var(--look-face-reader); letter-spacing: 0; text-transform: none; }
+/* the house's crumbs, brought to the looks' floor */
+:root[data-look="goethe"] :is(.gp, .gt) .pub-breadcrumbs :is(ol, li, a, span) { font-size: 12.5px; }
+:root[data-look="goethe"] :is(.gp, .gt) .pub-breadcrumbs .pub-breadcrumbs__sep { color: var(--look-prose); }
+/* the door's label in our prose ink, so its separating dot reads too */
+:root[data-look="goethe"] :is(.gp, .gt) .sp-label > summary { color: var(--look-prose); }

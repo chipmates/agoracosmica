@@ -2,6 +2,7 @@
 // Goethes Erlkönig: das Gedicht ganz, aus dem Textmodul unverändert, dann was
 // darin geschieht, Entstehung und Erstdruck, und Schuberts Lied nur mit
 // belegten Fakten. Deutsche Einzelseite ohne EN-Zwilling, daher ohne hreflang.
+// In seinem Look (looks/goethe/): der Druck von 1789 neben dem Satz, unsere Notizen in den Farben seiner Tafeln.
 
 import Public from '../../../../layouts/Public.astro';
 import PlayerDock from '../../../../components/player/PlayerDock.astro';
@@ -9,19 +10,46 @@ import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
 import BackLink from '../../../../components/BackLink.astro';
 import TextPageSources from '../../../../components/textpage/TextPageSources.astro';
 import TextPageStories from '../../../../components/textpage/TextPageStories.astro';
-import TextPageVerse from '../../../../components/textpage/TextPageVerse.astro';
 import '../../../../components/leonardo/leonardo.css';
 import '../../../../components/textpage/textpage.css';
+import '../../../../components/textpage/goethe-pages.css';
+import notesUrl from '../../../../looks/goethe/goethe-notes.js?url&no-inline';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { getT } from '../../../../i18n';
 import { articleSchema, breadcrumbSchema } from '../../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../../lib/urls';
+import { buildStoryQueue } from '../../../../player/queue';
 import {
   ERLKOENIG_PATH,
   erlkoenigSource,
   erlkoenigStanzas,
 } from '../../../../data/texts/erlkoenig.mjs';
 import { isIndexable, readingPages } from '../../../../data/poems/index.mjs';
+import {
+  AS_1789,
+  AS_NOW,
+  COLOPHON,
+  COLOPHON_HEAD,
+  COLOURS,
+  DOOR_TIE,
+  FARBENKREIS_1810,
+  GLOSSES,
+  HIDE,
+  KEY,
+  NOTE_1789,
+  POEM_LABEL,
+  PRINT,
+  READINGS_1789,
+  READINGS_COUNT,
+  SCHNORR,
+  SCHRIFTEN_1789,
+  SCHUBERT_1821,
+  SHOW,
+  STIELER_1828,
+  TAFEL_2_1810,
+  VOICES,
+  type CreditPart,
+} from '../../../../looks/goethe/look';
 
 const lang = 'de' as const;
 const t = getT(lang);
@@ -35,6 +63,7 @@ const metaDescription =
 
 const WP_BALLADE = 'https://de.wikipedia.org/wiki/Erlk%C3%B6nig_(Ballade)';
 const WP_SCHUBERT = 'https://de.wikipedia.org/wiki/Erlk%C3%B6nig_(Schubert)';
+const PARENT_PATH = '/de/figures/johann-wolfgang-von-goethe/';
 
 const goethe = {
   '@type': 'Person',
@@ -80,6 +109,85 @@ const sources = [
     note: 'Schuberts Lied: Entstehung, Druck, Uraufführung, Widmung, Fassungen, der Weg zu Goethe.',
   },
 ];
+
+// The poem: his lines from the data module, our names and notes beside them, and the print of 1789 in place.
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+if (erlkoenigStanzas.length !== 8 || erlkoenigStanzas.some((st) => st.length !== 4)) {
+  throw new Error('erlkoenig: the poem is not eight stanzas of four lines');
+}
+const flat = (spec: string) => spec.replace(/[[\]{}]/g, '').replace(/-\|/g, '').replace(/\|/g, ' ');
+let differ = 0;
+let signs = 0;
+let turns = 0;
+for (const [at, spec] of Object.entries(READINGS_1789)) {
+  const [si, li] = at.split('.').map(Number);
+  const now = erlkoenigStanzas[si]?.[li];
+  if (now === undefined) throw new Error(`erlkoenig: no line ${at} for the reading of 1789`);
+  // Everything outside [..] must be the data module's own words.
+  const pattern = spec
+    .replace(/-\|/g, '\u0001')
+    .split(/(\[[^\]]*\])/)
+    .map((part) => (part.startsWith('[') ? '(.*?)' : reEsc(part.replace(/[{}]/g, '')).replace(/\u0001/g, '').replace(/\|/g, ' ')))
+    .join('');
+  if (!new RegExp(`^${pattern}$`).test(now)) throw new Error(`erlkoenig: the reading of 1789 at ${at} does not fit the line "${now}"`);
+  if (spec.includes('|')) turns++;
+  if (flat(spec) !== now) {
+    if (!spec.includes('[')) throw new Error(`erlkoenig: a difference at ${at} is not marked`);
+    differ++;
+  } else if (spec.includes('[') || !spec.includes('|')) {
+    throw new Error(`erlkoenig: ${at} is marked, yet the same as the text`);
+  }
+  for (const m of spec.matchAll(/\[([^\]]*)\]/g)) if (/[;:,!]$/.test(m[1]) && !m[1].startsWith('„Manch')) signs++;
+}
+if (differ !== READINGS_COUNT.differ || signs !== READINGS_COUNT.signs || turns !== READINGS_COUNT.turns) {
+  throw new Error(`erlkoenig: the print of 1789 counts ${differ}, ${signs}, ${turns}, the sentence on it says otherwise`);
+}
+const thenHtml = (spec: string) => {
+  let h = esc(spec).replace(/\[/g, '<span class="gp-v">').replace(/\]/g, '</span>').replace(/\{/g, '<span class="gp-w">').replace(/\}/g, '</span>');
+  if (h.includes('|')) {
+    const [first, rest] = h.split('|');
+    h = `${first}<span class="gp-turn">${rest}</span>`;
+  }
+  return h;
+};
+const poemHtml = erlkoenigStanzas
+  .map((st, si) => {
+    const rows = st.map((line, li) => {
+      const g = GLOSSES[`${si}.${li}`];
+      let shown = esc(line);
+      if (g) {
+        if (!line.includes(g[0])) throw new Error(`erlkoenig: the note's word "${g[0]}" is not in line ${si}.${li}`);
+        shown = shown.replace(esc(g[0]), `<span class="gp-w">${esc(g[0])}</span>`);
+      }
+      const who = VOICES[si][li];
+      const spec = SCHRIFTEN_1789 ? READINGS_1789[`${si}.${li}`] : undefined;
+      return (
+        `<div class="gp-row${li === 0 ? ' gp-row--first' : ''}">` +
+        (who ? `<span class="gp-who gp-ours">${esc(who)}</span>` : '') +
+        (spec
+          ? `<p class="gp-line"><span class="gp-now">${shown}</span><span class="gp-then">${thenHtml(spec)}</span></p>`
+          : `<p class="gp-line">${shown}</p>`) +
+        (g ? `<p class="gp-gloss gp-ours"><span class="gp-gloss__w">${esc(g[0])}</span> ${esc(g[1])}</p>` : '') +
+        '</div>'
+      );
+    });
+    return `<div class="gp-stanza">${rows.join('')}</div>`;
+  })
+  .join('');
+const firstStanza = erlkoenigStanzas[0].join(' ');
+
+// The fact line keeps the live words; his name in it is the way to his page.
+if (parentName !== 'Johann Wolfgang von Goethe') throw new Error('erlkoenig: the fact line names him otherwise');
+
+// The door's tie: story 1 as the shared door reads it.
+const queue = buildStoryQueue('goethe', 'johann-wolfgang-von-goethe', parentName, lang);
+const s1 = queue.entries.find((e) => e.n === 1)!;
+const tie = DOOR_TIE.replace('{year}', String(s1.year)).replace('{place}', String(s1.place));
+if (/\{|\}/.test(tie)) throw new Error('erlkoenig: the door line is missing its data');
+
+const credit = (parts: CreditPart[]) =>
+  parts.map((p) => (typeof p === 'string' ? esc(p) : `<a class="gp-inlink" href="${esc(p.href)}" rel="noopener">${esc(p.label)}</a>`)).join('');
 ---
 <Public
   title={metaTitle}
@@ -94,113 +202,241 @@ const sources = [
   robots="noindex, follow"
   stickyCta={false}
   reading={true}
+  look="goethe"
   schemas={schemas}
 >
   <PlayerDock slot="dock" lang="de" persist={false} portraits={false} />
-  <div class="pub-content leo">
-    <Breadcrumbs
-      lang={lang}
-      items={[
-        { label: t('breadcrumbs.figures'), path: '/figures' },
-        { label: parentName, path: '/figures/johann-wolfgang-von-goethe' },
-        { label: heading },
-      ]}
-    />
-    <BackLink at="top" href="/de/figures/johann-wolfgang-von-goethe/" label={parentName} />
+  <div class="gp" data-gp>
+    <div class="gp-band gp-band--poem">
+      <div class="gp-main">
+        {SCHRIFTEN_1789 && (
+          <figure class="gp-leafhead gp-narrow-only">
+            <div class="gp-slip">
+              <img src={SCHRIFTEN_1789.head.src} width={SCHRIFTEN_1789.head.width} height={SCHRIFTEN_1789.head.height} alt={SCHRIFTEN_1789.headAlt + firstStanza} />
+            </div>
+            <figcaption class="gp-cap gp-ours">{SCHRIFTEN_1789.headCap} <span class="gp-credit">{SCHRIFTEN_1789.creditShort}</span></figcaption>
+          </figure>
+        )}
+        <header class="gp-head">
+          <h1 class="gp-title">{heading}</h1>
+          <div class="gp-swell" aria-hidden="true"></div>
+          <p class="gp-fact">
+            Ballade von <a class="gp-inlink gp-inlink--name" href={PARENT_PATH}>{parentName}</a>, zuerst gedruckt 1782 in seinem
+            Singspiel »Die Fischerin«.
+          </p>
+        </header>
+        <section class="gp-poem" id="text" aria-label={POEM_LABEL}>
+          {SCHRIFTEN_1789 && (
+            <button type="button" class="gp-link gp-1789btn" data-gp-1789 data-on={AS_1789} data-off={AS_NOW}>{AS_1789}</button>
+          )}
+          <Fragment set:html={poemHtml} />
+          <div class="gp-swell gp-swell--end" aria-hidden="true"></div>
+        </section>
+        <p class="gp-where"><cite>Goethes Werke. Erster Band, S. 104</cite>, nach Wikisource</p>
+        {SCHRIFTEN_1789 && <p class="gp-1789note gp-ours">{NOTE_1789}</p>}
+        <div class="gp-keyrow">
+          <p class="gp-key gp-ours">{KEY}</p>
+          <button type="button" class="gp-link gp-toggle" data-gp-toggle data-hide={HIDE} data-show={SHOW} aria-pressed="false">{HIDE}</button>
+        </div>
+        <div class="gp-door">
+          <p class="gp-tie gp-ours">{tie}</p>
+          <TextPageStories page="erlkoenig" figureId="goethe" slug="johann-wolfgang-von-goethe" lang="de" life="Goethes Leben" />
+        </div>
+      </div>
+      {SCHRIFTEN_1789 && (
+        <aside class="gp-left gp-wide-only" aria-label={PRINT.h}>
+          <div class="gp-leaves gp-leaves--stack">
+            <figure class="gp-leaf">
+              <div class="gp-slip"><img src={SCHRIFTEN_1789.page157.src} width={SCHRIFTEN_1789.page157.width} height={SCHRIFTEN_1789.page157.height} alt={SCHRIFTEN_1789.page157Alt} loading="lazy" decoding="async" /></div>
+              <figcaption class="gp-cap gp-ours">{SCHRIFTEN_1789.page157Cap}</figcaption>
+            </figure>
+            <figure class="gp-leaf">
+              <div class="gp-slip"><img src={SCHRIFTEN_1789.page158.src} width={SCHRIFTEN_1789.page158.width} height={SCHRIFTEN_1789.page158.height} alt={SCHRIFTEN_1789.page158Alt} loading="lazy" decoding="async" /></div>
+              <figcaption class="gp-cap gp-ours">{SCHRIFTEN_1789.page158Cap}</figcaption>
+            </figure>
+            <p class="gp-credit">{SCHRIFTEN_1789.credit}</p>
+          </div>
+          <section class="gp-leftnote">
+            <h2 class="gp-h2">{PRINT.h}</h2>
+            <p class="gp-p">{PRINT.p1}</p>
+            <p class="gp-p">{PRINT.p2}</p>
+            <p class="gp-p">{PRINT.p3}</p>
+          </section>
+        </aside>
+      )}
+    </div>
 
-    <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        Ballade von Johann Wolfgang von Goethe, zuerst gedruckt 1782 in seinem
-        Singspiel »Die Fischerin«.
-      </p>
-    </header>
+    <div class="gp-band">
+      <div class="gp-main">
+        <section class:list={['gp-section', { 'gp-section--scene': SCHNORR }]} id="was-geschieht">
+          <div class="gp-swell gp-swell--sec" aria-hidden="true"></div>
+          <h2 class="gp-h2">Was in der Ballade geschieht</h2>
+          <p class="gp-label gp-ours">Von uns zusammengefasst</p>
+          {SCHNORR && (
+            <figure class="gp-fig gp-fig--left gp-fig--scene">
+              <img src={SCHNORR.pic.src} width={SCHNORR.pic.width} height={SCHNORR.pic.height} alt={SCHNORR.alt} loading="lazy" decoding="async" />
+              <figcaption class="gp-cap gp-ours">{SCHNORR.cap} <span class="gp-credit" set:html={credit(SCHNORR.credit)}></span></figcaption>
+            </figure>
+          )}
+          <p class="gp-p">
+            Ein Vater reitet in der Nacht durch den Wind, seinen Sohn im Arm.
+            Das Kind hat Angst. Es sieht den Erlkönig mit Krone und Schweif und hört
+            ihn locken: mit Spielen, bunten Blumen, goldenen Gewändern und seinen
+            Töchtern, die tanzen und singen. Der Vater sieht nichts davon. Für ihn ist
+            alles Nebel, Wind in dürren Blättern und alte Weiden.
+          </p>
+          <p class="gp-p">
+            Dann droht der Erlkönig mit Gewalt, und das Kind schreit, er fasse es an.
+            Dem Vater graust es, er reitet schneller. Als er den Hof erreicht, ist das
+            Kind in seinen Armen tot.
+          </p>
+          <p class="gp-p">
+            Vier Stimmen sprechen: ein Erzähler in der ersten und der letzten Strophe,
+            dazwischen Vater, Sohn und Erlkönig. Nur die Worte des Erlkönigs stehen in
+            Anführungszeichen. Ob es ihn gibt oder ob nur das Kind ihn sieht, sagt das
+            Gedicht nicht.
+          </p>
+        </section>
+      </div>
+    </div>
 
-    <section class="leo-section" id="text">
-      <TextPageVerse stanzas={erlkoenigStanzas} label="Erlkönig, das Gedicht" />
-      <p class="tp-where tp-erl-src"><cite>Goethes Werke. Erster Band, S. 104</cite>, nach Wikisource</p>
-    </section>
+    {SCHRIFTEN_1789 && (
+      <div class="gp-band gp-narrow-only">
+        <div class="gp-main">
+          <section class="gp-section" id="druck">
+            <div class="gp-swell gp-swell--sec" aria-hidden="true"></div>
+            <h2 class="gp-h2">{PRINT.h}</h2>
+            <p class="gp-p">{PRINT.p1}</p>
+            <div class="gp-leaves gp-leaves--pair">
+              <figure class="gp-leaf">
+                <div class="gp-slip"><img src={SCHRIFTEN_1789.page157rest.src} width={SCHRIFTEN_1789.page157rest.width} height={SCHRIFTEN_1789.page157rest.height} alt={SCHRIFTEN_1789.page157restAlt} loading="lazy" decoding="async" /></div>
+                <figcaption class="gp-cap gp-ours">{SCHRIFTEN_1789.page157restCap}</figcaption>
+              </figure>
+              <figure class="gp-leaf">
+                <div class="gp-slip"><img src={SCHRIFTEN_1789.page158.src} width={SCHRIFTEN_1789.page158.width} height={SCHRIFTEN_1789.page158.height} alt={SCHRIFTEN_1789.page158Alt} loading="lazy" decoding="async" /></div>
+                <figcaption class="gp-cap gp-ours">{SCHRIFTEN_1789.page158Cap}</figcaption>
+              </figure>
+              <p class="gp-credit">{SCHRIFTEN_1789.credit}</p>
+            </div>
+            <p class="gp-p">{PRINT.p2}</p>
+            <p class="gp-p">{PRINT.p3}</p>
+          </section>
+        </div>
+      </div>
+    )}
 
-    <section class="leo-section" id="was-geschieht">
-      <h2 class="leo-h2">Was in der Ballade geschieht</h2>
-      <p class="leo-ours">Von uns zusammengefasst</p>
-      <p class="leo-p">
-        Ein Vater reitet in der Nacht durch den Wind, seinen Sohn im Arm.
-        Das Kind hat Angst. Es sieht den Erlkönig mit Krone und Schweif und hört
-        ihn locken: mit Spielen, bunten Blumen, goldenen Gewändern und seinen
-        Töchtern, die tanzen und singen. Der Vater sieht nichts davon. Für ihn ist
-        alles Nebel, Wind in dürren Blättern und alte Weiden.
-      </p>
-      <p class="leo-p">
-        Dann droht der Erlkönig mit Gewalt, und das Kind schreit, er fasse es an.
-        Dem Vater graust es, er reitet schneller. Als er den Hof erreicht, ist das
-        Kind in seinen Armen tot.
-      </p>
-      <p class="leo-p">
-        Vier Stimmen sprechen: ein Erzähler in der ersten und der letzten Strophe,
-        dazwischen Vater, Sohn und Erlkönig. Nur die Worte des Erlkönigs stehen in
-        Anführungszeichen. Ob es ihn gibt oder ob nur das Kind ihn sieht, sagt das
-        Gedicht nicht.
-      </p>
-    </section>
+    <div class="gp-band">
+      <div class="gp-main">
+        <section class:list={['gp-section', { 'gp-section--portrait': STIELER_1828 }]} id="entstehung">
+          <div class="gp-swell gp-swell--sec" aria-hidden="true"></div>
+          <h2 class="gp-h2">Entstehung und Erstdruck</h2>
+          {STIELER_1828 && (
+            <figure class="gp-portrait">
+              <img src={STIELER_1828.pic.src} width={STIELER_1828.pic.width} height={STIELER_1828.pic.height} alt={STIELER_1828.alt} loading="lazy" decoding="async" />
+              <figcaption class="gp-cap gp-ours">{STIELER_1828.cap} <span class="gp-credit">{STIELER_1828.credit}</span></figcaption>
+            </figure>
+          )}
+          <p class="gp-p">
+            Goethe schrieb die Ballade als Einlage für sein Singspiel »Die
+            Fischerin«. Dort singt die Darstellerin sie bei der Arbeit. Gedruckt wurde
+            sie zuerst 1782 in diesem Singspiel, noch ohne Titel. Später stand sie in
+            Goethes Werken, Band 1 (Stuttgart und Tübingen: Cotta, 1815, S.&nbsp;169&nbsp;f.).
+            Wikisource gibt als Entstehungszeit „vor 1782“ an.
+          </p>
+          <p class="gp-p">
+            Der Stoff kommt aus einer dänischen Ballade über den Ellekonge, den
+            „Elfenkönig“. Herder übersetzte sie, und dabei entstand das Wort
+            „Erlkönig“: elle wurde als „Erle“ gelesen. Ob das ein Übersetzungsfehler
+            war, ist in der Forschung umstritten.
+          </p>
+          <p class="gp-p">
+            Nach einer Überlieferung soll Goethe in Jena auf den Stoff gekommen sein:
+            Ein Bauer aus Kunitz sei mit seinem kranken Kind zum Arzt an der
+            Universität geritten. Ein Erlkönig-Denkmal zwischen Kunitz und
+            Wenigenjena erinnert daran.
+          </p>
+          <p class="gp-p">
+            Vertont wurde die Ballade früh, unter anderem von Corona Schröter (1782),
+            Johann Friedrich Reichardt (1794) und Carl Friedrich Zelter (1797), später
+            auch von Carl Loewe (1818).
+          </p>
+        </section>
+      </div>
+    </div>
 
-    <section class="leo-section" id="entstehung">
-      <h2 class="leo-h2">Entstehung und Erstdruck</h2>
-      <p class="leo-p">
-        Goethe schrieb die Ballade als Einlage für sein Singspiel »Die
-        Fischerin«. Dort singt die Darstellerin sie bei der Arbeit. Gedruckt wurde
-        sie zuerst 1782 in diesem Singspiel, noch ohne Titel. Später stand sie in
-        Goethes Werken, Band 1 (Stuttgart und Tübingen: Cotta, 1815, S.&nbsp;169&nbsp;f.).
-        Wikisource gibt als Entstehungszeit „vor 1782“ an.
-      </p>
-      <p class="leo-p">
-        Der Stoff kommt aus einer dänischen Ballade über den Ellekonge, den
-        „Elfenkönig“. Herder übersetzte sie, und dabei entstand das Wort
-        „Erlkönig“: elle wurde als „Erle“ gelesen. Ob das ein Übersetzungsfehler
-        war, ist in der Forschung umstritten.
-      </p>
-      <p class="leo-p">
-        Nach einer Überlieferung soll Goethe in Jena auf den Stoff gekommen sein:
-        Ein Bauer aus Kunitz sei mit seinem kranken Kind zum Arzt an der
-        Universität geritten. Ein Erlkönig-Denkmal zwischen Kunitz und
-        Wenigenjena erinnert daran.
-      </p>
-      <p class="leo-p">
-        Vertont wurde die Ballade früh, unter anderem von Corona Schröter (1782),
-        Johann Friedrich Reichardt (1794) und Carl Friedrich Zelter (1797), später
-        auch von Carl Loewe (1818).
-      </p>
-    </section>
+    <div class="gp-band">
+      <div class="gp-main">
+        <section class:list={['gp-section', { 'gp-section--op1': SCHUBERT_1821 }]} id="schubert">
+          <div class="gp-swell gp-swell--sec" aria-hidden="true"></div>
+          <h2 class="gp-h2">Schuberts Lied</h2>
+          {SCHUBERT_1821 && (
+            <figure class="gp-fig gp-fig--left gp-fig--op1">
+              <img src={SCHUBERT_1821.pic.src} width={SCHUBERT_1821.pic.width} height={SCHUBERT_1821.pic.height} alt={SCHUBERT_1821.alt} loading="lazy" decoding="async" />
+              <figcaption class="gp-cap gp-ours">{SCHUBERT_1821.cap} <span class="gp-credit">{SCHUBERT_1821.credit}</span></figcaption>
+            </figure>
+          )}
+          <p class="gp-p">
+            Schubert vertonte die Ballade 1815 für Singstimme und Klavier, an einem
+            einzigen Tag. Das Lied erschien 1821 bei Diabelli als sein Opus&nbsp;1, im
+            Deutsch-Verzeichnis D&nbsp;328, gewidmet dem Grafen Moriz von Dietrichstein.
+            Uraufgeführt wurde es am 7.&nbsp;März 1821 im Theater am Kärntnertor in Wien.
+          </p>
+          <p class="gp-p">
+            Es liegt in vier Fassungen von Schuberts Hand vor. Das Original für hohe
+            Stimme steht in g-Moll. Joseph von Spaun schickte das Lied an Goethe, und
+            Goethe ließ es ohne Kommentar zurückschicken.
+          </p>
+        </section>
+      </div>
+    </div>
 
-    <section class="leo-section" id="schubert">
-      <h2 class="leo-h2">Schuberts Lied</h2>
-      <p class="leo-p">
-        Schubert vertonte die Ballade 1815 für Singstimme und Klavier, an einem
-        einzigen Tag. Das Lied erschien 1821 bei Diabelli als sein Opus&nbsp;1, im
-        Deutsch-Verzeichnis D&nbsp;328, gewidmet dem Grafen Moriz von Dietrichstein.
-        Uraufgeführt wurde es am 7.&nbsp;März 1821 im Theater am Kärntnertor in Wien.
-      </p>
-      <p class="leo-p">
-        Es liegt in vier Fassungen von Schuberts Hand vor. Das Original für hohe
-        Stimme steht in g-Moll. Joseph von Spaun schickte das Lied an Goethe, und
-        Goethe ließ es ohne Kommentar zurückschicken.
-      </p>
-    </section>
+    <div class="gp-band gp-band--colour">
+      <div class="gp-main">
+        <section class="gp-section" id="farben">
+          <div class="gp-swell gp-swell--sec" aria-hidden="true"></div>
+          <h2 class="gp-h2">{COLOURS.h}</h2>
+          <p class="gp-p">{COLOURS.p1}</p>
+          {FARBENKREIS_1810 && (
+            <figure class="gp-circle">
+              <img src={FARBENKREIS_1810.pic.src} width={FARBENKREIS_1810.pic.width} height={FARBENKREIS_1810.pic.height} alt={FARBENKREIS_1810.alt} loading="lazy" decoding="async" />
+              <figcaption class="gp-cap gp-ours">{FARBENKREIS_1810.cap} <span class="gp-credit">{FARBENKREIS_1810.credit}</span></figcaption>
+            </figure>
+          )}
+          {FARBENKREIS_1810 && <p class="gp-p">{COLOURS.p2}</p>}
+        </section>
+      </div>
+    </div>
 
-    <TextPageStories page="erlkoenig" figureId="goethe" slug="johann-wolfgang-von-goethe" lang="de" life="Goethes Leben" />
-
-    <TextPageSources
-      sources={sources}
-      title={heading}
-      path={PAGE_PATH}
-      note="Der Text folgt Wikisource, die ihn nach »Goethes Werke. Erster Band«, S. 104 (Gütersloh: Bertelsmann, ohne Jahr) zweimal gegen den Scan Korrektur gelesen hat. Das ist weder die Ausgabe letzter Hand noch die Weimarer Ausgabe. Schreibweise und Zeichen folgen dieser Vorlage, auch die Gedankenstriche. Die Abstände zwischen den Strophen, nach je vier Versen, haben wir gesetzt. Die Überschriften und die Texte unter ihnen sind von uns."
-    />
-    <BackLink at="end" href="/de/figures/johann-wolfgang-von-goethe/" label={parentName} />
+    <div class="gp-band">
+      <div class="gp-main">
+        <TextPageSources
+          sources={sources}
+          title={heading}
+          path={PAGE_PATH}
+          note="Der Text folgt Wikisource, die ihn nach »Goethes Werke. Erster Band«, S. 104 (Gütersloh: Bertelsmann, ohne Jahr) zweimal gegen den Scan Korrektur gelesen hat. Das ist weder die Ausgabe letzter Hand noch die Weimarer Ausgabe. Schreibweise und Zeichen folgen dieser Vorlage, auch die Gedankenstriche. Die Abstände zwischen den Strophen, nach je vier Versen, haben wir gesetzt. Die Überschriften und die Texte unter ihnen sind von uns."
+        />
+        <section class:list={['gp-section', 'gp-colophon', { 'gp-section--plate2': TAFEL_2_1810 }]} id="schrift">
+          <div class="gp-swell gp-swell--sec" aria-hidden="true"></div>
+          <h2 class="gp-h2">{COLOPHON_HEAD}</h2>
+          {TAFEL_2_1810 && (
+            <figure class="gp-fig gp-fig--left gp-fig--plate2">
+              <img src={TAFEL_2_1810.pic.src} width={TAFEL_2_1810.pic.width} height={TAFEL_2_1810.pic.height} alt={TAFEL_2_1810.alt} loading="lazy" decoding="async" />
+              <figcaption class="gp-cap gp-ours">{TAFEL_2_1810.cap} <span class="gp-credit">{TAFEL_2_1810.credit}</span></figcaption>
+            </figure>
+          )}
+          {COLOPHON.map((p) => <p class="gp-p">{p}</p>)}
+        </section>
+        <Breadcrumbs
+          lang={lang}
+          items={[
+            { label: t('breadcrumbs.figures'), path: '/figures' },
+            { label: parentName, path: '/figures/johann-wolfgang-von-goethe' },
+            { label: heading },
+          ]}
+        />
+        <BackLink at="end" href={PARENT_PATH} label={parentName} />
+      </div>
+    </div>
   </div>
+  <script is:inline src={notesUrl} defer></script>
 </Public>
-
-<style>
-  .tp-erl-src {
-    margin-top: 1.25rem;
-  }
-</style>
