@@ -1,0 +1,333 @@
+/* His type, then the house dressed by a look, pulled in here and not imported by the page, so the two files reach
+   only his page's own style chunk. */
+@import '../../looks/einstein/look.css';
+@import '../../looks/base.css';
+
+/* Albert Einstein's quotes page as the journal of 1905 printed him. The printed head of p. 891 and his photograph of
+   the patent office years open it; the law of September 1905 stands at display size under its paper's running head,
+   his German as print, ours under it in one red. Under 1100 px one column; from 1100 px a journal margin on the left
+   (the photograph, each part's head, our reading, the page of 1905) and the page and section marks beside each
+   passage, from 1300 px his German and our reading side by side. Every rule hangs under [data-look="einstein"], so
+   the shared parts stay as they are on every other page. Colours only by var(--look-*). */
+:root[data-look="einstein"] { --ae-reader: var(--look-face-reader); }
+:root[data-look="einstein"] .pub-content.leo {
+  box-sizing: border-box; max-width: 44rem; margin: 0 auto; padding: 0 16px 3rem;
+  font-family: var(--ae-reader); color: var(--look-prose); font-synthesis: none;
+}
+:root[data-look="einstein"] .leo :is(p, li, figcaption, h3) { font-family: var(--ae-reader); }
+:root[data-look="einstein"] .leo :is(.ae-run, .ae-run span, .ae-ref, .leo-quote__text p, .eq-real__de, .ae-gloss__w) { font-family: var(--look-face); }
+:root[data-look="einstein"] .leo a { color: var(--look-ours); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+:root[data-look="einstein"] .leo :focus-visible { outline: 2px solid var(--look-ours); outline-offset: 2px; }
+
+/* the opening: the photograph bled to the phone's edge, 150 x 200, the title beside it, caption and credit under both */
+:root[data-look="einstein"] .ae-hero { display: grid; grid-template-columns: 134px minmax(0, 1fr); column-gap: 16px; margin: 0 0 0.7rem; padding: 0; border: 0; text-align: left; }
+:root[data-look="einstein"] .ae-portrait { display: contents; }
+:root[data-look="einstein"] .ae-portrait picture { grid-column: 1; grid-row: 1; display: block; margin-left: -16px; }
+:root[data-look="einstein"] .ae-portrait img { display: block; width: 150px; height: 200px; object-fit: cover; }
+:root[data-look="einstein"] .ae-portrait figcaption { grid-column: 1 / -1; grid-row: 2; margin-top: 0.45rem; }
+:root[data-look="einstein"] .ae-title { grid-column: 2; grid-row: 1; align-self: end; padding-bottom: 2px; }
+:root[data-look="einstein"] .ae-kicker { display: none; margin: 0; font-family: var(--look-face); font-size: 1rem; line-height: 1.3; color: var(--look-ink); }
+:root[data-look="einstein"] .leo-hero__title { margin: 0 0 0.45rem; font-family: var(--look-face); font-weight: 400; font-size: 30px; line-height: 1.08; letter-spacing: 0; color: var(--look-ink); }
+:root[data-look="einstein"] .leo-hero__fact { margin: 0; font-size: 1rem; line-height: 1.42; color: var(--look-prose); max-width: 34rem; }
+:root[data-look="einstein"] :is(.ae-portrait, .ae-doc, .ae-page, .ae-strip) figcaption { font-size: 13px; line-height: 1.45; color: var(--look-prose); }
+:root[data-look="einstein"] .ae-cap { font-style: italic; color: var(--look-ours); }
+:root[data-look="einstein"] .ae-credit, :root[data-look="einstein"] .ae-credit a { color: var(--look-prose); }
+:root[data-look="einstein"] :is(.ae-credit, .ae-cap) a { display: inline-block; padding: 13px 0; margin: -13px 0; }
+
+/* the way to the parts */
+:root[data-look="einstein"] .leo-jump { margin: 0 0 0.3rem; padding: 0; border: 0; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="einstein"] .leo-jump__list { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 6px; margin: 0; padding: 0; list-style: none; }
+:root[data-look="einstein"] .leo-jump__link {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px;
+  font-family: var(--ae-reader); font-size: 0.97rem; color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; letter-spacing: 0; text-transform: none;
+}
+
+/* a part: on a phone its head, then his words, then our framing */
+:root[data-look="einstein"] .leo-section { display: flex; flex-direction: column; margin: 0 0 2.4rem; padding: 0; border: 0; scroll-margin-top: 4.5rem; }
+:root[data-look="einstein"] .ae-side { display: contents; }
+:root[data-look="einstein"] .leo-h2 { order: 1; margin: 0.7rem 0 0.4rem; font-family: var(--ae-reader); font-style: italic; font-weight: 400; font-size: 1.3rem; line-height: 1.25; color: var(--look-ours); letter-spacing: 0; text-transform: none; }
+:root[data-look="einstein"] .leo-h2 br { display: none; }
+:root[data-look="einstein"] .eq-framing { order: 1; margin: 0 0 0.6rem; font-size: 1.03rem; line-height: 1.55; color: var(--look-prose); max-width: 36rem; }
+:root[data-look="einstein"] :is(.eq-list, .eq-real, .tp-myths) { order: 2; }
+:root[data-look="einstein"] :is(#relativity-1905, #mass-and-energy, #the-1917-book) .eq-framing { order: 3; margin: 1.3rem 0 0; padding-top: 0.7rem; border-top: 1px solid var(--look-faint); }
+
+/* a work's running head, as the journal's pages carry it: its title centred, the page at the outer edge, a rule */
+:root[data-look="einstein"] .ae-work { margin: 0; }
+:root[data-look="einstein"] .eq-list > .ae-work:not(:first-child) { margin-top: 0.8rem; }
+:root[data-look="einstein"] .ae-run { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding: 0 0 0.25rem; border-bottom: 1px solid var(--look-rule); color: var(--look-ink); }
+:root[data-look="einstein"] .ae-run__t { flex: 1; text-align: center; font-size: 1rem; line-height: 1.3; text-wrap: balance; }
+:root[data-look="einstein"] .ae-run__f { font-size: 1.05rem; min-width: 1.8em; text-align: right; }
+:root[data-look="einstein"] .ae-run::before { content: ''; min-width: 1.8em; }
+:root[data-look="einstein"] .ae-work__where { display: none; margin: 0.25rem 0 0; font-size: 13px; line-height: 1.4; font-style: italic; color: var(--look-prose); text-align: center; }
+:root[data-look="einstein"] .eq-list { display: flex; flex-direction: column; gap: 1.5rem; }
+:root[data-look="einstein"] .eq-list > .ae-work + .leo-quote { margin-top: -0.6rem; }
+
+/* a passage: his German as print (first-line indent, hyphenated, ragged), then ours under a short rule */
+:root[data-look="einstein"] .leo-quote { margin: 0; padding: 0; border: 0; background: none; scroll-margin-top: 4.5rem; }
+:root[data-look="einstein"] .ae-ref { display: none; }
+:root[data-look="einstein"] .ae-ref__place { display: none; }
+:root[data-look="einstein"] .leo-quote__text { margin: 0; padding: 0; border: 0; }
+:root[data-look="einstein"] .leo-quote__text p {
+  margin: 0; font-style: normal; font-size: 1.2rem; line-height: 1.5; color: var(--look-ink);
+  text-indent: 1.15em; text-align: left; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 8 4 3; overflow-wrap: break-word;
+}
+:root[data-look="einstein"] .ae-g { text-decoration: underline dotted var(--look-ours); text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; }
+:root[data-look="einstein"] .ae-ours { position: relative; margin-top: 0.55rem; padding-top: 0.5rem; }
+:root[data-look="einstein"] .ae-ours::before { content: ''; position: absolute; left: 0; top: 0; width: 64px; border-top: 1px solid var(--look-rule); }
+:root[data-look="einstein"] .eq-ours { text-wrap: wrap; margin: 0; max-width: none; font-style: italic; font-size: 1.03rem; line-height: 1.55; color: var(--look-ours); }
+:root[data-look="einstein"] .leo .eq-ours__label { display: inline; font-family: var(--ae-reader); font-style: normal; font-size: 0.92em; letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--look-ours); }
+:root[data-look="einstein"] .ae-gloss { margin: 0 0 0.35rem; font-size: 0.97rem; line-height: 1.45; font-style: italic; color: var(--look-ours); }
+:root[data-look="einstein"] .ae-gloss__w { font-style: normal; color: var(--look-ink); }
+:root[data-look="einstein"] .tp-known { margin: 0.45rem 0 0; font-size: 0.97rem; line-height: 1.5; font-style: normal; color: var(--look-prose); }
+:root[data-look="einstein"] .tp-where { margin: 0.35rem 0 0; font-size: 13px; line-height: 1.45; color: var(--look-prose); }
+:root[data-look="einstein"] .tp-where cite { font-style: italic; }
+:root[data-look="einstein"] .eq-link a { display: inline-flex; align-items: center; min-height: 44px; }
+/* the law of September 1905, his sentence at display size, "Known as E = mc2." under it */
+:root[data-look="einstein"] .ae-law .leo-quote__text p { font-size: 1.75rem; line-height: 1.28; text-indent: 0; hyphens: manual; }
+:root[data-look="einstein"] .ae-law .ae-ours { margin-top: 0.4rem; padding-top: 0; }
+:root[data-look="einstein"] .ae-law .ae-ours::before { display: none; }
+:root[data-look="einstein"] .ae-known { margin: 0 0 0.5rem; font-size: 1.08rem; color: var(--look-ours); }
+:root[data-look="einstein"] .ae-known__f { white-space: nowrap; }
+
+/* our one reading of p. 641 */
+:root[data-look="einstein"] .ae-claim { margin: 0.2rem 0 0.4rem; padding: 0.8rem 0 0; border-top: 1px solid var(--look-rule); }
+:root[data-look="einstein"] .ae-claim__h { margin: 0 0 0.35rem; font-style: italic; font-weight: 400; font-size: 1.12rem; line-height: 1.3; color: var(--look-ours); }
+:root[data-look="einstein"] .ae-claim p { margin: 0; font-size: 1.03rem; line-height: 1.6; color: var(--look-prose); }
+
+/* the pictures of the printing */
+:root[data-look="einstein"] :is(.ae-doc, .ae-page) { margin: 0.2rem 0 0.4rem; }
+:root[data-look="einstein"] :is(.ae-doc, .ae-page) img { display: block; width: 100%; height: auto; }
+:root[data-look="einstein"] :is(.ae-doc, .ae-page) figcaption { margin-top: 0.5rem; }
+
+/* the key, the control, the rights line */
+:root[data-look="einstein"] .ae-keybox { margin: 0 0 0.4rem; padding-top: 0.2rem; }
+:root[data-look="einstein"] .ae-key { margin: 0; font-size: 1.03rem; line-height: 1.55; color: var(--look-prose); max-width: 36rem; }
+:root[data-look="einstein"] .ae-hide { margin: 0.2rem 0 0.3rem; }
+:root[data-look="einstein"] .ae-hide__b {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--look-rule); border-radius: 0; background: none;
+  font-family: var(--ae-reader); font-size: 1rem; color: var(--look-ink); cursor: pointer;
+}
+:root[data-look="einstein"] .ae-hide__b[aria-pressed="true"] { border-color: var(--look-ink); }
+:root[data-look="einstein"] .ae-rights { margin: 0.3rem 0 0; font-size: 0.95rem; line-height: 1.55; color: var(--look-prose); max-width: 36rem; }
+:root[data-look="einstein"] .ae.is-bare :is(.ae-ours, .ae-claim) { display: none; }
+:root[data-look="einstein"] .ae.is-bare .ae-g { text-decoration: none; }
+
+/* the door: place and year, the story's first line labelled, what it is, the button, square, in the page's inks */
+:root[data-look="einstein"] .ae-door { margin: 1.8rem 0 2.6rem; padding: 0.9rem 0 0.5rem; border-top: 1px solid var(--look-ink); border-bottom: 1px solid var(--look-ink); }
+:root[data-look="einstein"] .ae-door h2 { margin: 0; font-family: var(--ae-reader); font-weight: 400; font-size: 1.45rem; line-height: 1.2; color: var(--look-ink); letter-spacing: 0; text-transform: none; }
+:root[data-look="einstein"] .ae-door__first { margin: 0.35rem 0 0.55rem; font-size: 1.12rem; line-height: 1.4; color: var(--look-ours); }
+:root[data-look="einstein"] .ae-door__first q { font-style: italic; quotes: '“' '”'; }
+:root[data-look="einstein"] .ae-door__lab { font-size: 0.92em; color: var(--look-ours); }
+:root[data-look="einstein"] .ae-door__what { max-width: 40rem; margin: 0 0 0.6rem; font-size: 0.97rem; line-height: 1.45; color: var(--look-prose); }
+:root[data-look="einstein"] .ae-door .sp-door {
+  margin: 0; padding: 0; border: 0; background: none; text-align: left; box-shadow: none;
+  --sp-accent: var(--look-ours); --sp-ink: var(--look-ink); --sp-ink-2: var(--look-prose); --sp-ink-3: var(--look-prose);
+  --sp-plate: transparent; --sp-plate-hover: transparent; --sp-hair-strong: var(--look-ink); --sp-hair: var(--look-faint);
+  --sp-disc: transparent; --sp-disc-hover: transparent; --sp-disc-ink: var(--look-ours); --sp-ring: var(--look-ours); --sp-ring-track: var(--look-faint);
+}
+:root[data-look="einstein"] .ae-door .sp-door__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-look="einstein"] .ae-door .sp-door__note { display: none; }
+:root[data-look="einstein"] .ae-door .sp-label { display: none; }
+:root[data-look="einstein"] .ae-door .sp-plate { width: 100%; max-width: 26em; min-height: 56px; padding: 4px 14px 4px 4px; gap: 6px; border-radius: 0; border: 1px solid var(--look-ink); background: none; box-shadow: none; }
+:root[data-look="einstein"] .ae-door .sp-disc { width: 48px; height: 48px; }
+:root[data-look="einstein"] .ae-door .sp-ring { display: none; }
+:root[data-look="einstein"] .ae-door .sp-disc__core { width: 40px; height: 40px; border-radius: 0; box-shadow: none; background: none; color: var(--look-ours); }
+:root[data-look="einstein"] .ae-door .sp-plate__do { font-family: var(--look-face); font-size: 19px; color: var(--look-ink); }
+:root[data-look="einstein"] .ae-door .sp-plate__what { font-family: var(--ae-reader); font-style: italic; font-size: 15px; color: var(--look-prose); }
+:root[data-look="einstein"] .ae-door .sp-textlink { min-height: 44px; font-family: var(--ae-reader); font-style: italic; font-size: 16px; color: var(--look-ours); text-decoration-color: var(--look-ours); }
+:root[data-look="einstein"] .ae-door .sp-hero__links { column-gap: 22px; row-gap: 0; margin: 6px 0 0; }
+
+:root[data-look="einstein"] .ae-again { margin: 0 0 2.4rem; padding-top: 0.8rem; border-top: 1px solid var(--look-ink); font-size: 1.03rem; line-height: 1.55; color: var(--look-prose); max-width: 40rem; }
+:root[data-look="einstein"] .ae-again a { display: inline-flex; align-items: center; min-height: 44px; font-style: italic; }
+
+/* the lines that are his, and those that are not: the English line in our face, his German under it in his */
+:root[data-look="einstein"] .eq-real { display: flex; flex-direction: column; gap: 1.4rem; }
+:root[data-look="einstein"] .eq-real__item, :root[data-look="einstein"] .tp-myth { border-left: 0; padding-left: 0; max-width: 40rem; break-inside: avoid; }
+:root[data-look="einstein"] .eq-real__item { padding-top: 0.8rem; border-top: 1px solid var(--look-faint); scroll-margin-top: 5.5rem; }
+:root[data-look="einstein"] .eq-real__line { margin: 0; font-size: 1.15rem; line-height: 1.42; color: var(--look-ink); }
+:root[data-look="einstein"] .eq-real__de { margin-top: 0.25rem; font-size: 1.1rem; color: var(--look-ink); }
+:root[data-look="einstein"] :is(.eq-real__verdict, .tp-myth__verdict) { margin: 0.45rem 0 0; font-style: italic; font-size: 1rem; letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--look-ours); }
+:root[data-look="einstein"] .tp-myth__lead { color: var(--look-prose); }
+:root[data-look="einstein"] :is(.eq-real__body, .tp-myth__body) { margin: 0.3rem 0 0; font-size: 1.03rem; line-height: 1.55; color: var(--look-prose); }
+:root[data-look="einstein"] .tp-myths { display: flex; flex-direction: column; gap: 0; }
+:root[data-look="einstein"] .tp-myth { padding: 0.9rem 0 0.2rem; border-top: 1px solid var(--look-faint); }
+:root[data-look="einstein"] .tp-myth__line { font-size: 1.06rem; line-height: 1.5; color: var(--look-prose); }
+:root[data-look="einstein"] .tp-myth__links { display: flex; gap: 0 1.2rem; flex-wrap: wrap; }
+:root[data-look="einstein"] .tp-myth__links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* sources, colophon, the way back */
+:root[data-look="einstein"] .ae-sources { display: flex; flex-direction: column; margin: 0 0 2rem; padding-top: 1.2rem; border-top: 1px solid var(--look-rule); }
+:root[data-look="einstein"] .ae-sources .leo-sources { display: contents; }
+:root[data-look="einstein"] .ae-sources .leo-sources__title { order: 1; }
+:root[data-look="einstein"] .ae-sources .leo-sources__list { order: 2; margin-bottom: 0.55rem; }
+:root[data-look="einstein"] .ae-sources .ae-srclines { order: 3; }
+:root[data-look="einstein"] .ae-sources .leo-sources__text { order: 4; }
+:root[data-look="einstein"] .ae-sources .ae-colophon { order: 5; }
+:root[data-look="einstein"] .ae-sources .leo-sources__cite { order: 6; }
+:root[data-look="einstein"] .ae-colophon p:last-child { margin-bottom: 0; }
+:root[data-look="einstein"] .ae-srclines { margin: 0 0 1rem; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.55rem; max-width: 66ch; font-size: 0.95rem; line-height: 1.55; color: var(--look-prose); }
+:root[data-look="einstein"] .ae-srclines li { line-height: 1.5; scroll-margin-top: 4.5rem; }
+:root[data-look="einstein"] .ae-srclines li::marker { color: var(--look-rule); }
+:root[data-look="einstein"] .ae-srclines a { display: inline-block; vertical-align: baseline; padding: 13px 0; margin: -13px 0; color: var(--look-ours); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+:root[data-look="einstein"] .ae-srclines li:target { outline: 1px solid var(--look-rule); outline-offset: 4px; }
+:root[data-look="einstein"] :is(.leo-sources__title, .leo-sources__cite-label) { font-family: var(--ae-reader); font-style: italic; font-size: 1.1rem; letter-spacing: 0; text-transform: none; color: var(--look-ours); font-weight: 400; }
+:root[data-look="einstein"] .leo-sources__cite-label { font-size: 0.95rem; }
+:root[data-look="einstein"] :is(.leo-sources__list, .leo-sources__text, .leo-sources__cite) { font-size: 0.95rem; color: var(--look-prose); }
+:root[data-look="einstein"] .leo-sources__list li { line-height: 1.5; }
+:root[data-look="einstein"] .leo-sources__list li::marker { color: var(--look-rule); }
+:root[data-look="einstein"] .leo-sources__list a { display: inline-block; vertical-align: top; padding: 4px 0; min-height: 44px; box-sizing: border-box; color: var(--look-ours); }
+:root[data-look="einstein"] .ae-colophon { margin: 0 0 1rem; max-width: 66ch; }
+:root[data-look="einstein"] .ae-colophon p { margin: 0 0 0.5rem; font-size: 0.95rem; line-height: 1.6; color: var(--look-prose); }
+:root[data-look="einstein"] .pub-back__link { border: 1px solid var(--look-rule); border-radius: 0; background: none; color: var(--look-ink); font-family: var(--ae-reader); font-weight: 400; }
+:root[data-look="einstein"] .pub-breadcrumbs { margin-top: 1.5rem; font-family: var(--ae-reader); }
+:root[data-look="einstein"] .pub-breadcrumbs :is(a, span, li) { color: var(--look-prose); font-size: 13px; }
+:root[data-look="einstein"] .pub-breadcrumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* the house's smallest lines (the bar's tagline, the footer's trust line, the crumbs) in the strongest ink: at 12.5 to
+   13 px their thin strokes read about half the declared contrast */
+:root[data-look="einstein"] :is(.pub-navbar__logo-tagline, .pub-footer__trust, .pub-breadcrumbs__sep, .ae-credit) { color: var(--look-ink); }
+:root[data-look="einstein"] .ae-credit a { color: var(--look-ink); }
+:root[data-look="einstein"] :is(.ae-portrait, .ae-doc, .ae-page, .ae-strip) figcaption { font-size: 13.5px; }
+
+/* the narrowest phones: a smaller photograph, so the title keeps its measure */
+@media (max-width: 359px) {
+  :root[data-look="einstein"] .ae-hero { grid-template-columns: 104px minmax(0, 1fr); column-gap: 14px; }
+  :root[data-look="einstein"] .ae-portrait img { width: 120px; height: 160px; }
+  :root[data-look="einstein"] .leo-hero__title { font-size: 26px; }
+  :root[data-look="einstein"] .leo-hero__fact { font-size: 0.97rem; }
+  :root[data-look="einstein"] .leo-jump__link { font-size: 0.92rem; }
+}
+/* a tablet: the same column, wider, a larger photograph */
+@media (min-width: 700px) and (max-width: 1099px) {
+  :root[data-look="einstein"] .ae-hero { grid-template-columns: 194px minmax(0, 1fr); column-gap: 24px; }
+  :root[data-look="einstein"] .ae-portrait img { width: 210px; height: 280px; }
+  :root[data-look="einstein"] .ae-kicker { display: block; }
+  :root[data-look="einstein"] .leo-hero__title { font-size: 2.6rem; }
+  :root[data-look="einstein"] .leo-hero__fact { font-size: 1.05rem; }
+}
+@media (min-width: 700px) {
+  :root[data-look="einstein"] .ae-work__where { display: block; }
+  :root[data-look="einstein"] .ae-run__t, :root[data-look="einstein"] .ae-run__f { font-size: 1.12rem; }
+  :root[data-look="einstein"] .leo-quote__text p { font-size: 1.28rem; }
+  :root[data-look="einstein"] .ae-law .leo-quote__text p { font-size: 2rem; }
+}
+
+/* the desk: a journal margin on the left (the photograph, each part's head and framing, our reading, the printing),
+   the page and section marks beside each passage, his German and our reading side by side from 1300 px */
+@media (min-width: 1100px) {
+  :root[data-look="einstein"] .pub-content.leo { position: relative; max-width: 1376px; padding: 2.4rem 32px 4rem 468px; }
+  :root[data-look="einstein"] .ae-hero { display: block; margin-bottom: 1.2rem; }
+  :root[data-look="einstein"] .ae-portrait { display: block; position: absolute; left: 32px; top: 2.4rem; width: 300px; margin: 0; anchor-name: --ae-portrait; }
+  :root[data-look="einstein"] .ae-portrait picture { margin-left: 0; }
+  :root[data-look="einstein"] .ae-portrait img { width: 300px; height: auto; }
+  :root[data-look="einstein"] .ae-portrait figcaption { margin-top: 0.6rem; }
+  :root[data-look="einstein"] .ae-title { padding: 0; }
+  :root[data-look="einstein"] .ae-kicker { display: block; font-size: 1.25rem; }
+  :root[data-look="einstein"] .leo-hero__title { font-size: 3.4rem; margin: 0.1rem 0 0.6rem; line-height: 1.05; }
+  :root[data-look="einstein"] .leo-hero__fact { font-size: 1.1rem; max-width: 40rem; }
+  :root[data-look="einstein"] .leo-jump { max-width: 40rem; }
+  :root[data-look="einstein"] .leo-jump__list { justify-content: flex-start; gap: 0 1.6rem; }
+  :root[data-look="einstein"] .leo-jump__link { font-size: 1.02rem; }
+
+  :root[data-look="einstein"] .leo-section { display: block; position: relative; margin-bottom: 3.4rem; }
+  :root[data-look="einstein"] .ae-side { display: block; position: absolute; left: -436px; top: 0; width: 300px; }
+  :root[data-look="einstein"] .ae-side .leo-h2 { margin-top: 0; font-size: 1.55rem; }
+  :root[data-look="einstein"] .leo-section .ae-side .eq-framing { margin: 0.5rem 0 0; padding: 0; border: 0; font-size: 0.98rem; }
+  :root[data-look="einstein"] #mass-and-energy { margin-top: 2rem; }
+  :root[data-look="einstein"] .leo-h2 { font-size: 1.55rem; }
+  :root[data-look="einstein"] .eq-list { gap: 1.9rem; }
+  :root[data-look="einstein"] .ae-run__t, :root[data-look="einstein"] .ae-run__f { font-size: 1.25rem; }
+  :root[data-look="einstein"] .ae-work__where { font-size: 13.5px; }
+  :root[data-look="einstein"] .leo-quote { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; }
+  :root[data-look="einstein"] .ae-ref { display: block; position: absolute; left: -96px; top: 0.35rem; width: 86px; font-size: 13.5px; line-height: 1.3; color: var(--look-prose); }
+  /* beside the book's passages the margin is free: each carries its section, as a book's margin would */
+  :root[data-look="einstein"] .eq-list > .leo-quote[data-paper="book"]:not(.ae-work + .leo-quote) .ae-ref { left: -436px; top: 0.25rem; width: 300px; font-size: 1.5rem; line-height: 1.2; color: var(--look-ink); }
+  :root[data-look="einstein"] .eq-list > .leo-quote[data-paper="book"]:not(.ae-work + .leo-quote) .ae-ref__place { display: block; margin-top: 0.3rem; font-size: 1.05rem; line-height: 1.35; color: var(--look-prose); }
+  :root[data-look="einstein"] .leo-quote__text p { font-size: 1.32rem; line-height: 1.52; }
+  :root[data-look="einstein"] .ae-law .leo-quote__text p { font-size: 2.3rem; line-height: 1.22; }
+  :root[data-look="einstein"] .eq-ours { font-size: 1.08rem; }
+
+  /* the first part's head, our reading and the page slot stand in the margin under the photograph */
+  :root[data-look="einstein"] #mass-and-energy { position: static; }
+  :root[data-look="einstein"] #mass-and-energy .ae-side { left: 32px; top: calc(2.4rem + 590px); anchor-name: --ae-side1; }
+  :root[data-look="einstein"] .ae-claim { position: absolute; left: 32px; width: 300px; top: calc(2.4rem + 860px); margin: 0; }
+  @supports (top: anchor(--a bottom)) {
+    :root[data-look="einstein"] #mass-and-energy .ae-side { top: anchor(--ae-portrait bottom); margin-top: 2.2rem; }
+    :root[data-look="einstein"] .ae-claim { top: anchor(--ae-side1 bottom); margin-top: 1.8rem; }
+  }
+  /* the printing stands under its part's head in the margin */
+  :root[data-look="einstein"] #relativity-1905 .ae-side { anchor-name: --ae-side-rel; }
+  :root[data-look="einstein"] .ae-doc { position: absolute; left: -436px; width: 300px; top: 240px; margin: 0; }
+  @supports (top: anchor(--a bottom)) {
+    :root[data-look="einstein"] .ae-doc { top: anchor(--ae-side-rel bottom); margin-top: 1.8rem; }
+  }
+  :root[data-look="einstein"] #relativity-1905 .eq-list { position: static; }
+
+  :root[data-look="einstein"] .ae-keybox { max-width: 44rem; }
+  :root[data-look="einstein"] .ae-door { max-width: 908px; }
+
+  /* the famous lines across the whole width, in three columns, so no column stands empty */
+  :root[data-look="einstein"] :is(#really-his, #not-his) { margin-left: -436px; column-count: 3; column-gap: 44px; column-rule: 1px solid var(--look-faint); }
+  :root[data-look="einstein"] :is(#really-his, #not-his) .ae-side { position: static; width: auto; break-inside: avoid; margin-bottom: 1rem; }
+  :root[data-look="einstein"] :is(#really-his, #not-his) :is(.eq-real, .tp-myths) { display: block; }
+  :root[data-look="einstein"] :is(#really-his, #not-his) :is(.eq-real__item, .tp-myth) { break-inside: avoid; margin: 0 0 1.3rem; max-width: none; }
+  :root[data-look="einstein"] :is(.eq-real__body, .tp-myth__body) { font-size: 0.98rem; }
+}
+@media (min-width: 1300px) {
+  :root[data-look="einstein"] .leo-quote { grid-template-columns: minmax(0, 1fr) 40px minmax(0, 0.82fr); }
+  :root[data-look="einstein"] .leo-quote__text { grid-column: 1; grid-row: 1; }
+  :root[data-look="einstein"] .ae-ours { grid-column: 3; grid-row: 1; margin-top: 0.2rem; padding-top: 0; }
+  :root[data-look="einstein"] .ae-ours::before { display: none; }
+  :root[data-look="einstein"] .ae-law .ae-ours { margin-top: 0.6rem; }
+  :root[data-look="einstein"] .ae-door { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 0.82fr); max-width: none; padding: 1.1rem 0 0.8rem; }
+  :root[data-look="einstein"] .ae-door__his { grid-column: 1; }
+  :root[data-look="einstein"] .ae-door__ours { grid-column: 3; }
+  :root[data-look="einstein"] .ae-door h2 { font-size: 1.9rem; }
+  :root[data-look="einstein"] .ae-door__first { font-size: 1.3rem; }
+}
+
+/* p. 891 as scanned, white paper and black print, no filter: its printed head over the title, the whole page beside
+   the passage it opens. */
+:root[data-look="einstein"] .ae-strip { margin: 0.6rem 0 0.9rem; }
+:root[data-look="einstein"] .ae-strip img { display: block; width: 100%; height: auto; }
+:root[data-look="einstein"] .ae-strip figcaption { margin-top: 0.45rem; }
+:root[data-look="einstein"] .ae-strip { margin-left: -16px; margin-right: -16px; }
+:root[data-look="einstein"] .ae-strip figcaption { padding: 0 16px; }
+:root[data-look="einstein"] .ae-strip { margin-top: 0; }
+:root[data-look="einstein"] .ae-page img { box-shadow: none; }
+@media (min-width: 700px) {
+  :root[data-look="einstein"] .ae-strip { max-width: 640px; }
+  :root[data-look="einstein"] .ae-strip { margin-left: 0; margin-right: 0; }
+  :root[data-look="einstein"] .ae-strip figcaption { padding: 0; }
+}
+@media (min-width: 1100px) {
+  :root[data-look="einstein"] .ae-strip { max-width: 560px; margin: 0 0 1.4rem; }
+}
+
+:root[data-look="einstein"] .ae-nw { white-space: nowrap; }
+:root[data-look="einstein"] .ae-page__open { display: block; }
+@media (min-width: 1100px) {
+  /* the margin's stack beside the 1905 paper (its head, framing, the page and its caption) is taller than the three
+     passages: the part keeps room for it, so the 1917 book's head never runs into the caption */
+  :root[data-look="einstein"] .ae--scan #relativity-1905 { min-height: 905px; }
+}
+
+/* Heads upright, italic kept for captions, labels and links. */
+:root[data-look="einstein"] :is(.leo-h2, .ae-claim__h, .leo-sources__title, .leo-sources__cite-label) { font-style: normal; }
+/* the lines not his: the source link runs on at the end of its note, still a 44 px target */
+:root[data-look="einstein"] .tp-myth__body { display: inline; }
+:root[data-look="einstein"] .tp-myth__links { display: inline; margin: 0 0 0 0.3em; }
+:root[data-look="einstein"] .tp-myth__links a { display: inline-block; min-height: 0; padding: 13px 0; margin: -13px 0; }
+@media (max-width: 699px) {
+  :root[data-look="einstein"] .ae-hero { grid-template-columns: 96px minmax(0, 1fr); column-gap: 14px; }
+  :root[data-look="einstein"] .ae-portrait img { width: 112px; height: 149px; }
+}
+@media (max-width: 359px) {
+  :root[data-look="einstein"] .ae-hero { grid-template-columns: 84px minmax(0, 1fr); column-gap: 12px; }
+  :root[data-look="einstein"] .ae-portrait img { width: 100px; height: 133px; }
+}
+@media (max-width: 1099px) {
+  :root[data-look="einstein"] #mass-and-energy .leo-h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+:root[data-look="einstein"] .tp-myth__links a + a { margin-left: 0.7em; }
+:root[data-look="einstein"] .tp-myth__verdict { margin-bottom: 0.25rem; }

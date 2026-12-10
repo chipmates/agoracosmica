@@ -3,11 +3,15 @@
 // with our English reading marked as ours, rendered from the text module
 // verbatim; six real lines from letters, an interview and later writings,
 // given with what Wikiquote reports; then the lines it lists as misattributed
-// or disputed. No picture of him. English single page, no twin.
+// or disputed. English single page, no twin.
+// Set in his look (looks/einstein/): the journal of 1905 in print. The printed head of p. 891 and his photograph of
+// the patent office years open it, the law of September 1905 at display size under the paper's running head, his
+// German as print with ours under it; from 1100 px a journal margin. What is ours stands in the look's file.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
 import PlayerDock from '../../../components/player/PlayerDock.astro';
+import StoryDoor from '../../../components/player/StoryDoor.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BackLink from '../../../components/BackLink.astro';
 import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
@@ -15,10 +19,17 @@ import TextPageStories from '../../../components/textpage/TextPageStories.astro'
 import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/einstein-pages.css';
+import hideUrl from '../../../components/textpage/lovelace-hide.js?url&no-inline';
+import { WORDS } from '../../../components/sonnets/words';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
-import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { canonicalUrl, publicUrl, SITE_URL } from '../../../lib/urls';
+import { numberWord } from '../../../lib/figureWorld';
+import { getStoryChapter } from '../../../lib/stories';
 import { isStoryCompanionPath } from '../../../player/pages';
+import { buildStoryQueue } from '../../../player/queue';
+import { playerStrings } from '../../../player/strings';
 import {
   EINSTEIN_QUOTES_PATH,
   einsteinQuotes,
@@ -28,6 +39,27 @@ import {
   notByEinstein,
 } from '../../../data/texts/einstein-quotes.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import {
+  ANNALEN_PAGE,
+  ANNALEN_STRIP,
+  CLAIM,
+  COLOPHON,
+  DOOR_LABEL,
+  GLOSSES,
+  HIDE,
+  KEY,
+  KNOWN_AS,
+  NAV,
+  PATENT_OFFICE,
+  PRINTING_1905,
+  READING_LABEL,
+  SRC_PORTRAIT_ID,
+  SRC_SCAN_ID,
+} from '../../../looks/einstein/look';
+import type { Img, Link, Part } from '../../../looks/einstein/look';
+
+// Kept imported so the shared style chunks of the other text pages stay as they were.
+void [TextPageStories];
 
 const lang = 'en' as const;
 const parentName = getFigureById('einstein', lang)!.name;
@@ -74,6 +106,7 @@ const GROUPS = [
 for (const q of quotes) {
   if (!GROUPS.some((g) => g.key === q.group)) throw new Error(`einstein quotes: no group ${q.group}`);
 }
+const group = (id: string) => GROUPS.find((g) => g.id === id)!;
 
 // What Wikiquote reports about each real line, in our words.
 const REAL: Record<string, { verdict: string; body: string }> = {
@@ -130,7 +163,7 @@ const NEVER: Record<string, { verdict: string; body: string; near?: { href: stri
   },
   'same-thinking': {
     verdict: 'Disputed',
-    body: 'Wikiquote lists a version of it as disputed. It may have come from his telegram printed in the New York Times on 25 May 1946: “The unleashed power of the atom has changed everything save our modes of thinking …”',
+    body: 'Wikiquote lists a version of it as disputed. It may have come from his telegram of 25 May 1946, quoted in the New York Times: “The unleashed power of the atom has changed everything save our modes of thinking …”',
   },
   'education-remains': {
     verdict: 'Not his own saying',
@@ -186,7 +219,7 @@ const NEVER: Record<string, { verdict: string; body: string; near?: { href: stri
   },
   'elegance-tailor': {
     verdict: 'Close to his words',
-    body: 'Wikiquote: first given to him by Arthur Koestler in 1945. Einstein did write something close, in the preface of his 1917 book, as a rule of Boltzmann’s.',
+    body: 'Wikiquote: the earliest attribution to him it found is by Arthur Koestler, in 1945. Einstein did write something close, in the preface of his 1917 book, as a rule of Boltzmann’s.',
     near: { href: '#preface-elegance', label: 'The preface, above' },
   },
 };
@@ -201,6 +234,81 @@ const myths = fakes.map((f) => ({
   body: NEVER[f.id].body,
   links: [{ href: f.wikiquote, label: 'Wikiquote', external: true }, ...(NEVER[f.id].near ? [NEVER[f.id].near!] : [])],
 }));
+
+// The law of September 1905, set at display size with the name it is known by.
+const LAW = 'mass-energy';
+const law = quotes.find((q) => q.id === LAW);
+if (!law || !law.knownAs) throw new Error('einstein quotes: the law is not in the data, or has no name it is known by');
+
+// Each work's running head, from the module's own titles; the page or section in the margin of each passage, from its
+// place in the work.
+type Src = { title: string };
+const works: Record<string, { title: string; where: string; folio: string }> = {};
+for (const [k, s] of Object.entries(einsteinSources as Record<string, Src>)) {
+  const cut = k === 'book' ? s.title.indexOf(', Braunschweig') : s.title.indexOf(', Annalen');
+  const first = quotes.find((q) => q.paper === k && /p\. \d+/.test(q.where));
+  works[k] = {
+    title: s.title.slice(0, cut).replace(/\s*\(Gemeinverständlich\)/, ''),
+    where: s.title.slice(cut + 2),
+    folio: first ? first.where.match(/p\. (\d+)/)![1] : (s.title.match(/(\d{4})$/) ?? [])[1] ?? '',
+  };
+}
+const refOf = (q: Quote) => {
+  const p = q.where.match(/p\. (\d+)/);
+  const s = q.where.match(/§ (\d+)/);
+  const ref = p ? p[1] : s ? `§ ${s[1]}` : /preface/.test(q.where) ? 'preface' : /introduction/.test(q.where) ? 'introduction' : '';
+  const place = q.where.replace(/^.*?\(\d{4}\), /, '').replace(/^(§ \d+|preface), /, '');
+  return { ref, place };
+};
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+// His German with the glossed words marked: the letters are his, only the dotted line under them is ours.
+const marked = (q: Quote) => {
+  let t = esc(q.german);
+  for (const [w] of GLOSSES[q.id] ?? []) {
+    if (!t.includes(esc(w))) throw new Error(`einstein quotes: the glossed word "${w}" is not in ${q.id}`);
+    t = t.replace(esc(w), `<span class="ae-g">${esc(w)}</span>`);
+  }
+  return t;
+};
+for (const id of Object.keys(GLOSSES)) if (!quotes.some((q) => q.id === id)) throw new Error(`einstein quotes: a gloss names the passage ${id}, which is not in the data`);
+for (const q of quotes) if (plain(marked(q)) !== q.german) throw new Error(`einstein quotes: the passage ${q.id} as set differs from the data`);
+if (!quotes.some((q) => q.id === CLAIM.after)) throw new Error('einstein quotes: our reading follows a passage that is not in the data');
+if (ANNALEN_PAGE && !quotes.some((q) => q.id === ANNALEN_PAGE.beside)) throw new Error('einstein quotes: the page of 1905 stands beside a passage that is not in the data');
+// A group's passages in the data's order, a work's running head before its first passage in a run.
+const runsOf = (key: string) => {
+  const own = quotes.filter((q) => q.group === key);
+  return own.map((q, i) => ({ q, head: i === 0 || own[i - 1].paper !== q.paper ? works[q.paper] : null }));
+};
+const firstRel = quotes.find((q) => q.paper === 'rel')!.id;
+
+// A picture's cuts as one img: the smallest as src, every cut in srcset, the largest cut's size for the ratio.
+const set = (cuts: Img[], sizes: string) => ({
+  src: cuts[0].src,
+  srcset: cuts.map((c) => `${c.src} ${c.width}w`).join(', '),
+  sizes,
+  width: cuts[cuts.length - 1].width,
+  height: cuts[cuts.length - 1].height,
+});
+const docSizes = '(min-width: 1100px) 300px, (min-width: 700px) 640px, calc(100vw - 32px)';
+
+// The door: story 1, its first sentence from the story file, cut where it truly ends.
+const queue = buildStoryQueue('einstein', 'albert-einstein', parentName, lang);
+const story1 = queue.entries.find((e) => e.n === 1) as ((typeof queue.entries)[number] & { place?: string; year?: string | number }) | undefined;
+if (!story1 || !story1.place || !story1.year) throw new Error('einstein quotes: story 1, its place or its year is missing from the queue');
+const chapter1 = getStoryChapter('einstein', lang, 1);
+const sentenceOf = (opening: string) => {
+  const ends = [...opening.matchAll(/[.!?](?=["”’]?(\s|$))/g)].map((m) => m.index ?? 0);
+  const cut = ends.find((i) => !/\b(Mr|Mrs|Ms|Dr|St|Rev|Capt|Col|Esq)$/.test(opening.slice(0, i)));
+  return (cut === undefined ? opening : opening.slice(0, cut + 1)).trim();
+};
+const storyFirst = chapter1 ? sentenceOf(chapter1.opening) : null;
+const storyCount = queue.entries.filter((e) => e.n > 0).length;
+const countWord = numberWord(storyCount, lang);
+const doorHead = `${story1.place.split(',')[0]}, ${story1.year}`;
+const doorWhat = `${WORDS.en.begins(1, countWord)} ${playerStrings(lang).retellingNote(!!queue.she)}`;
+const againWhat = `Agora Cosmica also tells his life in ${countWord} short stories, written with AI from the sources and read by a synthetic voice.`;
 
 const einstein = {
   '@type': 'Person',
@@ -249,6 +357,12 @@ const sources = [
     note: 'The six real lines and what it reports about them, and the lines that are not his or are in doubt, with what it reports about each one.',
   },
 ];
+// The full lines the short credits at the pictures link to.
+const pictureLines = [
+  ...(ANNALEN_PAGE ? [{ id: SRC_SCAN_ID, parts: ANNALEN_PAGE.full }] : []),
+  ...(PATENT_OFFICE ? [{ id: SRC_PORTRAIT_ID, parts: PATENT_OFFICE.full }] : []),
+];
+const isLink = (p: Part): p is Link => typeof p !== 'string' && 'href' in p;
 ---
 <Public
   title={metaTitle}
@@ -264,10 +378,225 @@ const sources = [
   stickyCta={false}
   reading={true}
   schemas={schemas}
+  look="einstein"
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class:list={['pub-content', 'leo', 'ae', { 'ae--scan': !!ANNALEN_PAGE }]}>
+    {ANNALEN_STRIP && (
+      <figure class="ae-strip">
+        <img {...set(ANNALEN_STRIP.cuts, '(min-width: 1100px) 560px, (min-width: 700px) 640px, 100vw')} alt={ANNALEN_STRIP.alt} />
+        <figcaption>
+          <span class="ae-cap">{ANNALEN_STRIP.cap}</span>{' '}
+          <span class="ae-credit">{ANNALEN_STRIP.credit.map((p) =>
+                isLink(p) ? <a href={p.href}>{p.text}</a> : typeof p === 'string' ? p : <span class="ae-nw">{p.nowrap.map((x) => (typeof x === 'string' ? x : <a href={x.href}>{x.text}</a>))}</span>,
+              )}</span>
+        </figcaption>
+      </figure>
+    )}
+    <header class="leo-hero ae-hero">
+      {PATENT_OFFICE && (
+        <figure class="ae-portrait">
+          <picture>
+            <source media="(min-width: 1100px)" srcset={PATENT_OFFICE.whole.map((c) => `${c.src} ${c.width}w`).join(', ')} sizes="300px" />
+            <img {...set(PATENT_OFFICE.head, '(min-width: 700px) 210px, 150px')} alt={PATENT_OFFICE.alt} fetchpriority="high" />
+          </picture>
+          <figcaption>
+            <span class="ae-cap">{PATENT_OFFICE.cap}</span>{' '}
+            <span class="ae-credit">{PATENT_OFFICE.credit.map((p) =>
+                isLink(p) ? <a href={p.href}>{p.text}</a> : typeof p === 'string' ? p : <span class="ae-nw">{p.nowrap.map((x) => (typeof x === 'string' ? x : <a href={x.href}>{x.text}</a>))}</span>,
+              )}</span>
+          </figcaption>
+        </figure>
+      )}
+      <div class="ae-title">
+        <p class="ae-kicker">{parentName}</p>
+        <h1 class="leo-hero__title">{heading}</h1>
+        <p class="leo-hero__fact">
+          Thirteen passages he published in 1905 and 1917, in his German, with our
+          English reading under each.
+        </p>
+      </div>
+    </header>
+
+    <nav class="leo-jump" aria-label="Parts of this page">
+      <ul class="leo-jump__list">
+        {NAV.map(([id, text]) => <li><a class="leo-jump__link" href={`#${id}`}>{text}</a></li>)}
+      </ul>
+    </nav>
+
+    {['mass-and-energy', 'keys', 'door', REAL_ID, NEVER_ID, 'relativity-1905', 'the-1917-book'].map((part) => {
+      if (part === 'keys') {
+        return (
+          <div class="ae-keybox">
+            <p class="ae-key">{KEY}</p>
+            <p class="ae-hide">
+              <button type="button" class="ae-hide__b" data-ae-hide data-hide={HIDE.hide} data-show={HIDE.show} aria-pressed="false">{HIDE.hide}</button>
+            </p>
+            <p class="tp-howto eq-rights ae-rights">
+              The German is his, the English our own plain reading, not a published
+              translation. These texts are in the public domain in the EU since 2026, and
+              in the US as works published before 1931.
+            </p>
+          </div>
+        );
+      }
+      if (part === 'door') {
+        return (
+          <section class="ae-door" aria-labelledby="ae-door-h" data-leo-stories="txt_einstein_quotes">
+            <div class="ae-door__his">
+              <h2 id="ae-door-h">{doorHead}</h2>
+              {storyFirst && <p class="ae-door__first"><span class="ae-door__lab">{DOOR_LABEL}</span> <q>{storyFirst}</q></p>}
+            </div>
+            <div class="ae-door__ours">
+              <p class="ae-door__what">{doorWhat}</p>
+              <StoryDoor figureId="einstein" slug="albert-einstein" lang="en" portraits={false} start={1} />
+            </div>
+          </section>
+        );
+      }
+      if (part === REAL_ID) {
+        return (
+          <section class="leo-section" id={REAL_ID}>
+            <div class="ae-side">
+              <h2 class="leo-h2">Famous lines that are really his</h2>
+              <p class="leo-p eq-framing">
+                These are his, or close to his words. They come from an interview, letters,
+                a remark and later writings, so here is what Wikiquote reports about each one.
+              </p>
+            </div>
+            <div class="eq-real">
+              {(einsteinRealLines as Real[]).map((r) => (
+                <article class="eq-real__item" id={r.id}>
+                  <p class="eq-real__line">“{r.line}”</p>
+                  {r.german && <p class="eq-real__line eq-real__de" lang="de">“{r.german}”</p>}
+                  <p class="eq-real__verdict">{REAL[r.id].verdict}</p>
+                  <p class="eq-real__body">{REAL[r.id].body}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        );
+      }
+      if (part === NEVER_ID) {
+        return (
+          <section class="leo-section" id={NEVER_ID}>
+            <div class="ae-side">
+              <h2 class="leo-h2">Lines Einstein is not known to have said</h2>
+              <p class="leo-p eq-framing">
+                These travel under his name. Wikiquote lists fifteen of them as misattributed
+                and five as disputed. Eleven have no traced origin, and we mark them as leads.
+              </p>
+            </div>
+            <TextPageMyths items={myths} />
+          </section>
+        );
+      }
+      const g = group(part);
+      return (
+        <section class="leo-section" id={g.id}>
+          <div class="ae-side">
+            <h2 class="leo-h2">{g.title}</h2>
+            <p class="leo-p eq-framing">{g.framing}</p>
+          </div>
+          <div class="eq-list">
+            {runsOf(g.key).map(({ q, head }) => {
+              const r = refOf(q);
+              return (
+                <Fragment>
+                  {head && (
+                    <div class="ae-work">
+                      <p class="ae-run" lang="de"><span class="ae-run__t">{head.title}</span><span class="ae-run__f">{head.folio}</span></p>
+                      <p class="ae-work__where">{head.where}</p>
+                    </div>
+                  )}
+                  <blockquote class:list={['leo-quote', { 'ae-law': q.id === LAW }]} id={q.id} data-paper={q.paper}>
+                    <span class="ae-ref" aria-hidden="true"><span class="ae-ref__n">{r.ref}</span><span class="ae-ref__place" lang="de">{r.place}</span></span>
+                    <div class="leo-quote__text" lang="de"><p set:html={marked(q)} /></div>
+                    <div class="ae-ours">
+                      {q.id === LAW && <p class="ae-known">{KNOWN_AS} <span class="ae-known__f">{q.knownAs}</span>.</p>}
+                      {(GLOSSES[q.id] ?? []).map(([w, gloss]) => <p class="ae-gloss"><span class="ae-gloss__w" lang="de">{w}</span> {gloss}</p>)}
+                      <p class="eq-ours"><span class="eq-ours__label">{READING_LABEL}</span> {q.reading}</p>
+                      {q.cut && (
+                        <p class="tp-known">
+                          His sentence goes on after a semicolon with a formula: when the energy
+                          changes by L, the mass changes by L/9·10²⁰, with energy in erg and mass in
+                          grams. We stop before it, so the full stop is ours.
+                        </p>
+                      )}
+                      {q.id === 'preface-elegance' && (
+                        <p class="tp-known">
+                          Often quoted as “Leave elegance to the tailor”. The rule is Boltzmann’s, as
+                          he says here.
+                        </p>
+                      )}
+                      <p class="tp-where"><cite>{q.where}</cite></p>
+                      {q.id === 'preface-elegance' && (
+                        <p class="tp-where eq-link"><a href="#not-elegance-tailor">The popular version, among the lines not his</a></p>
+                      )}
+                    </div>
+                  </blockquote>
+                  {q.id === CLAIM.after && (
+                    <div class="ae-claim ae-note">
+                      <h3 class="ae-claim__h">{CLAIM.head}</h3>
+                      <p>{CLAIM.text}</p>
+                    </div>
+                  )}
+                  {ANNALEN_PAGE && q.id === ANNALEN_PAGE.beside && (
+                    <figure class="ae-doc ae-page">
+                      <a class="ae-page__open" href={ANNALEN_PAGE.cuts[ANNALEN_PAGE.cuts.length - 1].src}>
+                        <img {...set(ANNALEN_PAGE.cuts, docSizes)} loading="lazy" alt={ANNALEN_PAGE.alt} />
+                      </a>
+                      <figcaption>
+                        <span class="ae-cap">{ANNALEN_PAGE.cap}</span>{' '}
+                        <span class="ae-credit">{ANNALEN_PAGE.credit.map((p) =>
+                isLink(p) ? <a href={p.href}>{p.text}</a> : typeof p === 'string' ? p : <span class="ae-nw">{p.nowrap.map((x) => (typeof x === 'string' ? x : <a href={x.href}>{x.text}</a>))}</span>,
+              )}</span>
+                      </figcaption>
+                    </figure>
+                  )}
+                  {PRINTING_1905 && q.id === firstRel && (
+                    <figure class="ae-doc">
+                      <img {...set(PRINTING_1905.cuts, docSizes)} loading="lazy" alt={PRINTING_1905.alt} />
+                      <figcaption>
+                        <span class="ae-cap">{PRINTING_1905.cap}</span>{' '}
+                        <span class="ae-credit">{PRINTING_1905.credit.map((p) =>
+                isLink(p) ? <a href={p.href}>{p.text}</a> : typeof p === 'string' ? p : <span class="ae-nw">{p.nowrap.map((x) => (typeof x === 'string' ? x : <a href={x.href}>{x.text}</a>))}</span>,
+              )}</span>
+                      </figcaption>
+                    </figure>
+                  )}
+                </Fragment>
+              );
+            })}
+          </div>
+        </section>
+      );
+    })}
+
+    <p class="ae-again">{againWhat} <a href={publicUrl(lang, '/figures/albert-einstein/')}>{playerStrings(lang).allStories(countWord)}</a></p>
+
+    <div class="ae-sources">
+      <LeonardoSources
+        sources={sources}
+        title={heading}
+        path={PAGE_PATH}
+        note="The German passages are copied word for word from the transcriptions. Spaced type in the book’s transcription is set as plain type, and long dashes are printed as short ones. The 1905 relativity paper is cited by its first and last pages, 891 and 921, and its ether sentence by its place in the introduction. The English readings are our own, as are the group titles, the lines under them and the notes on the lines."
+      />
+      {pictureLines.length > 0 && (
+        <ul class="ae-srclines">
+          {pictureLines.map((l) => (
+            <li id={l.id}>
+              {l.parts.map((p) =>
+                isLink(p) ? <a href={p.href}>{p.text}</a> : typeof p === 'string' ? p : <span class="ae-nw">{p.nowrap.map((x) => (typeof x === 'string' ? x : <a href={x.href}>{x.text}</a>))}</span>,
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div class="ae-colophon">{COLOPHON.map((t) => <p>{t}</p>)}</div>
+    </div>
+    <BackLink at="end" href="/figures/albert-einstein/" label={parentName} />
     <Breadcrumbs
       lang={lang}
       items={[
@@ -276,168 +605,7 @@ const sources = [
         { label: heading },
       ]}
     />
-    <BackLink at="top" href="/figures/albert-einstein/" label={parentName} />
-
-    <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        Thirteen passages he published in 1905 and 1917, in his German, with our
-        English reading under each.
-      </p>
-    </header>
-
-    <nav class="leo-jump" aria-label="Parts of this page">
-      <ul class="leo-jump__list">
-        <li><a class="leo-jump__link" href="#mass-and-energy">E = mc²</a></li>
-        <li><a class="leo-jump__link" href={`#${REAL_ID}`}>Really his</a></li>
-        <li><a class="leo-jump__link" href={`#${NEVER_ID}`}>Lines not his</a></li>
-      </ul>
-    </nav>
-
-    {GROUPS.map((group) => (
-      <section class="leo-section" id={group.id}>
-        <h2 class="leo-h2">{group.title}</h2>
-        <p class="leo-p eq-framing">{group.framing}</p>
-        <div class="eq-list">
-          {quotes.filter((q) => q.group === group.key).map((q) => (
-            <blockquote class="leo-quote" id={q.id}>
-              <div class="leo-quote__text" lang="de"><p>{q.german}</p></div>
-              <p class="eq-ours"><span class="eq-ours__label">Our reading</span> {q.reading}</p>
-              {q.cut && (
-                <p class="tp-known">
-                  His sentence goes on after a semicolon with a formula: when the energy
-                  changes by L, the mass changes by L/9·10²⁰, with energy in erg and mass in
-                  grams. We stop before it, so the full stop is ours.
-                </p>
-              )}
-              {q.id === 'preface-elegance' && (
-                <p class="tp-known">
-                  Often quoted as “Leave elegance to the tailor”. The rule is Boltzmann’s, as
-                  he says here.
-                </p>
-              )}
-              <p class="tp-where"><cite>{q.where}</cite></p>
-              {q.id === 'preface-elegance' && (
-                <p class="tp-where eq-link"><a href="#not-elegance-tailor">The popular version, among the lines not his</a></p>
-              )}
-            </blockquote>
-          ))}
-        </div>
-      </section>
-    ))}
-
-    <p class="tp-howto eq-rights">
-      The German is his, the English our own plain reading, not a published
-      translation. These texts are in the public domain in the EU since 2026, and
-      in the US as works published before 1931.
-    </p>
-
-    <section class="leo-section" id={REAL_ID}>
-      <h2 class="leo-h2">Famous lines that are really his</h2>
-      <p class="leo-p eq-framing">
-        These are his, or close to his words. They come from an interview, letters,
-        a remark and later writings, so here is what Wikiquote reports about each one.
-      </p>
-      <div class="eq-real">
-        {(einsteinRealLines as Real[]).map((r) => (
-          <article class="eq-real__item" id={r.id}>
-            <p class="eq-real__line">“{r.line}”</p>
-            {r.german && <p class="eq-real__line eq-real__de" lang="de">“{r.german}”</p>}
-            <p class="eq-real__verdict">{REAL[r.id].verdict}</p>
-            <p class="eq-real__body">{REAL[r.id].body}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="leo-section" id={NEVER_ID}>
-      <h2 class="leo-h2">Lines Einstein is not known to have said</h2>
-      <p class="leo-p eq-framing">
-        These travel under his name. Wikiquote lists fifteen of them as misattributed
-        and five as disputed. Eleven have no traced origin, and we mark them as leads.
-      </p>
-      <TextPageMyths items={myths} />
-    </section>
-
-    <TextPageStories page="einstein_quotes" figureId="einstein" slug="albert-einstein" lang="en" life="his life" />
-
-    <LeonardoSources
-      sources={sources}
-      title={heading}
-      path={PAGE_PATH}
-      note="The German passages are copied word for word from the transcriptions. Spaced type in the book’s transcription is set as plain type, and long dashes are printed as short ones. The 1905 relativity paper is cited by its first and last pages, 891 and 921, and its ether sentence by its place in the introduction. The English readings are our own, as are the group titles, the lines under them and the notes on the lines."
-    />
-    <BackLink at="end" href="/figures/albert-einstein/" label={parentName} />
   </div>
+  <script src="/leonardo/leonardo-doors.js" is:inline defer></script>
+  <script is:inline src={hideUrl} defer></script>
 </Public>
-
-<style>
-  .eq-framing {
-    margin-bottom: 1.75rem;
-  }
-  .eq-list,
-  .eq-real {
-    display: flex;
-    flex-direction: column;
-    gap: 2.2rem;
-  }
-  .eq-rights {
-    margin-top: -0.5rem;
-    margin-bottom: 3rem;
-  }
-  .eq-link {
-    margin-top: 0.1rem;
-  }
-  .eq-ours {
-    margin: 0.55rem 0 0;
-    max-width: 34rem;
-    color: var(--text-secondary);
-    font-size: var(--text-base);
-    line-height: var(--leading-relaxed);
-  }
-  .eq-ours__label,
-  .eq-real__verdict {
-    display: block;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-medium);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-tertiary);
-  }
-  .eq-real__item {
-    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 55%, transparent);
-    padding-left: 1.5rem;
-    scroll-margin-top: 5.5rem;
-    max-width: 40rem;
-  }
-  .eq-real__line {
-    margin: 0;
-    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
-    font-size: 1.12rem;
-    line-height: 1.6;
-    color: var(--text-primary);
-  }
-  .eq-real__de {
-    margin-top: 0.3rem;
-    color: var(--text-secondary);
-  }
-  .eq-real__verdict {
-    margin: 0.55rem 0 0;
-    color: var(--gold-subtle);
-  }
-  .eq-real__body {
-    margin: 0.6rem 0 0;
-    color: var(--text-secondary);
-    font-size: var(--text-base);
-    line-height: var(--leading-relaxed);
-  }
-  @media (max-width: 560px) {
-    .eq-real__item {
-      padding-left: 1rem;
-    }
-    .eq-real__line {
-      font-size: 1.04rem;
-    }
-  }
-</style>

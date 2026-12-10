@@ -998,6 +998,30 @@ button {
 }
 /* look:end schopenhauer */
 
+/* look:einstein (the photograph of 1905 and the journal's black print). Light: the house grey, the print's black for
+   his words, ours in one deepened RIJKS red. Dark: the print's black, warm, as the wall, its paper for his words. */
+[data-look="einstein"] {
+  --look-wall: #d3d2c8;  /* RIJKS cool gray */
+  --look-ink: #1c1a18;   /* the print's black, for his words */
+  --look-prose: #2b2825; /* our running prose */
+  --look-ours: #6f2a1e;  /* the one ink of ours, a deepened RIJKS red */
+  --look-mark: #6f2a1e;  /* the door's play mark */
+  --look-rule: #6e6d69;  /* running-head rules, the door's box: marks only */
+  --look-faint: #aeada4; /* hairlines between list items: lines only */
+}
+@media (prefers-color-scheme: dark) {
+  [data-look="einstein"] {
+    --look-wall: #2d2a27;  /* the print's black, warm */
+    --look-ink: #ebeae6;   /* the paper, for his words */
+    --look-prose: #d3d2c8; /* our running prose */
+    --look-ours: #e3a48f;  /* our red, lit */
+    --look-mark: #e3a48f;
+    --look-rule: #a8a49b;
+    --look-faint: #4d4945; /* lines only */
+  }
+}
+/* look:end einstein */
+
 /* =================
    COSMIC PARTICLES (Battery Optimized)
    Paused by default - activate only when needed

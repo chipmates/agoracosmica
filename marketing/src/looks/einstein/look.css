@@ -1,0 +1,39 @@
+/* Albert Einstein's look: its faces. Its colours stand in client/src/index.css under [data-look="einstein"].
+   Values only: no layout here. Old Standard sets his German, the titles of his works and the page's title: two cuts
+   of the regular already in the repo, used by reference and stacked, since the first lacks the dashes of his German
+   and the second has them. Their licences stand beside them there. Literata, the house's reading face (files and
+   licence in public/fonts/literata/), sets our words. */
+/* type:start */
+@font-face {
+  font-family: 'Einstein Annalen';
+  src: url('../laozi/fonts/old-standard/oldstandard-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Einstein Annalen B';
+  src: url('../lovelace/fonts/lovelace-modern-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Einstein Reader';
+  src: url('/fonts/literata/literata-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Einstein Reader';
+  src: url('/fonts/literata/literata-400i-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */
+[data-look="einstein"] {
+  --look-face: 'Einstein Annalen', 'Einstein Annalen B', 'Einstein Reader', Georgia, serif;
+  --look-face-reader: 'Einstein Reader', Georgia, serif;
+}
