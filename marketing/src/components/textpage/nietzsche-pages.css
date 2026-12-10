@@ -1,0 +1,319 @@
+/* His type, then the house dressed by a look, pulled in here and not imported by the pages, so the two files reach
+   only his pages' own style chunk. */
+@import '../../looks/nietzsche/look.css';
+@import '../../looks/base.css';
+
+/* Nietzsche's text pages in his look: a layout variant of the text-page family. Every rule hangs on .nz under
+   [data-look="nietzsche"], so the shared parts stay as they are on every other page. Colours only by var(--look-*).
+   The head is a title page: the title he drew by hand, our title set under it on the same axis, his likeness facing
+   both, then the way to the ten sections. From 1240 px the objects stand in the margins beside the sections they
+   belong to, and our notes stand in the other margin at their lines. */
+
+:root[data-look="nietzsche"] .nz {
+  --nz-his: 16.5px;
+  --nz-small: 13px;
+  --nz-night: 0.84; /* how far a picture is dimmed at night: the one picture constant of the page */
+  max-width: 35rem;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+  background: var(--look-wall);
+  color: var(--look-prose);
+  font-family: var(--nz-reader);
+  font-size: 15.5px;
+  line-height: 1.55;
+  font-weight: 400;
+  font-synthesis: none;
+  text-align: left;
+}
+:root[data-look="nietzsche"] .nz :is(p, li, td, th, dd, dt, blockquote, summary, cite, span, a, em, small, strong, div, figcaption, button, label, h1, h2, h3) {
+  font-family: inherit;
+  font-weight: 400;
+}
+:root[data-look="nietzsche"] .nz a { color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:root[data-look="nietzsche"] .nz :focus-visible { outline: 2px solid var(--look-ink); outline-offset: 2px; }
+:root[data-look="nietzsche"] .nz img { display: block; width: 100%; height: auto; }
+@media (prefers-color-scheme: dark) {
+  /* At night a picture is dimmed, never changed: no white page glares on the black. */
+  :root[data-look="nietzsche"] .nz img { filter: brightness(var(--nz-night)); }
+}
+:root[data-look="nietzsche"] .nz .nz-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The path, at the page's end: one quiet line of ours. */
+:root[data-look="nietzsche"] .nz .pub-breadcrumbs { padding: 0; margin: 14px 0 0; font-style: italic; font-size: 13px; color: var(--look-ours); }
+:root[data-look="nietzsche"] .nz .pub-breadcrumbs ol { flex-wrap: wrap; justify-content: center; }
+:root[data-look="nietzsche"] .nz .pub-breadcrumbs li { font-size: inherit; }
+:root[data-look="nietzsche"] .nz .pub-breadcrumbs a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; color: var(--look-ours); text-decoration: none; }
+:root[data-look="nietzsche"] .nz .pub-breadcrumbs [aria-current] { color: var(--look-ours); }
+
+/* The head. */
+:root[data-look="nietzsche"] .nz .nz-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas: "hand hand" "title face" "by face" "facecap facecap";
+  column-gap: 14px;
+  margin: 12px 0 0;
+}
+:root[data-look="nietzsche"] .nz .nz-head .nz-plate { margin: 0; }
+:root[data-look="nietzsche"] .nz .nz-hand { grid-area: hand; margin: 0; }
+/* On a narrow screen his likeness stands beside the title and its line runs under both. */
+:root[data-look="nietzsche"] .nz .nz-face { display: contents; }
+:root[data-look="nietzsche"] .nz .nz-face picture { grid-area: face; align-self: start; margin: 9px 0 0; }
+:root[data-look="nietzsche"] .nz .nz-face .nz-cap { grid-area: facecap; margin-top: 4px; }
+:root[data-look="nietzsche"] .nz .nz-cap { margin: 5px 0 0; font-family: var(--nz-reader); font-style: italic; font-size: var(--nz-small); line-height: 1.34; color: var(--look-ours); }
+:root[data-look="nietzsche"] .nz .nz-cap__credit { display: block; margin-top: 2px; font-size: 12.5px; }
+:root[data-look="nietzsche"] .nz .nz-cap__narrow { font-size: 12.5px; }
+:root[data-look="nietzsche"] .nz .nz-cap__wide { display: none; }
+
+/* Our title under his: the same axis, a full point after it as his publisher's title pages set one. */
+:root[data-look="nietzsche"] .nz .nz-title {
+  grid-area: title;
+  margin: 9px 0 0;
+  text-align: center;
+  font-family: var(--nz-modern);
+  font-size: 28px;
+  line-height: 1.07;
+  letter-spacing: 0;
+  color: var(--look-ink);
+}
+:root[data-look="nietzsche"] .nz .nz-title__main { display: block; }
+:root[data-look="nietzsche"] .nz .nz-title__main::after { content: '.'; }
+:root[data-look="nietzsche"] .nz .nz-title__sub { display: block; margin-top: 8px; font-size: 18px; line-height: 1.2; }
+/* A swelled rule, the divider of his publisher's title pages: a rule that thickens to its middle. */
+:root[data-look="nietzsche"] .nz .nz-title__sub::before { content: ''; display: block; width: 84px; height: 3px; margin: 0 auto 7px; background: var(--look-rule); clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); }
+:root[data-look="nietzsche"] .nz .nz-title__sub::after { content: '.'; }
+
+/* The author's line is the way back to his page. */
+:root[data-look="nietzsche"] .nz .nz-by { grid-area: by; margin: -4px 0 -6px; text-align: center; align-self: start; }
+:root[data-look="nietzsche"] .nz .nz-by .pub-back { display: flex; justify-content: center; margin: 0; padding: 0; }
+:root[data-look="nietzsche"] .nz .pub-back__link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0; gap: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  font-family: var(--nz-modern); font-size: 15px; letter-spacing: 0.12em; color: var(--look-ink);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+}
+:root[data-look="nietzsche"] .nz .pub-back__link :is(svg, .pub-back__chev) { display: none; }
+:root[data-look="nietzsche"] .nz .pub-back__link::before { content: none; }
+:root[data-look="nietzsche"] .nz .pub-back--end { margin-top: 4px; text-align: center; }
+
+/* The way to the ten sections: the numerals in the open, between two rules. Two rows of five on a phone, so that
+   every numeral keeps a full target. */
+:root[data-look="nietzsche"] .nz .nz-nums { margin: 6px 0 0; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="nietzsche"] .nz .nz-nums ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+:root[data-look="nietzsche"] .nz .nz-nums li { margin: 0; padding: 0; }
+:root[data-look="nietzsche"] .nz .nz-nums a { display: flex; align-items: center; justify-content: center; min-height: 44px; font-family: var(--nz-modern); font-size: 19px; line-height: 1; color: var(--look-ink); text-decoration: none; }
+:root[data-look="nietzsche"] .nz .nz-nums a:hover { text-decoration: underline; text-underline-offset: 5px; }
+@media (min-width: 480px) {
+  :root[data-look="nietzsche"] .nz .nz-nums ol { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+}
+
+/* The book: a centred numeral with its full point, then the text in his ink, set as a book sets prose: the first
+   line of a paragraph drawn in, no blank line between paragraphs. */
+:root[data-look="nietzsche"] .nz .zp-section { position: relative; margin: 0; scroll-margin-top: 5.5rem; }
+:root[data-look="nietzsche"] .nz .nz-num { margin: 22px 0 8px; text-align: center; font-family: var(--nz-modern); font-size: 26px; line-height: 1; letter-spacing: 0; color: var(--look-ink); }
+:root[data-look="nietzsche"] .nz .nz-num::after { content: '.'; }
+:root[data-look="nietzsche"] .nz .nz-nums + .zp-section .nz-num { margin: 9px 0 4px; }
+:root[data-look="nietzsche"] .nz :is(.tp-prose, .leo-quote__text) { max-width: none; font-family: var(--nz-reader); font-size: var(--nz-his); line-height: 1.58; color: var(--look-ink); hyphens: manual; }
+:root[data-look="nietzsche"] .nz .tp-prose p { position: relative; margin: 0; text-indent: 1.4em; }
+:root[data-look="nietzsche"] .nz .tp-prose p:first-of-type { text-indent: 0; }
+/* The transcription's capitals, its mark of emphasis: a little smaller and spaced, so a line of them does not shout. */
+:root[data-look="nietzsche"] .nz .nz-caps { font-size: 0.9em; letter-spacing: 0.07em; }
+/* Two signs of ours inside his text: a rule under a line readers look for, a dotted line under a word a note explains. */
+:root[data-look="nietzsche"] .nz .nz-find { text-decoration: underline; text-decoration-color: var(--look-mark); text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-skip-ink: none; scroll-margin-top: 7rem; }
+:root[data-look="nietzsche"] .nz .nz-w { text-decoration: underline dotted; text-decoration-color: var(--look-ours); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+/* A note of ours at the line: the word upright in his ink, our words in ours and in italics. Under its paragraph on
+   a narrow screen, in the margin at the height of its word from 1240 px. */
+:root[data-look="nietzsche"] .nz .nz-gl { font-family: var(--nz-reader); font-style: italic; font-size: 14px; line-height: 1.4; letter-spacing: 0; text-indent: 0; color: var(--look-ours); }
+:root[data-look="nietzsche"] .nz .nz-gl__w { font-style: normal; color: var(--look-ink); }
+:root[data-look="nietzsche"] .nz .nz-gl--under { display: block; margin: 1px 0 6px 1.4em; }
+:root[data-look="nietzsche"] .nz .nz-gl--side { display: none; }
+:root[data-look="nietzsche"] .nz:has(#nz-hide:checked) .nz-gl { display: none; }
+:root[data-look="nietzsche"] .nz:has(#nz-hide:checked) :is(.nz-find, .nz-w) { text-decoration: none; }
+:root[data-look="nietzsche"] .nz :is(.tp-where, .tpp-where) { max-width: none; margin: 8px 0 0; font-style: italic; font-size: 13.5px; line-height: 1.4; color: var(--look-ours); }
+:root[data-look="nietzsche"] .nz .tp-where cite { font-style: italic; color: var(--look-ours); }
+:root[data-look="nietzsche"] .nz .zp-src { margin: 20px 0 0; text-align: center; text-wrap: balance; }
+:root[data-look="nietzsche"] .nz .zp-src::before { content: ''; display: block; width: 120px; height: 4px; margin: 0 auto 14px; background: var(--look-rule); clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); }
+:root[data-look="nietzsche"] .nz .nz-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root[data-look="nietzsche"] .nz .nz-light { display: none; }
+  :root[data-look="nietzsche"] .nz .nz-dark { display: inline; }
+}
+
+/* After the first section: what the page is and whose words are whose, in our ink and italics, then the notes' switch. */
+:root[data-look="nietzsche"] .nz .nz-key { margin: 18px 0 0; padding: 12px 0 0; border-top: 1px solid var(--look-faint); }
+:root[data-look="nietzsche"] .nz .nz-key p { margin: 0 0 6px; font-style: italic; font-size: 14px; line-height: 1.45; color: var(--look-ours); text-wrap: pretty; }
+:root[data-look="nietzsche"] .nz .nz-key a { color: var(--look-ours); }
+:root[data-look="nietzsche"] .nz .nz-hide { margin: 0; }
+:root[data-look="nietzsche"] .nz .nz-hide label { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; min-width: 44px; cursor: pointer; }
+:root[data-look="nietzsche"] .nz .nz-hide input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+:root[data-look="nietzsche"] .nz .nz-hide__box { box-sizing: border-box; display: inline-block; width: 16px; height: 16px; border: 1.5px solid var(--look-ours); }
+:root[data-look="nietzsche"] .nz .nz-hide input:checked + .nz-hide__box { background: var(--look-ours); box-shadow: inset 0 0 0 2.5px var(--look-wall); }
+:root[data-look="nietzsche"] .nz .nz-hide input:focus-visible + .nz-hide__box { outline: 2px solid var(--look-ink); outline-offset: 2px; }
+
+/* The door to his stories, where the first read ends: between two rules, in the page's inks. */
+:root[data-look="nietzsche"] .nz .nz-door { margin: 6px 0 4px; padding: 16px 0 8px; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); text-align: center; scroll-margin-top: 5.5rem; }
+:root[data-look="nietzsche"] .nz .nz-door__tie { max-width: 30rem; margin: 0 auto; font-size: 15.5px; line-height: 1.45; color: var(--look-prose); text-wrap: balance; }
+:root[data-look="nietzsche"] .nz .nz-door__first { max-width: 30rem; margin: 10px auto 6px; font-family: var(--nz-modern); font-size: 24px; line-height: 1.25; color: var(--look-ink); text-wrap: balance; }
+:root[data-look="nietzsche"] .nz .nz-door__src { max-width: 30rem; margin: 0 auto 10px; font-style: italic; font-size: 13.5px; line-height: 1.4; color: var(--look-ours); text-wrap: balance; }
+:root[data-look="nietzsche"] .nz .nz-door .tp-stories { margin: 0; padding: 0; border: 0; }
+:root[data-look="nietzsche"] .nz .tp-stories__what { max-width: 30rem; margin: 0 auto 10px; font-style: italic; font-size: 13.5px; line-height: 1.42; color: var(--look-ours); text-align: center; text-wrap: balance; }
+:root[data-look="nietzsche"] .nz .sp-door {
+  margin: 0; padding: 0; border: 0; background: none; text-align: center;
+  --sp-accent: var(--look-ink); --sp-ink: var(--look-ink); --sp-ink-2: var(--look-prose); --sp-ink-3: var(--look-ours);
+  --sp-plate: transparent; --sp-plate-hover: transparent; --sp-hair-strong: var(--look-ink); --sp-hair: var(--look-faint);
+  --sp-disc: transparent; --sp-disc-hover: transparent; --sp-disc-ink: var(--look-ink); --sp-ring: var(--look-ink); --sp-ring-track: var(--look-faint);
+}
+:root[data-look="nietzsche"] .nz .nz-door .sp-door__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-look="nietzsche"] .nz .sp-door__note { display: none; }
+:root[data-look="nietzsche"] .nz .sp-door :is(.sp-plate, .sp-label, .sp-label__i, button, a) { border-radius: 0; }
+:root[data-look="nietzsche"] .nz .sp-plate-wrap { display: flex; flex-direction: column; align-items: center; }
+
+/* Our parts after the book: heads in our ink and italics, our prose upright in its own ink and a size under his. */
+:root[data-look="nietzsche"] .nz .leo-section { margin: 0; scroll-margin-top: 5.5rem; position: relative; }
+:root[data-look="nietzsche"] .nz .leo-h2:not(.nz-num) { margin: 36px 0 10px; font-style: italic; font-size: 21px; line-height: 1.25; letter-spacing: 0; color: var(--look-ours); text-align: center; text-wrap: balance; }
+:root[data-look="nietzsche"] .nz .leo-h3 { margin: 20px 0 4px; font-style: italic; font-size: 17px; line-height: 1.3; color: var(--look-ours); }
+:root[data-look="nietzsche"] .nz :is(.leo-p, .leo-list) { max-width: none; margin: 0 0 11px; font-size: 15.5px; line-height: 1.55; color: var(--look-prose); text-wrap: pretty; }
+:root[data-look="nietzsche"] .nz .leo-quote { margin: 14px 0; padding-left: 14px; border-left: 1px solid var(--look-rule); }
+:root[data-look="nietzsche"] .nz .leo-quote__text p { margin: 0 0 0.62em; }
+:root[data-look="nietzsche"] .nz .tpm { padding-left: 1.2em; }
+:root[data-look="nietzsche"] .nz .tpm a { min-height: 44px; font-style: italic; font-size: 16px; color: var(--look-ours); }
+
+/* The quiet end: one line of ours and two links where a second door stood. */
+:root[data-look="nietzsche"] .nz .nz-end { margin: 22px 0 0; padding: 14px 0 0; border-top: 1px solid var(--look-faint); text-align: center; font-style: italic; font-size: 14px; line-height: 1.45; color: var(--look-ours); text-wrap: balance; }
+:root[data-look="nietzsche"] .nz .nz-end-links { display: flex; justify-content: center; gap: 26px; margin: 0; }
+:root[data-look="nietzsche"] .nz .nz-end-links a { display: inline-flex; align-items: center; min-height: 44px; font-style: italic; font-size: 16px; color: var(--look-ours); }
+
+/* A plate with our line under it. */
+:root[data-look="nietzsche"] .nz .nz-plate { margin: 18px auto 20px; }
+:root[data-look="nietzsche"] .nz .nz-plate--page { max-width: 15rem; }
+:root[data-look="nietzsche"] .nz .nz-plate--page .nz-cap { text-align: center; text-wrap: balance; }
+:root[data-look="nietzsche"] .nz .nz-plate--page img { border: 1px solid var(--look-faint); }
+:root[data-look="nietzsche"] .nz .nz-typed { max-width: 21rem; margin: 22px auto 8px; }
+:root[data-look="nietzsche"] .nz .nz-typed .nz-cap { text-align: center; text-wrap: balance; }
+/* An object at the section it belongs to: between two sections on a narrow screen, in the margin from 1240 px. */
+:root[data-look="nietzsche"] .nz .nz-side { margin: 20px auto 4px; }
+:root[data-look="nietzsche"] .nz .nz-side--page img { box-sizing: border-box; max-width: 13.5rem; margin: 0 auto; border: 1px solid var(--look-faint); }
+:root[data-look="nietzsche"] .nz .nz-side .nz-cap { text-align: center; text-wrap: balance; }
+:root[data-look="nietzsche"] .nz:has(#nz-hide:checked) .nz-side { display: none; }
+
+/* Sources, then the foot: the colophon and the full credits. */
+:root[data-look="nietzsche"] .nz .leo-sources { margin: 26px 0 0; padding-top: 4px; border-top: 1px solid var(--look-rule); }
+:root[data-look="nietzsche"] .nz .leo-sources__title { margin: 18px 0 10px; font-style: italic; font-size: 21px; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--look-ours); text-align: center; }
+:root[data-look="nietzsche"] .nz .leo-sources__list { max-width: none; font-size: 14.5px; line-height: 1.5; color: var(--look-prose); }
+:root[data-look="nietzsche"] .nz .leo-sources__list li::marker { color: var(--look-ours); }
+:root[data-look="nietzsche"] .nz .leo-sources__list a { display: inline-flex; align-items: center; min-height: 44px; color: var(--look-ours); }
+:root[data-look="nietzsche"] .nz :is(.leo-sources__text, .leo-sources__cite) { max-width: none; font-size: 14.5px; line-height: 1.5; color: var(--look-prose); }
+:root[data-look="nietzsche"] .nz .leo-sources__cite-label { font-style: italic; font-size: 14.5px; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="nietzsche"] .nz .nz-foot { margin: 26px 0 0; padding: 18px 0 0; border-top: 1px solid var(--look-rule); }
+:root[data-look="nietzsche"] .nz .nz-foot p { margin: 0 0 8px; font-style: italic; font-size: 13.5px; line-height: 1.45; color: var(--look-ours); }
+
+/* The narrowest phones: the title and the author's line a size down, so neither breaks a word's line. */
+@media (max-width: 374px) {
+  :root[data-look="nietzsche"] .nz .nz-head { grid-template-columns: minmax(0, 1fr) 96px; column-gap: 10px; }
+  :root[data-look="nietzsche"] .nz .nz-title { font-size: 25px; }
+  :root[data-look="nietzsche"] .nz .nz-title__sub { font-size: 17px; }
+  :root[data-look="nietzsche"] .nz .pub-back__link { font-size: 13px; letter-spacing: 0.06em; }
+}
+/* A wider phone or a tablet: his hand and our title share the left column, his likeness faces both. */
+@media (min-width: 600px) and (max-width: 1239px) {
+  :root[data-look="nietzsche"] .nz .nz-head .nz-plate { margin: 0; }
+  :root[data-look="nietzsche"] .nz .nz-head { grid-template-columns: minmax(0, 1fr) 190px; grid-template-rows: auto auto auto; grid-template-areas: "hand face" "title face" "by face"; column-gap: 24px; margin-top: 8px; }
+  :root[data-look="nietzsche"] .nz .nz-face { display: block; grid-area: face; margin: 0; }
+  :root[data-look="nietzsche"] .nz .nz-face picture { margin: 0; }
+  :root[data-look="nietzsche"] .nz .nz-title { margin-top: 18px; font-size: 42px; }
+  :root[data-look="nietzsche"] .nz .nz-title__sub { margin-top: 12px; font-size: 24px; }
+  :root[data-look="nietzsche"] .nz .nz-title__sub::before { width: 120px; height: 4px; margin-bottom: 10px; }
+  :root[data-look="nietzsche"] .nz .nz-by { margin: 6px 0 0; }
+  :root[data-look="nietzsche"] .nz .pub-back__link { font-size: 17px; }
+  :root[data-look="nietzsche"] .nz .nz-nums { margin-top: 14px; }
+}
+/* From 1100 px the book's text is set in the modern face. */
+@media (min-width: 1100px) {
+  :root[data-look="nietzsche"] .nz { --nz-his: 19px; }
+  :root[data-look="nietzsche"] .nz .nz-num { margin: 38px 0 14px; font-size: 36px; }
+  :root[data-look="nietzsche"] .nz :is(.tp-prose, .leo-quote__text) { font-family: var(--nz-modern); line-height: 1.52; }
+  /* The modern face has no italic: the transcription's italics are set in the reading face's. */
+  :root[data-look="nietzsche"] .nz :is(.tp-prose, .leo-quote__text) em { font-family: var(--nz-reader); font-style: italic; font-size: 0.95em; line-height: 1; }
+  :root[data-look="nietzsche"] .nz .nz-door__first { font-size: 30px; }
+  :root[data-look="nietzsche"] .nz :is(.leo-p, .leo-list) { font-size: 16.5px; }
+}
+/* From 1240 px the objects stand in the left margin beside their sections (his likeness in the right one, facing
+   the title), and our notes in the right margin at the height of the words they explain. */
+@media (min-width: 1240px) {
+  :root[data-look="nietzsche"] .nz { --nz-side: min(360px, calc(50vw - 17.5rem - 56px - 24px)); padding: 0 0 56px; }
+  :root[data-look="nietzsche"] .nz .nz-head { display: block; position: relative; margin-top: 0; text-align: center; }
+  :root[data-look="nietzsche"] .nz .nz-face { display: block; }
+  :root[data-look="nietzsche"] .nz .nz-face picture { margin: 0; }
+  :root[data-look="nietzsche"] .nz .nz-face .nz-cap { margin-top: 6px; }
+  :root[data-look="nietzsche"] .nz :is(.nz-hand, .nz-face) { position: absolute; top: 36px; width: var(--nz-side); margin: 0; text-align: left; }
+  :root[data-look="nietzsche"] .nz .nz-hand { right: calc(100% + 56px); }
+  :root[data-look="nietzsche"] .nz .nz-face { left: calc(100% + 56px); }
+  :root[data-look="nietzsche"] .nz .nz-cap { font-size: 14px; }
+  :root[data-look="nietzsche"] .nz .nz-cap__credit { font-size: 13px; }
+  :root[data-look="nietzsche"] .nz .nz-cap__narrow { display: none; }
+  :root[data-look="nietzsche"] .nz .nz-cap__wide { display: inline; }
+  :root[data-look="nietzsche"] .nz .nz-title { margin: 0; padding-top: 44px; font-size: 68px; line-height: 1.02; text-wrap: balance; }
+  :root[data-look="nietzsche"] .nz .nz-title__main { max-width: 7em; margin: 0 auto; }
+  :root[data-look="nietzsche"] .nz .nz-title__sub { margin-top: 20px; font-size: 28px; }
+  :root[data-look="nietzsche"] .nz .nz-title__sub::before { width: 150px; height: 5px; margin-bottom: 16px; }
+  :root[data-look="nietzsche"] .nz .nz-by { margin: 14px 0 0; text-align: center; }
+  :root[data-look="nietzsche"] .nz .pub-back__link { font-size: 18px; letter-spacing: 0.14em; }
+  :root[data-look="nietzsche"] .nz .nz-nums { margin-top: 26px; }
+  :root[data-look="nietzsche"] .nz .nz-nums a { font-size: 22px; min-height: 48px; }
+  :root[data-look="nietzsche"] .nz .nz-num { margin: 38px 0 14px; font-size: 36px; }
+  :root[data-look="nietzsche"] .nz .nz-nums + .zp-section .nz-num { margin-top: 28px; }
+  :root[data-look="nietzsche"] .nz .nz-gl--under { display: none; }
+  /* The note keeps its place in the line (not a block), so it stands at the height of the word it explains. */
+  :root[data-look="nietzsche"] .nz .nz-gl--side { display: inline; position: absolute; left: calc(100% + 40px); width: calc(var(--nz-side) - 24px); font-size: 14.5px; line-height: 1.38; -webkit-user-select: none; user-select: none; }
+  :root[data-look="nietzsche"] .nz:has(#nz-hide:checked) .nz-gl--side { display: none; }
+  :root[data-look="nietzsche"] .nz .nz-side { position: absolute; right: calc(100% + 56px); width: var(--nz-side); max-width: none; margin: 0; }
+  :root[data-look="nietzsche"] .nz .nz-side .nz-cap { text-align: left; text-wrap: wrap; }
+  :root[data-look="nietzsche"] .nz .nz-side--at { top: 44px; }
+  :root[data-look="nietzsche"] .nz .nz-side--end { bottom: 4px; }
+  :root[data-look="nietzsche"] .nz .nz-side--page { width: min(250px, var(--nz-side)); }
+  :root[data-look="nietzsche"] .nz .nz-side--page img { max-width: none; }
+  :root[data-look="nietzsche"] .nz .nz-key p { font-size: 15px; }
+  :root[data-look="nietzsche"] .nz .nz-foot p { font-size: 14px; }
+}
+
+/* His other text pages (.nz-t): the same ground, inks, type and rules; their parts as live. The title is set as on
+   the prologue's page: his face on the axis, a full point after it, the swelled rule under it. */
+:root[data-look="nietzsche"] .nz-t .pub-breadcrumbs { margin: 10px 0 0; }
+:root[data-look="nietzsche"] .nz-t .pub-back--top { justify-content: center; margin: 0; }
+:root[data-look="nietzsche"] .nz-t .leo-hero { margin: 2px 0 0; padding: 0; text-align: center; }
+:root[data-look="nietzsche"] .nz-t .leo-hero__title { margin: 8px 0 0; font-family: var(--nz-modern); font-size: 34px; line-height: 1.1; letter-spacing: 0; color: var(--look-ink); text-wrap: balance; }
+:root[data-look="nietzsche"] .nz-t .leo-hero__title::after { content: '.'; }
+/* A title that is a quotation closes on its quotation mark. */
+:root[data-look="nietzsche"] .nz-t--quoted .leo-hero__title::after { content: none; }
+:root[data-look="nietzsche"] .nz-t .leo-hero__fact { max-width: 30rem; margin: 0 auto; font-size: 15.5px; line-height: 1.55; color: var(--look-prose); text-wrap: balance; }
+:root[data-look="nietzsche"] .nz-t .leo-hero__fact::before { content: ''; display: block; width: 84px; height: 3px; margin: 12px auto 12px; background: var(--look-rule); clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); }
+/* The way through the page: its links in the open between two rules, as the numerals stand on the prologue's page. */
+:root[data-look="nietzsche"] .nz-t .leo-jump { margin: 18px 0 0; padding: 0; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="nietzsche"] .nz-t .leo-jump__list { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 22px; row-gap: 0; margin: 0; padding: 0; list-style: none; }
+:root[data-look="nietzsche"] .nz-t .leo-jump__list li { margin: 0; padding: 0; }
+:root[data-look="nietzsche"] .nz-t .leo-jump__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; font-family: var(--nz-reader); font-style: italic; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:root[data-look="nietzsche"] .nz-t .leo-section:first-of-type .tp-prose { margin-top: 22px; }
+:root[data-look="nietzsche"] .nz-t .tp-prose p + p { margin-top: 0; }
+:root[data-look="nietzsche"] .nz-t .leo-ours { margin: -4px 0 12px; font-style: italic; font-size: 13.5px; line-height: 1.4; color: var(--look-ours); text-align: center; }
+:root[data-look="nietzsche"] .nz-t :is(.tp-known, .tp-howto) { max-width: none; font-style: italic; font-size: 14px; line-height: 1.45; color: var(--look-ours); }
+:root[data-look="nietzsche"] .nz-t .leo-quote__where { font-style: italic; color: var(--look-ours); }
+:root[data-look="nietzsche"] .nz-t .leo-list li::marker { color: var(--look-ours); }
+:root[data-look="nietzsche"] .nz-t .leo-p a { color: var(--look-ours); }
+/* The lines that are not his: in the reading face and our prose ink, each verdict in our italics. */
+:root[data-look="nietzsche"] .nz-t .tp-myth__line { font-family: var(--nz-reader); font-size: 16.5px; line-height: 1.55; color: var(--look-prose); }
+:root[data-look="nietzsche"] .nz-t :is(.tp-myth__verdict, .tp-myth__lead) { font-family: var(--nz-reader); font-style: italic; font-size: 13.5px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="nietzsche"] .nz-t .tp-myth__body { color: var(--look-prose); }
+/* The door at the end of these pages, between two rules as on the prologue's page. */
+:root[data-look="nietzsche"] .nz .tp-stories { margin: 30px 0 6px; padding: 18px 0 8px; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); text-align: center; }
+:root[data-look="nietzsche"] .nz-t .pub-back--end { display: flex; justify-content: center; margin: 8px 0 0; }
+/* The sources follow the door: its lower rule closes both. */
+:root[data-look="nietzsche"] .nz-t .tp-stories ~ .leo-sources { margin-top: 8px; border-top: 0; }
+@media (min-width: 600px) {
+  :root[data-look="nietzsche"] .nz-t .leo-hero__title { font-size: 44px; }
+  :root[data-look="nietzsche"] .nz-t .leo-hero__fact::before { width: 120px; height: 4px; margin: 16px auto 14px; }
+}
+@media (min-width: 1240px) {
+  :root[data-look="nietzsche"] .nz-t { padding: 0 0 56px; }
+  :root[data-look="nietzsche"] .nz-t .leo-hero__title { margin-top: 20px; font-size: 56px; line-height: 1.04; }
+  :root[data-look="nietzsche"] .nz-t .leo-hero__fact { font-size: 16.5px; }
+  :root[data-look="nietzsche"] .nz-t .leo-jump { margin-top: 24px; }
+}

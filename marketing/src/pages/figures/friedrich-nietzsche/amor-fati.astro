@@ -13,6 +13,7 @@ import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro'
 import TextPageStories from '../../../components/textpage/TextPageStories.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/nietzsche-pages.css';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
 import { isStoryCompanionPath } from '../../../player/pages';
@@ -87,11 +88,12 @@ const sources = [
   robots="noindex, follow"
   stickyCta={false}
   reading={true}
+  look="nietzsche"
   schemas={schemas}
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo nz nz-t">
     <Breadcrumbs
       lang={lang}
       items={[

@@ -725,6 +725,32 @@ button {
 }
 /* look:end lovelace */
 
+/* look:nietzsche (his letter of 1 February 1883 as its facsimile prints it, and Schultze's photograph of 1882).
+   No hue: every object of his on the page is black and white. Light: the letter's paper at its lightest as the
+   wall, the photograph's black for his words, ours a grey between them. Dark: the photograph's black as the wall,
+   the letter's lightest paper for his words, the photograph's middle grey for ours. */
+[data-look="nietzsche"] {
+  --look-wall: #d8d8d8;  /* the letter's paper where the facsimile prints it lightest (99th percentile of the scan) */
+  --look-ink: #0c0c0c;   /* the black of the photograph */
+  --look-prose: #262626; /* our running prose, upright */
+  --look-ours: #3f3f3f;  /* our notes, always in italics as well */
+  --look-mark: #0c0c0c;  /* the rule under a line readers look for: one ink */
+  --look-rule: #0c0c0c;
+  --look-faint: #9a9a9a; /* lines only, never text */
+}
+@media (prefers-color-scheme: dark) {
+  [data-look="nietzsche"] {
+    --look-wall: #0c0c0c;  /* the black of the photograph */
+    --look-ink: #d8d8d8;   /* the day's wall: the letter's lightest paper */
+    --look-prose: #c2c2c2;
+    --look-ours: #a4a4a4;  /* the photograph's middle grey */
+    --look-mark: #d8d8d8;
+    --look-rule: #a4a4a4;
+    --look-faint: #3d3d3d; /* lines only */
+  }
+}
+/* look:end nietzsche */
+
 /* =================
    COSMIC PARTICLES (Battery Optimized)
    Paused by default - activate only when needed

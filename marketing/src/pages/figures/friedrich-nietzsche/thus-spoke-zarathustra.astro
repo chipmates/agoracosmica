@@ -3,6 +3,7 @@
 // English, The Gay Science 342 for comparison, four misreadings and mix-ups with
 // what Wikipedia says on each, and what is known of the book and this translation.
 // English single page without a DE twin, so no hreflang block.
+// Set in his look (looks/nietzsche/): a title page over the book, our notes at the line, his papers at their sections.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
@@ -15,9 +16,16 @@ import TextPagePassage from '../../../components/textpage/TextPagePassage.astro'
 import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/nietzsche-pages.css';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import storiesEn from '@client/data/public/stories/en/nietzsche.json';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { numberWord } from '../../../lib/figureWorld';
 import { isStoryCompanionPath } from '../../../player/pages';
+import { buildStoryQueue } from '../../../player/queue';
+import { playerStrings } from '../../../player/strings';
+import { firstSentence, curly } from '../../../components/sonnets/words';
 import {
   ZARATHUSTRA_PATH,
   gaiScience342,
@@ -29,6 +37,26 @@ import { NIETZSCHE_QUOTES_PATH } from '../../../data/texts/nietzsche-quotes.mjs'
 import { AMOR_FATI_PATH } from '../../../data/texts/amor-fati.mjs';
 import { BGE_PATH } from '../../../data/texts/beyond-good-and-evil.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import {
+  COLOPHON,
+  DOOR_SOURCE,
+  DOOR_TIE,
+  END_BACK,
+  END_LINE,
+  GS_TITLE_1882,
+  HIDE,
+  INK_WORD,
+  KEY,
+  KEY_LINES,
+  LETTER_1883,
+  NOTES,
+  PICTURE_CREDITS,
+  READING,
+  READING_HEAD,
+  SCHULTZE_1882,
+  SHOW_GERMAN,
+  TYPED_1882,
+} from '../../../looks/nietzsche/look';
 
 const lang = 'en' as const;
 const PAGE_PATH = ZARATHUSTRA_PATH;
@@ -39,6 +67,10 @@ const metaDescription =
   'Zarathustra’s Prologue, all ten sections in Thomas Common’s English, from the way down the mountain to the last man, and four misreadings and mix-ups.';
 if (metaDescription.length > 155 || metaTitle.length > 60) throw new Error('zarathustra: title or description too long');
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
+
+// The live parts our short reading stands in for: two paragraphs of "The book and this translation". The four
+// misreadings stay whole, as the description names them and the God is dead page links to #superman.
+const KEEP_LIVE_SUMMARIES = false;
 
 const WP = 'https://en.wikipedia.org/wiki/Thus_Spoke_Zarathustra';
 type Section = { n: number; paras: string[] };
@@ -56,6 +88,15 @@ const LINES = [
 for (const l of LINES) {
   if (!sections[l.n - 1].paras.some((p) => p.includes(l.phrase))) throw new Error(`zarathustra: "${l.phrase}" is not in section ${l.n}`);
 }
+// The live page's way to the parts after the prologue, kept in the key.
+const AFTER = {
+  label: 'After the prologue',
+  links: [
+    { href: '#gay-science-342', label: 'The first version: The Gay Science 342' },
+    { href: '#misreadings', label: 'Four misreadings and mix-ups' },
+    { href: '#book', label: 'The book and this translation' },
+  ],
+};
 const has = (n: number, s: string) => sections[n - 1].paras.some((p) => p.includes(s));
 if (!has(3, 'The Superman is the meaning of the earth.')) throw new Error('zarathustra: the Superman line is not in section 3');
 if (!has(1, 'the lake of his home') || !gaiScience342.some((p: string) => p.includes('the Lake of Urmi'))) {
@@ -64,7 +105,67 @@ if (!has(1, 'the lake of his home') || !gaiScience342.some((p: string) => p.incl
 if (!sections[0].paras.at(-1)!.endsWith('Thus began Zarathustra’s down-going.') || !sections[9].paras.at(-1)!.endsWith('Thus began Zarathustra’s down-going.')) {
   throw new Error('zarathustra: sections 1 and 10 do not end with the down-going');
 }
-const parts = (text: string) => text.split(/(_[^_]+_)/).filter(Boolean);
+
+// The book's paragraphs as markup: a rule under each line people look for, a dotted line under a word a note
+// explains, the note beside it (shown in the margin from 1240 px) and again under its paragraph, the
+// transcription's capitals in spans so they can be spaced. Every character of the data stays, in order.
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const CAPS = /([A-Z]{2,}(?:[ ,]+(?:[A-Z]{2,}|[AI](?= [A-Z]{2,})))*)/;
+const caps = (s: string) => s.split(CAPS).map((p, i) => (i % 2 ? `<span class="nz-caps">${esc(p)}</span>` : esc(p))).join('');
+const lineId = (phrase: string) => 'line-' + phrase.toLowerCase().replace(/[^a-z]+/g, '-');
+type Note = (typeof NOTES)[number];
+const gloss = (g: Note, kind: 'side' | 'under') =>
+  `<span class="nz-gl nz-gl--${kind}"><span class="nz-gl__w">${esc(g.w)}</span> <span class="nz-gl__t">${esc(g.t)}</span></span>`;
+type Wrap = { start: number; end: number; open: string; notes: Note[] };
+const sectionHtml = sections.map((s) => {
+  const wraps: Wrap[][] = s.paras.map(() => []);
+  const free = (pi: number, a: number, b: number) => wraps[pi].every((w) => b <= w.start || a >= w.end);
+  const place = (at: string, mark: string, open: string) => {
+    for (let pi = 0; pi < s.paras.length; pi++) {
+      for (let i = s.paras[pi].indexOf(at); i >= 0; i = s.paras[pi].indexOf(at, i + 1)) {
+        const start = i + at.indexOf(mark);
+        if (!free(pi, start, start + mark.length)) continue;
+        const w = { start, end: start + mark.length, open, notes: [] as Note[] };
+        wraps[pi].push(w);
+        return { pi, w };
+      }
+    }
+    throw new Error(`zarathustra: "${at}" has no place in section ${s.n}`);
+  };
+  const lines = new Map<string, { pi: number; w: Wrap }>();
+  for (const l of LINES.filter((x) => x.n === s.n)) lines.set(l.phrase, place(l.phrase, l.phrase, `<span class="nz-find" id="${lineId(l.phrase)}">`));
+  const under: Note[][] = s.paras.map(() => []);
+  for (const g of NOTES.filter((x) => x.n === s.n)) {
+    const hit = g.line ? lines.get(g.at) : place(g.at, g.mark, '<span class="nz-w">');
+    if (!hit) throw new Error(`zarathustra: the note at "${g.at}" has no line in section ${s.n}`);
+    hit.w.notes.push(g);
+    under[hit.pi].push(g);
+  }
+  return s.paras.map((text, pi) => {
+    let html = '';
+    let at = 0;
+    for (const w of [...wraps[pi]].sort((a, b) => a.start - b.start)) {
+      html += caps(text.slice(at, w.start)) + w.open + caps(text.slice(w.start, w.end)) + '</span>' + w.notes.map((g) => gloss(g, 'side')).join('');
+      at = w.end;
+    }
+    return html + caps(text.slice(at)) + under[pi].map((g) => gloss(g, 'under')).join('');
+  });
+});
+
+// The door's data: story 1 and the last story, as the shared door reads them.
+const name = getFigureById('nietzsche', lang)?.name ?? '';
+const queue = buildStoryQueue('nietzsche', 'friedrich-nietzsche', name, lang);
+const s1 = queue.entries.find((e) => e.n === 1)!;
+const last = queue.entries[queue.entries.length - 1];
+const storyCount = queue.entries.filter((e) => e.n > 0).length;
+const countWord = numberWord(storyCount, lang);
+const tie = DOOR_TIE.replace('{count}', countWord).replace('{age}', numberWord(Number(s1.age), lang)).replace('{year}', String(s1.year)).replace('{place}', String(s1.place));
+const opening = (storiesEn as { chapters: { segment: number; opening: string }[] }).chapters.find((c) => c.segment === 1)!.opening;
+const first = curly(firstSentence(opening));
+const doorSource = DOOR_SOURCE.replace('{title}', s1.title);
+const endLine = END_LINE.replace('{place}', String(last.place).replace(/,.*$/, '')).replace('{year}', String(last.year));
+const allStories = { href: '/figures/friedrich-nietzsche/', label: playerStrings(lang).allStories(countWord) };
+if (/\{|\}/.test(tie + doorSource + endLine)) throw new Error('zarathustra: a door line is missing its data');
 
 const nietzsche = {
   '@type': 'Person',
@@ -94,6 +195,16 @@ const schemas = [
   ]),
 ];
 
+// The Wikipedia row names what is drawn from it: without the two live paragraphs the prologue in brief is not, and
+// without his German the word "down-going" is not.
+let wpNote =
+  'The four volumes and their years, the fourth part’s forty copies, section 342 as a first version, the prologue in brief, the four misreadings and mix-ups, the word “down-going”, and the history of Common’s translation with the Superman line in three translations.';
+const cut = (from: string) => {
+  if (!wpNote.includes(from)) throw new Error(`zarathustra: "${from}" is not in the source line`);
+  wpNote = wpNote.replace(from, '');
+};
+if (!KEEP_LIVE_SUMMARIES) cut(' the prologue in brief,');
+if (!SHOW_GERMAN) cut(' the word “down-going”,');
 const sources = [
   {
     label: `${zarathustraSources.z.title}, Project Gutenberg ebook ${zarathustraSources.z.gutenbergEbook}`,
@@ -108,9 +219,11 @@ const sources = [
   {
     label: 'Wikipedia, “Thus Spoke Zarathustra”',
     href: WP,
-    note: 'The four volumes and their years, the fourth part’s forty copies, section 342 as a first version, the prologue in brief, the four misreadings and mix-ups, the word “down-going”, and the history of Common’s translation with the Superman line in three translations.',
+    note: wpNote,
   },
 ];
+const [titleMain, titleSub] = heading.split(': ');
+const [k1, k2] = KEY.split('{ink}');
 ---
 <Public
   title={metaTitle}
@@ -125,64 +238,111 @@ const sources = [
   robots="noindex, follow"
   stickyCta={false}
   reading={true}
+  look="nietzsche"
   schemas={schemas}
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
-    <Breadcrumbs
-      lang={lang}
-      items={[
-        { label: 'Figures', path: '/figures' },
-        { label: 'Friedrich Nietzsche', path: '/figures/friedrich-nietzsche' },
-        { label: 'Thus Spoke Zarathustra' },
-      ]}
-    />
-    <BackLink at="top" href="/figures/friedrich-nietzsche/" label="Friedrich Nietzsche" />
-
-    <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        The prologue opens Friedrich Nietzsche’s Thus Spoke Zarathustra, published in four
-        volumes between 1883 and 1885. Here are its ten sections whole, in Thomas Common’s
-        English.
-      </p>
+  <div class="pub-content leo nz">
+    <header class="nz-head">
+      {LETTER_1883 && (
+        <figure class="nz-plate nz-hand">
+          <picture>
+            <source media="(min-width: 1240px)" srcset={LETTER_1883.whole.src} width={LETTER_1883.whole.width} height={LETTER_1883.whole.height} />
+            <img src={LETTER_1883.box.src} width={LETTER_1883.box.width} height={LETTER_1883.box.height} alt={LETTER_1883.alt} decoding="async" />
+          </picture>
+          <figcaption class="nz-cap">
+            <span class="nz-cap__narrow">{LETTER_1883.cap} {LETTER_1883.creditShort}</span>
+            <span class="nz-cap__wide">{LETTER_1883.capWide}<span class="nz-cap__credit">{LETTER_1883.credit}</span></span>
+          </figcaption>
+        </figure>
+      )}
+      <h1 class="leo-hero__title nz-title"><span class="nz-title__main">{titleMain}</span><span class="nz-vh">: </span><span class="nz-title__sub">{titleSub}</span></h1>
+      <div class="nz-by"><BackLink at="top" href="/figures/friedrich-nietzsche/" label="Friedrich Nietzsche" /></div>
+      {SCHULTZE_1882 && (
+        <figure class="nz-plate nz-face">
+          <picture>
+            <source media="(min-width: 1240px)" srcset={SCHULTZE_1882.whole.src} width={SCHULTZE_1882.whole.width} height={SCHULTZE_1882.whole.height} />
+            <img src={SCHULTZE_1882.head.src} width={SCHULTZE_1882.head.width} height={SCHULTZE_1882.head.height} alt={SCHULTZE_1882.alt} decoding="async" />
+          </picture>
+          <figcaption class="nz-cap">
+            <span class="nz-cap__narrow">{SCHULTZE_1882.cap} {SCHULTZE_1882.creditShort}</span>
+            <span class="nz-cap__wide">{SCHULTZE_1882.capWide}<span class="nz-cap__credit">{SCHULTZE_1882.credit}</span></span>
+          </figcaption>
+        </figure>
+      )}
     </header>
 
-    <details class="zp-jump" id="contents">
-      <summary>Go to a section or a line</summary>
-      <p class="zp-label">Sections</p>
-      <ul class="zp-nums">
+    <nav class="nz-nums" aria-label="Sections">
+      <ol>
         {sections.map((s) => (
-          <li><a class="zp-num" href={`#section-${s.n}`} aria-label={`Section ${s.n}`}>{s.n}</a></li>
+          <li><a href={`#section-${s.n}`} aria-label={`Section ${s.n}`}>{s.n}</a></li>
         ))}
-      </ul>
-      <p class="zp-label">Lines</p>
-      <ul class="zp-links">
-        {LINES.map((l) => (
-          <li><a href={`#section-${l.n}`}>{l.label}<span class="zp-n">, section {l.n}</span></a></li>
-        ))}
-      </ul>
-      <p class="zp-label">After the prologue</p>
-      <ul class="zp-links">
-        <li><a href="#gay-science-342">The first version: The Gay Science 342</a></li>
-        <li><a href="#misreadings">Four misreadings and mix-ups</a></li>
-        <li><a href="#book">The book and this translation</a></li>
-      </ul>
-    </details>
+      </ol>
+    </nav>
 
-    {sections.map((s) => (
-      <section class="leo-section zp-section" id={`section-${s.n}`}>
-        <h2 class="leo-h2 zp-h">Section {s.n}</h2>
-        <div class="tp-prose">
-          {s.paras.map((p) => <p>{p}</p>)}
-        </div>
-      </section>
+    {sections.map((s, i) => (
+      <>
+        <section class="leo-section zp-section" id={`section-${s.n}`}>
+          {s.n === 6 && TYPED_1882 && (
+            <figure class="nz-plate nz-side nz-side--at">
+              <img src={TYPED_1882.lines.src} width={TYPED_1882.lines.width} height={TYPED_1882.lines.height} alt={TYPED_1882.altLines} decoding="async" loading="lazy" />
+              <figcaption class="nz-cap"><span>{TYPED_1882.capSide}</span><span class="nz-cap__credit">{TYPED_1882.creditSide}</span></figcaption>
+            </figure>
+          )}
+          <h2 class="leo-h2 zp-h nz-num"><span class="nz-vh">Section </span>{s.n}</h2>
+          <div class="tp-prose">
+            {sectionHtml[i].map((p) => <p set:html={p} />)}
+          </div>
+          {s.n === 2 && GS_TITLE_1882 && (
+            <figure class="nz-plate nz-side nz-side--end nz-side--page">
+              <img src={GS_TITLE_1882.page.src} width={GS_TITLE_1882.page.width} height={GS_TITLE_1882.page.height} alt={GS_TITLE_1882.alt} decoding="async" loading="lazy" />
+              <figcaption class="nz-cap"><span>{GS_TITLE_1882.cap}</span><span class="nz-cap__credit">{GS_TITLE_1882.credit}</span></figcaption>
+            </figure>
+          )}
+        </section>
+        {s.n === 1 && (
+          <>
+            <div class="nz-key">
+              <p>{k1}<span class="nz-light">{INK_WORD.light}</span><span class="nz-dark">{INK_WORD.dark}</span>{k2}</p>
+              <p>
+                {KEY_LINES}{' '}
+                {LINES.map((l, j) => (
+                  <><a href={`#${lineId(l.phrase)}`}>{l.label}</a>{` in section ${l.n}`}{j < LINES.length - 1 ? ', ' : '.'}</>
+                ))}
+              </p>
+              <p>
+                {AFTER.label}:{' '}
+                {AFTER.links.map((l, j) => (
+                  <><a href={l.href}>{l.label}</a>{j < AFTER.links.length - 1 ? ', ' : '.'}</>
+                ))}
+              </p>
+              <p class="nz-hide"><label><input type="checkbox" id="nz-hide" /><span class="nz-hide__box"></span><span>{HIDE}</span></label></p>
+            </div>
+            <section class="nz-door" id="stories">
+              <p class="nz-door__tie">{tie}</p>
+              <p class="nz-door__first">“{first}”</p>
+              <p class="nz-door__src">{doorSource}</p>
+              <TextPageStories page="zarathustra" figureId="nietzsche" slug="friedrich-nietzsche" lang="en" life="Nietzsche’s life" />
+            </section>
+          </>
+        )}
+      </>
     ))}
     <p class="tp-where zp-src">
       <cite>Thus Spake Zarathustra, First Part, Zarathustra’s Prologue, sections 1 to 10</cite>,
       in Thomas Common’s translation
     </p>
+
+    <section class="leo-section nz-reading" id="reading">
+      <h2 class="leo-h2">{READING_HEAD}</h2>
+      <p class="leo-p">
+        The prologue opens Friedrich Nietzsche’s Thus Spoke Zarathustra, published in four
+        volumes between 1883 and 1885. Here are its ten sections whole, in Thomas Common’s
+        English.
+      </p>
+      {READING.map((t) => <p class="leo-p">{t}</p>)}
+    </section>
 
     <section class="leo-section" id="gay-science-342">
       <h2 class="leo-h2">The first version: The Gay Science 342</h2>
@@ -231,21 +391,25 @@ const sources = [
 
     <section class="leo-section" id="book">
       <h2 class="leo-h2">The book and this translation</h2>
-      <p class="leo-p">
-        Wikipedia sums the prologue up: Zarathustra is a hermit who has lived ten years on a
-        mountain with an eagle and a serpent. He goes down, meets an old holy man in the
-        forest, and in the nearest town speaks to a crowd that has gathered to watch a
-        tightrope walker.
-      </p>
+      {KEEP_LIVE_SUMMARIES && (
+        <p class="leo-p">
+          Wikipedia sums the prologue up: Zarathustra is a hermit who has lived ten years on a
+          mountain with an eagle and a serpent. He goes down, meets an old holy man in the
+          forest, and in the nearest town speaks to a crowd that has gathered to watch a
+          tightrope walker.
+        </p>
+      )}
       <p class="leo-p">
         The book came out in four volumes between 1883 and 1885. The fourth part was written
         in 1885, and forty copies of it were printed at his own expense.
       </p>
-      <p class="leo-p">
-        Sections 1 and 10 both end “Thus began Zarathustra’s down-going.” Wikipedia explains
-        the German word behind it, untergang: the setting of the sun, but also sinking and
-        downfall. Nietzsche pairs it with its opposite, übergang, a going over.
-      </p>
+      {KEEP_LIVE_SUMMARIES && (
+        <p class="leo-p">
+          Sections 1 and 10 both end “Thus began Zarathustra’s down-going.” Wikipedia explains
+          the German word behind it, untergang: the setting of the sun, but also sinking and
+          downfall. Nietzsche pairs it with its opposite, übergang, a going over.
+        </p>
+      )}
       <p class="leo-p">
         Thomas Common’s translation was published in 1909 (Edinburgh: T. N. Foulis, as
         Wikipedia lists it). It “was based on Alexander Tille’s earlier attempt”, the first
@@ -257,6 +421,12 @@ const sources = [
         flawed.” Common’s version remained widely accepted until Kaufmann’s translation of
         1954 and Hollingdale’s of 1961.
       </p>
+      {TYPED_1882 && (
+        <figure class="nz-plate nz-typed">
+          <img src={TYPED_1882.page.src} width={TYPED_1882.page.width} height={TYPED_1882.page.height} alt={TYPED_1882.alt} decoding="async" loading="lazy" />
+          <figcaption class="nz-cap"><span>{TYPED_1882.cap}</span><span class="nz-cap__credit">{TYPED_1882.credit}</span></figcaption>
+        </figure>
+      )}
     </section>
 
     <TextPageMore
@@ -268,8 +438,8 @@ const sources = [
         { href: `${BGE_PATH}/`, label: 'Beyond Good and Evil quotes' },
       ]}
     />
-
-    <TextPageStories page="zarathustra" figureId="nietzsche" slug="friedrich-nietzsche" lang="en" life="Nietzsche’s life" />
+    <p class="nz-end">{endLine}</p>
+    <p class="nz-end-links"><a href="#stories">{END_BACK}</a><a href={allStories.href}>{allStories.label}</a></p>
 
     <LeonardoSources
       sources={sources}
@@ -277,85 +447,17 @@ const sources = [
       path={PAGE_PATH}
       note={`The ten sections are copied word for word from the translation by Thomas Common (${zarathustraSources.z.translatorDates}), now in the public domain, as Project Gutenberg transcribes it, with its paragraphs. Words in capitals are capitals in that transcription, its way of marking emphasis. Words in italics in section 342 are italic in its transcription. Long dashes are printed as short ones. The headings, the notes and the account of the misreadings and mix-ups are ours.`}
     />
+    <footer class="nz-foot">
+      {[...COLOPHON, ...PICTURE_CREDITS].map((line) => <p>{line}</p>)}
+    </footer>
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: 'Figures', path: '/figures' },
+        { label: 'Friedrich Nietzsche', path: '/figures/friedrich-nietzsche' },
+        { label: 'Thus Spoke Zarathustra' },
+      ]}
+    />
     <BackLink at="end" href="/figures/friedrich-nietzsche/" label="Friedrich Nietzsche" />
   </div>
 </Public>
-
-<style>
-  .zp-jump {
-    margin: 0 0 2.25rem;
-    padding: 0.5rem 0;
-    border-top: 1px solid color-mix(in srgb, var(--gold-subtle) 20%, transparent);
-    border-bottom: 1px solid color-mix(in srgb, var(--gold-subtle) 20%, transparent);
-  }
-  .zp-jump summary {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    cursor: pointer;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-sm);
-    color: var(--gold-primary);
-  }
-  .zp-label {
-    margin: 0.75rem 0 0;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-medium);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--gold-subtle);
-  }
-  .zp-nums {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
-  }
-  .zp-num {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-sm);
-    font-variant-numeric: tabular-nums;
-    color: var(--gold-primary);
-    text-decoration: none;
-  }
-  .zp-links {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .zp-links a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-sm);
-    color: var(--gold-primary);
-    text-decoration: none;
-  }
-  .zp-num:hover,
-  .zp-num:focus-visible,
-  .zp-links a:hover,
-  .zp-links a:focus-visible {
-    color: var(--gold-hover);
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
-  .zp-n {
-    color: var(--text-tertiary);
-  }
-  .zp-section {
-    margin-bottom: 2.75rem;
-  }
-  .zp-h {
-    font-size: clamp(1.25rem, 3vw, 1.5rem);
-  }
-  .zp-src {
-    margin: -1.5rem 0 3rem;
-  }
-</style>

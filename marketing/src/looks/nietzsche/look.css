@@ -1,0 +1,32 @@
+/* Nietzsche's look: its faces. Its colours stand in client/src/index.css under [data-look="nietzsche"]. Values only:
+   no layout here. Old Standard sets the title, the numerals and, from 1100 px, the book's text: the Lovelace look's
+   cut, used by reference (one file for both looks, its licence beside it there). Literata, the house's reading face
+   (files and licence in public/fonts/literata/), sets the running text below 1100 px, our prose and every italic. */
+/* type:start */
+@font-face {
+  font-family: 'Nietzsche Modern';
+  src: url('../lovelace/fonts/lovelace-modern-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nietzsche Reader';
+  src: url('/fonts/literata/literata-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nietzsche Reader';
+  src: url('/fonts/literata/literata-400i-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */
+[data-look="nietzsche"] {
+  --look-face: 'Nietzsche Modern', 'Nietzsche Reader', Georgia, 'Times New Roman', serif;
+  --nz-modern: 'Nietzsche Modern', 'Nietzsche Reader', Georgia, 'Times New Roman', serif;
+  --nz-reader: 'Nietzsche Reader', Georgia, 'Times New Roman', serif;
+}
