@@ -1,0 +1,284 @@
+/* His type, then the house dressed by a look, pulled in here and not imported by the page, so the two files reach
+   only his page's own style chunk. */
+@import '../../looks/schopenhauer/look.css';
+@import '../../looks/base.css';
+
+/* Arthur Schopenhauer's quotes page as a page of his own book turned into English. His likeness of 1852 opens it,
+   then his page 518 of 1851 stands over its own English. His lines stand under numbers, as the folio stands at the
+   head of his page. A volume opens as a chapter opens there (a dotted rule, a spaced head with its full stop, a short
+   rule). Under 1100 px one column: the place of a line over it, our notes under it. From 1100 px three: the place of
+   each line in the left margin, his lines in the middle, our notes in the right margin at their line, and a hairline
+   across all three where a place begins. Every rule hangs on .as under [data-look="schopenhauer"], so the shared parts
+   stay as they are on every other page. Colours only by var(--look-*). */
+:root[data-look="schopenhauer"] .as { --as-modern: var(--look-face-modern); --as-pad: max(16px, calc((100vw - 680px) / 2)); --as-no: 30px; --as-inset: 0px; max-width: none; margin: 0; padding: 0 0 3rem; color: var(--look-ink); font-family: var(--look-face); font-size: 16.5px; line-height: 1.6; font-synthesis: none; }
+:root[data-look="schopenhauer"] :where(.as) :is(p, figure, blockquote, h1, h2, h3, ol, ul, li) { margin: 0; padding: 0; }
+:root[data-look="schopenhauer"] :where(.as) :is(ol, ul) { list-style: none; }
+:root[data-look="schopenhauer"] :where(.as) img { display: block; max-width: 100%; height: auto; }
+:root[data-look="schopenhauer"] .as a { color: var(--look-ours); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+:root[data-look="schopenhauer"] .as a:focus-visible, :root[data-look="schopenhauer"] .as button:focus-visible { outline: 2px solid var(--look-ours); outline-offset: 2px; }
+:root[data-look="schopenhauer"] .as-row { padding-left: var(--as-pad); padding-right: var(--as-pad); }
+:root[data-look="schopenhauer"] .as-cap { color: var(--look-ours); font-style: italic; font-size: 13px; line-height: 1.45; }
+:root[data-look="schopenhauer"] .as-credit { display: block; padding-top: 2px; font-size: 12.5px; }
+
+/* The opening: his likeness as a band, flush under the house bar, with its caption. */
+:root[data-look="schopenhauer"] .as-face img { width: 100%; }
+:root[data-look="schopenhauer"] .as-face figcaption { padding: 4px var(--as-pad) 0; font-size: 12.5px; }
+/* The whole plate is written once, as the last part of the opening. Under 1100 px it stands before its line, by
+   the order of a column: the opening and the volume of that line give their parts to the page's own column. */
+:root[data-look="schopenhauer"] .as-plate { padding: 26px var(--as-pad) 0; }
+:root[data-look="schopenhauer"] .as-plate img { width: 100%; }
+:root[data-look="schopenhauer"] .as-plate figcaption { padding-top: 6px; }
+
+/* The title, set as a chapter head of his book: centred, with the short rule. */
+:root[data-look="schopenhauer"] .as-titleblock { padding: 11px var(--as-pad) 0; text-align: center; }
+:root[data-look="schopenhauer"] .as-title { font-family: var(--as-modern); font-weight: 400; font-size: 32px; line-height: 1.08; letter-spacing: 0.005em; color: var(--look-ink); }
+:root[data-look="schopenhauer"] .as-titleblock::after, :root[data-look="schopenhauer"] .as-volhead .as-mid::after { content: ''; display: block; width: 74px; margin: 10px auto 0; border-top: 1px solid var(--look-rule); }
+
+/* His page 518: a black and white scan. By day its ground is the wall's, at night a slip in the tone of the 1819
+   leaf. The bar in the margin marks the two lines of the first quote. */
+:root[data-look="schopenhauer"] .as-sheet { position: relative; margin-top: 2px; padding: 10px 16px 4px 16px; }
+:root[data-look="schopenhauer"] .as-sheet__leaf img { width: 100%; mix-blend-mode: multiply; }
+:root[data-look="schopenhauer"] .as-sheet__mark { position: absolute; left: 6px; top: calc(10px + var(--as-inset) + (100% - 14px - 2 * var(--as-inset)) * 0.765); bottom: calc(5px + var(--as-inset)); width: 3px; background: var(--look-mark); }
+
+/* The first passage: the number in the margin, his words in the modern face, the hard word, where it stands. */
+:root[data-look="schopenhauer"] .as-first { padding: 5px var(--as-pad) 0; }
+:root[data-look="schopenhauer"] .as-numbered { display: grid; grid-template-columns: var(--as-no) minmax(0, 1fr); }
+:root[data-look="schopenhauer"] .as-numbered > * { grid-column: 2; }
+:root[data-look="schopenhauer"] .as-numbered > .as-no { grid-column: 1; grid-row: 1; font-family: var(--as-modern); font-size: 17px; line-height: 26.4px; color: var(--look-ink); font-variant-numeric: lining-nums; }
+:root[data-look="schopenhauer"] .as-first .as-no { line-height: 32px; }
+:root[data-look="schopenhauer"] .as-first__q { font-family: var(--as-modern); font-size: 24px; line-height: 1.32; color: var(--look-ink); }
+:root[data-look="schopenhauer"] .as-first__side { padding: 3px 0 0 var(--as-no); }
+:root[data-look="schopenhauer"] .as-first__cite { padding-top: 3px; }
+:root[data-look="schopenhauer"] .as-first__note { padding: 4px var(--as-pad) 0 calc(var(--as-pad) + var(--as-no)); }
+:root[data-look="schopenhauer"] .as-cite, :root[data-look="schopenhauer"] .as-where, :root[data-look="schopenhauer"] .as-german__label { color: var(--look-ours); font-style: italic; font-size: 14px; line-height: 1.45; }
+:root[data-look="schopenhauer"] :is(.as-cite, .as-where) cite { font-style: inherit; }
+:root[data-look="schopenhauer"] .as-cite a, :root[data-look="schopenhauer"] .as-note a, :root[data-look="schopenhauer"] .as-cap a, :root[data-look="schopenhauer"] .as-door__tie a, :root[data-look="schopenhauer"] .as-again a, :root[data-look="schopenhauer"] .as-credits a { display: inline-block; padding: 14px 0; margin: -14px 0; }
+:root[data-look="schopenhauer"] .as-note { color: var(--look-ours); font-style: italic; font-size: 14px; line-height: 1.5; }
+:root[data-look="schopenhauer"] .as-note + .as-note, :root[data-look="schopenhauer"] .as-gloss + .as-note { padding-top: 6px; }
+:root[data-look="schopenhauer"] .as-key { margin: 11px var(--as-pad) 0; padding-top: 9px; border-top: 1px solid var(--look-faint); color: var(--look-ours); font-style: italic; font-size: 13.5px; line-height: 1.45; }
+
+/* Our notes at the line: the word in his letters with a dotted line under it, then our plain words. */
+:root[data-look="schopenhauer"] .as-g { text-decoration: underline dotted var(--look-mark); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+:root[data-look="schopenhauer"] .as-gloss { color: var(--look-ours); font-style: italic; font-size: 14.5px; line-height: 1.45; }
+:root[data-look="schopenhauer"] .as-gloss + .as-gloss { padding-top: 2px; }
+:root[data-look="schopenhauer"] .as-gloss__w { margin-right: 3px; font-style: normal; color: var(--look-ink); }
+:root[data-look="schopenhauer"] .as-side { padding-top: 4px; }
+
+/* The way to every line, right under the first quote. */
+:root[data-look="schopenhauer"] .as-jump { padding: 2px var(--as-pad) 0 calc(var(--as-pad) + var(--as-no)); display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.1rem; font-size: 14.5px; }
+:root[data-look="schopenhauer"] .as-jump a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-style: italic; }
+
+/* What the page holds, and the switch for our notes. */
+:root[data-look="schopenhauer"] .as-lede { padding: 18px var(--as-pad) 0; color: var(--look-prose); font-size: 15.5px; line-height: 1.55; }
+:root[data-look="schopenhauer"] .as-hidebox { padding: 8px var(--as-pad) 0; }
+:root[data-look="schopenhauer"] .as-hide { appearance: none; display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0 14px; border: 1px solid var(--look-rule); border-radius: 0; background: none; font-family: var(--look-face); font-size: 14.5px; font-style: italic; color: var(--look-ours); cursor: pointer; }
+:root[data-look="schopenhauer"] .as.is-bare :is(.as-gloss, .as-note) { display: none; }
+:root[data-look="schopenhauer"] .as.is-bare .as-g { text-decoration: none; }
+
+/* A volume opens as a chapter opens in the printing of 1851 and on the title page of 1819: a dotted rule, the
+   spaced head with its full stop, a short rule. */
+:root[data-look="schopenhauer"] .as-vol > .as-volhead { padding-top: 40px; scroll-margin-top: 4.5rem; }
+:root[data-look="schopenhauer"] .as-volhead .as-mid { text-align: center; }
+:root[data-look="schopenhauer"] .as-volhead .as-mid::before { content: ''; display: block; width: 120px; margin: 0 auto 30px; border-top: 2px dotted var(--look-rule); }
+:root[data-look="schopenhauer"] .as-h2 { font-family: var(--as-modern); font-weight: 400; font-size: 23px; line-height: 1.3; letter-spacing: 0.14em; margin-right: -0.14em; color: var(--look-ink); text-wrap: balance; }
+
+/* The lines of one place: its running head over them, as the head of his page stands over its text. */
+:root[data-look="schopenhauer"] .as-group { padding-top: 26px; }
+:root[data-look="schopenhauer"] .as-where { padding: 0 12px 2px; text-align: center; }
+:root[data-look="schopenhauer"] .as-line { padding-top: 10px; scroll-margin-top: 4.5rem; }
+:root[data-look="schopenhauer"] .as-q { color: var(--look-ink); }
+:root[data-look="schopenhauer"] .as-german { padding-top: 8px; }
+:root[data-look="schopenhauer"] .as-de { font-size: 16.5px; line-height: 1.5; color: var(--look-ink); }
+
+/* A picture of a printed page among the lines, with what to look at. */
+:root[data-look="schopenhauer"] .as-figrow { padding-top: 26px; }
+:root[data-look="schopenhauer"] .as-figrow img { width: 100%; }
+:root[data-look="schopenhauer"] .as-figrow figcaption { padding-top: 6px; }
+
+/* The door, after his last line, between the title page's dotted rules. */
+:root[data-look="schopenhauer"] .as-doorrow { padding-top: 44px; scroll-margin-top: 4.5rem; }
+:root[data-look="schopenhauer"] .as-door { padding: 14px 0 6px; border-top: 2px dotted var(--look-rule); border-bottom: 2px dotted var(--look-rule); }
+:root[data-look="schopenhauer"] .as-door__tie { padding-bottom: 8px; font-size: 15.5px; line-height: 1.5; color: var(--look-ours); font-style: italic; }
+:root[data-look="schopenhauer"] .as-door__what { font-size: 13.5px; line-height: 1.45; color: var(--look-ours); font-style: italic; }
+:root[data-look="schopenhauer"] .as-door__label { display: block; padding-top: 8px; font-size: 13.5px; color: var(--look-ours); font-style: italic; }
+:root[data-look="schopenhauer"] .as-door__first { margin: 0 0 10px; color: var(--look-ours); font-style: italic; font-size: 17.5px; line-height: 1.4; }
+:root[data-look="schopenhauer"] .as-door .sp-door { margin: 8px 0 0; padding: 0; border: 0; background: none; text-align: left; max-width: none; --sp-accent: var(--look-ours); --sp-ink: var(--look-ink); --sp-ink-2: var(--look-prose); --sp-ink-3: var(--look-prose); --sp-plate: transparent; --sp-plate-hover: transparent; --sp-hair-strong: var(--look-rule); --sp-hair: var(--look-faint); --sp-disc: transparent; --sp-disc-hover: transparent; --sp-disc-ink: var(--look-mark); --sp-ring: var(--look-mark); --sp-ring-track: var(--look-faint); }
+:root[data-look="schopenhauer"] .as-door .sp-door__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-look="schopenhauer"] .as-door .sp-door__note { display: none; }
+:root[data-look="schopenhauer"] .as-door .sp-plate { width: 100%; max-width: 26em; min-height: 56px; padding: 4px 14px 4px 4px; gap: 6px; border-radius: 0; border: 1px solid var(--look-rule); background: none; box-shadow: none; }
+:root[data-look="schopenhauer"] .as-door .sp-disc { width: 48px; height: 48px; }
+:root[data-look="schopenhauer"] .as-door .sp-disc__core { width: 40px; height: 40px; border-radius: 0; box-shadow: none; background: none; color: var(--look-mark); }
+:root[data-look="schopenhauer"] .as-door .sp-plate__do { font-family: var(--as-modern); font-size: 19px; color: var(--look-ink); }
+:root[data-look="schopenhauer"] .as-door .sp-plate__what { font-family: var(--look-face); font-style: italic; font-size: 15px; color: var(--look-ours); }
+/* The notice on AI and the voice stands upright in the prose ink, a size up: it is a label, not a note of ours. */
+:root[data-look="schopenhauer"] .as-door :is(.sp-label, .sp-label > summary, .sp-label > p) { font-family: var(--look-face); font-size: 14px; color: var(--look-prose); }
+:root[data-look="schopenhauer"] .as-door .sp-label__i { border-radius: 0; font-family: var(--as-modern); font-style: normal; font-size: 15px; color: var(--look-prose); }
+:root[data-look="schopenhauer"] .as-door .sp-textlink { font-family: var(--look-face); font-style: italic; font-size: 15.5px; color: var(--look-ours); text-decoration-color: var(--look-ours); }
+:root[data-look="schopenhauer"] .as-door .sp-hero__links { column-gap: 22px; }
+
+/* Our own parts: our reading, the main work, the lines that are not his, the sources. */
+:root[data-look="schopenhauer"] .as-part { padding-top: 44px; scroll-margin-top: 4.5rem; }
+:root[data-look="schopenhauer"] .as-p { padding-top: 16px; color: var(--look-prose); font-size: 15.5px; line-height: 1.6; }
+:root[data-look="schopenhauer"] .as-reading .as-row + .as-row .as-p { padding-top: 10px; }
+:root[data-look="schopenhauer"] .as-figrow--spread { padding-top: 22px; }
+:root[data-look="schopenhauer"] .as-ruhl { display: grid; grid-template-columns: 150px minmax(0, 1fr); column-gap: 14px; align-items: end; }
+:root[data-look="schopenhauer"] .as-figrow .as-ruhl figcaption { padding-top: 0; }
+:root[data-look="schopenhauer"] .as-leaf { padding-top: 18px; }
+:root[data-look="schopenhauer"] .as-cap__more { padding-top: 4px; }
+:root[data-look="schopenhauer"] .as-myth { padding-top: 26px; scroll-margin-top: 4.5rem; }
+:root[data-look="schopenhauer"] .as-myth__verdict { font-family: var(--as-modern); font-size: 14px; letter-spacing: 0.3em; color: var(--look-ink); }
+:root[data-look="schopenhauer"] .as-myth__line { padding-top: 2px; font-size: 17px; line-height: 1.5; font-style: italic; color: var(--look-ours); }
+:root[data-look="schopenhauer"] .as-myth__body { padding-top: 5px; color: var(--look-prose); font-size: 15px; line-height: 1.6; }
+:root[data-look="schopenhauer"] .as-myth__de { padding-top: 6px; font-size: 16.5px; line-height: 1.5; color: var(--look-ink); }
+:root[data-look="schopenhauer"] .as-myth__links a { display: inline-flex; align-items: center; min-height: 44px; font-style: italic; font-size: 14.5px; }
+:root[data-look="schopenhauer"] .as-sources { margin-top: 50px; padding-top: 16px; border-top: 2px dotted var(--look-rule); color: var(--look-prose); font-size: 14.5px; line-height: 1.55; }
+:root[data-look="schopenhauer"] .as-sources .leo-sources { margin: 0; padding: 0; border: 0; }
+:root[data-look="schopenhauer"] .as-sources :is(h2, h3, .leo-sources__cite-label) { display: block; margin: 0; padding: 10px 0 2px; font-family: var(--as-modern); font-style: normal; font-weight: 400; font-size: 19px; line-height: 1.6; letter-spacing: 0; text-transform: none; color: var(--look-ink); }
+:root[data-look="schopenhauer"] .as-sources :is(.leo-sources__list, .as-credits) { display: block; margin: 0; padding: 0; max-width: none; font-size: inherit; line-height: inherit; color: inherit; }
+:root[data-look="schopenhauer"] .as-sources li { padding-top: 9px; }
+:root[data-look="schopenhauer"] .as-sources li a { display: inline-block; padding: 11px 0; margin: -11px 0; overflow-wrap: anywhere; color: var(--look-ours); }
+:root[data-look="schopenhauer"] .as-sources .as-credits li { font-size: 13px; line-height: 1.5; }
+:root[data-look="schopenhauer"] .as-sources .as-credits li a { padding: 14px 0; margin: -14px 0; }
+:root[data-look="schopenhauer"] .as-sources :is(p, .leo-sources__text, .leo-sources__cite) { margin: 0; padding-top: 12px; max-width: none; font-size: inherit; line-height: inherit; color: inherit; }
+:root[data-look="schopenhauer"] .as-sources .leo-sources__url { overflow-wrap: anywhere; }
+:root[data-look="schopenhauer"] .as-back { padding-top: 26px; }
+:root[data-look="schopenhauer"] .as-again { padding-bottom: 6px; color: var(--look-ours); font-style: italic; font-size: 14px; line-height: 1.5; }
+:root[data-look="schopenhauer"] .as-back .pub-back { margin: 0; }
+:root[data-look="schopenhauer"] .as-back .pub-back__link { flex: none; min-height: 44px; max-width: 100%; padding: 0; gap: 0; border: 0; border-radius: 0; background: none; font-family: var(--look-face); font-size: inherit; font-weight: 400; font-style: italic; color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+:root[data-look="schopenhauer"] .as-back .pub-back__link::before { content: '\2039'; width: auto; height: auto; padding-right: 0.4em; border: 0; transform: none; font-style: normal; }
+:root[data-look="schopenhauer"] .as-wide-only { display: none; }
+
+@media (prefers-color-scheme: dark) {
+  /* The scan's slip takes the tone of the 1819 leaf. The photographs are dimmed in the browser, the files unchanged.
+     The wide opening's slip is dimmed further toward the board, so it is not the loudest thing on the screen. */
+  :root[data-look="schopenhauer"] .as { --as-inset: 7px; }
+  :root[data-look="schopenhauer"] .as-sheet__leaf { background: var(--look-ours); padding: var(--as-inset) 9px; }
+  :root[data-look="schopenhauer"] .as-display .as-sheet__leaf { background: color-mix(in srgb, var(--look-ours) 76%, var(--look-wall)); padding: 10px 26px; }
+  :root[data-look="schopenhauer"] .as-paper img { filter: brightness(0.84); }
+}
+
+@media (max-width: 1099.98px) {
+  :root[data-look="schopenhauer"] .as { display: flex; flex-direction: column; }
+  :root[data-look="schopenhauer"] .as-top, :root[data-look="schopenhauer"] .as-vol--plate { display: contents; }
+  :root[data-look="schopenhauer"] .as-plate { order: 1; }
+  :root[data-look="schopenhauer"] .as-vol--plate > .as-after-plate, :root[data-look="schopenhauer"] .as-vol--plate ~ * { order: 2; }
+}
+
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  /* On a tablet the band keeps a phone's share of the first screen: the same picture, cut lower. */
+  :root[data-look="schopenhauer"] .as-face img { width: min(100%, 680px); height: 230px; object-fit: cover; object-position: 50% 30%; margin: 0 auto; }
+  :root[data-look="schopenhauer"] .as-sheet { margin-left: calc(var(--as-pad) - 16px); margin-right: calc(var(--as-pad) - 16px); }
+  :root[data-look="schopenhauer"] .as-title { font-size: 44px; }
+  :root[data-look="schopenhauer"] .as-first__q { font-size: 28px; }
+  :root[data-look="schopenhauer"] .as-h2 { font-size: 27px; }
+}
+
+@media (min-width: 1100px) {
+  :root[data-look="schopenhauer"] .as { --as-cols: minmax(120px, 190px) minmax(0, 640px) minmax(200px, 250px); --as-gap: 40px; --as-edge: 24px; --as-no: 0px; font-size: 17px; padding-bottom: 4rem; }
+  :root[data-look="schopenhauer"] .as-wide-only { display: block; }
+  :root[data-look="schopenhauer"] .as-row, :root[data-look="schopenhauer"] .as-top { display: grid; grid-template-columns: var(--as-cols); column-gap: var(--as-gap); justify-content: center; padding-left: var(--as-edge); padding-right: var(--as-edge); }
+  :root[data-look="schopenhauer"] .as-narrow-only { display: none; }
+  :root[data-look="schopenhauer"] .as-mid { grid-column: 2; min-width: 0; }
+  :root[data-look="schopenhauer"] .as-right { grid-column: 3; min-width: 0; }
+
+  /* The head: his likeness as the left-hand page, the title and the first quote in the middle, where each stands
+     and the hard word in the margin. The last row takes what the likeness needs beyond them. */
+  :root[data-look="schopenhauer"] .as-top { grid-template-areas: 'face title key' 'face band bandnote' 'face first firstside' 'face jump jump' 'face lede hide' 'face . .'; grid-template-rows: auto auto auto auto auto minmax(0, 1fr); padding-top: 40px; }
+  :root[data-look="schopenhauer"] .as-top--display { grid-template-areas: 'display display display' 'face title key' 'face first firstside' 'face jump jump' 'face lede hide' 'face . .'; padding-top: 34px; }
+  :root[data-look="schopenhauer"] .as-top--display :is(.as-band, .as-first__note) { display: none; }
+  :root[data-look="schopenhauer"] .as-first { display: contents; }
+  :root[data-look="schopenhauer"] .as-face { display: none; }
+  :root[data-look="schopenhauer"] .as-plate { grid-area: face; align-self: start; padding: 0; }
+  :root[data-look="schopenhauer"] .as-plate figcaption { padding: 8px 0 0; font-size: 14px; line-height: 1.45; }
+  :root[data-look="schopenhauer"] .as-face__more { display: block; font-size: 12.5px; padding-top: 3px; }
+  :root[data-look="schopenhauer"] .as-titleblock { grid-area: title; padding: 0; }
+  :root[data-look="schopenhauer"] .as-title { font-size: 54px; line-height: 1.04; }
+  :root[data-look="schopenhauer"] .as-titleblock::after { width: 110px; margin-top: 18px; }
+  :root[data-look="schopenhauer"] .as-key { grid-area: key; align-self: end; margin: 0; padding: 0; border: 0; font-size: 14.5px; }
+  :root[data-look="schopenhauer"] .as-band { grid-area: band; }
+  :root[data-look="schopenhauer"] .as-sheet { margin-top: 26px; padding: 0; }
+  :root[data-look="schopenhauer"] .as-sheet__mark { left: -16px; top: calc(var(--as-inset) + (100% - 2 * var(--as-inset)) * 0.765); bottom: calc(1px + var(--as-inset)); width: 4px; }
+  /* The wide opening: lines five and six of page 518 alone, across the three columns, the bar beside both. */
+  :root[data-look="schopenhauer"] .as-display { grid-area: display; padding-bottom: 30px; }
+  :root[data-look="schopenhauer"] .as-display .as-sheet { margin-top: 0; }
+  :root[data-look="schopenhauer"] .as-display .as-sheet__mark { top: var(--as-inset); bottom: var(--as-inset); width: 5px; left: -18px; }
+  :root[data-look="schopenhauer"] .as-display figcaption { padding-top: 9px; font-size: 14px; }
+  :root[data-look="schopenhauer"] .as-top--display .as-plate { padding-top: 6px; }
+  /* The key starts beside the caption of the two lines, in the room under them, so it does not push the first quote down. */
+  :root[data-look="schopenhauer"] .as-top--display .as-key { align-self: start; margin-top: -50px; }
+  :root[data-look="schopenhauer"] .as-first__main { grid-area: first; margin-top: 26px; }
+  :root[data-look="schopenhauer"] .as-first__side { grid-area: firstside; padding: 34px 0 0; }
+  :root[data-look="schopenhauer"] .as-first__note { grid-area: bandnote; padding: 26px 0 0; font-size: 14.5px; }
+  :root[data-look="schopenhauer"] .as-first__cite { padding-top: 8px; font-size: 14.5px; }
+  :root[data-look="schopenhauer"] .as-first__q { font-size: 33px; line-height: 1.26; }
+  :root[data-look="schopenhauer"] .as-numbered { display: block; position: relative; }
+  :root[data-look="schopenhauer"] .as-numbered > .as-no { position: absolute; right: calc(100% + 12px); top: 0; font-size: 21px; line-height: 31.5px; white-space: nowrap; }
+  :root[data-look="schopenhauer"] .as-first .as-no { right: calc(100% + 9px); font-size: 24px; line-height: 41.6px; }
+  :root[data-look="schopenhauer"] .as-jump { grid-area: jump; padding: 14px 0 0; font-size: 15.5px; column-gap: 1.4rem; }
+  :root[data-look="schopenhauer"] .as-lede { grid-area: lede; padding: 12px 0 0; font-size: 17px; }
+  :root[data-look="schopenhauer"] .as-hidebox { grid-area: hide; padding: 14px 0 0; }
+  :root[data-look="schopenhauer"] .as-hide { font-size: 15px; }
+
+  :root[data-look="schopenhauer"] .as-vol > .as-volhead { padding-top: 64px; }
+  :root[data-look="schopenhauer"] .as-top + .as-vol > .as-volhead { padding-top: 34px; }
+  :root[data-look="schopenhauer"] .as-h2 { font-size: 30px; }
+  :root[data-look="schopenhauer"] .as-volhead .as-mid::before { margin-bottom: 38px; }
+  :root[data-look="schopenhauer"] .as-volhead .as-mid::after { width: 110px; margin-top: 16px; }
+  /* A place begins with a hairline across text and margins. Its running head stands in the left margin at its first
+     line, our notes in the right margin at theirs. */
+  :root[data-look="schopenhauer"] .as-group, :root[data-look="schopenhauer"] .as-myth { padding-top: 0; margin-top: 30px; }
+  :root[data-look="schopenhauer"] .as-group::before, :root[data-look="schopenhauer"] .as-myth::before { content: ''; grid-column: 1 / -1; grid-row: 1; margin-bottom: 14px; border-top: 1px solid var(--look-faint); }
+  /* Under a volume's head its own short rule stands: no hairline there. */
+  :root[data-look="schopenhauer"] .as-volhead + .as-group { margin-top: 26px; }
+  :root[data-look="schopenhauer"] .as-volhead + .as-group::before { display: none; }
+  :root[data-look="schopenhauer"] .as-where { grid-column: 1; grid-row: 2; padding: 5px 0 0; text-align: right; font-size: 14.5px; }
+  :root[data-look="schopenhauer"] .as-lines { grid-column: 2 / 4; grid-row: 2; min-width: 0; display: grid; grid-template-columns: subgrid; row-gap: 22px; }
+  :root[data-look="schopenhauer"] .as-line { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; position: relative; padding-top: 0; }
+  :root[data-look="schopenhauer"] .as-line > .as-q { grid-column: 1; grid-row: 1; }
+  :root[data-look="schopenhauer"] .as-line > .as-german { grid-column: 1; grid-row: 2; }
+  :root[data-look="schopenhauer"] .as-line > .as-side { grid-column: 2; grid-row: 1; padding-top: 5px; }
+  :root[data-look="schopenhauer"] .as-line > .as-side--2 { grid-row: 2; padding-top: 14px; }
+  :root[data-look="schopenhauer"] .as-q { font-family: var(--as-modern); font-size: 21px; line-height: 1.5; }
+  :root[data-look="schopenhauer"] .as-german { padding-top: 12px; }
+  :root[data-look="schopenhauer"] .as-german__label { font-size: 14.5px; }
+  :root[data-look="schopenhauer"] .as-de { font-family: var(--as-modern); font-size: 19px; line-height: 1.5; }
+  :root[data-look="schopenhauer"] .as-note, :root[data-look="schopenhauer"] .as-gloss { font-size: 14.5px; }
+  :root[data-look="schopenhauer"] .as-figrow { padding-top: 34px; }
+  :root[data-look="schopenhauer"] .as-figrow figcaption { padding-top: 2px; font-size: 14px; }
+  :root[data-look="schopenhauer"] .as-figrow .as-sheet { margin-top: 0; }
+
+  :root[data-look="schopenhauer"] .as-doorrow { padding-top: 64px; }
+  :root[data-look="schopenhauer"] .as-door { padding: 18px 0 8px; }
+  :root[data-look="schopenhauer"] .as-door__tie { font-size: 17px; }
+  :root[data-look="schopenhauer"] .as-door__what, :root[data-look="schopenhauer"] .as-door__label { font-size: 14.5px; }
+  :root[data-look="schopenhauer"] .as-door__first { font-size: 20px; }
+
+  :root[data-look="schopenhauer"] .as-part { padding-top: 64px; }
+  :root[data-look="schopenhauer"] .as-p { font-size: 17px; }
+  /* The opened book of 1819 lies across the left margin and the text column. The young man of about 1815 and what
+     to look at stand beside it in the right margin. */
+  :root[data-look="schopenhauer"] .as-figrow--spread { grid-template-rows: auto 1fr; row-gap: 16px; padding-top: 30px; }
+  :root[data-look="schopenhauer"] .as-leaf { display: contents; }
+  :root[data-look="schopenhauer"] .as-leaf__pic { grid-column: 1 / 3; grid-row: 1 / 3; }
+  :root[data-look="schopenhauer"] .as-ruhl { display: block; grid-column: 3; grid-row: 1; }
+  :root[data-look="schopenhauer"] .as-figrow .as-ruhl figcaption { padding-top: 6px; }
+  :root[data-look="schopenhauer"] .as-leaf figcaption { grid-column: 3; grid-row: 2; align-self: start; }
+  :root[data-look="schopenhauer"] .as-myth__verdict { grid-column: 1; grid-row: 2; padding-top: 6px; text-align: right; letter-spacing: 0.22em; margin-right: -0.22em; }
+  :root[data-look="schopenhauer"] .as-myth__main { grid-row: 2; }
+  :root[data-look="schopenhauer"] .as-myth__links { grid-row: 2; }
+  :root[data-look="schopenhauer"] .as-myth__line { padding-top: 0; font-size: 19px; }
+  :root[data-look="schopenhauer"] .as-myth__body { font-size: 16px; }
+  :root[data-look="schopenhauer"] .as-myth__de { font-family: var(--as-modern); font-size: 19px; }
+  :root[data-look="schopenhauer"] .as-sources { margin-top: 76px; }
+  :root[data-look="schopenhauer"] .as-back { padding-top: 30px; }
+  :root[data-look="schopenhauer"] .as-again { font-size: 14.5px; }
+}
+
+@media (min-width: 1100px) and (max-width: 1339.98px) {
+  /* The left margin is 190 px here: half a pixel smaller, the longest running heads take three lines, not four. */
+  :root[data-look="schopenhauer"] .as-where { font-size: 14px; }
+}
+
+@media (min-width: 1340px) {
+  :root[data-look="schopenhauer"] .as { --as-cols: 250px 640px 292px; --as-gap: 52px; --as-edge: 40px; }
+}

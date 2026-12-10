@@ -3,10 +3,14 @@
 // English, by volume, each with the heading it stands under; why his main work is
 // not quoted; five lines Wikiquote shows are misquoted or in doubt.
 // English single page without a DE twin, so no hreflang block.
+// Set in his look (looks/schopenhauer/): a page of his own book turned into English. His likeness of 1852, his page
+// 518 of 1851 over its own English, then the lines under numbers, each place as a running head. His lines are
+// rendered from the data module at build time; what is ours stands in the look's file.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
 import PlayerDock from '../../../components/player/PlayerDock.astro';
+import StoryDoor from '../../../components/player/StoryDoor.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BackLink from '../../../components/BackLink.astro';
 import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
@@ -15,10 +19,16 @@ import TextPagePassage from '../../../components/textpage/TextPagePassage.astro'
 import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/schopenhauer-pages.css';
+import hideUrl from '../../../components/textpage/lovelace-hide.js?url&no-inline';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { numberWord } from '../../../lib/figureWorld';
+import { getStoryChapter } from '../../../lib/stories';
 import { isStoryCompanionPath } from '../../../player/pages';
+import { buildStoryQueue } from '../../../player/queue';
+import { playerStrings } from '../../../player/strings';
 import {
   SCHOPENHAUER_QUOTES_PATH,
   notBySchopenhauer,
@@ -29,6 +39,26 @@ import {
   schopenhauerWikiquote,
 } from '../../../data/texts/schopenhauer-quotes.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import {
+  APHORISMEN_HEAD,
+  COLOPHON,
+  DAGUERREOTYPE,
+  DOOR,
+  GERMAN_NOISE,
+  GLOSSES,
+  KEY,
+  OPENING_WIDE,
+  PAGE,
+  PAGE_518,
+  PICTURES,
+  READING,
+  RUHL_1815,
+  TITLE_1819,
+} from '../../../looks/schopenhauer/look';
+import type { Img } from '../../../looks/schopenhauer/look';
+
+// Kept imported so the shared style chunks of the other text pages stay as they were.
+void [Breadcrumbs, TextPageStories, TextPagePassage, TextPageMyths];
 
 const lang = 'en' as const;
 const parentName = getFigureById('schopenhauer', lang)!.name;
@@ -48,6 +78,10 @@ if (quotes.length !== 25) throw new Error(`schopenhauer: ${quotes.length} lines,
 type Src = { title: string; work: string; gutenbergEbook: number; url: string };
 const works = Object.entries(schopenhauerSources as Record<string, Src>).map(([id, s]) => ({ id, ...s }));
 const PORCUPINES = quotes.find((q) => q.text.startsWith('A number of porcupines'))!.id;
+const fact =
+  'Twenty-five lines from four volumes of Arthur Schopenhauer’s essays, in the English of T. Bailey Saunders, each with the chapter or essay it stands in.';
+const countWord = numberWord(quotes.length, lang);
+if (!fact.toLowerCase().startsWith(`${countWord} lines`)) throw new Error('schopenhauer: the fact line names another count than the data holds');
 
 // Our account of each line, from the Wikiquote page the module names.
 const NOT: Record<string, { verdict: string; body: string; reading?: string }> = {
@@ -78,7 +112,96 @@ type Not = { id: string; line: string; lead: boolean; source: string; german: st
 const nots = notBySchopenhauer as Not[];
 for (const n of nots) {
   if (!NOT[n.id]) throw new Error(`schopenhauer: no account for ${n.id}`);
+  if (n.german && !NOT[n.id].reading) throw new Error(`schopenhauer: no reading of the German of ${n.id}`);
 }
+const LEAD = 'A lead, not traced';
+// A cut inside a line is marked with an ellipsis, written as one character.
+const shownLine = (line: string) => line.replace(/\s*\.\.\.\s*$/, ' …').replace(/\s\.\.\.\s/g, ' … ');
+
+// The lines: each under its number, the lines of one place under one running head.
+const numberOf = (id: string) => quotes.findIndex((q) => q.id === id) + 1;
+const FIRST = quotes.find((q) => q.text.startsWith(PAGE.first));
+const ALONE = quotes.find((q) => q.text.startsWith(PAGE.plateBefore));
+if (!FIRST || !ALONE) throw new Error('schopenhauer: the opening line or the line of the plate is not in the data');
+const LAST = quotes[quotes.length - 1];
+const N = numberOf(FIRST.id);
+const LN = numberOf(LAST.id);
+const display = OPENING_WIDE === 'display' && !!PAGE_518;
+const citeOf = (q: Quote) => `${works.find((w) => w.id === q.work)!.work}, ${q.where}`;
+const groupsOf = (own: Quote[]) => {
+  const gs: { where: string; lines: Quote[] }[] = [];
+  for (const q of own) {
+    const last = gs[gs.length - 1];
+    if (last && last.where === q.where) last.lines.push(q);
+    else gs.push({ where: q.where, lines: [q] });
+  }
+  return gs;
+};
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+// His words with the glossed words marked: the letters are his, only the dotted line under them is ours.
+const marked = (q: Quote) => {
+  let t = esc(q.text);
+  for (const [w] of GLOSSES[q.id] ?? []) {
+    if (!t.includes(esc(w))) throw new Error(`schopenhauer: the glossed word "${w}" is not in ${q.id}`);
+    t = t.replace(esc(w), `<span class="as-g">${esc(w)}</span>`);
+  }
+  return t;
+};
+for (const id of Object.keys(GLOSSES)) if (!quotes.some((q) => q.id === id)) throw new Error(`schopenhauer: a gloss names the line ${id}, which is not in the data`);
+// Each line as set, read back: it equals the data.
+for (const q of quotes) if (plain(marked(q)) !== q.text) throw new Error(`schopenhauer: the line ${q.id} as set differs from the data`);
+const glossOf = (q: Quote) =>
+  (GLOSSES[q.id] ?? []).map(([w, g]) => `<p class="as-gloss"><span class="as-gloss__w">${esc(w)}</span> ${esc(g)}</p>`).join('');
+const known = `Saunders points to this parable in a translator’s note to Counsels and Maxims: “${porcupineNote}”`;
+const notesOf = (q: Quote) => {
+  const notes: string[] = [];
+  if (q.id === PORCUPINES) notes.push(`<p class="as-note">${esc(known)}</p>`, `<p class="as-note">${esc(PAGE.porcupines)}</p>`);
+  if (q.id === FIRST.id) {
+    notes.push(`<p class="as-note">${esc(PAGE.firstNote)}</p>`);
+    if (PAGE_518) notes.push(`<p class="as-note${display ? ' as-narrow-only' : ''}"><a href="#p518">${esc(PAGE_518.back)}</a></p>`);
+  }
+  return notes.join('');
+};
+const side = (html: string, second = false) => (html ? `<div class="as-side${second ? ' as-side--2' : ''}">${html}</div>` : '');
+const lineHtml = (q: Quote) =>
+  `<li class="as-line as-numbered" id="${q.id}"><span class="as-no">${numberOf(q.id)}</span><blockquote class="as-q"><p>${marked(q)}</p></blockquote>${
+    q.id === FIRST.id
+      ? `${side(glossOf(q))}<div class="as-german"><p class="as-german__label">${esc(PAGE.germanLabel)}</p><p class="as-de" lang="de">„${esc(GERMAN_NOISE)}“</p></div>${side(notesOf(q), true)}`
+      : side(glossOf(q) + notesOf(q))
+  }</li>`;
+
+// A picture's cuts as one img: the smallest as src, every cut in srcset, the largest cut's size for the ratio.
+const set = (cuts: Img[], sizes: string) => ({
+  src: cuts[0].src,
+  srcset: cuts.map((c) => `${c.src} ${c.width}w`).join(', '),
+  sizes,
+  width: cuts[cuts.length - 1].width,
+  height: cuts[cuts.length - 1].height,
+});
+const jump = [
+  ...works.map((w) => ({ href: `#${w.id}`, text: w.work })),
+  { href: `#${PORCUPINES}`, text: 'The porcupines' },
+  { href: `#${NOT_ID}`, text: 'Not his words' },
+];
+
+// The door: story 1, its first sentence from the story file, cut where it truly ends.
+const queue = buildStoryQueue('schopenhauer', 'arthur-schopenhauer', parentName, lang);
+const story1 = queue.entries.find((e) => e.n === 1) as ((typeof queue.entries)[number] & { age?: string }) | undefined;
+if (!story1) throw new Error('schopenhauer: no story 1 in the queue');
+const chapter1 = getStoryChapter('schopenhauer', lang, 1);
+const sentenceOf = (opening: string) => {
+  const ends = [...opening.matchAll(/[.!?](?=["”’]?(\s|$))/g)].map((m) => m.index ?? 0);
+  const cut = ends.find((i) => !/\b(Mr|Mrs|Ms|Dr|St|Rev|Capt|Col|Esq)$/.test(opening.slice(0, i)));
+  return (cut === undefined ? opening : opening.slice(0, cut + 1)).trim();
+};
+const storyFirst = chapter1 ? sentenceOf(chapter1.opening) : null;
+if (story1.age !== DOOR.rests.age || storyFirst !== DOOR.rests.opens)
+  throw new Error(`schopenhauer: story 1 changed (age ${story1.age}, opens "${storyFirst}"): the door's tie rests on both`);
+const storyCount = queue.entries.filter((e) => e.n > 0).length;
+const doorWhat = `Agora Cosmica also tells Schopenhauer’s life in ${numberWord(storyCount, lang)} short stories, written with AI from the sources and read by a synthetic voice.`;
+const doorNote = playerStrings(lang).retellingNote(!!queue.she);
 
 const schopenhauer = {
   '@type': 'Person',
@@ -140,100 +263,230 @@ const sources = [
   stickyCta={false}
   reading={true}
   schemas={schemas}
+  look="schopenhauer"
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
-    <Breadcrumbs
-      lang={lang}
-      items={[
-        { label: 'Figures', path: '/figures' },
-        { label: parentName, path: '/figures/arthur-schopenhauer' },
-        { label: heading },
-      ]}
-    />
-    <BackLink at="top" href="/figures/arthur-schopenhauer/" label={parentName} />
-
-    <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        Twenty-five lines from four volumes of Arthur Schopenhauer’s essays, in the English of
-        T. Bailey Saunders, each with the chapter or essay it stands in.
-      </p>
-    </header>
-
-    <nav class="leo-jump" aria-label="Volumes on this page">
-      <ul class="leo-jump__list">
-        {works.map((w) => (
-          <li><a class="leo-jump__link" href={`#${w.id}`}>{w.work}</a></li>
-        ))}
-        <li><a class="leo-jump__link" href={`#${PORCUPINES}`}>The porcupines</a></li>
-        <li><a class="leo-jump__link" href={`#${NOT_ID}`}>Not his words</a></li>
-      </ul>
-    </nav>
-
-    {works.map((w) => (
-      <section class="leo-section" id={w.id}>
-        <h2 class="leo-h2">{w.work}</h2>
-        <div class="sq-list">
-          {quotes.filter((q) => q.work === w.id).map((q) => (
-            <TextPagePassage id={q.id} paras={[q.text]} cite={`${w.work}, ${q.where}`}>
-              {q.id === PORCUPINES && (
-                <p class="tp-known">
-                  Saunders points to this parable in a translator’s note to Counsels and Maxims:
-                  “{porcupineNote}”
-                </p>
-              )}
-            </TextPagePassage>
-          ))}
+  <div class="as">
+    <div class:list={['as-top', { 'as-top--display': display }]}>
+      {DAGUERREOTYPE && (
+        <figure class="as-face as-paper">
+          <img {...set(DAGUERREOTYPE.band, '(min-width: 1100px) 1px, 100vw')} alt={DAGUERREOTYPE.bandAlt} />
+          <figcaption class="as-cap">{DAGUERREOTYPE.cap}</figcaption>
+        </figure>
+      )}
+      {display && PAGE_518 && (
+        <figure class="as-display as-wide-only">
+          <div class="as-sheet as-sheet--display">
+            <div class="as-sheet__leaf">
+              <img {...set(PAGE_518.display.cuts, '(min-width: 1340px) 1286px, calc(100vw - 48px)')} loading="lazy" alt={PAGE_518.display.alt} />
+            </div>
+            <span class="as-sheet__mark" aria-hidden="true"></span>
+          </div>
+          <figcaption class="as-cap">{PAGE_518.display.cap(N)}</figcaption>
+        </figure>
+      )}
+      <header class="as-titleblock"><h1 class="as-title">{heading}</h1></header>
+      {PAGE_518 && (
+        <figure class="as-band" id="p518" aria-describedby="as-bandnote">
+          <div class="as-sheet">
+            <div class="as-sheet__leaf">
+              <img {...set(PAGE_518.lines, display ? '(min-width: 1100px) 1px, calc(100vw - 32px)' : '(min-width: 1100px) 640px, calc(100vw - 32px)')} alt={PAGE_518.alt} />
+            </div>
+            <span class="as-sheet__mark" aria-hidden="true"></span>
+          </div>
+        </figure>
+      )}
+      <section class="as-first" aria-label="The first quote">
+        <div class="as-first__main as-numbered">
+          <span class="as-no">{N}</span>
+          <blockquote class="as-first__q"><p set:html={marked(FIRST)} /></blockquote>
+        </div>
+        <div class="as-first__side">
+          <Fragment set:html={glossOf(FIRST)} />
+          <p class="as-first__cite as-cite"><cite>{citeOf(FIRST)}</cite>. <a href={`#${FIRST.id}`}>{PAGE.firstPlace(N, countWord)}</a></p>
         </div>
       </section>
-    ))}
+      <nav class="as-jump" aria-label={PAGE.jumpLabel}>{jump.map((j) => <a href={j.href}>{j.text}</a>)}</nav>
+      {PAGE_518 && <p class="as-first__note as-note" id="as-bandnote">{PAGE_518.note(N)}</p>}
+      <p class="as-key">{KEY}</p>
+      <p class="as-lede">{fact}</p>
+      <div class="as-hidebox">
+        <button type="button" class="as-hide" data-as-hide data-hide={PAGE.hide} data-show={PAGE.show} aria-pressed="false">{PAGE.hide}</button>
+      </div>
+      {DAGUERREOTYPE && (
+        <figure class="as-plate as-paper">
+          <img
+            {...set(DAGUERREOTYPE.whole, '(min-width: 1340px) 250px, (min-width: 1100px) 190px, (min-width: 712px) 680px, calc(100vw - 32px)')}
+            loading="lazy"
+            alt={DAGUERREOTYPE.alt}
+          />
+          <figcaption class="as-cap">
+            <span class="as-narrow-only">{DAGUERREOTYPE.plateCap} {DAGUERREOTYPE.plateMore}</span>
+            <span class="as-wide-only">{DAGUERREOTYPE.cap}<span class="as-face__more">{DAGUERREOTYPE.more}</span></span>
+            <span class="as-credit">{DAGUERREOTYPE.from}</span>
+          </figcaption>
+        </figure>
+      )}
+    </div>
 
-    <section class="leo-section" id="main-work">
-      <h2 class="leo-h2">His main work</h2>
-      <p class="leo-p">
-        The World as Will and Representation came out in German in 1819, 1844 and 1859, as
-        Wikiquote dates it. Its English translation on Project Gutenberg is by two translators,
-        and for one of them we have not found a year of death, so its copyright in Europe is
-        open. We do not quote it here.
-      </p>
+    {works.map((w) => {
+      const groups = groupsOf(quotes.filter((q) => q.work === w.id));
+      const plateAt = DAGUERREOTYPE ? groups.findIndex((g) => g.lines.some((l) => l.id === ALONE.id)) : -1;
+      return (
+        <section class:list={['as-vol', { 'as-vol--plate': plateAt >= 0 }]}>
+          <header class="as-row as-volhead" id={w.id}><div class="as-mid"><h2 class="as-h2">{w.work}.</h2></div></header>
+          {groups.map((g, i) => {
+            const after = plateAt >= 0 && i >= plateAt;
+            return (
+              <Fragment>
+                {APHORISMEN_HEAD && g.where.startsWith(APHORISMEN_HEAD.beside) && (
+                  <figure class:list={['as-row', 'as-figrow', { 'as-after-plate': after }]}>
+                    <div class="as-mid as-paper">
+                      <img {...set(APHORISMEN_HEAD.cuts, '(min-width: 1100px) 640px, calc(100vw - 32px)')} loading="lazy" alt={APHORISMEN_HEAD.alt} />
+                    </div>
+                    <figcaption class="as-right as-cap">{APHORISMEN_HEAD.cap}</figcaption>
+                  </figure>
+                )}
+                {display && PAGE_518 && g.lines[0].id === FIRST.id && (
+                  <figure class:list={['as-row', 'as-figrow', 'as-wide-only', { 'as-after-plate': after }]} id="p518-head">
+                    <div class="as-mid">
+                      <div class="as-sheet as-sheet--plain">
+                        <div class="as-sheet__leaf">
+                          <img {...set(PAGE_518.head.cuts, '640px')} loading="lazy" alt={PAGE_518.head.alt} />
+                        </div>
+                      </div>
+                    </div>
+                    <figcaption class="as-right as-cap">{PAGE_518.head.cap}</figcaption>
+                  </figure>
+                )}
+                <div class:list={['as-row', 'as-group', { 'as-after-plate': after }]}>
+                  <p class="as-where"><cite>{g.where}</cite></p>
+                  <ol class="as-lines" set:html={g.lines.map(lineHtml).join('')} />
+                </div>
+              </Fragment>
+            );
+          })}
+        </section>
+      );
+    })}
+
+    <div class="as-row as-doorrow" id="the-stories">
+      <section class="as-mid as-door" data-leo-stories="txt_schopenhauer_quotes" aria-label="The stories">
+        <p class="as-door__tie"><a href={`#${LAST.id}`}>{DOOR.tieLink(LN)}</a>{DOOR.tie(story1.age ?? '')}</p>
+        <p class="as-door__what">{doorWhat} {doorNote}</p>
+        {storyFirst && <p class="as-door__first"><span class="as-door__label">{DOOR.storyLabel(1)}</span>“{storyFirst}”</p>}
+        <StoryDoor figureId="schopenhauer" slug="arthur-schopenhauer" lang="en" portraits={false} start={1} />
+      </section>
+    </div>
+
+    <section class="as-part as-reading" id="our-reading" aria-labelledby="our-reading-h">
+      <header class="as-row as-volhead"><div class="as-mid"><h2 class="as-h2" id="our-reading-h">{READING.head}.</h2></div></header>
+      {READING.paras.map((p) => <div class="as-row"><p class="as-mid as-p">{p}</p></div>)}
     </section>
 
-    <section class="leo-section" id={NOT_ID}>
-      <h2 class="leo-h2">Lines that are misquoted or in doubt</h2>
-      <p class="leo-p">
-        These travel under his name. Wikiquote marks two of them as misquoted or paraphrased,
-        cites one from a book of 2004, and lists two as attributed. We mark those two as leads.
-      </p>
-      <TextPageMyths
-        items={nots.map((n) => ({
-          id: n.id,
-          line: n.line,
-          lead: n.lead,
-          verdict: NOT[n.id].verdict,
-          body: n.german ? `${NOT[n.id].body} “${n.german}”. ${NOT[n.id].reading}` : NOT[n.id].body,
-          links: [{ href: n.source, label: 'Wikiquote', external: true }],
-        }))}
-      />
+    <section class="as-part" id="main-work">
+      <header class="as-row as-volhead"><div class="as-mid"><h2 class="as-h2">His main work.</h2></div></header>
+      <div class="as-row">
+        <div class="as-mid">
+          <p class="as-p">
+            The World as Will and Representation came out in German in 1819, 1844 and 1859, as
+            Wikiquote dates it. Its English translation on Project Gutenberg is by two translators,
+            and for one of them we have not found a year of death, so its copyright in Europe is
+            open. We do not quote it here.
+          </p>
+        </div>
+      </div>
+      {(RUHL_1815 || TITLE_1819) && (
+        <div class="as-row as-figrow as-figrow--spread">
+          {RUHL_1815 && (
+            <figure class="as-ruhl">
+              <div class="as-paper">
+                <img {...set(RUHL_1815.cuts, '(min-width: 1340px) 292px, (min-width: 1100px) 250px, 150px')} loading="lazy" alt={RUHL_1815.alt} />
+              </div>
+              <figcaption class="as-cap">{RUHL_1815.cap}<span class="as-credit">{RUHL_1815.from}</span></figcaption>
+            </figure>
+          )}
+          {TITLE_1819 && (
+            <figure class="as-leaf">
+              <div class="as-leaf__pic as-paper">
+                <picture>
+                  <source
+                    media="(min-width: 1100px)"
+                    srcset={TITLE_1819.spread.map((c) => `${c.src} ${c.width}w`).join(', ')}
+                    sizes="942px"
+                    width={TITLE_1819.spread[1].width}
+                    height={TITLE_1819.spread[1].height}
+                  />
+                  <img {...set(TITLE_1819.leaf, '(min-width: 712px) 680px, calc(100vw - 32px)')} loading="lazy" alt={TITLE_1819.alt} />
+                </picture>
+              </div>
+              <figcaption class="as-cap">{TITLE_1819.cap}<span class="as-wide-only as-cap__more">{TITLE_1819.capWide}</span></figcaption>
+            </figure>
+          )}
+        </div>
+      )}
     </section>
 
-    <TextPageStories page="schopenhauer_quotes" figureId="schopenhauer" slug="arthur-schopenhauer" lang="en" life="Schopenhauer’s life" />
+    <section class="as-part" id={NOT_ID}>
+      <header class="as-row as-volhead"><div class="as-mid"><h2 class="as-h2">Lines that are misquoted or in doubt.</h2></div></header>
+      <div class="as-row">
+        <div class="as-mid">
+          <p class="as-p">
+            These travel under his name. Wikiquote marks two of them as misquoted or paraphrased,
+            cites one from a book of 2004, and lists two as attributed. We mark those two as leads.
+          </p>
+        </div>
+      </div>
+      {nots.map((n) => (
+        <article class="as-row as-myth" id={`not-${n.id}`}>
+          <p class="as-myth__verdict">{n.lead ? `${NOT[n.id].verdict} · ${LEAD}` : NOT[n.id].verdict}</p>
+          <div class="as-mid as-myth__main">
+            <p class="as-myth__line">“{shownLine(n.line)}”</p>
+            <p class="as-myth__body">{NOT[n.id].body}</p>
+            {n.german && <p class="as-myth__de" lang="de">„{n.german}“</p>}
+            {n.german && <p class="as-myth__body">{NOT[n.id].reading}</p>}
+          </div>
+          <div class="as-right as-myth__links"><a href={n.source} rel="noopener" target="_blank">Wikiquote</a></div>
+        </article>
+      ))}
+    </section>
 
-    <LeonardoSources
-      sources={sources}
-      title={heading}
-      path={PAGE_PATH}
-      note={`Every line is copied word for word from the translation by T. Bailey Saunders (${saundersDates}), now in the public domain, as Project Gutenberg transcribes it. These files print no page numbers, so each line names the chapter, section or essay it stands under. A line that starts inside a sentence is cut there. Long dashes are printed as short ones. The German lines are as Wikiquote prints them, and the literal readings of them are ours. The headings and the notes are ours.`}
-    />
-    <BackLink at="end" href="/figures/arthur-schopenhauer/" label={parentName} />
+    <div class="as-row">
+      <div class="as-mid">
+        <section class="as-sources">
+          <LeonardoSources
+            sources={sources}
+            title={heading}
+            path={PAGE_PATH}
+            note={`Every line is copied word for word from the translation by T. Bailey Saunders (${saundersDates}), now in the public domain, as Project Gutenberg transcribes it. These files print no page numbers, so each line names the chapter, section or essay it stands under. A line that starts inside a sentence is cut there. Long dashes are printed as short ones. The German lines are as Wikiquote prints them, and the literal readings of them are ours. The chapter and essay headings are Saunders’s. The notes are ours.`}
+          />
+          {PICTURES.credits.length > 0 && (
+            <Fragment>
+              <h3>{PICTURES.head}</h3>
+              <ul class="as-credits">
+                {PICTURES.credits.map((c) => (
+                  <li>
+                    {c.map((p) =>
+                      typeof p === 'string' ? p : 'href' in p ? <a href={p.href} rel="noopener" target="_blank">{p.text}</a> : <span lang={p.lang}>{p.text}</span>,
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Fragment>
+          )}
+          <h3>{COLOPHON.head}</h3>
+          <p>{COLOPHON.text}</p>
+        </section>
+      </div>
+    </div>
+    <div class="as-row as-back">
+      <div class="as-mid">
+        <p class="as-again">{doorWhat} <a href="#the-stories">{DOOR.again(LN)}</a></p>
+        <BackLink at="end" href="/figures/arthur-schopenhauer/" label={parentName} />
+      </div>
+    </div>
   </div>
+  <script src="/leonardo/leonardo-doors.js" is:inline defer></script>
+  <script is:inline src={hideUrl} defer></script>
 </Public>
-
-<style>
-  .sq-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2.2rem;
-  }
-</style>

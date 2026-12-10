@@ -972,6 +972,32 @@ button {
 }
 /* look:end tubman */
 
+/* look:schopenhauer (the first edition of his main work, Leipzig 1819, in one photographed copy, and the daguerreotype
+   of 1852; no hue of ours is added). Light: the house's grey wall, his words in the ink of the title line, ours in the
+   brown of the copy's marbled boards, the signs that point in the red stain of its edges. Dark: the board as the
+   ground, his words in a light tone of the 1852 plate as its reproduction prints it, ours in the leaf's paper. */
+[data-look="schopenhauer"] {
+  --look-wall: #d3d2c8;  /* RIJKS cool gray */
+  --look-ink: #2f281b;   /* the ink of the title line, 1819 */
+  --look-prose: #2f281b; /* our running prose, upright */
+  --look-ours: #503822;  /* the marbled boards, their lighter browns */
+  --look-mark: #863e28;  /* the red stain on the copy's edges, its darkest tenth */
+  --look-rule: #2f281b;  /* the printer's rules, in the ink */
+  --look-faint: #ada892; /* the leaf's paper as photographed: lines only */
+}
+@media (prefers-color-scheme: dark) {
+  [data-look="schopenhauer"] {
+    --look-wall: #2c1f13;  /* the marbled board */
+    --look-ink: #e0dac2;   /* a light tone of the 1852 daguerreotype as reproduced */
+    --look-prose: #bab9a5; /* the leaf's paper where the lamp falls full */
+    --look-ours: #ada892;  /* the leaf's paper */
+    --look-mark: #b3775b;  /* the red stain where the lamp catches it: marks only, never text */
+    --look-rule: #ada892;  /* the leaf's paper */
+    --look-faint: #4d371f; /* the board's lighter brown: lines only */
+  }
+}
+/* look:end schopenhauer */
+
 /* =================
    COSMIC PARTICLES (Battery Optimized)
    Paused by default - activate only when needed

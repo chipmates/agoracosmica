@@ -82,7 +82,7 @@ export const schopenhauerQuotes = [
     "work": "wisdom",
     "where": "Chapter IV. Position, or a Man’s Place in the Estimation of Others, Section 2, Pride",
     "startsInside": false,
-    "text": "The cheapest sort of pride is national pride; for if a man is proud of his own nation, it argues that he has no qualities of his own of which he can be proud; otherwise he would not have recourse to those which he shares with so many millions of his fellow"
+    "text": "The cheapest sort of pride is national pride; for if a man is proud of his own nation, it argues that he has no qualities of his own of which he can be proud; otherwise he would not have recourse to those which he shares with so many millions of his fellowmen."
   },
   {
     "id": "i-prefer-to-say-honor",

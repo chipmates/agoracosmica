@@ -1,0 +1,40 @@
+/* Arthur Schopenhauer's look: its faces. Its colours stand in client/src/index.css under [data-look="schopenhauer"].
+   Values only: no layout here. Old Standard sets the title, the heads, the numbers and the first quote, and his lines
+   from 1100 px: two cuts of the regular already in the repo, used by reference and stacked, since each lacks a sign
+   the other has. Their licences stand beside them there. Literata, the house's reading face (files and licence in
+   public/fonts/literata/), sets the running text below 1100 px, our prose, our notes and every italic. No blackletter
+   face: his Fraktur appears only as pictures of his printed pages. */
+/* type:start */
+@font-face {
+  font-family: 'Schopenhauer Modern';
+  src: url('../lovelace/fonts/lovelace-modern-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Schopenhauer Modern B';
+  src: url('../laozi/fonts/old-standard/oldstandard-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Schopenhauer Reader';
+  src: url('/fonts/literata/literata-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Schopenhauer Reader';
+  src: url('/fonts/literata/literata-400i-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */
+[data-look="schopenhauer"] {
+  --look-face: 'Schopenhauer Reader', Georgia, 'Times New Roman', serif;
+  --look-face-modern: 'Schopenhauer Modern', 'Schopenhauer Modern B', 'Old Standard TT', Georgia, 'Times New Roman', serif;
+}
