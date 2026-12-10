@@ -1,0 +1,360 @@
+/* His type, then the house dressed by a look, pulled in here and not imported by the pages, so the two files reach
+   only his pages' own style chunk. */
+@import '../../looks/rumi/look.css';
+@import '../../looks/base.css';
+
+/* Rumi's two pages in his look. Every rule hangs on .rl (the poems page, a layout variant of the essay family) or
+   .rq-t (the quotes page, the text-page family) under [data-look="rumi"], so the shared parts stay as they are on
+   every other page. Colours only by var(--look-*).
+   The poems page is a leaf of the Masnavi: inside a ruled frame stands the book (a title, the lines), with our small
+   glosses between the lines; everything outside a frame is ours. The door is a painted panel, gold on blue. */
+
+:root[data-look="rumi"] .rl {
+  --rl-panel: var(--look-rule);
+  --rl-panel-ink: var(--look-wall);
+  --rl-gold: var(--look-leaf);
+  --rl-panel-deep: var(--look-leaf-ink);
+  max-width: 35rem;
+  margin: 0 auto;
+  padding: 10px 10px 3rem;
+  color: var(--look-ink);
+  font-family: var(--rl-read);
+  font-weight: 400;
+  font-synthesis: none;
+}
+:root[data-look="rumi"] .rl :is(p, li, span, a, summary, label, figcaption, h1, h2, h3, cite, button, b, i, strong) { font-weight: 400; }
+:root[data-look="rumi"] .rl *, :root[data-look="rumi"] .rl *::before, :root[data-look="rumi"] .rl *::after { box-sizing: border-box; }
+:root[data-look="rumi"] .rl a { color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:root[data-look="rumi"] .rl :is(.rl-dark, .rl-wide) { display: none; }
+@media (prefers-color-scheme: dark) {
+  /* in the dark the page is the blue of the panels: the door is that blue inside a gold hairline */
+  :root[data-look="rumi"] .rl { --rl-panel: var(--look-wall); --rl-panel-ink: var(--look-prose); }
+  :root[data-look="rumi"] .rl .rl-light { display: none; }
+  :root[data-look="rumi"] .rl .rl-dark { display: inline; }
+}
+
+/* pictures: crops of the named pages, never changed in colour */
+:root[data-look="rumi"] .rl figure { margin: 0; }
+:root[data-look="rumi"] .rl :is(.rl-head, .rl-fig, .rl-tail) img { display: block; width: 100%; height: auto; }
+:root[data-look="rumi"] .rl .rl-cap { display: block; font: italic 400 13.5px/1.45 var(--rl-read); color: var(--look-ours); margin: 7px 2px 0; }
+:root[data-look="rumi"] .rl .rl-credit { font-style: normal; font-size: 13px; color: var(--look-prose); }
+:root[data-look="rumi"] .rl .rl-head .rl-credit { display: inline; }
+:root[data-look="rumi"] .rl :is(.rl-fig, .rl-tail) .rl-credit { display: block; margin-top: 5px; }
+:root[data-look="rumi"] .rl .rl-fig { margin: 0 0 28px; scroll-margin-top: 80px; }
+:root[data-look="rumi"] .rl .rl-fig--doc { display: none; }
+:root[data-look="rumi"] .rl .rl-tail { margin: 30px 0; }
+
+/* the title, and the way back, to the passages and to the manuscript */
+:root[data-look="rumi"] .rl .rl-title { margin: 10px 2px 8px; }
+:root[data-look="rumi"] .rl .rl-title h1 { font: 400 2.15rem/1.08 var(--look-face); letter-spacing: 0; margin: 0; color: var(--look-ink); }
+:root[data-look="rumi"] .rl .rl-title__sub { font: italic 400 14.5px/1.45 var(--rl-read); color: var(--look-ours); margin: 4px 0 0; }
+:root[data-look="rumi"] .rl .rl-way { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; column-gap: 12px; margin: 0; }
+:root[data-look="rumi"] .rl .pub-back { display: flex; margin: 0; padding: 0; }
+:root[data-look="rumi"] .rl .pub-back__link, :root[data-look="rumi"] .rl .rl-doclink {
+  display: inline-flex; align-items: center; gap: 0; min-height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: 0;
+  background: none; box-shadow: none; font: italic 400 15px/1.2 var(--rl-read); letter-spacing: 0; color: var(--look-ours);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+:root[data-look="rumi"] .rl .pub-back__link:hover { background: none; color: var(--look-ours); }
+:root[data-look="rumi"] .rl .pub-back__link::before {
+  content: '\2039'; width: auto; height: auto; border: 0; transform: none; flex: none;
+  font-style: normal; margin-right: 6px; text-decoration: none; display: inline-block;
+}
+:root[data-look="rumi"] .rl .pub-back--end .pub-back__link { flex: none; max-width: none; justify-content: flex-start; }
+:root[data-look="rumi"] .rl .rl-toc[open] { flex-basis: 100%; order: 3; }
+:root[data-look="rumi"] .rl .rl-toc summary {
+  list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+  font: italic 400 15px/1.2 var(--rl-read); color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+:root[data-look="rumi"] .rl .rl-toc summary::-webkit-details-marker { display: none; }
+:root[data-look="rumi"] .rl .rl-toc summary::after {
+  content: ''; width: 7px; height: 7px; border-right: 1.5px solid var(--look-ours); border-bottom: 1.5px solid var(--look-ours);
+  transform: rotate(45deg) translateY(-2px);
+}
+:root[data-look="rumi"] .rl .rl-toc[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+:root[data-look="rumi"] .rl :is(.rl-toc, .rl-list) ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--look-rule); }
+:root[data-look="rumi"] .rl :is(.rl-toc, .rl-list) li { margin: 0; padding: 0; }
+:root[data-look="rumi"] .rl :is(.rl-toc, .rl-list) li a {
+  display: flex; align-items: center; min-height: 44px; padding: 3px 0; font: 400 1.02rem/1.25 var(--look-face);
+  color: var(--look-ink); text-decoration: none; border-bottom: 1px solid var(--look-faint);
+}
+:root[data-look="rumi"] .rl .rl-list { display: none; }
+
+/* a passage: the ruled frame, its title band, the lines, and our note outside the frame.
+   On a phone the frame is one rule with little padding, so the measure keeps its width. */
+:root[data-look="rumi"] .rl .rl-passage { margin: 0 0 24px; scroll-margin-top: 80px; }
+:root[data-look="rumi"] .rl .rl-panel__in { border: 2px solid var(--look-rule); }
+:root[data-look="rumi"] .rl .rl-rubric {
+  margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 9px 12px; background: var(--look-rule);
+  box-shadow: inset 0 0 0 2px var(--look-rule), inset 0 0 0 3px var(--look-wall);
+  font: 400 1.22rem/1.25 var(--look-face); letter-spacing: 0; color: var(--look-wall); text-wrap: balance;
+}
+/* in the dark the whole page is the blue of the panels, so the band needs no ground of its own */
+@media (prefers-color-scheme: dark) {
+  :root[data-look="rumi"] .rl .rl-rubric { background: transparent; box-shadow: none; color: var(--look-ink); border-bottom: 1px solid var(--look-rule); }
+}
+:root[data-look="rumi"] .rl .rl-verse { padding: 12px 5px 13px 8px; }
+/* one size for every passage: a line that is longer than the measure hangs */
+:root[data-look="rumi"] .rl .rl-verse__in { font: 400 16.5px/1.5 var(--look-face); color: var(--look-ink); }
+@media (max-width: 374px) { :root[data-look="rumi"] .rl .rl-verse__in { font-size: 15.5px; } }
+:root[data-look="rumi"] .rl .rl-stanza { margin: 0; }
+:root[data-look="rumi"] .rl .rl-stanza + .rl-stanza { margin-top: 0.9em; }
+:root[data-look="rumi"] .rl .rl-line { display: block; margin: 0; padding-left: 1.4em; text-indent: -1.4em; overflow-wrap: break-word; }
+/* help at the line: the word marked in the line, our gloss under it in our ink */
+:root[data-look="rumi"] .rl .rl-w { text-decoration: underline dotted var(--look-ours); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+:root[data-look="rumi"] .rl .rl-g { display: block; margin: 0 0 6px 1.4em; font: 400 13.5px/1.4 var(--rl-read); color: var(--look-ours); }
+:root[data-look="rumi"] .rl .rl-g b { color: var(--look-prose); }
+:root[data-look="rumi"] .rl .rl-g i { font-style: italic; }
+:root[data-look="rumi"] .rl .rl-note { font: italic 400 14.5px/1.5 var(--rl-read); color: var(--look-ours); margin: 8px 3px 0; }
+
+/* our reading, after the first passage */
+:root[data-look="rumi"] .rl .rl-reading { margin: 0 2px 20px; }
+:root[data-look="rumi"] .rl .rl-reading h2 { font: italic 400 15.5px/1.3 var(--rl-read); letter-spacing: 0; color: var(--look-ours); margin: 0 0 4px; }
+:root[data-look="rumi"] .rl .rl-reading p { font: 400 15px/1.55 var(--rl-read); color: var(--look-prose); margin: 0; }
+
+/* the key to the two inks, and the switch for our notes */
+:root[data-look="rumi"] .rl .rl-key {
+  display: flex; gap: 14px; align-items: flex-start; justify-content: space-between;
+  border-top: 1px solid var(--look-rule); padding-top: 9px; margin: 0 0 26px;
+  font: italic 400 14px/1.45 var(--rl-read); color: var(--look-ours);
+}
+:root[data-look="rumi"] .rl .rl-key p { margin: 0; }
+@media (max-width: 599px) { :root[data-look="rumi"] .rl .rl-key { display: block; } :root[data-look="rumi"] .rl .rl-hide { display: flex; justify-content: flex-end; } }
+:root[data-look="rumi"] .rl .rl-hide { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; white-space: nowrap; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+:root[data-look="rumi"] .rl .rl-hide input {
+  appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin: 0; flex: none;
+  border: 1.5px solid var(--look-ours); border-radius: 0; background: transparent; display: inline-grid; place-content: center;
+}
+:root[data-look="rumi"] .rl .rl-hide input:checked::after { content: ''; width: 10px; height: 10px; background: var(--look-ours); }
+:root[data-look="rumi"] .rl :is(.rl-hide input, a, summary, button):focus-visible { outline: 2px solid var(--look-ours); outline-offset: 1px; }
+:root[data-look="rumi"] .rl:has(#rl-hide:checked) :is(.rl-note, .rl-g, .rl-reading) { display: none; }
+:root[data-look="rumi"] .rl:has(#rl-hide:checked) .rl-w { text-decoration: none; }
+
+/* the door to his stories, after the first passage: a painted panel, the border's band at its head, gold on blue.
+   The house's story door stands inside it with its own parts, dressed in the panel's inks. */
+:root[data-look="rumi"] .rl .rl-door { margin: 0 0 30px; background: var(--rl-panel); color: var(--rl-panel-ink); scroll-margin-top: 80px; }
+@media (prefers-color-scheme: dark) { :root[data-look="rumi"] .rl .rl-door { box-shadow: inset 0 0 0 1px var(--look-rule); } }
+:root[data-look="rumi"] .rl .rl-door__band { display: block; width: 100%; height: auto; }
+:root[data-look="rumi"] .rl .rl-door__in { padding: 14px 14px 10px; }
+:root[data-look="rumi"] .rl .rl-door__hook { font: 400 1.45rem/1.2 var(--look-face); color: var(--rl-gold); margin: 0 0 8px; text-wrap: balance; }
+:root[data-look="rumi"] .rl .rl-door__first { font: italic 400 15.5px/1.45 var(--rl-read); color: var(--rl-panel-ink); margin: 0 0 8px; }
+:root[data-look="rumi"] .rl .rl-door__what { font: 400 14.5px/1.5 var(--rl-read); color: var(--rl-panel-ink); margin: 0; }
+:root[data-look="rumi"] .rl .rl-door .sp-door {
+  margin: 0; padding: 0; border: 0; max-width: none; background: transparent; text-align: left;
+  --text-primary: var(--rl-panel-ink); --text-secondary: var(--rl-panel-ink); --text-tertiary: var(--rl-panel-ink);
+  --text-dim: var(--rl-panel-ink); --gold-primary: var(--rl-gold); --gold-subtle: var(--rl-gold); --gold-hover: var(--rl-gold);
+  --sp-ink: var(--rl-panel-deep); --sp-ink-2: var(--rl-panel-deep); --sp-ink-3: var(--rl-panel-ink); --sp-accent: var(--rl-gold);
+  --sp-plate: var(--rl-gold); --sp-plate-hover: var(--rl-gold); --sp-hair: var(--rl-panel-ink); --sp-hair-strong: var(--rl-gold);
+  --sp-disc: var(--rl-panel-deep); --sp-disc-hover: var(--rl-panel-deep); --sp-disc-ink: var(--rl-gold);
+  --sp-ring: var(--rl-panel-deep); --sp-ring-track: var(--rl-panel-deep);
+}
+:root[data-look="rumi"] .rl .rl-door .sp-door__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
+:root[data-look="rumi"] .rl .rl-door .sp-door__note { display: none; }
+:root[data-look="rumi"] .rl .rl-door__what + .sp-door { margin-top: 10px; }
+:root[data-look="rumi"] .rl .rl-door :is(.sp-textlink, .sp-label, .sp-label summary, .sp-label__brief, .sp-label p) { color: var(--rl-panel-ink); font-family: var(--rl-read); }
+:root[data-look="rumi"] .rl .rl-door .sp-label__i { border-radius: 0; border-color: var(--rl-panel-ink); color: var(--rl-panel-ink); }
+:root[data-look="rumi"] .rl .rl-door .sp-plate { background: var(--rl-gold); border: 0; border-radius: 0; color: var(--rl-panel-deep); max-width: none; min-height: 64px; font-family: var(--look-face); }
+:root[data-look="rumi"] .rl .rl-door :is(.sp-plate__do, .sp-plate__what, .sp-plate__now) { color: var(--rl-panel-deep); }
+:root[data-look="rumi"] .rl .rl-door .sp-ring { display: none; }
+:root[data-look="rumi"] .rl .rl-door .sp-disc__core { background: var(--rl-panel-deep); color: var(--rl-gold); border-radius: 0; }
+:root[data-look="rumi"] .rl .rl-door .sp-disc__core svg { fill: var(--rl-gold); }
+:root[data-look="rumi"] .rl .rl-door :is(.sp-plate, .sp-label, .sp-label__i, button, a) { border-radius: 0; }
+:root[data-look="rumi"] .rl .rl-door :is(a, button):focus-visible { outline: 2px solid var(--rl-gold); outline-offset: 2px; }
+
+/* our prose after the texts */
+:root[data-look="rumi"] .rl .rl-prose { margin: 0 0 30px; }
+:root[data-look="rumi"] .rl :is(.rl-prose, .rl-fine) h2 { font: 400 1.4rem/1.2 var(--look-face); letter-spacing: 0; color: var(--look-ink); margin: 0 0 10px; }
+:root[data-look="rumi"] .rl .rl-prose p { font: 400 15px/1.6 var(--rl-read); color: var(--look-prose); margin: 0 0 12px; }
+:root[data-look="rumi"] .rl .rl-close { border-top: 1px solid var(--look-rule); padding-top: 8px; margin: 0 0 26px; }
+:root[data-look="rumi"] .rl .rl-close p { margin: 0; font: italic 400 15px/1.45 var(--rl-read); color: var(--look-ours); }
+:root[data-look="rumi"] .rl .rl-close a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 18px; }
+:root[data-look="rumi"] .rl .rl-close__more span { margin-right: 12px; }
+:root[data-look="rumi"] .rl .rl-fine { border-top: 1px solid var(--look-rule); padding-top: 14px; }
+:root[data-look="rumi"] .rl .rl-fine p { font: 400 13.5px/1.55 var(--rl-read); color: var(--look-prose); margin: 0 0 12px; overflow-wrap: anywhere; }
+:root[data-look="rumi"] .rl .rl-fine h2 { font-size: 1.1rem; margin: 18px 0 6px; }
+:root[data-look="rumi"] .rl .rl-pics a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 14px; }
+/* the colophon: full lines, then lines that narrow to a point; each line is set once, centred on the column */
+:root[data-look="rumi"] .rl .rl-fine .rl-colophon { text-align: center; margin: 22px 0 14px; overflow-wrap: normal; }
+:root[data-look="rumi"] .rl .rl-colophon span { display: block; white-space: nowrap; }
+:root[data-look="rumi"] .rl .rl-colophon--wide { display: none; }
+/* the house's crumbs and the way back, in our ink at the foot */
+:root[data-look="rumi"] .rl .pub-breadcrumbs { margin: 6px 0 0; font: italic 400 13.5px/1.4 var(--rl-read); color: var(--look-prose); }
+:root[data-look="rumi"] .rl .pub-breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; }
+:root[data-look="rumi"] .rl .pub-breadcrumbs li { display: inline-flex; align-items: center; margin: 0; padding: 0; color: var(--look-prose); }
+:root[data-look="rumi"] .rl .pub-breadcrumbs :is(li, span, a) { font: italic 400 13.5px/1.4 var(--rl-read); letter-spacing: 0; text-transform: none; }
+:root[data-look="rumi"] .rl .pub-breadcrumbs a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--look-ours); font-size: 13.5px; }
+:root[data-look="rumi"] .rl .pub-breadcrumbs .pub-breadcrumbs__sep { margin: 0 8px; color: var(--look-prose); }
+:root[data-look="rumi"] .rl .pub-back--end { margin: 0; }
+
+@media (min-width: 600px) {
+  :root[data-look="rumi"] .rl { padding: 12px 12px 3rem; }
+  /* room for the copyist's double frame: a hairline, a gap, the rule */
+  :root[data-look="rumi"] .rl .rl-panel { border: 1px solid var(--look-rule); padding: 2px; }
+  :root[data-look="rumi"] .rl .rl-panel__in { border-width: 3px; }
+  :root[data-look="rumi"] .rl .rl-rubric { box-shadow: inset 0 0 0 3px var(--look-rule), inset 0 0 0 4px var(--look-wall); }
+  :root[data-look="rumi"] .rl .rl-verse { padding: 16px 18px 18px 20px; }
+  :root[data-look="rumi"] .rl .rl-verse__in { font-size: 18px; line-height: 1.56; }
+  :root[data-look="rumi"] .rl .rl-g { font-size: 14px; }
+  :root[data-look="rumi"] .rl :is(.rl-reading, .rl-prose) p { font-size: 15.5px; }
+  :root[data-look="rumi"] .rl .rl-reading h2 { font-size: 16.5px; }
+  :root[data-look="rumi"] .rl .rl-colophon--narrow { display: none; }
+  :root[data-look="rumi"] .rl .rl-fine .rl-colophon--wide { display: block; }
+  :root[data-look="rumi"] .rl .rl-door__in { padding: 18px 22px 14px; }
+}
+@media (min-width: 600px) and (prefers-color-scheme: dark) {
+  :root[data-look="rumi"] .rl .rl-panel { border-color: var(--look-faint); }
+  :root[data-look="rumi"] .rl .rl-rubric { box-shadow: none; }
+}
+
+/* wide screens: a book that opens from the right. The list of the passages and our notes stand in the outer margin at
+   the left, the English leaf in the middle, the pages of the book at the right, where a Persian book begins. */
+@media (min-width: 1100px) {
+  :root[data-look="rumi"] .rl {
+    max-width: none; display: grid; grid-template-columns: minmax(10rem, 13rem) minmax(27rem, 36rem) minmax(17rem, 26rem);
+    column-gap: clamp(1.5rem, 2.6vw, 2.75rem);
+    justify-content: center; align-items: start; padding: 28px 24px 4rem;
+  }
+  :root[data-look="rumi"] .rl > * { grid-column: 2; }
+  :root[data-look="rumi"] .rl :is(.rl-narrow, .rl-head, .rl-toc) { display: none; }
+  :root[data-look="rumi"] .rl .rl-wide { display: inline; }
+  :root[data-look="rumi"] .rl .rl-title { margin-top: 0; grid-row: 1; }
+  :root[data-look="rumi"] .rl .rl-title h1 { font-size: 3rem; }
+  :root[data-look="rumi"] .rl .rl-list { display: block; grid-column: 1; grid-row: 1 / span 2; margin-top: 10px; }
+  :root[data-look="rumi"] .rl .rl-list__h { font: italic 400 14.5px/1.3 var(--rl-read); color: var(--look-ours); margin: 0 0 8px; }
+  :root[data-look="rumi"] .rl .rl-passage { grid-column: 1 / 3; display: grid; grid-template-columns: subgrid; align-items: start; }
+  :root[data-look="rumi"] .rl .rl-passage > .rl-panel { grid-column: 2; grid-row: 1; }
+  :root[data-look="rumi"] .rl .rl-passage > .rl-side { grid-column: 1; grid-row: 1; margin: 76px 0 0; }
+  :root[data-look="rumi"] .rl .rl-side > .rl-note { margin: 0; }
+  :root[data-look="rumi"] .rl .rl-passage--first { grid-column: 2; display: block; }
+  :root[data-look="rumi"] .rl .rl-passage--first > .rl-side { margin: 8px 3px 0; }
+  :root[data-look="rumi"] .rl .rl-verse { padding: 18px 20px 20px 22px; }
+  :root[data-look="rumi"] .rl .rl-rubric { font-size: 1.36rem; min-height: 50px; }
+  :root[data-look="rumi"] .rl :is(.rl-reading, .rl-prose) p { font-size: 16.5px; }
+  :root[data-look="rumi"] .rl .rl-fig { grid-column: 3; margin: 0; }
+  :root[data-look="rumi"] .rl .rl-fig--doc { display: block; grid-row: 1 / span 2; }
+  :root[data-look="rumi"] .rl .rl-fig--book { grid-row: 3 / span 3; }
+  :root[data-look="rumi"] .rl .rl-fig--text { grid-row: 7 / span 2; }
+  :root[data-look="rumi"] .rl .rl-fig--konya { grid-row: 10 / span 2; }
+}
+/* between 1100 and 1279 px the leaf takes its width first, so its lines stay whole, and the margins share the rest */
+@media (min-width: 1100px) and (max-width: 1279px) {
+  :root[data-look="rumi"] .rl { grid-template-columns: minmax(10rem, 1fr) minmax(27rem, 36rem) minmax(17rem, 1.6fr); }
+}
+@media (min-width: 1300px) { :root[data-look="rumi"] .rl .rl-verse__in { font-size: 19px; } }
+
+/* The quotes page (.rq-t): the same ground, inks, type, title setting and rules; its texts, notes and parts as live.
+   His lines stand in the ruled frame in his face, our words around them in the reading face, our notes in our ink. */
+:root[data-look="rumi"] .rq-t {
+  --rl-panel: var(--look-rule);
+  --rl-panel-ink: var(--look-wall);
+  --rl-gold: var(--look-leaf);
+  --rl-panel-deep: var(--look-leaf-ink);
+  max-width: 35rem;
+  margin: 0 auto;
+  padding: 0 12px 3rem;
+  color: var(--look-prose);
+  font-family: var(--rl-read);
+  font-weight: 400;
+  font-synthesis: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-look="rumi"] .rq-t { --rl-panel: var(--look-wall); --rl-panel-ink: var(--look-prose); }
+}
+:root[data-look="rumi"] .rq-t :is(p, li, span, a, summary, label, h1, h2, h3, cite, button, blockquote, strong, em) { font-weight: 400; }
+:root[data-look="rumi"] .rq-t a { color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:root[data-look="rumi"] .rq-t :is(a, button, summary):focus-visible { outline: 2px solid var(--look-ours); outline-offset: 1px; }
+:root[data-look="rumi"] .rq-t .pub-breadcrumbs { margin: 10px 0 0; font: italic 400 13.5px/1.4 var(--rl-read); color: var(--look-prose); }
+:root[data-look="rumi"] .rq-t .pub-breadcrumbs li { color: var(--look-prose); }
+:root[data-look="rumi"] .rq-t .pub-breadcrumbs :is(li, span, a) { font: italic 400 13.5px/1.4 var(--rl-read); letter-spacing: 0; text-transform: none; }
+:root[data-look="rumi"] .rq-t .pub-breadcrumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--look-ours); }
+:root[data-look="rumi"] .rq-t .pub-back--top { margin: 0; }
+:root[data-look="rumi"] .rq-t .pub-back__link {
+  display: inline-flex; align-items: center; gap: 0; min-height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: 0;
+  background: none; box-shadow: none; font: italic 400 15px/1.2 var(--rl-read); letter-spacing: 0; color: var(--look-ours);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+:root[data-look="rumi"] .rq-t .pub-back__link:hover { background: none; color: var(--look-ours); }
+:root[data-look="rumi"] .rq-t .pub-back__link::before {
+  content: '\2039'; width: auto; height: auto; border: 0; transform: none; flex: none;
+  font-style: normal; margin-right: 6px; text-decoration: none; display: inline-block;
+}
+:root[data-look="rumi"] .rq-t .pub-back--end { margin: 18px 0 0; }
+:root[data-look="rumi"] .rq-t .pub-back--end .pub-back__link { flex: none; max-width: none; justify-content: flex-start; }
+/* the title as on the poems page: his face, his ink, our line under it in our italics */
+:root[data-look="rumi"] .rq-t .leo-hero { margin: 4px 2px 0; padding: 0; text-align: left; }
+:root[data-look="rumi"] .rq-t .leo-hero__title { margin: 0; font: 400 2.15rem/1.08 var(--look-face); letter-spacing: 0; color: var(--look-ink); }
+:root[data-look="rumi"] .rq-t .leo-hero__fact { max-width: none; margin: 6px 0 0; font: italic 400 14.5px/1.45 var(--rl-read); color: var(--look-ours); }
+:root[data-look="rumi"] .rq-t .leo-jump { margin: 14px 0 0; padding: 0; border-top: 1px solid var(--look-rule); border-bottom: 0; }
+:root[data-look="rumi"] .rq-t .leo-jump__list { display: flex; flex-wrap: wrap; column-gap: 20px; row-gap: 0; margin: 0; padding: 0; list-style: none; }
+:root[data-look="rumi"] .rq-t .leo-jump__list li { margin: 0; padding: 0; }
+:root[data-look="rumi"] .rq-t .leo-jump__link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none;
+  font: italic 400 15px/1.2 var(--rl-read); letter-spacing: 0; text-transform: none; color: var(--look-ours);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+/* a group: its title in his face as the poems page sets a title, then our line on it */
+:root[data-look="rumi"] .rq-t .leo-section { margin: 30px 0 0; padding: 0; border: 0; scroll-margin-top: 80px; }
+:root[data-look="rumi"] .rq-t .leo-h2 { margin: 0 0 6px; font: 400 1.6rem/1.2 var(--look-face); letter-spacing: 0; color: var(--look-ink); text-wrap: balance; }
+:root[data-look="rumi"] .rq-t .leo-p { max-width: none; font: 400 15px/1.55 var(--rl-read); color: var(--look-prose); }
+:root[data-look="rumi"] .rq-t .rq-framing { margin: 0 0 16px; font-style: italic; font-size: 14.5px; color: var(--look-ours); }
+:root[data-look="rumi"] .rq-t .rq-list { gap: 22px; }
+/* a passage: the ruled frame of the poems page, his lines inside, the book and story and our notes under it */
+:root[data-look="rumi"] .rq-t .rq-quote { margin: 0; padding: 0; border: 0; background: none; scroll-margin-top: 80px; }
+:root[data-look="rumi"] .rq-t .rq-quote .tp-verse { margin: 0; padding: 12px 5px 13px 8px; border: 2px solid var(--look-rule); font: 400 16.5px/1.5 var(--look-face); color: var(--look-ink); }
+@media (max-width: 374px) { :root[data-look="rumi"] .rq-t .rq-quote .tp-verse { font-size: 15.5px; } }
+:root[data-look="rumi"] .rq-t .tp-stanza { margin: 0; padding: 0; }
+:root[data-look="rumi"] .rq-t .tp-line { margin: 0; padding-left: 1.4em; text-indent: -1.4em; font: inherit; color: inherit; overflow-wrap: break-word; }
+:root[data-look="rumi"] .rq-t :is(.tp-where, .tp-known) { max-width: none; margin: 7px 3px 0; font: italic 400 14px/1.45 var(--rl-read); color: var(--look-ours); }
+:root[data-look="rumi"] .rq-t .tp-where cite { font-style: italic; color: var(--look-ours); }
+:root[data-look="rumi"] .rq-t .tp-where + .tp-known, :root[data-look="rumi"] .rq-t .tp-known + .tp-where { margin-top: 3px; }
+:root[data-look="rumi"] .rq-t .rq-link a { display: inline-flex; align-items: center; min-height: 44px; }
+/* the lines that are not his: in the reading face and our prose ink, each verdict in our italics */
+:root[data-look="rumi"] .rq-t .tp-myths { margin: 0; padding: 0; }
+:root[data-look="rumi"] .rq-t .tp-myth { margin: 0 0 18px; padding: 0 0 14px; border: 0; border-bottom: 1px solid var(--look-faint); background: none; border-radius: 0; }
+:root[data-look="rumi"] .rq-t .tp-myth__line { font: 400 16.5px/1.5 var(--rl-read); color: var(--look-prose); }
+:root[data-look="rumi"] .rq-t :is(.tp-myth__verdict, .tp-myth__lead) { font: italic 400 13.5px/1.4 var(--rl-read); letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="rumi"] .rq-t .tp-myth__body { font-family: var(--rl-read); color: var(--look-prose); }
+/* the door at the end: the poems page's painted panel without its band, gold on blue */
+:root[data-look="rumi"] .rq-t .tp-stories { margin: 30px 0 10px; padding: 16px 14px 10px; border: 0; background: var(--rl-panel); color: var(--rl-panel-ink); }
+@media (prefers-color-scheme: dark) { :root[data-look="rumi"] .rq-t .tp-stories { box-shadow: inset 0 0 0 1px var(--look-rule); } }
+:root[data-look="rumi"] .rq-t .tp-stories__what { max-width: none; margin: 0 0 10px; font: 400 14.5px/1.5 var(--rl-read); color: var(--rl-panel-ink); }
+:root[data-look="rumi"] .rq-t .sp-door {
+  margin: 0; padding: 0; border: 0; max-width: none; background: transparent; text-align: left;
+  --text-primary: var(--rl-panel-ink); --text-secondary: var(--rl-panel-ink); --text-tertiary: var(--rl-panel-ink);
+  --text-dim: var(--rl-panel-ink); --gold-primary: var(--rl-gold); --gold-subtle: var(--rl-gold); --gold-hover: var(--rl-gold);
+  --sp-ink: var(--rl-panel-deep); --sp-ink-2: var(--rl-panel-deep); --sp-ink-3: var(--rl-panel-ink); --sp-accent: var(--rl-gold);
+  --sp-plate: var(--rl-gold); --sp-plate-hover: var(--rl-gold); --sp-hair: var(--rl-panel-ink); --sp-hair-strong: var(--rl-gold);
+  --sp-disc: var(--rl-panel-deep); --sp-disc-hover: var(--rl-panel-deep); --sp-disc-ink: var(--rl-gold);
+  --sp-ring: var(--rl-panel-deep); --sp-ring-track: var(--rl-panel-deep);
+}
+:root[data-look="rumi"] .rq-t .sp-door__title { font: 400 1.45rem/1.2 var(--look-face); letter-spacing: 0; color: var(--rl-gold); margin: 0 0 8px; text-align: left; text-wrap: balance; }
+:root[data-look="rumi"] .rq-t .sp-door__note { font: 400 14.5px/1.5 var(--rl-read); color: var(--rl-panel-ink); margin: 0 0 10px; text-align: left; }
+:root[data-look="rumi"] .rq-t .tp-stories :is(.sp-textlink, .sp-label, .sp-label summary, .sp-label__brief, .sp-label p) { color: var(--rl-panel-ink); font-family: var(--rl-read); }
+:root[data-look="rumi"] .rq-t .sp-label__i { border-radius: 0; border-color: var(--rl-panel-ink); color: var(--rl-panel-ink); }
+:root[data-look="rumi"] .rq-t .sp-plate { background: var(--rl-gold); border: 0; border-radius: 0; color: var(--rl-panel-deep); max-width: none; min-height: 64px; font-family: var(--look-face); }
+:root[data-look="rumi"] .rq-t .tp-stories :is(.sp-plate__do, .sp-plate__what, .sp-plate__now) { color: var(--rl-panel-deep); }
+:root[data-look="rumi"] .rq-t .tp-stories .sp-ring { display: none; }
+:root[data-look="rumi"] .rq-t .sp-disc__core { background: var(--rl-panel-deep); color: var(--rl-gold); border-radius: 0; }
+:root[data-look="rumi"] .rq-t .sp-disc__core svg { fill: var(--rl-gold); }
+:root[data-look="rumi"] .rq-t .tp-stories :is(.sp-plate, .sp-label, .sp-label__i, button, a) { border-radius: 0; }
+:root[data-look="rumi"] .rq-t .tp-stories :is(a, button):focus-visible { outline: 2px solid var(--rl-gold); outline-offset: 2px; }
+/* the sources in our small prose under the rule */
+:root[data-look="rumi"] .rq-t .leo-sources { margin: 26px 0 0; padding: 14px 0 0; border: 0; border-top: 1px solid var(--look-rule); background: none; }
+:root[data-look="rumi"] .rq-t .leo-sources__title { font: 400 1.4rem/1.2 var(--look-face); letter-spacing: 0; text-transform: none; color: var(--look-ink); }
+:root[data-look="rumi"] .rq-t :is(.leo-sources__text, .leo-sources__note, .leo-sources__cite, .leo-sources__list li) { font-family: var(--rl-read); color: var(--look-prose); }
+:root[data-look="rumi"] .rq-t .leo-sources__cite-label { font-family: var(--rl-read); font-size: 13px; font-style: italic; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="rumi"] .rq-t .leo-sources a { color: var(--look-ours); }
+@media (min-width: 600px) {
+  :root[data-look="rumi"] .rq-t .rq-quote .tp-verse { padding: 16px 18px 18px 20px; border: 3px solid var(--look-rule); outline: 1px solid var(--look-rule); outline-offset: 2px; margin: 3px; font-size: 18px; line-height: 1.56; }
+  :root[data-look="rumi"] .rq-t .tp-stories { padding: 18px 22px 14px; }
+}
+@media (min-width: 600px) and (prefers-color-scheme: dark) {
+  :root[data-look="rumi"] .rq-t .rq-quote .tp-verse { outline-color: var(--look-faint); }
+}
+@media (min-width: 1100px) {
+  :root[data-look="rumi"] .rq-t { max-width: 38rem; padding-top: 18px; }
+  :root[data-look="rumi"] .rq-t .leo-hero__title { font-size: 3rem; }
+  :root[data-look="rumi"] .rq-t .leo-p { font-size: 16.5px; }
+}
+@media (min-width: 1300px) { :root[data-look="rumi"] .rq-t .rq-quote .tp-verse { font-size: 19px; } }

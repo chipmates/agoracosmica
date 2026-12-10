@@ -4,6 +4,7 @@
 // theme, each with book and story. The Rumi poems page keeps its own eight
 // passages; the two pages link to each other. Then the lines Wikiquote lists as
 // misattributed. English single page without a DE twin, so no hreflang block.
+// Set in his look (looks/rumi/): the poems page's ground, inks, type, title setting and rules.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
@@ -16,6 +17,7 @@ import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
 import TextPageVerse from '../../../components/textpage/TextPageVerse.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/rumi-pages.css';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -143,11 +145,12 @@ const sources = [
   robots="noindex, follow"
   stickyCta={false}
   reading={true}
+  look="rumi"
   schemas={schemas}
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo rq-t">
     <Breadcrumbs
       lang={lang}
       items={[

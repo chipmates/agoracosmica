@@ -8,8 +8,10 @@
 // script, never retyped by hand. Only the Masnavi section of that volume is
 // used, so every passage on this page shares one confident attribution. The
 // selection is deliberately small: fewer passages beat any doubtful one.
+// The song of the reed opens the page, taken from the quotes page's data module.
 // English single page without a DE twin: hreflang points at itself (the
 // validate-seo allowlist is a shared file this build does not touch).
+// Set in his look (looks/rumi/): a leaf of the Masnavi of 1462 or 1463, his lines in ruled frames, ours outside them.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
@@ -18,15 +20,51 @@ import { isStoryCompanionPath } from '../../../player/pages';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BackLink from '../../../components/BackLink.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
+import storiesEn from '@client/data/public/stories/en/rumi.json';
 import EssayStyles from '../../../components/EssayStyles.astro';
+// Not rendered here: imported for their stylesheets, whose place in the essay pages' shared style order depends on
+// this page importing them (without them the other essay pages' inline styles change order).
 import EssayInvite from '../../../components/EssayInvite.astro';
 import EssayDoor from '../../../components/EssayDoor.astro';
 import AiLabel from '../../../components/AiLabel.astro';
+void [EssayInvite, EssayDoor, AiLabel];
 import StoryDoor from '../../../components/player/StoryDoor.astro';
+import '../../../components/textpage/rumi-pages.css';
 import { figureImage } from '../../../lib/figureImages';
 import { breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { numberWord } from '../../../lib/figureWorld';
+import { buildStoryQueue } from '../../../player/queue';
+import { playerStrings } from '../../../player/strings';
+import { firstSentence } from '../../../components/sonnets/words';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import { rumiQuotes, rumiQuotesSource, RUMI_QUOTES_PATH } from '../../../data/texts/rumi-quotes.mjs';
+import {
+  ABOUT_FIRST,
+  CITE_HEAD,
+  COLOPHON_LINES,
+  COLOPHON_TEXT,
+  DOC_LINK,
+  DOOR_HOOK,
+  GLOSS,
+  HIDE,
+  INK_WORD,
+  KEY,
+  KHALILI,
+  KONYA,
+  MORE_HEAD,
+  PICTURE_WORDS,
+  READING,
+  READING_HEAD,
+  SUB,
+  TOC,
+  cite,
+  closeLine,
+  doorWhat,
+  reedSource,
+  reedWhere,
+  typo,
+} from '../../../looks/rumi/look';
 
 const lang = 'en' as const;
 // The way back names the figure page by its own heading.
@@ -36,7 +74,7 @@ const PAGE_URL = canonicalUrl(PAGE_PATH);
 
 const metaTitle = "Rumi's Poems in Early English Translation";
 const metaDescription =
-  "Eight short passages from Rumi's Masnavi in E. H. Whinfield's public domain translation, each with a short introduction and the edition named.";
+  "The Song of the Reed and eight more passages from Rumi's Masnavi in E. H. Whinfield's public domain translation, with notes and the edition named.";
 
 // Verbatim texts from Project Gutenberg ebook 45159 (see header). Inserted by
 // the extraction script, never retyped by hand.
@@ -67,13 +105,13 @@ const POEMS: Record<string, { text: string }> = {
   }
 };
 
-// The first passage is the one open on arrival, so it is the most quoted.
+// The eight passages after the song of the reed, with our note on each (the notes stand beside the frames).
 const PASSAGES = [
   {
     key: 'silence',
     title: 'The Silence of Love',
     intro:
-      'The astrolabe line is the most quoted in the book: an instrument for reading heavens you cannot touch. Then the admission every honest writer on love arrives at.',
+      'Love as an astrolabe, an instrument for reading heavens no hand can touch. Then the admission that words fall short of love.',
   },
   {
     key: 'sorrow',
@@ -85,7 +123,7 @@ const PASSAGES = [
     key: 'music',
     title: 'The Music of Love',
     intro:
-      'Love greeted as a sweet madness and a physician. Rumi names Plato and Galen, the two great healers of Greek learning, and says love outdoes them both.',
+      'Love greeted as a sweet madness and a physician. Rumi calls love our Plato and our Galen, the philosopher and the doctor of Greek learning.',
   },
   {
     key: 'rose',
@@ -97,7 +135,7 @@ const PASSAGES = [
     key: 'pain',
     title: 'Pain Is a Treasure',
     intro:
-      "The hard center of Rumi's teaching on suffering: the cold, dark places are where the fountain starts, and autumns come charged with springs.",
+      'Rumi on suffering: the cold, dark places are where the fountain of life starts, and autumns come charged with springs.',
   },
   {
     key: 'waters',
@@ -161,8 +199,78 @@ const schemas = [
 ];
 // A companion page of a story player figure: the dock keeps playing here.
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
-// The story door's address and button words, the same in the first screen and at the close.
-const DOOR = { href: '/figures/rumi/', buttonLabel: 'Hear his wisdom in stories', figureId: 'rumi' };
+
+// The song of the reed, from the quotes page's data module (generated there, never typed here).
+type Quote = { id: string; title: string; where: string; lines: string[] };
+const reedData = (rumiQuotes as Quote[]).find((q) => q.id === 'the-song-of-the-reed');
+if (!reedData) throw new Error('rumi poems: the song of the reed is not in the quotes data');
+
+// Every passage as the page sets it: its lines with the typographic marks, a gloss under a line where one is given.
+type Line = { before: string; word: string; after: string; gloss: string } | { text: string };
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+let glossCount = 0;
+const setLines = (title: string, stanzas: string[][]): Line[][] => {
+  const glosses = GLOSS[title] ?? [];
+  let n = -1;
+  const out = stanzas.map((st) =>
+    st.map((raw): Line => {
+      n += 1;
+      const g = glosses.find(([at]) => at === n);
+      const line = typo(raw);
+      if (!g) return { text: line };
+      const word = typo(g[1]);
+      const at = line.indexOf(word);
+      if (!raw.includes(g[1]) || at < 0) throw new Error(`rumi poems: the gloss word "${g[1]}" is not in line ${n} of ${title}`);
+      glossCount += 1;
+      return { before: line.slice(0, at), word, after: line.slice(at + word.length), gloss: g[2] };
+    }),
+  );
+  return out;
+};
+const reed = {
+  id: slug(reedData.title),
+  title: reedData.title,
+  note: reedWhere(reedData.where, rumiQuotesSource.year),
+  stanzas: setLines(reedData.title, [reedData.lines]),
+};
+const eight = PASSAGES.map((p) => ({
+  id: slug(p.title),
+  title: p.title,
+  note: typo(p.intro),
+  stanzas: setLines(p.title, POEMS[p.key].text.split('\n\n').map((st) => st.split('\n'))),
+}));
+const all = [reed, ...eight];
+const glossTotal = Object.values(GLOSS).flat().length;
+if (glossCount !== glossTotal) throw new Error(`rumi poems: ${glossCount} of ${glossTotal} glosses placed`);
+
+// Story 1, as the stories file and the door's own queue hold it: every door opens story 1.
+const rumiName = getFigureById('rumi', lang)?.name ?? 'Rumi';
+const storyCount = buildStoryQueue('rumi', 'rumi', rumiName, lang).entries.filter((e) => e.n > 0).length;
+const countWord = numberWord(storyCount, lang);
+const chapter1 = (storiesEn as { chapters: { segment: number | string; opening: string }[] }).chapters.find((c) => String(c.segment) === '1');
+if (!chapter1) throw new Error('rumi poems: no story 1');
+const first = firstSentence(chapter1.opening);
+// The door's own note on what the story is, said in one paragraph with our line (the door shows it once).
+const retelling = playerStrings(lang).retellingNote(false);
+
+// The live About text's second paragraph, and the live fine print, both ours.
+const ABOUT_SECOND =
+  'Fair warning: this is Victorian English, thee and thou included. It is also honest, public domain, and checkable line by line, which much modern Rumi on the internet is not. We kept the selection small on purpose. Every passage here can be traced to the named edition, and a shorter true page beats a longer doubtful one.';
+const SOURCES_LINE =
+  "Source: F. Hadland Davis, The Persian Mystics: Jalálu'd-dín Rúmí, Wisdom of the East series, John Murray, London, first published 1907. The Gutenberg text (ebook 45159) follows the 1920 printing. Its preface states that the Masnavi quotations are used by permission of E. H. Whinfield, from his rendering of the Masnavi in Trübner's Oriental Series. All passages above come from that volume's Masnavi section and are reproduced verbatim. Rumi's verse and Whinfield's translation are long out of copyright. The introductions are ours.";
+const MORE = [
+  { label: 'Rumi quotes', href: `${RUMI_QUOTES_PATH}/` },
+  { label: "Shakespeare's sonnets", href: '/figures/william-shakespeare/sonnets/' },
+  { label: 'Poems to read', href: '/poems/' },
+];
+const [k1, k2] = KEY.split('{ink}');
+for (const l of ['narrow', 'wide'] as const) {
+  if (COLOPHON_LINES[l].join(' ') !== COLOPHON_TEXT) throw new Error(`rumi poems: the colophon's ${l} lines no longer make its text`);
+}
+// Without the Khalili pictures the colophon's sentences on the page's colours and its photographs go with them.
+const colophonPlain = COLOPHON_TEXT.split(/(?<=\.) /)
+  .filter((t) => (KHALILI ? true : !/1462 or 1463|that blue|photographs are cut/.test(t)))
+  .join(' ');
 ---
 <Public
   title={metaTitle}
@@ -179,103 +287,153 @@ const DOOR = { href: '/figures/rumi/', buttonLabel: 'Hear his wisdom in stories'
   robots="noindex, follow"
   stickyCta={false}
   reading={true}
+  look="rumi"
   schemas={schemas}
 >
   {storyDock && <PlayerHead slot="head" />}
   {storyDock && <PlayerDock slot="dock" lang="en" portraits={false} />}
   <EssayStyles />
-  <div class="pub-content esy">
-    <Breadcrumbs
-      lang={lang}
-      items={[
-        { label: 'Figures', path: '/figures' },
-        { label: 'Rumi', path: '/figures/rumi' },
-        { label: 'Poems' },
-      ]}
-    />
-    <BackLink at="top" href="/figures/rumi/" label={parentName} />
+  <div class="pub-content esy rl">
+    {KHALILI && (
+      <figure class="rl-head">
+        <img src={KHALILI.head.src} width={KHALILI.head.width} height={KHALILI.head.height} alt={KHALILI.head.alt} fetchpriority="high" decoding="async" />
+        <figcaption class="rl-cap">{KHALILI.head.cap} <span class="rl-credit">{KHALILI.head.credit}</span></figcaption>
+      </figure>
+    )}
 
-    <header class="esy-hero">
-      <p class="esy-hero__eyebrow">In early translation</p>
-      <h1 class="esy-hero__title">Rumi</h1>
-      {/* the label's place on short screens, where the door's label would fall below the first screen */}
-      <AiLabel lang={lang} class="esy-hero__label" portraits={false} />
-      <p class="esy-hero__lead">
-        1207-1273 · the Persian world and Konya. Jalálu'd-dín Rúmí was a
-        scholar of law who met a wandering dervish named Shams and became the
-        best known mystic poet on earth. His Masnavi runs to six books of
-        rhymed couplets and was left unfinished at his death. Here is a small
-        selection from it, in an early public domain translation, each passage
-        with a line of introduction.
-      </p>
-      <EssayDoor lang={lang} href={DOOR.href} buttonLabel={DOOR.buttonLabel} figureId={DOOR.figureId} />
-    </header>
-
-    <section class="esy-section">
-      <h2 class="esy-h2">About this translation</h2>
-      <p class="esy-p">
-        The passages below are <strong>E. H. Whinfield's</strong> rendering of
-        the Masnavi, in the selection printed in F. Hadland Davis, The Persian
-        Mystics: Jalálu'd-dín Rúmí (Wisdom of the East series, first published
-        1907), whose preface credits its Masnavi quotations to Whinfield. The
-        titles are that volume's, the texts are reproduced verbatim, and the
-        capitalized BELOVED is the Sufi name for God.
-      </p>
-      <p class="esy-p">
-        Fair warning: this is Victorian English, thee and thou included. It is
-        also honest, public domain, and checkable line by line, which much
-        modern Rumi on the internet is not. We kept the selection small on
-        purpose. Every passage here can be traced to the named edition, and a
-        shorter true page beats a longer doubtful one.
-      </p>
-    </section>
-
-    <section class="esy-section">
-      <h2 class="esy-h2">Eight passages from the Masnavi</h2>
-      <div class="esy-poemlist">
-        {PASSAGES.map((p, i) => (
-          <Fragment>
-            <details class="esy-poem" open={i === 0}>
-              <summary class="esy-poem__summary">{p.title}</summary>
-              <p class="esy-poem__intro">{p.intro}</p>
-              <div class="esy-poem__text">{POEMS[p.key].text.split('\n\n').map(stanza => (<div class="esy-poem__stanza">{stanza.split('\n').map(line => (<span class="esy-poem__line">{line}</span>))}</div>))}</div>
-            </details>
-            {/* Under the first passage: a reader who came for a poem meets one
-                before the offer of his stories. The player shows no picture,
-                so its label leaves the images out. */}
-            {i === 0 && storyDock && (
-              <StoryDoor figureId="rumi" slug="rumi" lang={lang} portraits={false} />
-            )}
-          </Fragment>
-        ))}
+    <header class="rl-title">
+      <h1>Rumi</h1>
+      <p class="rl-title__sub">{SUB}</p>
+      <div class="rl-way">
+        <BackLink at="top" href="/figures/rumi/" label={parentName} />
+        <details class="rl-toc">
+          <summary>{TOC}</summary>
+          <ol>{all.map((p) => <li><a href={`#${p.id}`}>{p.title}</a></li>)}</ol>
+        </details>
+        {KHALILI && <a class="rl-doclink" href="#manuscript">{DOC_LINK}</a>}
       </div>
+    </header>
+    <nav class="rl-list" aria-label={TOC}>
+      <p class="rl-list__h">{TOC}</p>
+      <ol>{all.map((p) => <li><a href={`#${p.id}`}>{p.title}</a></li>)}</ol>
+    </nav>
+    {KHALILI && (
+      <figure class="rl-fig rl-fig--doc">
+        <img src={KHALILI.page.src} width={KHALILI.page.width} height={KHALILI.page.height} alt={KHALILI.page.alt} loading="lazy" decoding="async" />
+        <figcaption class="rl-cap">{KHALILI.page.cap} <span class="rl-credit">{KHALILI.page.credit}</span></figcaption>
+      </figure>
+    )}
+
+    {all.map((p, i) => (
+      <>
+        <article class:list={['rl-passage', `rl-p--${p.id}`, { 'rl-passage--first': i === 0 }]} id={p.id}>
+          <div class="rl-panel"><div class="rl-panel__in">
+            <h2 class="rl-rubric">{p.title}</h2>
+            <div class="rl-verse"><div class="rl-verse__in">
+              {p.stanzas.map((st) => (
+                <div class="rl-stanza">
+                  {st.map((l) => ('text' in l ? (
+                    <span class="rl-line">{l.text}</span>
+                  ) : (
+                    <><span class="rl-line">{l.before}<span class="rl-w">{l.word}</span>{l.after}</span><span class="rl-g"><b>{l.word}</b> <i>{l.gloss}</i></span></>
+                  )))}
+                </div>
+              ))}
+            </div></div>
+          </div></div>
+          <div class="rl-side">
+            <p class="rl-note">{p.note}</p>
+          </div>
+        </article>
+        {i === 0 && (
+          <>
+            <section class="rl-reading" aria-labelledby="rl-reading-h">
+              <h2 id="rl-reading-h">{READING_HEAD}</h2>
+              <p>{READING}</p>
+            </section>
+            <div class="rl-key">
+              <p>{k1}<span class="rl-light">{INK_WORD.light}</span><span class="rl-dark">{INK_WORD.dark}</span>{k2}</p>
+              <label class="rl-hide"><input type="checkbox" id="rl-hide" /> <span>{HIDE}</span></label>
+            </div>
+            {storyDock && (
+              <section class="rl-door" id="stories" aria-labelledby="sp-door-title">
+                {KHALILI && <img class="rl-door__band" src={KHALILI.band.src} width={KHALILI.band.width} height={KHALILI.band.height} alt="" loading="lazy" decoding="async" />}
+                <div class="rl-door__in">
+                  <p class="rl-door__hook">{DOOR_HOOK}</p>
+                  <p class="rl-door__first">“{first}”</p>
+                  <p class="rl-door__what">{doorWhat(1, countWord)} {retelling}</p>
+                  <StoryDoor figureId="rumi" slug="rumi" lang={lang} portraits={false} start={1} />
+                </div>
+              </section>
+            )}
+          </>
+        )}
+        {i === 1 && KHALILI && (
+          <figure class="rl-fig rl-fig--book" id="manuscript">
+            <img src={KHALILI.spread.src} width={KHALILI.spread.width} height={KHALILI.spread.height} alt={KHALILI.spread.alt} loading="lazy" decoding="async" />
+            <figcaption class="rl-cap"><span class="rl-narrow">{KHALILI.spread.capNarrow}</span><span class="rl-wide">{KHALILI.spread.capWide}</span> <span class="rl-credit">{KHALILI.spread.credit}</span></figcaption>
+          </figure>
+        )}
+        {i === 3 && KHALILI && (
+          <figure class="rl-fig rl-fig--text">
+            <img src={KHALILI.text.src} width={KHALILI.text.width} height={KHALILI.text.height} alt={KHALILI.text.alt} loading="lazy" decoding="async" />
+            <figcaption class="rl-cap">{KHALILI.text.cap} <span class="rl-credit">{KHALILI.text.credit}</span></figcaption>
+          </figure>
+        )}
+        {i === 5 && KONYA && (
+          <figure class="rl-fig rl-fig--konya">
+            <img src={KONYA.src} width={KONYA.width} height={KONYA.height} alt={KONYA.alt} loading="lazy" decoding="async" />
+            <figcaption class="rl-cap">{KONYA.cap} <span class="rl-credit">{KONYA.credit}</span></figcaption>
+          </figure>
+        )}
+      </>
+    ))}
+    {KHALILI && (
+      <figure class="rl-tail">
+        <img src={KHALILI.tail.src} width={KHALILI.tail.width} height={KHALILI.tail.height} alt={KHALILI.tail.alt} loading="lazy" decoding="async" />
+        <figcaption class="rl-cap">{KHALILI.tail.cap} <span class="rl-credit">{KHALILI.tail.credit}</span></figcaption>
+      </figure>
+    )}
+
+    <section class="rl-prose">
+      <h2>About this translation</h2>
+      <p>{ABOUT_FIRST}</p>
+      <p>{typo(ABOUT_SECOND)}</p>
     </section>
 
-    <EssayInvite
-      lang={lang}
-      line="You have just read Rumi in translation. On Agora Cosmica you can hear his life told in short stories, or read them at your own pace, and see where these lines came from. The stories are written as a human-AI collaboration from the sources, and read by a synthetic voice. A retelling, never the man himself."
-      href={DOOR.href}
-      buttonLabel={DOOR.buttonLabel}
-      figureId={DOOR.figureId}
-      moreLinks={[
-        { label: 'Rumi quotes', href: '/figures/rumi/quotes/' },
-        { label: "Shakespeare's sonnets", href: '/figures/william-shakespeare/sonnets/' },
-        { label: 'Poems to read', href: '/poems/' },
-      ]}
-    />
+    <section class="rl-close">
+      <p class="rl-close__stories"><a href="/figures/rumi/" data-agc-cta="start-exploring" data-agc-figure="rumi">{closeLine(countWord)}</a></p>
+      <p class="rl-close__more"><span>{MORE_HEAD}</span> {MORE.map((l) => <a href={l.href}>{typo(l.label)}</a>)}</p>
+    </section>
 
-    <footer class="esy-sources">
-      <p>
-        Source: F. Hadland Davis, The Persian Mystics: Jalálu'd-dín Rúmí,
-        Wisdom of the East series, John Murray, London, first published 1907.
-        The Gutenberg text (ebook 45159) follows the 1920 printing. Its
-        preface states that the Masnavi quotations are used by permission of
-        E. H. Whinfield, from his rendering of the Masnavi in Trübner's
-        Oriental Series. All passages above come from that volume's Masnavi
-        section and are reproduced verbatim. Rumi's verse and Whinfield's
-        translation are long out of copyright. The introductions are ours.
-      </p>
+    <footer class="rl-fine">
+      <p>{typo(SOURCES_LINE)} {reedSource(rumiQuotesSource.title, reedData.where, rumiQuotesSource.site)}</p>
+      <h2>{CITE_HEAD}</h2>
+      <p class="rl-cite">{cite(`${PAGE_URL}`)}</p>
+      {(KHALILI || KONYA) && <h2>{PICTURE_WORDS.head}</h2>}
+      {KHALILI && (
+        <p class="rl-pics">{KHALILI.pictures} <a href={KHALILI.file}>{PICTURE_WORDS.file}</a> <a href={KHALILI.record}>{PICTURE_WORDS.record}</a> <a href={KHALILI.licence.href} rel="license">{KHALILI.licence.text}</a></p>
+      )}
+      {KONYA && (
+        <p class="rl-pics">{KONYA.pictures} <a href={KONYA.file}>{PICTURE_WORDS.file}</a> <a href={KONYA.licence.href} rel="license">{KONYA.licence.text}</a></p>
+      )}
+      {KHALILI ? (
+        <>
+          <p class="rl-colophon rl-colophon--narrow">{COLOPHON_LINES.narrow.map((l) => <><span>{l}</span>{" "}</>)}</p>
+          <p class="rl-colophon rl-colophon--wide">{COLOPHON_LINES.wide.map((l) => <><span>{l}</span>{" "}</>)}</p>
+        </>
+      ) : (
+        <p>{colophonPlain}</p>
+      )}
+      <Breadcrumbs
+        lang={lang}
+        items={[
+          { label: 'Figures', path: '/figures' },
+          { label: 'Rumi', path: '/figures/rumi' },
+          { label: 'Poems' },
+        ]}
+      />
+      <BackLink at="end" href="/figures/rumi/" label={parentName} />
     </footer>
-    <BackLink at="end" href="/figures/rumi/" label={parentName} />
   </div>
 </Public>

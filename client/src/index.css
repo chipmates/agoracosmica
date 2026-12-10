@@ -751,6 +751,36 @@ button {
 }
 /* look:end nietzsche */
 
+/* look:rumi (the opening pages of a Masnavi copied in Iran in 1462 or 1463, Khalili Collections MSS 945, measured on
+   the holder's photograph). Light: the black of its ink on RIJKS cool gray, ours and the frames in the blue of its
+   painted grounds. Dark: that blue as the ground, the pale tone of its large script as the letters, ours and the
+   frames in its gold. The leaf pair is the gold of the door's button and band, and the dark blue set on that gold. */
+[data-look="rumi"] {
+  --look-wall: #d3d2c8;  /* RIJKS cool gray */
+  --look-ink: #2a211d;   /* his lines: the black of the page's outlines (#3b2f2b), deepened for type */
+  --look-prose: #3b2f2b; /* our prose: that black as sampled */
+  --look-ours: #334169;  /* the blue of the grounds: its purest tenth, the darkest tenth of that */
+  --look-mark: #334169;
+  --look-rule: #334169;  /* frames, title bands and the door's panel */
+  --look-faint: #788393; /* the blue of the grounds, its lightest tenth */
+  --look-leaf: #efcc8d;  /* the gold of the plaited band, its lightest quarter, on blue only */
+  --look-leaf-ink: #222a45;
+}
+@media (prefers-color-scheme: dark) {
+  [data-look="rumi"] {
+    --look-wall: #2f3b5c;  /* the blue of the grounds: its purest quarter, the darkest fiftieth of that */
+    --look-ink: #ebe2d5;   /* his lines: the pale script of the panels (#e2d8ca), lit for type */
+    --look-prose: #dbd1c2; /* the same script, its lightest quarter */
+    --look-ours: #efcc8d;  /* the gold of the plaited band, its lightest quarter */
+    --look-mark: #efcc8d;
+    --look-rule: #d5b286;  /* the gold of the plaited band, its lighter half */
+    --look-faint: #788393;
+    --look-leaf: #efcc8d;
+    --look-leaf-ink: #222a45;
+  }
+}
+/* look:end rumi */
+
 /* =================
    COSMIC PARTICLES (Battery Optimized)
    Paused by default - activate only when needed

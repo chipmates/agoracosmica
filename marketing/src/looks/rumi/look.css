@@ -1,0 +1,31 @@
+/* Rumi's look: its faces. Its colours stand in client/src/index.css under [data-look="rumi"]. Values only: no layout
+   here. Whinfield's English and the titles: Old Standard, the Lovelace look's cut, used by reference (one file for
+   both looks, its licence beside it there). Our words: Literata, the house's reading face (files and licence in
+   public/fonts/literata/). His Persian stands only in the photographs, so no Arabic-script face is loaded. */
+/* type:start */
+@font-face {
+  font-family: 'Rumi Modern';
+  src: url('../lovelace/fonts/lovelace-modern-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Rumi Reader';
+  src: url('/fonts/literata/literata-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Rumi Reader';
+  src: url('/fonts/literata/literata-400i-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */
+[data-look="rumi"] {
+  --look-face: 'Rumi Modern', 'Rumi Reader', Georgia, serif;
+  --rl-read: 'Rumi Reader', Georgia, serif;
+}
