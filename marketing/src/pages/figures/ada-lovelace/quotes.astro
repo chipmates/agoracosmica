@@ -21,7 +21,7 @@ import '../../../components/textpage/textpage.css';
 import '../../../components/textpage/lovelace-pages.css';
 import hideUrl from '../../../components/textpage/lovelace-hide.js?url&no-inline';
 import { getFigureById } from '@client/data/public/figuresCatalog';
-import storiesEn from '@client/data/public/stories/en/lovelace.json';
+import { getStoryFile, STORIES_PRESENT } from '../../../lib/stories';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
 import { numberWord } from '../../../lib/figureWorld';
@@ -136,9 +136,10 @@ const ASIDE_OPS = NOTE_G_TABLE?.ops.beside;
 const ASIDE_ENGINE = ENGINE_MODEL?.beside;
 
 // The door: what the stories are, story 1's own first line, then the shared door that starts story 1.
-const storyCount = (storiesEn as { chapters: Array<{ segment: number }> }).chapters.filter((c) => c.segment > 0).length;
-const story1 = (storiesEn as { chapters: Array<{ segment: number; opening: string }> }).chapters.find((c) => c.segment === 1);
-if (!story1) throw new Error('lovelace: no story 1');
+const storyFile = getStoryFile('lovelace', 'en');
+const storyCount = (storyFile as { chapters: Array<{ segment: number }> }).chapters.filter((c) => c.segment > 0).length;
+const story1 = (storyFile as { chapters: Array<{ segment: number; opening: string }> }).chapters.find((c) => c.segment === 1);
+if (!story1 && STORIES_PRESENT) throw new Error('lovelace: no story 1');
 const doorWhat = `Agora Cosmica also tells Ada Lovelace’s life in ${numberWord(storyCount, lang)} short stories, written with AI from the sources and read by a synthetic voice.`;
 const retelling = playerStrings(lang).retellingNote(true);
 
@@ -246,7 +247,7 @@ const jump = [
 
     <section class="al-door" data-leo-stories="txt_lovelace_quotes" aria-label="The stories">
       <p class="al-door__what">{doorWhat} {retelling}</p>
-      <p class="al-door__first"><span class="al-door__label">{SHEET.storyLabel(1)}</span> <span class="al-door__line">“{firstSentence(story1.opening)}”</span></p>
+      <p class="al-door__first"><span class="al-door__label">{SHEET.storyLabel(1)}</span> <span class="al-door__line">“{firstSentence(story1?.opening ?? '')}”</span></p>
       <StoryDoor figureId="lovelace" slug="ada-lovelace" lang="en" portraits={false} start={1} />
     </section>
 

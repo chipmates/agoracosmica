@@ -5,8 +5,7 @@ import StoryDoor from '../player/StoryDoor.astro';
 import { storyPick } from '../../data/poems/storyPicks.mjs';
 import { numberWord } from '../../lib/figureWorld';
 import { playerStrings } from '../../player/strings';
-import storiesEn from '@client/data/public/stories/en/shakespeare.json';
-import storiesDe from '@client/data/public/stories/de/shakespeare.json';
+import { getStoryFile } from '../../lib/stories';
 import { WORDS, firstSentence, type Lang } from './words';
 import './sonnets.css';
 
@@ -19,7 +18,7 @@ interface Props {
 const { lang, pickKey } = Astro.props;
 const W = WORDS[lang];
 const pick = storyPick(pickKey) as { n: number; hook: string; hookDe?: string };
-const stories = (lang === 'de' ? storiesDe : storiesEn) as { chapters: Array<{ segment: number; opening: string }> };
+const stories = getStoryFile('shakespeare', lang === 'de' ? 'de' : 'en') as { chapters: Array<{ segment: number; opening: string }> };
 const chapter = stories.chapters.find((c) => c.segment === pick.n);
 const count = numberWord(stories.chapters.filter((c) => c.segment > 0).length, lang);
 // The story's own line, in the page's language. Without one the shared door's head opens the door.

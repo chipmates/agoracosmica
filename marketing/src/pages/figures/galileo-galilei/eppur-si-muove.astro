@@ -23,7 +23,7 @@ import { firstSentence } from '../../../components/sonnets/words';
 import { buildStoryQueue } from '../../../player/queue';
 import { playerStrings } from '../../../player/strings';
 import { numberWord } from '../../../lib/figureWorld';
-import storiesEn from '@client/data/public/stories/en/galilei.json';
+import { getStoryFile, STORIES_PRESENT } from '../../../lib/stories';
 import {
   DIALOGO_FRONTISPIECE,
   DOOR_SOURCE,
@@ -117,8 +117,8 @@ const his = {
 const queue = buildStoryQueue('galilei', 'galileo-galilei', parentName, lang);
 const story1 = queue.entries.find((e) => e.n === 1);
 const ofOath = queue.entries.find((e) => e.n > 0 && /1633/.test(e.year ?? ''));
-const chapter1 = (storiesEn as { chapters: { segment: number; opening: string }[] }).chapters.find((c) => c.segment === 1);
-if (!story1 || !ofOath?.place || !chapter1) throw new Error('eppur: the door’s data is missing');
+const chapter1 = (getStoryFile('galilei', 'en') as { chapters: { segment: number; opening: string }[] }).chapters.find((c) => c.segment === 1);
+if (!story1 || !ofOath?.place || (!chapter1 && STORIES_PRESENT)) throw new Error('eppur: the door’s data is missing');
 const storyCount = numberWord(queue.entries.filter((e) => e.n > 0).length, lang);
 
 const galileo = {
@@ -268,7 +268,7 @@ const sources = [
 
     <section class="gg-door" id="stories">
       <p class="gg-door__tie">{DOOR_TIE}</p>
-      <p class="gg-door__first">“{firstSentence(chapter1.opening)}”</p>
+      <p class="gg-door__first">“{firstSentence(chapter1?.opening ?? '')}”</p>
       <p class="gg-door__src">{DOOR_SOURCE.replace('{title}', story1.title)}</p>
       <TextPageStories page="eppur_si_muove" figureId="galilei" slug="galileo-galilei" lang="en" life="Galileo’s life" />
     </section>

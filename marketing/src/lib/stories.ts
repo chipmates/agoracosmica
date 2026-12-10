@@ -39,6 +39,17 @@ const deById = new Map<string, StoryFile>();
 for (const [path, mod] of Object.entries(enFiles)) enById.set(basename(path), mod.default);
 for (const [path, mod] of Object.entries(deFiles)) deById.set(basename(path), mod.default);
 
+/** False in a checkout without the generated story files (a clean clone, as CI builds it). */
+export const STORIES_PRESENT = enById.size > 0;
+
+/** A figure's story file. Without the generated files an empty one, so a clean checkout still builds. */
+export function getStoryFile(figureId: string, lang: 'en' | 'de'): StoryFile {
+  const file = (lang === 'de' ? deById : enById).get(figureId);
+  if (file) return file;
+  if (STORIES_PRESENT) throw new Error(`stories: no ${lang} story file for ${figureId}`);
+  return { figure: figureId, chapters: [], totalWords: 0, totalMinutes: 0 };
+}
+
 /** One chapter by its segment number (1..12), or undefined if not produced. */
 export function getStoryChapter(
   figureId: string,
@@ -49,4 +60,4 @@ export function getStoryChapter(
   return map.get(figureId)?.chapters.find(c => c.segment === segment);
 }
 
-export type { StoryChapter };
+export type { StoryChapter, StoryFile };

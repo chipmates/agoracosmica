@@ -13,9 +13,7 @@ import { publicUrl } from '../../lib/urls';
 import { storyPick } from '../../data/poems/storyPicks.mjs';
 import { firstSentence } from '../sonnets/words';
 import { curly, doorWhat, doorWhatDe } from './prose';
-import storiesAurelius from '@client/data/public/stories/en/aurelius.json';
-import storiesPlato from '@client/data/public/stories/en/plato.json';
-import storiesPlatoDe from '@client/data/public/stories/de/plato.json';
+import { getStoryFile } from '../../lib/stories';
 
 interface Props {
   figureId: string;
@@ -42,8 +40,8 @@ const n = entry.n;
 const countWord = numberWord(queue.entries.filter((e) => e.n > 0).length, lang);
 type Stories = { chapters: Array<{ segment: number | string; opening: string }> };
 const STORIES: Record<string, Record<string, Stories>> = {
-  en: { aurelius: storiesAurelius, plato: storiesPlato },
-  de: { plato: storiesPlatoDe },
+  en: { aurelius: getStoryFile('aurelius', 'en'), plato: getStoryFile('plato', 'en') },
+  de: { plato: getStoryFile('plato', 'de') },
 };
 const chapter = STORIES[lang]?.[figureId]?.chapters.find((c) => Number(c.segment) === n);
 const head = pick?.hook ? `${curly(pick.hook)}.` : P.storyN(n);

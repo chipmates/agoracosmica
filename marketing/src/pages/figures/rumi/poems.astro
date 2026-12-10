@@ -20,7 +20,7 @@ import { isStoryCompanionPath } from '../../../player/pages';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BackLink from '../../../components/BackLink.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
-import storiesEn from '@client/data/public/stories/en/rumi.json';
+import { getStoryFile, STORIES_PRESENT } from '../../../lib/stories';
 import EssayStyles from '../../../components/EssayStyles.astro';
 // Not rendered here: imported for their stylesheets, whose place in the essay pages' shared style order depends on
 // this page importing them (without them the other essay pages' inline styles change order).
@@ -247,9 +247,9 @@ if (glossCount !== glossTotal) throw new Error(`rumi poems: ${glossCount} of ${g
 const rumiName = getFigureById('rumi', lang)?.name ?? 'Rumi';
 const storyCount = buildStoryQueue('rumi', 'rumi', rumiName, lang).entries.filter((e) => e.n > 0).length;
 const countWord = numberWord(storyCount, lang);
-const chapter1 = (storiesEn as { chapters: { segment: number | string; opening: string }[] }).chapters.find((c) => String(c.segment) === '1');
-if (!chapter1) throw new Error('rumi poems: no story 1');
-const first = firstSentence(chapter1.opening);
+const chapter1 = (getStoryFile('rumi', 'en') as { chapters: { segment: number | string; opening: string }[] }).chapters.find((c) => String(c.segment) === '1');
+if (!chapter1 && STORIES_PRESENT) throw new Error('rumi poems: no story 1');
+const first = firstSentence(chapter1?.opening ?? '');
 // The door's own note on what the story is, said in one paragraph with our line (the door shows it once).
 const retelling = playerStrings(lang).retellingNote(false);
 

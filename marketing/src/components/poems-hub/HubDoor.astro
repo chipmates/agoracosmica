@@ -5,9 +5,7 @@
 // button plays that poet's story 1 in place (player/lead.ts), whichever poet's story played before.
 import LabelItems from '../player/LabelItems.astro';
 import { getFigureById } from '@client/data/public/figuresCatalog';
-import storiesBlake from '@client/data/public/stories/en/blake.json';
-import storiesDickinson from '@client/data/public/stories/en/dickinson.json';
-import storiesShakespeare from '@client/data/public/stories/en/shakespeare.json';
+import { getStoryFile } from '../../lib/stories';
 import { numberWord } from '../../lib/figureWorld';
 import { buildStoryQueue } from '../../player/queue';
 import { storyLabel } from '../../player/label';
@@ -41,9 +39,9 @@ const n = entry?.n ?? 1;
 const count = numberWord(queue.entries.filter((e) => e.n > 0).length, lang);
 const what = [`${P.storyN(n)}, ${entry?.title ?? ''}`, entry?.minutes ? P.minutes(entry.minutes) : ''].filter(Boolean).join(LIST_SEP);
 const STORIES: Record<Poet, { chapters: Array<{ segment: number | string; opening: string }> }> = {
-  blake: storiesBlake,
-  dickinson: storiesDickinson,
-  shakespeare: storiesShakespeare,
+  blake: getStoryFile('blake', 'en'),
+  dickinson: getStoryFile('dickinson', 'en'),
+  shakespeare: getStoryFile('shakespeare', 'en'),
 };
 const chapter = STORIES[id].chapters.find((c) => Number(c.segment) === n);
 const label = storyLabel(lang, false);

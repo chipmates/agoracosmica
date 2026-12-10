@@ -6,7 +6,7 @@ import StoryDoor from '../player/StoryDoor.astro';
 import { storyPick } from '../../data/poems/storyPicks.mjs';
 import { numberWord } from '../../lib/figureWorld';
 import { playerStrings } from '../../player/strings';
-import storiesEn from '@client/data/public/stories/en/shakespeare.json';
+import { getStoryFile } from '../../lib/stories';
 import { WORDS, firstSentence } from '../sonnets/words';
 import '../../player/player.css';
 
@@ -22,7 +22,7 @@ if (page !== undefined && !/^[a-z_]{1,36}$/.test(page)) {
 // The figure's one line for story 1, the same on all of his pages (storyPicks.mjs). Every door opens story 1.
 const pick = storyPick('page:sonnets') as { n: number; hook: string };
 if (!pick || pick.n !== 1) throw new Error('ShakespeareDoor: the figure line must belong to story 1');
-const stories = storiesEn as { chapters: Array<{ segment: number; opening: string }> };
+const stories = getStoryFile('shakespeare', 'en') as { chapters: Array<{ segment: number; opening: string }> };
 const chapter = stories.chapters.find((c) => c.segment === 1);
 const count = numberWord(stories.chapters.filter((c) => c.segment > 0).length, 'en');
 ---

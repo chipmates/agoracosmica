@@ -14,7 +14,7 @@ import { getFigureById } from '@client/data/public/figuresCatalog';
 import { numberWord } from '../../lib/figureWorld';
 import { buildStoryQueue } from '../../player/queue';
 import { playerStrings } from '../../player/strings';
-import storiesLaozi from '@client/data/public/stories/en/laozi.json';
+import { getStoryFile, STORIES_PRESENT } from '../../lib/stories';
 import '../../looks/laozi/look.css';
 import '../../looks/base.css';
 import './tao.css';
@@ -44,8 +44,8 @@ const queue = buildStoryQueue('laozi', 'laozi', name, 'en');
 const stories = queue.entries.filter((e) => e.n > 0);
 const countWord = numberWord(stories.length, 'en');
 const one = stories.find((e) => e.n === 1)!;
-const twelve = (storiesLaozi as { chapters: Array<{ segment: number | string; opening: string }> }).chapters.find((c) => Number(c.segment) === 12);
-if (!one || !twelve || !/water buffalo/.test(twelve.opening)) throw new Error('TaoPage: the end return names story 12 by its opening');
+const twelve = (getStoryFile('laozi', 'en') as { chapters: Array<{ segment: number | string; opening: string }> }).chapters.find((c) => Number(c.segment) === 12);
+if (!one || (STORIES_PRESENT && (!twelve || !/water buffalo/.test(twelve.opening)))) throw new Error('TaoPage: the end return names story 12 by its opening');
 const part2 = live.parts[1];
 const first = chapters[0];
 if (!/gate/.test(first.legge[first.legge.length - 1].kind === 'p' ? (first.legge[first.legge.length - 1] as { text: string }).text : '')) {
@@ -214,7 +214,7 @@ const cite = TAO.cite(live.url);
         <ul>{live.notHis.map((x) => <li><p class="lz-nl">“{x.line}”</p><p class="lz-ns lz-ours">{x.says}</p></li>)}</ul>
       </section>
       <section class="lz-end" aria-label={P.allStories(countWord)}>
-        <p class="lz-ours">{TAO.endTie(twelve.opening)}</p>
+        <p class="lz-ours">{TAO.endTie(twelve?.opening ?? '')}</p>
         <p class="lz-end-links lz-ours">{endLinks.map((l) => <a href={l.href} {...mark}>{l.text}</a>)}</p>
       </section>
       <section class="lz-cite" aria-labelledby="lz-cite-h">

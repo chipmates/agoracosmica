@@ -19,7 +19,7 @@ import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
 import '../../../components/textpage/gandhi-pages.css';
 import { getFigureById } from '@client/data/public/figuresCatalog';
-import storiesEn from '@client/data/public/stories/en/gandhi.json';
+import { getStoryFile, STORIES_PRESENT } from '../../../lib/stories';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
 import { numberWord } from '../../../lib/figureWorld';
@@ -181,7 +181,8 @@ if (storyCount !== 12) throw new Error(`be the change: the door's line names twe
 const tie = DOOR_TIE.replace('{year}', String(s1.year))
   .replace('{place}', String(s1.place).split(',')[0])
   .replace('{age}', numberWord(Number(s1.age), lang));
-const opening = (storiesEn as { chapters: { segment: number; opening: string }[] }).chapters.find((c) => c.segment === 1)!.opening;
+const opening = getStoryFile('gandhi', 'en').chapters.find((c) => c.segment === 1)?.opening ?? '';
+if (!opening && STORIES_PRESENT) throw new Error('be the change: no story 1');
 const first = curly(firstSentence(opening));
 const doorSource = DOOR_SOURCE.replace('{title}', s1.title);
 if (/\{|\}/.test(tie + doorSource + boxFoot)) throw new Error('be the change: a line of ours is missing its data');

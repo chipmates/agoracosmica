@@ -13,7 +13,7 @@ import TextPageStories from '../../../components/textpage/TextPageStories.astro'
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
 import '../../../components/textpage/buddha-pages.css';
-import storiesEn from '@client/data/public/stories/en/gautama.json';
+import { getStoryFile, STORIES_PRESENT } from '../../../lib/stories';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -180,9 +180,10 @@ const firstChapter = chapterHtml(chapters[0]);
 const restChapters = chapters.slice(1).map(chapterHtml).join('\n');
 
 // The door: story 1's own first sentence and its year, place and age, from the story data.
-const story1 = (storiesEn as { chapters: Array<{ segment: number; opening: string }> }).chapters.find((c) => c.segment === 1);
-if (!story1) throw new Error('Dhammapada: story 1 has no opening');
-const firstSentence = (story1.opening.match(/^[^.!?]+[.!?]/) ?? [story1.opening])[0];
+const story1 = (getStoryFile('gautama', 'en') as { chapters: Array<{ segment: number; opening: string }> }).chapters.find((c) => c.segment === 1);
+if (!story1 && STORIES_PRESENT) throw new Error('Dhammapada: story 1 has no opening');
+const opening1 = story1?.opening ?? '';
+const firstSentence = (opening1.match(/^[^.!?]+[.!?]/) ?? [opening1])[0];
 const figureName = getFigureById('gautama', lang)?.name ?? '';
 const s1 = buildStoryQueue('gautama', 'siddhartha-gautama', figureName, lang).entries.find((e) => e.n === 1);
 if (!s1) throw new Error('Dhammapada: no story 1 in the queue');

@@ -11,7 +11,7 @@ import { storyLabel } from '../../player/label';
 import { VOICE_DESC_ID, playerStrings } from '../../player/strings';
 import { publicUrl } from '../../lib/urls';
 import { doorWhat, firstWords } from './tao';
-import storyOne from '@client/assets/stories/laozi/en/laozi_1_en.txt?raw';
+import { STORIES_PRESENT } from '../../lib/stories';
 
 interface Props {
   /** Our line over the door, tying the stories to what was just read. */
@@ -21,6 +21,11 @@ interface Props {
 }
 
 const { tie, count } = Astro.props;
+// Story 1's text, where the generated story files are (a clean checkout has none).
+const storyOne = Object.values(
+  import.meta.glob<string>('../../../../client/src/assets/stories/laozi/en/laozi_1_en.txt', { query: '?raw', import: 'default', eager: true }),
+)[0] ?? '';
+if (!storyOne && STORIES_PRESENT) throw new Error('tao: story 1 text missing');
 const lang = 'en' as const;
 const figureId = 'laozi';
 const P = playerStrings(lang);
@@ -38,7 +43,7 @@ const mark = { 'data-agc-cta': 'start-exploring', 'data-agc-door': count };
 <section class="lz-door" aria-labelledby="lz-door-h" data-story-lead-scope data-nosnippet>
   <script is:inline type="application/json" data-story-lead-queue set:html={queueJson} />
   <h2 class="lz-door-tie lz-ours" id="lz-door-h">{tie}</h2>
-  <p class="lz-door-first">“{firstWords(storyOne)}”</p>
+  <p class="lz-door-first">“{storyOne ? firstWords(storyOne) : ''}”</p>
   <p class="lz-door-what lz-ours">{doorWhat(countWord, name)} {P.retellingNote(false)}</p>
   <details class="lz-label">
     <summary><span class="lz-i" aria-hidden="true">i</span><span><LabelItems brief={label.brief} half="lz-label-half" sr="lz-sr" /></span></summary>
