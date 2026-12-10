@@ -28,6 +28,7 @@ const FAMILY_CSS = [
   'components/tao/tao.css',
   'components/prose-page/aurelius-quotes.css',
   'components/prose-page/plato-pages.css',
+  'components/prose-page/plato-texts.css',
   'components/textpage/shakespeare-pages.css',
   'components/textpage/galileo-pages.css',
   'components/textpage/lovelace-pages.css',

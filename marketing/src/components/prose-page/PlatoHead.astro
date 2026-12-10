@@ -11,7 +11,8 @@ interface Props {
   who: string;
   book: string;
   line: string;
-  listen: { t: string; what: string };
+  /** Listen, as it will stand. A page with no reading to come leaves it out. */
+  listen?: { t: string; what: string };
 }
 
 const { lang, who, book, line, listen } = Astro.props;
@@ -42,7 +43,7 @@ const band = ESTIENNE_TITLE && (lang === 'de' ? { ...ESTIENNE_TITLE, head: { ...
         <p class="pz-hd-line">{line}</p>
       </div>
     </div>
-    <p class="po-listen"><button type="button" class="po-listen-btn" disabled><span class="pz-tri" aria-hidden="true"></span><span class="po-listen-t">{listen.t}</span> <span class="po-listen-w">{listen.what}</span></button></p>
+    {listen && <p class="po-listen"><button type="button" class="po-listen-btn" disabled><span class="pz-tri" aria-hidden="true"></span><span class="po-listen-t">{listen.t}</span> <span class="po-listen-w">{listen.what}</span></button></p>}
   </div>
   {face && <p class="po-face-cap"><span class="pz-cap">{face.cap}</span></p>}
 </header>

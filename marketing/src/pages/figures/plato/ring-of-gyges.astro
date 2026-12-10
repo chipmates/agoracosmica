@@ -4,6 +4,8 @@
 // Socrates' first answer, all in Jowett's third edition (1888) with the transcription's
 // Stephanus marks. Jowett's footnote on a Greek reading is named, not translated.
 // English single page without a DE twin, so no hreflang block.
+// In his look (looks/plato/): the quotes page's head and setting, the key line, the
+// prose door to story 1 and the colophon.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
@@ -15,8 +17,18 @@ import TextPageStories from '../../../components/textpage/TextPageStories.astro'
 import TextPageRuns from '../../../components/textpage/TextPageRuns.astro';
 import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import type { TextPara, TextRun } from '../../../components/textpage/TextPageRuns.astro';
+import Cap from '../../../components/prose-page/Cap.astro';
+import ProseDoor from '../../../components/prose-page/ProseDoor.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+// The house door came with the player's stylesheet; the prose door does not bring it.
+import '../../../player/player.css';
+import '../../../looks/plato/look.css';
+import '../../../looks/base.css';
+import '../../../components/prose-page/prose.css';
+import '../../../components/prose-page/plato-pages.css';
+import '../../../components/prose-page/plato-texts.css';
+import { CAVE, RAPHAEL, ESTIENNE_TITLE } from '../../../components/prose-page/prose';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -41,6 +53,19 @@ const metaDescription =
   'The ring of Gyges from Plato’s Republic, Book II, whole in Jowett’s English with Stephanus numbers, with what Glaucon means to prove and Socrates’ first reply.';
 if (metaDescription.length > 160 || metaTitle.length > 60) throw new Error('gyges: title or description too long');
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
+// The house story box gave way to the prose door. Its import stays, so the site's shared style chunks (and with them
+// every other text page) are built as before.
+void TextPageStories;
+// The key line and the colophon in his look, worded for this page. On a phone the key says only what is ours.
+const KEY_WHO = 'The passages are Plato’s, in Jowett’s English, and the notes from his margin are Jowett’s.';
+const KEY_REST = 'Whatever is ';
+// On a phone the caption's first sentence stands at the picture, and the whole caption and its credit at the foot.
+const CAP_AT = RAPHAEL ? RAPHAEL.cap.indexOf('. ') + 1 : 0;
+if (RAPHAEL && CAP_AT < 1) throw new Error('plato: the caption has no first sentence');
+const CAP_FIRST = RAPHAEL ? RAPHAEL.cap.slice(0, CAP_AT) : '';
+const CAP_REST = RAPHAEL ? RAPHAEL.cap.slice(CAP_AT) : '';
+const COLOPHON =
+  'Set in EB Garamond, a face of today drawn after a type specimen of 1592 that shows Claude Garamond’s roman and Granjon’s italic. The colours are taken from Raphael’s fresco and Estienne’s Plato: the grey-violet and red of Plato’s robes, the ink and paper of 1578. No letter on this page is from Plato’s time.';
 
 const S = gyges.source;
 const paras = (p: TextRun[][]): TextPara[] => p.map((parts) => ({ parts }));
@@ -91,6 +116,7 @@ const sources = [
 ];
 ---
 <Public
+  look="plato"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -107,7 +133,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo po-texts">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -118,14 +144,25 @@ const sources = [
     />
     <BackLink at="top" href="/figures/plato/" label={parentName} />
 
-    <header class="leo-hero">
+    <header class:list={['leo-hero', { 'po-qhero': RAPHAEL }]}>
+      {RAPHAEL && (
+        <figure class="po-qface"><img src={RAPHAEL.narrow.src} width={RAPHAEL.narrow.width} height={RAPHAEL.narrow.height} alt={RAPHAEL.alt} fetchpriority="high" decoding="async" /></figure>
+      )}
       <h1 class="leo-hero__title">{heading}</h1>
       <p class="leo-hero__fact">
         A story Glaucon tells Socrates in Book II of Plato’s Republic, of a shepherd who finds a ring
         that makes him invisible. Here it is whole, in Benjamin Jowett’s English of 1888.
       </p>
+      {ESTIENNE_TITLE && (
+        <figure class="po-qband"><img src={ESTIENNE_TITLE.head.src} width={ESTIENNE_TITLE.head.width} height={ESTIENNE_TITLE.head.height} alt={ESTIENNE_TITLE.head.alt} decoding="async" /><figcaption>{ESTIENNE_TITLE.bandCap}</figcaption></figure>
+      )}
+      {RAPHAEL && (
+        <p class="po-qcap"><span class="po-qcap-t">{CAP_FIRST}<span class="po-phone-hide">{CAP_REST}</span></span><span class="po-phone-hide"> <Cap parts={RAPHAEL.credit} /></span>{ESTIENNE_TITLE && <span class="po-qband-credit"> {ESTIENNE_TITLE.bandCap} {ESTIENNE_TITLE.credit}</span>}</p>
+      )}
+      {!RAPHAEL && ESTIENNE_TITLE && <p class="po-qcap po-qband-credit">{ESTIENNE_TITLE.bandCap} {ESTIENNE_TITLE.credit}</p>}
     </header>
 
+    <p class="po-key"><span class="po-key-who">{KEY_WHO}</span> {KEY_REST}<span class="pz-ink-l">{CAVE.ink.light}</span><span class="pz-ink-d">{CAVE.ink.dark}</span>{CAVE.key[1]}</p>
     <section class="leo-section rg-first" id="story">
       <blockquote class="leo-quote rg-quote">
         <TextPageRuns paras={paras(gyges.ring)} />
@@ -225,7 +262,9 @@ const sources = [
       ]}
     />
 
-    <TextPageStories page="ring_of_gyges" figureId="plato" slug="plato" lang="en" life="Plato’s life" />
+    <div class="pz po-doorbox">
+      <ProseDoor figureId="plato" slug="plato" count="txt_ring_of_gyges" />
+    </div>
 
     <LeonardoSources
       sources={sources}
@@ -233,6 +272,8 @@ const sources = [
       path={PAGE_PATH}
       note={`The passages are the translation by Benjamin Jowett (${S.translatorDates}), third edition, Oxford 1888, now in the public domain, as Project Gutenberg ebook ${S.gutenbergEbook} transcribes it. Nothing inside a passage is cut or reworded. The Stephanus numbers stand where the transcription sets them. Jowett’s long dashes are printed as short ones, and his page numbers, his footnote and his margin notes are left out of the text. His margin notes are given apart. The headings, the lines under them and the notes are ours.`}
     />
+    <p class="po-colophon">{COLOPHON}</p>
+    {RAPHAEL && <p class="po-footcap po-phone-only"><span class="po-qcap-t">{RAPHAEL.cap}</span> <Cap parts={RAPHAEL.credit} /></p>}
     <BackLink at="end" href="/figures/plato/" label={parentName} />
   </div>
 </Public>

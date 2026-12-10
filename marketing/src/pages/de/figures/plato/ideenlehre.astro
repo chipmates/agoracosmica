@@ -3,6 +3,8 @@
 // Zitate, damit keine Übersetzung berührt wird. Deutschsprachige Einzelseite
 // ohne EN-Zwilling: hreflang zeigt selbstbezüglich auf diese Seite (siehe
 // Anmerkung in hoehlengleichnis.astro).
+// In Platons Look (looks/plato/): derselbe Kopf wie auf der Seite zum Höhlengleichnis,
+// die eine Tür zu Geschichte 1 nach den Fragen, das Kolophon am Ende.
 
 import Public from '../../../../layouts/Public.astro';
 import PlayerHead from '../../../../components/player/PlayerHead.astro';
@@ -15,6 +17,15 @@ import EssayStyles from '../../../../components/EssayStyles.astro';
 import EssayInvite from '../../../../components/EssayInvite.astro';
 import EssayDoor from '../../../../components/EssayDoor.astro';
 import AiLabel from '../../../../components/AiLabel.astro';
+import Cap from '../../../../components/prose-page/Cap.astro';
+import PlatoHead from '../../../../components/prose-page/PlatoHead.astro';
+import ProseDoor from '../../../../components/prose-page/ProseDoor.astro';
+import { CAVE_DE, ESTIENNE_TITLE, RAPHAEL } from '../../../../components/prose-page/prose';
+import '../../../../looks/plato/look.css';
+import '../../../../looks/base.css';
+import '../../../../components/prose-page/prose.css';
+import '../../../../components/prose-page/plato-pages.css';
+import '../../../../components/prose-page/plato-texts.css';
 import { figureImage } from '../../../../lib/figureImages';
 import { getT } from '../../../../i18n';
 import { articleSchema, breadcrumbSchema, faqSchema } from '../../../../lib/schemas';
@@ -66,10 +77,16 @@ const schemas = [
 ];
 // A companion page of a story player figure: the dock keeps playing here.
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
-// The story door's address and button words, the same in the first screen and at the close.
-const DOOR = { href: '/de/figures/plato/', buttonLabel: 'Platons Lebensweisheit hören', figureId: 'plato' };
+// The house door, invite and label no longer stand on this page. Their imports stay, so the site's shared style
+// chunks (and with them every other essay page) are built as before.
+void [EssayInvite, EssayDoor, AiLabel];
+// On a phone the caption's first sentence stands at the picture, and the whole caption and the credits at the foot.
+const CAP_AT = RAPHAEL ? RAPHAEL.de.cap.indexOf('. ') + 1 : 0;
+if (RAPHAEL && CAP_AT < 1) throw new Error('ideenlehre: the caption has no first sentence');
+const CAP_FIRST = RAPHAEL ? RAPHAEL.de.cap.slice(0, CAP_AT) : '';
 ---
 <Public
+  look="plato"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -87,7 +104,7 @@ const DOOR = { href: '/de/figures/plato/', buttonLabel: 'Platons Lebensweisheit 
   {storyDock && <PlayerHead slot="head" />}
   {storyDock && <PlayerDock slot="dock" lang="de" portraits={false} />}
   <EssayStyles />
-  <div class="pub-content esy">
+  <div class="pub-content esy po-texts">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -98,11 +115,9 @@ const DOOR = { href: '/de/figures/plato/', buttonLabel: 'Platons Lebensweisheit 
     />
     <BackLink at="top" href="/de/figures/plato/" label={parentName} />
 
-    <header class="esy-hero">
-      <p class="esy-hero__eyebrow">Urbilder und Abbilder</p>
-      <h1 class="esy-hero__title">Die Ideenlehre</h1>
-      {/* the label's place on short screens, where the door's label would fall below the first screen */}
-      <AiLabel lang={lang} class="esy-hero__label" portraits={false} />
+    <PlatoHead lang={lang} who={parentName} book="Die Ideenlehre" line="Urbilder und Abbilder" />
+    {RAPHAEL && <p class="po-decap po-phone-only"><span class="pz-cap">{CAP_FIRST}</span></p>}
+    <div class="esy-hero po-dehero">
       <p class="esy-hero__lead">
         Warum nennen wir ganz verschiedene Dinge, einen Menschen, eine Tat, ein
         Bild, mit demselben Wort schön? <a href="/de/figures/plato/">Platon</a> antwortet
@@ -112,8 +127,10 @@ const DOOR = { href: '/de/figures/plato/', buttonLabel: 'Platons Lebensweisheit 
         erreichen. Diese Seite erklärt die Ideenlehre so, dass sie für
         Unterricht, Klausur oder eigene Fragen greifbar wird.
       </p>
-      <EssayDoor lang={lang} href={DOOR.href} buttonLabel={DOOR.buttonLabel} figureId={DOOR.figureId} />
-    </header>
+      {(RAPHAEL || ESTIENNE_TITLE) && (
+        <p class="po-credits po-below-xl"><span class="po-credits-h">{CAVE_DE.creditsHead}</span>{RAPHAEL && <> <Cap parts={RAPHAEL.de.credit} /></>}{ESTIENNE_TITLE && ` ${ESTIENNE_TITLE.de.bandCap} ${ESTIENNE_TITLE.de.credit}`}</p>
+      )}
+    </div>
 
     <section class="esy-section">
       <h2 class="esy-h2">Die Grundidee: zwei Ebenen der Wirklichkeit</h2>
@@ -264,16 +281,14 @@ const DOOR = { href: '/de/figures/plato/', buttonLabel: 'Platons Lebensweisheit 
       ))}
     </section>
 
-    <EssayInvite
-      lang={lang}
-      line="Auf Agora Cosmica lässt sich Platons Leben in kurzen Geschichten hören oder in Ruhe lesen. Die Geschichten sind in Mensch-KI-Zusammenarbeit nach seinen Dialogen und den Quellen geschrieben und werden von einer synthetischen Stimme gelesen. Eine Nacherzählung, nie der Mensch selbst."
-      href={DOOR.href}
-      buttonLabel={DOOR.buttonLabel}
-      figureId={DOOR.figureId}
-      moreLinks={[
-        { label: 'Das Höhlengleichnis erklärt', href: '/de/figures/plato/hoehlengleichnis/' },
-      ]}
-    />
+    <div class="pz po-doorbox">
+      <ProseDoor figureId="plato" slug="plato" lang={lang} />
+    </div>
+    <p class="po-colophon">{CAVE_DE.colophon}</p>
+    {RAPHAEL && <p class="po-footcap po-phone-only"><span class="po-qcap-t">{RAPHAEL.de.cap}</span></p>}
+    {(RAPHAEL || ESTIENNE_TITLE) && (
+      <p class="po-credits po-footcredits po-phone-only"><span class="po-credits-h">{CAVE_DE.creditsHead}</span>{RAPHAEL && <> <Cap parts={RAPHAEL.de.credit} /></>}{ESTIENNE_TITLE && ` ${ESTIENNE_TITLE.de.bandCap} ${ESTIENNE_TITLE.de.credit}`}</p>
+    )}
 
     <footer class="esy-sources">
       <p>

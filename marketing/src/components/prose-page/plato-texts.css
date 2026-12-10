@@ -1,0 +1,106 @@
+/* Plato's other text pages in his look (the Apology, the death of Socrates, the Republic, the Ring of Gyges, the
+   Socrates quotes, the Symposium, the German Ideenlehre): what his quotes and German cave pages (plato-pages.css) do
+   not set. Jowett's words upright in the text ink, ours in the second ink or in italics, the stroke over each passage.
+   Every rule hangs on .po-texts under [data-look="plato"], a class only these seven pages carry. */
+
+/* The key line, before the first passage: whose words are whose. */
+[data-look="plato"] .po-texts .po-key { margin: 0 0 26px; padding-top: 10px; border-top: 1px solid var(--look-rule); max-width: 600px; font-family: var(--look-face); font-style: italic; font-size: 15.5px; line-height: 1.45; color: var(--look-ours); }
+/* Under the jump links, whose rule stands just above it, the key needs none of its own. */
+[data-look="plato"] .po-texts .po-key--plain { padding-top: 0; border-top: 0; }
+
+/* Jowett's text: upright, in the text ink, the Stephanus numbers in the same ink and face. */
+[data-look="plato"] .po-texts .tp-prose { font-family: var(--look-face); font-size: 18.5px; line-height: 1.6; color: var(--look-ink); max-width: 600px; }
+[data-look="plato"] .po-texts .tp-prose p { margin: 0 0 0.75em; }
+[data-look="plato"] .po-texts .tp-prose p:last-child { margin-bottom: 0; }
+[data-look="plato"] .po-texts .tp-steph { font-family: var(--look-face); font-size: 0.68em; letter-spacing: 0.02em; color: var(--look-ink); }
+[data-look="plato"] .po-texts p.leo-quote__text { font-family: var(--look-face); font-size: 18.5px; line-height: 1.6; color: var(--look-ink); }
+[data-look="plato"] .po-texts .sq-speaker { color: var(--look-ink); font-variant: normal; letter-spacing: 0; }
+/* His last words, set larger than the passages, as the house page set them. */
+[data-look="plato"] .po-texts p.leo-quote__text.ds-line { font-size: 22px; line-height: 1.45; }
+/* The stroke over each passage, as on the quotes page. */
+[data-look="plato"] .po-texts :is(.ap-speech .tp-prose, .rp-passage .tp-prose, .sy-passage .tp-prose, #scene > .tp-prose) { position: relative; padding-top: 14px; }
+[data-look="plato"] .po-texts :is(.ap-speech .tp-prose, .rp-passage .tp-prose, .sy-passage .tp-prose, #scene > .tp-prose)::before { content: ''; position: absolute; left: 0; top: 0; width: 18px; border-top: 2px solid var(--look-mark); }
+
+/* Ours: the lines on how to read, the notes, the headings over the speeches. */
+[data-look="plato"] .po-texts :is(.tp-howto, .tp-known) { max-width: 600px; font-family: var(--look-face); font-style: italic; font-size: 15.5px; line-height: 1.45; color: var(--look-ours); }
+[data-look="plato"] .po-texts .tp-howto { margin: 0 0 24px; }
+[data-look="plato"] .po-texts .leo-p { max-width: 600px; font-family: var(--look-face); font-style: italic; font-size: 17.5px; line-height: 1.55; color: var(--look-ink); }
+[data-look="plato"] .po-texts .sq-framing { font-style: italic; font-size: 15.5px; color: var(--look-ours); margin-bottom: 1.75rem; }
+[data-look="plato"] .po-texts .leo-ours { font-family: var(--look-face); font-style: italic; font-size: 15.5px; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+[data-look="plato"] .po-texts :is(.leo-p, .tp-known) a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; padding: 11px 0; margin: -11px 0; }
+[data-look="plato"] .po-texts .ds-known a { padding: 0; margin: 0; }
+[data-look="plato"] .po-texts :is(.rp-where, .sy-where, .rg-where, .ds-where) { font-style: italic; font-size: 15.5px; color: var(--look-ours); letter-spacing: 0; }
+[data-look="plato"] .po-texts :is(.rp-where, .sy-where, .rg-where, .ds-where) cite { font-style: normal; font-size: 16px; color: var(--look-ink); letter-spacing: 0.02em; }
+[data-look="plato"] .po-texts .tp-where a { font-style: italic; color: var(--look-ours); letter-spacing: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+[data-look="plato"] .po-texts .ap-speech__h { font-family: var(--look-face); font-size: 25px; line-height: 1.2; color: var(--look-ink); }
+[data-look="plato"] .po-texts .ap-speech__at { font-family: var(--look-face); font-size: 16px; letter-spacing: 0.02em; color: var(--look-ink); font-variant-numeric: oldstyle-nums; }
+
+/* Jowett's margin notes, folded: his words upright, the fold's line ours. */
+[data-look="plato"] .po-texts .tp-fold summary { font-family: var(--look-face); font-style: italic; font-size: 16px; color: var(--look-ours); }
+[data-look="plato"] .po-texts .tp-fold ul { font-family: var(--look-face); font-size: 16px; line-height: 1.5; color: var(--look-ink); }
+[data-look="plato"] .po-texts .tp-fold li::marker { color: var(--look-rule); }
+
+/* The ways to his other pages: italic in the second ink, as the jump links. */
+[data-look="plato"] .po-texts :is(.tpm, .pq-more, .sy-more) a { font-family: var(--look-face); font-style: italic; font-size: 18px; color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* The head: a long title a size smaller on a phone; the Republic's line to the cave page under the fact. */
+[data-look="plato"] .po-texts .po-qhero .rp-own { grid-column: 2; grid-row: 3; margin: 8px 0 0; }
+@media (min-width: 600px) {
+  [data-look="plato"] .po-texts .po-qhero.rp-hero .po-qface { grid-row: 1 / span 4; }
+  [data-look="plato"] .po-texts .po-qhero.rp-hero .po-qband { grid-row: 4; }
+}
+
+/* The colophon closes the English pages after the sources. */
+[data-look="plato"] .po-texts .po-colophon { max-width: 600px; margin: 0 0 28px; }
+/* The whole caption and its credit at the foot, for a phone. */
+[data-look="plato"] .po-texts .po-phone-only { display: none; }
+[data-look="plato"] .po-texts .po-footcap { max-width: 600px; margin: -14px 0 28px; font-family: var(--look-face); font-style: italic; font-size: 14px; line-height: 1.42; color: var(--look-ink); }
+[data-look="plato"] .po-texts .po-footcap a { color: inherit; padding: 14px 0; margin: -14px 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+[data-look="plato"] .po-texts .po-footcredits { margin: -14px 0 28px; }
+
+/* A phone: the text comes first. Raphael small beside the title, his caption's first sentence at him (the rest and
+   the credit at the foot), the key line saying only what is ours, the jump links a size smaller. */
+@media (max-width: 599px) {
+  [data-look="plato"] .po-texts .po-phone-only { display: block; }
+  [data-look="plato"] .po-texts .po-phone-hide, [data-look="plato"] .po-texts .po-key-who { display: none; }
+  [data-look="plato"] .pub-content.po-texts .po-qhero { grid-template-columns: 72px minmax(0, 1fr); column-gap: 12px; margin: 6px 0 14px; }
+  [data-look="plato"] .po-texts .po-qhero .leo-hero__title { font-size: 30px; line-height: 1.02; margin: 0 0 6px; }
+  [data-look="plato"] .po-texts .po-qhero--long .leo-hero__title { font-size: 28px; }
+  [data-look="plato"] .po-texts .po-qhero .leo-hero__fact { font-size: 14.5px; line-height: 1.4; }
+  [data-look="plato"] .po-texts .po-qhero .po-qcap { font-size: 14.5px; line-height: 1.35; margin-top: 8px; }
+  [data-look="plato"] .po-texts .po-qhero .rp-own { margin-top: 4px; }
+  [data-look="plato"] .pub-content.po-texts .leo-jump { margin: 0 0 16px; padding: 0; }
+  [data-look="plato"] .po-texts .leo-jump__list { column-gap: 18px; }
+  [data-look="plato"] .po-texts .leo-jump__link { font-size: 16.5px; }
+  [data-look="plato"] .po-texts .po-key { line-height: 1.4; margin-bottom: 14px; }
+  /* Where the passage follows the key at once (the last words, the story of the ring), its stroke is the gap. */
+  [data-look="plato"] .po-texts .po-key:not(.po-key--plain) { margin-bottom: 4px; }
+  [data-look="plato"] .po-texts :is(.rg-first, .ds-first) { margin-top: 0; }
+  /* The German page: the same, in the German cave's head without Listen. */
+  [data-look="plato"] .pub-content.po-texts.esy .pub-back--top { display: none; }
+  [data-look="plato"] .po-texts .po-hd.po-hd--de { grid-template-columns: 96px minmax(0, 1fr); column-gap: 12px; margin-top: 4px; }
+  [data-look="plato"] .po-texts .po-hd--de .po-face-cap, [data-look="plato"] .po-texts .esy-hero .po-credits { display: none; }
+  [data-look="plato"] .po-texts .po-hd--de .po-band figcaption { font-size: 15px; }
+  [data-look="plato"] .po-texts .po-decap { margin: 8px 0 0; font-family: var(--look-face); font-style: italic; font-size: 14.5px; line-height: 1.35; color: var(--look-ours); }
+  [data-look="plato"] .pub-content.po-texts .esy-hero__lead { margin-top: 14px; }
+  [data-look="plato"] .po-texts .po-dehero { margin-bottom: 30px; }
+}
+
+@media (min-width: 600px) {
+  [data-look="plato"] .po-texts .tp-prose { font-size: 19.5px; }
+}
+@media (min-width: 1100px) {
+  [data-look="plato"] .po-texts .po-key { font-size: 16px; }
+  [data-look="plato"] .po-texts .tp-prose { font-size: 21px; line-height: 1.57; }
+  [data-look="plato"] .po-texts p.leo-quote__text { font-size: 22px; line-height: 1.5; }
+  [data-look="plato"] .po-texts p.leo-quote__text.ds-line { font-size: 27px; line-height: 1.4; }
+  [data-look="plato"] .po-texts :is(.tp-howto, .tp-known) { font-size: 16px; }
+  [data-look="plato"] .po-texts .leo-p { font-size: 18.5px; }
+  [data-look="plato"] .po-texts .ap-speech__h { font-size: 29px; }
+}
+
+/* ---- the German page ---- */
+[data-look="plato"] .po-texts .esy-list { font-family: var(--look-face); font-size: 18.5px; line-height: 1.58; color: var(--look-ink); }
+[data-look="plato"] .po-texts .esy-list > li::marker { color: var(--look-mark); }
+/* The face has no bold: the names of the dialogues stand in italics, as titles do. */
+[data-look="plato"] .po-texts .esy-list strong { font-weight: 400; font-style: italic; color: var(--look-ink); }

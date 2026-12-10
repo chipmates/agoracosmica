@@ -3,6 +3,8 @@
 // Socrates' speech, in Jowett's translation with the Stephanus pages of the 1892
 // printing; then who speaks, where and when, as the dialogue and Wikipedia
 // give it. Rendered from the text module verbatim. English single page.
+// In his look (looks/plato/): the quotes page's head and setting, the key line, the
+// prose door to story 1 and the colophon.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
@@ -11,8 +13,18 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BackLink from '../../../components/BackLink.astro';
 import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
 import TextPageStories from '../../../components/textpage/TextPageStories.astro';
+import Cap from '../../../components/prose-page/Cap.astro';
+import ProseDoor from '../../../components/prose-page/ProseDoor.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+// The house door came with the player's stylesheet; the prose door does not bring it.
+import '../../../player/player.css';
+import '../../../looks/plato/look.css';
+import '../../../looks/base.css';
+import '../../../components/prose-page/prose.css';
+import '../../../components/prose-page/plato-pages.css';
+import '../../../components/prose-page/plato-texts.css';
+import { CAVE, RAPHAEL, ESTIENNE_TITLE } from '../../../components/prose-page/prose';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -33,6 +45,19 @@ const metaTitle = 'Plato’s Symposium: Aristophanes’ Speech and Diotima’s L
 const metaDescription =
   'Aristophanes’ speech on the split humans, whole, and Diotima’s ladder of love from Plato’s Symposium, in Jowett’s translation with Stephanus pages.';
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
+// The house story box gave way to the prose door. Its import stays, so the site's shared style chunks (and with them
+// every other text page) are built as before.
+void TextPageStories;
+// The key line and the colophon in his look, worded for this page. On a phone the key says only what is ours.
+const KEY_WHO = 'The two speeches are Plato’s, in Jowett’s English.';
+const KEY_REST = 'Whatever is ';
+// On a phone the caption's first sentence stands at the picture, and the whole caption and its credit at the foot.
+const CAP_AT = RAPHAEL ? RAPHAEL.cap.indexOf('. ') + 1 : 0;
+if (RAPHAEL && CAP_AT < 1) throw new Error('plato: the caption has no first sentence');
+const CAP_FIRST = RAPHAEL ? RAPHAEL.cap.slice(0, CAP_AT) : '';
+const CAP_REST = RAPHAEL ? RAPHAEL.cap.slice(CAP_AT) : '';
+const COLOPHON =
+  'Set in EB Garamond, a face of today drawn after a type specimen of 1592 that shows Claude Garamond’s roman and Granjon’s italic. The colours are taken from Raphael’s fresco and Estienne’s Plato: the grey-violet and red of Plato’s robes, the ink and paper of 1578. No letter on this page is from Plato’s time.';
 
 type Run = ['t' | 'm', string];
 type Passage = { id: string; speaker: string; marks: number[]; paras: Run[][] };
@@ -99,6 +124,7 @@ const sources = [
 ];
 ---
 <Public
+  look="plato"
   title={metaTitle}
   fullTitle={metaTitle}
   ogTitle={`${metaTitle} | Agora Cosmica`}
@@ -115,7 +141,7 @@ const sources = [
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo po-texts">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -126,12 +152,22 @@ const sources = [
     />
     <BackLink at="top" href="/figures/plato/" label={parentName} />
 
-    <header class="leo-hero">
+    <header class:list={['leo-hero', { 'po-qhero': RAPHAEL, 'po-qhero--long': RAPHAEL }]}>
+      {RAPHAEL && (
+        <figure class="po-qface"><img src={RAPHAEL.narrow.src} width={RAPHAEL.narrow.width} height={RAPHAEL.narrow.height} alt={RAPHAEL.alt} fetchpriority="high" decoding="async" /></figure>
+      )}
       <h1 class="leo-hero__title">{heading}</h1>
       <p class="leo-hero__fact">
         Aristophanes’ speech on the split humans, whole, and Diotima’s ladder of love from
         Socrates’ speech, in Benjamin Jowett’s translation with the Stephanus pages.
       </p>
+      {ESTIENNE_TITLE && (
+        <figure class="po-qband"><img src={ESTIENNE_TITLE.head.src} width={ESTIENNE_TITLE.head.width} height={ESTIENNE_TITLE.head.height} alt={ESTIENNE_TITLE.head.alt} decoding="async" /><figcaption>{ESTIENNE_TITLE.bandCap}</figcaption></figure>
+      )}
+      {RAPHAEL && (
+        <p class="po-qcap"><span class="po-qcap-t">{CAP_FIRST}<span class="po-phone-hide">{CAP_REST}</span></span><span class="po-phone-hide"> <Cap parts={RAPHAEL.credit} /></span>{ESTIENNE_TITLE && <span class="po-qband-credit"> {ESTIENNE_TITLE.bandCap} {ESTIENNE_TITLE.credit}</span>}</p>
+      )}
+      {!RAPHAEL && ESTIENNE_TITLE && <p class="po-qcap po-qband-credit">{ESTIENNE_TITLE.bandCap} {ESTIENNE_TITLE.credit}</p>}
     </header>
 
     <nav class="leo-jump" aria-label="On this page">
@@ -141,6 +177,7 @@ const sources = [
         <li><a class="leo-jump__link" href="#setting">Who speaks, where</a></li>
       </ul>
     </nav>
+    <p class="po-key po-key--plain"><span class="po-key-who">{KEY_WHO}</span> {KEY_REST}<span class="pz-ink-l">{CAVE.ink.light}</span><span class="pz-ink-d">{CAVE.ink.dark}</span>{CAVE.key[1]}</p>
 
     {passages.map((p) => (
       <section class="leo-section sy-passage" id={p.id}>
@@ -204,7 +241,9 @@ const sources = [
       </ul>
     </section>
 
-    <TextPageStories page="symposium" figureId="plato" slug="plato" lang="en" life="Plato’s life" />
+    <div class="pz po-doorbox">
+      <ProseDoor figureId="plato" slug="plato" count="txt_symposium" />
+    </div>
 
     <LeonardoSources
       sources={sources}
@@ -212,6 +251,8 @@ const sources = [
       path={PAGE_PATH}
       note={`Both speeches are the translation by Benjamin Jowett (${symposiumSource.translatorDates}), as Project Gutenberg ebook ${symposiumSource.gutenbergEbook} transcribes it, now in the public domain. We checked them word by word against the scanned text of the third edition, Oxford 1892, volume I. Apart from slips of the scan’s text recognition they differ in two places, both mended to the 1892 reading: the transcription’s “saving” is “saying” there, and two references to Aristotle’s Politics that the transcription prints inside the speech are Jowett’s footnotes there, so they are left out. The Stephanus pages are given without the letters a to e, which the scanned margin does not show. The letters in the list of speeches are Wikipedia’s. Aristophanes’ speech is one paragraph in the transcription. We break it into paragraphs at the end of a sentence, for reading. Jowett’s long dashes are printed as short ones. The headings, the lines under them and the notes on the setting are ours.`}
     />
+    <p class="po-colophon">{COLOPHON}</p>
+    {RAPHAEL && <p class="po-footcap po-phone-only"><span class="po-qcap-t">{RAPHAEL.cap}</span> <Cap parts={RAPHAEL.credit} /></p>}
     <BackLink at="end" href="/figures/plato/" label={parentName} />
   </div>
 </Public>
