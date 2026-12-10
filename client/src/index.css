@@ -918,6 +918,33 @@ button {
 }
 /* look:end woolf */
 
+/* look:mozart (the two objects of his lifetime on his page, on the house's grey: Löschenkohl's silhouette of about
+   1786, Wien Museum inv. 85689, and the first page of Dalla sua pace in his hand, 1788, BnF MS-1548 (8), each value
+   measured on its scan). Two inks. Light: his words in the black of the silhouette, ours in the brown of his ink
+   where it stands lighter. Dark: the silhouette's black as the ground, the paper of his page as his letters, ours in
+   the silhouette's card. */
+[data-look="mozart"] {
+  --look-wall: #d3d2c8;  /* RIJKS cool gray */
+  --look-ink: #171411;   /* the silhouette's black, its median: his words */
+  --look-prose: #4a3d33; /* his ink where it stands full, its most saturated quarter: the house's small lines */
+  --look-ours: #5c4d3f;  /* his ink where it stands lighter, its most saturated quarter: everything of ours */
+  --look-mark: #5c4d3f;  /* as ours */
+  --look-rule: #4c4031;  /* the engraved line of the silhouette's frame */
+  --look-faint: #a8a49b; /* RIJKS mid gray: hairlines only */
+}
+@media (prefers-color-scheme: dark) {
+  [data-look="mozart"] {
+    --look-wall: #171411;  /* the silhouette's black */
+    --look-ink: #d9ceb9;   /* the paper of his page where it is lightest: his words */
+    --look-prose: #d4cab5; /* the same paper, its median: the house's small lines */
+    --look-ours: #c2ab89;  /* the silhouette's card in its shade: everything of ours */
+    --look-mark: #c2ab89;  /* as ours */
+    --look-rule: #c2ab89;  /* the silhouette's card in its shade */
+    --look-faint: #5e5146; /* his ink, its median: hairlines only */
+  }
+}
+/* look:end mozart */
+
 /* =================
    COSMIC PARTICLES (Battery Optimized)
    Paused by default - activate only when needed

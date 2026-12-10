@@ -3,10 +3,14 @@
 // where known: sixteen letters in Lady Wallace's English (1866), four later passages
 // in Krehbiel's English of Kerst's book (1905), with Kerst's notes left out; and
 // three lines that are not his. English page without a DE twin, so no hreflang block.
+// Set in his look (looks/mozart/): his words in the silhouette's black, ours in the brown of his ink, each letter's
+// head in the margin as a letter carries it, his hand of 1788 beside the letters it answers. His words are rendered
+// from the data module at build time.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
 import PlayerDock from '../../../components/player/PlayerDock.astro';
+import StoryDoor from '../../../components/player/StoryDoor.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BackLink from '../../../components/BackLink.astro';
 import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
@@ -16,10 +20,16 @@ import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
 import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/mozart-pages.css';
+import hideUrl from '../../../components/textpage/lovelace-hide.js?url&no-inline';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { numberWord } from '../../../lib/figureWorld';
+import { getStoryChapter } from '../../../lib/stories';
 import { isStoryCompanionPath } from '../../../player/pages';
+import { buildStoryQueue } from '../../../player/queue';
+import { playerStrings } from '../../../player/strings';
 import {
   MOZART_QUOTES_PATH,
   mozartNanette,
@@ -29,6 +39,30 @@ import {
   notByMozart,
 } from '../../../data/texts/mozart-quotes.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import {
+  COLOPHON,
+  CREDITS,
+  DOOR_TIE,
+  END_AFTER,
+  FIRST,
+  FIRST_PLACE,
+  GLOSS,
+  HAND_AFTER,
+  HAND_ASIDES,
+  HAND_OPENING,
+  HAND_PAGE,
+  HIDE,
+  KEY,
+  LABELS,
+  LEDE,
+  NAME,
+  READING,
+  SILHOUETTE,
+  TO_PAGE,
+} from '../../../looks/mozart/look';
+
+// Kept imported so the shared style chunks of the other text pages stay as they were.
+void [TextPageStories, TextPagePassage, TextPageMyths, TextPageMore, BackLink];
 
 const lang = 'en' as const;
 const parentName = getFigureById('mozart', lang)!.name;
@@ -92,6 +126,28 @@ const cite = (q: Quote) => {
   const when = q.place ? `${q.place}, ${q.date}` : 'No date given';
   return q.source === 'wallace' ? `${when}. Wallace, vol. I, letter ${q.letter}` : `${when}. ${S.kerst.short}`;
 };
+// The head stands over the letter, so the citation leaves out the place and date the head already gives.
+const citeShort = (q: Quote) => {
+  const when = q.place ? `${q.place}, ${q.date}. ` : null;
+  const c = cite(q);
+  return when && c.startsWith(when) ? c.slice(when.length) : c;
+};
+const known = (q: Quote) => [
+  ...(q.id === NANETTE ? [`The footnote in Wallace’s edition names the girl: “${mozartNanette}”.`] : []),
+  ...(q.id === BULLINGER ? ['Wallace’s edition dates this letter and letter 107, to his father, the same day.'] : []),
+];
+
+// A note's word is his and must stand in the passage it explains.
+for (const [id, notes] of Object.entries(GLOSS)) {
+  const q = quotes.find((x) => x.id === id);
+  if (!q) throw new Error(`mozart: a note for a passage that is not on the page: ${id}`);
+  for (const [w] of notes) if (w) for (const x of w.split(', ')) if (!q.text.includes(x)) throw new Error(`mozart: "${x}" is not in ${id}`);
+}
+for (const id of Object.keys(HAND_ASIDES)) if (!quotes.some((q) => q.id === id)) throw new Error(`mozart: a cut for a passage that is not on the page: ${id}`);
+const first = quotes.find((q) => q.id === FIRST);
+if (!first) throw new Error(`mozart: the opening passage ${FIRST} is not in the data`);
+const readingWords = READING.trim().split(/\s+/).length;
+if (readingWords < 80 || readingWords > 150) throw new Error(`mozart: the reading has ${readingWords} words`);
 
 const NOT: Record<string, { verdict: string; body: string }> = {
   'love-soul-of-genius': {
@@ -110,6 +166,21 @@ const NOT: Record<string, { verdict: string; body: string }> = {
 type Not = { id: string; line: string; lead: boolean };
 const nots = notByMozart as Not[];
 for (const n of nots) if (!NOT[n.id]) throw new Error(`mozart: no account for ${n.id}`);
+// A cut inside a line is marked with an ellipsis, written as one character (as the house's list of such lines does).
+const shown = (line: string) => line.replace(/\s*\.\.\.\s*$/, ' …').replace(/\s\.\.\.\s/g, ' … ');
+
+// The door: story 1, its title and first sentence from the story file, the sentence cut where it truly ends.
+const queue = buildStoryQueue('mozart', 'wolfgang-amadeus-mozart', parentName, lang);
+const story1 = queue.entries.find((e) => e.n === 1);
+const chapter1 = getStoryChapter('mozart', lang, 1);
+const sentenceOf = (opening: string) => {
+  const ends = [...opening.matchAll(/[.!?](?=["”’]?(\s|$))/g)].map((m) => m.index ?? 0);
+  const cut = ends.find((i) => !/\b(Mr|Mrs|Ms|Dr|St|Rev|Capt|Col|Esq)$/.test(opening.slice(0, i)));
+  return (cut === undefined ? opening : opening.slice(0, cut + 1)).trim();
+};
+const storyFirst = chapter1 ? sentenceOf(chapter1.opening) : null;
+const storyCount = queue.entries.filter((e) => e.n > 0).length;
+const doorWhat = `Agora Cosmica also tells Mozart’s life in ${numberWord(storyCount, lang)} short stories, written with AI from the sources and read by a synthetic voice. ${playerStrings(lang).retellingNote(true)}`;
 
 const mozart = {
   '@type': 'Person',
@@ -139,7 +210,7 @@ const sources = [
   {
     label: `${S.wallace.title}, Project Gutenberg ebook ${S.wallace.gutenbergEbook}`,
     href: S.wallace.url,
-    note: `The sixteen letters, word for word, with their numbers and headings, the note that introduces the letter to Bullinger, and the footnote on Nanette Stein. Lady Wallace’s dates, ${S.wallace.translatorDates}, and Nohl’s, ${S.wallace.nohlDates}, as Gutenberg’s record gives them. The second volume is not on Project Gutenberg.`,
+    note: `Sixteen passages from thirteen of the letters, word for word, with their numbers and headings, the note that introduces the letter to Bullinger, and the footnote on Nanette Stein. Lady Wallace’s dates, ${S.wallace.translatorDates}, and Nohl’s, ${S.wallace.nohlDates}, as Gutenberg’s record gives them. The second volume is not on Project Gutenberg.`,
   },
   {
     label: `${S.kerst.short}, Project Gutenberg ebook ${S.kerst.gutenbergEbook}`,
@@ -148,6 +219,7 @@ const sources = [
   },
   { label: WQ.title, href: WQ.url, note: 'The three lines that are not his, or in doubt.' },
 ];
+const jump = [...groups.map((g) => ({ href: `#${g.id}`, text: g.title })), { href: `#${NOT_ID}`, text: 'Not his, or in doubt' }];
 ---
 <Public
   title={metaTitle}
@@ -163,89 +235,189 @@ const sources = [
   stickyCta={false}
   reading={true}
   schemas={schemas}
+  look="mozart"
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
-    <Breadcrumbs
-      lang={lang}
-      items={[
-        { label: 'Figures', path: '/figures' },
-        { label: parentName, path: '/figures/wolfgang-amadeus-mozart' },
-        { label: heading },
-      ]}
-    />
-    <BackLink at="top" href="/figures/wolfgang-amadeus-mozart/" label={parentName} />
+  <div class="pub-content wm">
+    <div class="wm-top">
+      <header class="wm-head">
+        {SILHOUETTE && (
+          <figure class="wm-shadow">
+            <picture>
+              <source media="(min-width: 1280px)" srcset={SILHOUETTE.wide.src} width={SILHOUETTE.wide.width} height={SILHOUETTE.wide.height} />
+              <img src={SILHOUETTE.narrow.src} width={SILHOUETTE.narrow.width} height={SILHOUETTE.narrow.height} alt={SILHOUETTE.alt} />
+            </picture>
+            <figcaption class="wm-cap">{SILHOUETTE.cap} <span class="wm-credit">{SILHOUETTE.credit}</span></figcaption>
+          </figure>
+        )}
+        <h1 class="wm-title">{heading}</h1>
+        <p class="wm-lede">{LEDE.lede}<span class="wm-lede__more">{LEDE.more}</span>. <a href="#the-twenty">{LEDE.link}</a></p>
+        <p class="wm-key"><span class="wm-day">{KEY.day}</span><span class="wm-night">{KEY.night}</span></p>
+      </header>
+      <section class="wm-first" aria-label={citeShort(first)}>
+        {first.heading ? <p class="wm-date">{first.heading}</p> : first.place && <p class="wm-date wm-date--ours">{`${first.place}, ${first.date}`}</p>}
+        <blockquote class="wm-his"><p>{first.text}</p></blockquote>
+        <p class="wm-where">{who(first)} <cite>{citeShort(first)}.</cite> <a href={`#${first.id}`}>{FIRST_PLACE}</a></p>
+      </section>
+      {HAND_OPENING && (
+        <figure class="wm-opening">
+          <picture class="wm-paper">
+            <source media="(min-width: 1280px)" srcset={`${HAND_OPENING.wideSmall.src} 1040w, ${HAND_OPENING.wide.src} 1724w`} sizes="862px" width={HAND_OPENING.wide.width} height={HAND_OPENING.wide.height} />
+            <img src={HAND_OPENING.narrow.src} width={HAND_OPENING.narrow.width} height={HAND_OPENING.narrow.height} alt={HAND_OPENING.alt} />
+          </picture>
+          <figcaption class="wm-cap">{HAND_OPENING.cap} {HAND_PAGE && <a href="#his-hand">{TO_PAGE}</a>} <span class="wm-credit">{HAND_OPENING.credit}</span></figcaption>
+        </figure>
+      )}
+      <section class="wm-door" data-leo-stories="txt_mozart_quotes" aria-label="The stories">
+        <div class="wm-door__say">
+          {storyFirst && story1 && <p class="wm-door__tie">{DOOR_TIE(story1.title)}</p>}
+          {storyFirst && story1 && <p class="wm-door__line">“{storyFirst}”</p>}
+          <p class="wm-door__what">{doorWhat}</p>
+        </div>
+        <div class="wm-door__do">
+          <StoryDoor figureId="mozart" slug="wolfgang-amadeus-mozart" lang="en" portraits={false} start={1} />
+        </div>
+      </section>
+    </div>
 
-    <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        Twenty passages of Wolfgang Amadeus Mozart’s own words, eighteen from his letters and
-        two as others reported them, each with its date, place and addressee where known.
-      </p>
-    </header>
-
-    <nav class="leo-jump" aria-label="Parts of this page">
-      <ul class="leo-jump__list">
-        {groups.map((g) => <li><a class="leo-jump__link" href={`#${g.id}`}>{g.title}</a></li>)}
-        <li><a class="leo-jump__link" href={`#${NOT_ID}`}>Not his, or in doubt</a></li>
-      </ul>
-    </nav>
+    <section class="wm-part wm-twenty" id="the-twenty">
+      <div class="wm-part__head"><h2 class="wm-h2">{LABELS.twenty}</h2></div>
+      <div class="wm-twenty__body">
+        <div class="wm-twenty__way">
+          <p class="wm-fact">
+            Twenty passages of Wolfgang Amadeus Mozart’s own words, eighteen from his letters and
+            two as others reported them, each with its date, place and addressee where known.
+          </p>
+          <nav class="wm-toc" aria-label="Parts of this page">
+            <ol>{jump.map((j) => <li><a href={j.href}>{j.text}</a></li>)}</ol>
+          </nav>
+          <p class="wm-hidewrap"><button type="button" class="wm-hide" data-wm-hide data-hide={HIDE.hide} data-show={HIDE.show} aria-pressed="false">{HIDE.hide}</button></p>
+        </div>
+        <div class="wm-reading"><h3 class="wm-h3">{LABELS.reading}</h3><p>{READING}</p></div>
+      </div>
+    </section>
 
     {groups.map((g) => (
-      <section class="leo-section" id={g.id}>
-        <h2 class="leo-h2">{g.title}</h2>
-        <p class="tp-howto">{g.howto}</p>
-        <div class="mq-list">
-          {g.items.map((q) => (
-            <TextPagePassage id={q.id} paras={[q.text]} who={who(q)} cite={cite(q)}>
-              {q.id === NANETTE && <p class="tp-known">The footnote in Wallace’s edition names the girl: “{mozartNanette}”.</p>}
-              {q.id === BULLINGER && <p class="tp-known">Wallace’s edition dates this letter and letter 107, to his father, the same day.</p>}
-            </TextPagePassage>
-          ))}
+      <section class="wm-part" id={g.id}>
+        <div class="wm-part__head"><h2 class="wm-h2">{g.title}</h2><p class="wm-howto">{g.howto}</p></div>
+        <div class="wm-letters">
+          {g.items.map((q) => {
+            const a = HAND_ASIDES[q.id];
+            const aside = a && (
+              <figure class:list={['wm-aside', { 'wm-aside--wide': a.wide }]}>
+                {a.widePic ? (
+                  <picture>
+                    <source media="(min-width: 1280px)" srcset={a.widePic.src} width={a.widePic.width} height={a.widePic.height} />
+                    <img class="wm-paper" src={a.pic.src} width={a.pic.width} height={a.pic.height} loading="lazy" alt={a.alt} />
+                  </picture>
+                ) : (
+                  <img class="wm-paper" src={a.pic.src} width={a.pic.width} height={a.pic.height} loading="lazy" alt={a.alt} />
+                )}
+                <figcaption class="wm-cap">{a.cap}{a.toPage && HAND_PAGE && <Fragment> <a href="#his-hand">{TO_PAGE}</a></Fragment>} <span class="wm-credit">{a.credit}</span></figcaption>
+              </figure>
+            );
+            return (
+              <article class="wm-letter" id={q.id}>
+                {q.heading ? <p class="wm-date">{q.heading}</p> : q.place && <p class="wm-date wm-date--ours">{`${q.place}, ${q.date}`}</p>}
+                <blockquote class="wm-his"><p>{q.text}</p></blockquote>
+                <div class="wm-notes">
+                  <p class="wm-who">{who(q)}</p>
+                  <p class="wm-cite"><cite>{citeShort(q)}</cite></p>
+                  {known(q).map((k) => <p class="wm-known">{k}</p>)}
+                  {(GLOSS[q.id] ?? []).map(([w, t]) => <p class="wm-gloss">{w && <Fragment><span class="wm-gloss__w">{w}</span> </Fragment>}{t}</p>)}
+                  {a && !a.wide && aside}
+                </div>
+                {a && a.wide && aside}
+              </article>
+            );
+          })}
         </div>
+        {g.id === HAND_AFTER && HAND_PAGE && (
+          <figure class="wm-page" id="his-hand">
+            <h3 class="wm-h3">{HAND_PAGE.head}</h3>
+            <a class="wm-page__pic wm-paper" href={HAND_PAGE.full.src}>
+              <picture>
+                <source media="(min-width: 800px)" srcset={HAND_PAGE.wide.src} width={HAND_PAGE.wide.width} height={HAND_PAGE.wide.height} />
+                <img src={HAND_PAGE.narrow.src} width={HAND_PAGE.narrow.width} height={HAND_PAGE.narrow.height} loading="lazy" alt={HAND_PAGE.alt} />
+              </picture>
+            </a>
+            <figcaption class="wm-cap wm-page__cap">
+              {HAND_PAGE.cap.map((c, i) => (
+                <div>
+                  {i === 1 && <img class="wm-paper wm-page__later" src={HAND_PAGE.later.src} width={HAND_PAGE.later.width} height={HAND_PAGE.later.height} loading="lazy" alt={HAND_PAGE.later.alt} />}
+                  <p>{c}</p>
+                </div>
+              ))}
+              <p class="wm-credit">{HAND_PAGE.credit}</p>
+            </figcaption>
+          </figure>
+        )}
+        {g.id === END_AFTER && NAME && (
+          <figure class="wm-name">
+            <img class="wm-paper" src={NAME.pic.src} width={NAME.pic.width} height={NAME.pic.height} loading="lazy" alt={NAME.alt} />
+            <figcaption class="wm-cap">{NAME.cap} <span class="wm-credit">{NAME.credit}</span></figcaption>
+          </figure>
+        )}
       </section>
     ))}
 
-    <section class="leo-section" id={NOT_ID}>
-      <h2 class="leo-h2">Lines that are not his, or in doubt</h2>
-      <p class="leo-p">
-        Wikiquote traces one of these to another man and one to a forged letter. For the third
-        it finds no source, and we mark it as a lead.
-      </p>
-      <TextPageMyths
-        items={nots.map((n) => ({
-          id: n.id,
-          line: n.line,
-          lead: n.lead,
-          verdict: NOT[n.id].verdict,
-          body: NOT[n.id].body,
-          links: [{ href: WQ.url, label: 'Wikiquote', external: true }],
-        }))}
-      />
+    <section class="wm-part wm-not" id={NOT_ID}>
+      <div class="wm-part__head">
+        <h2 class="wm-h2">Lines that are not his, or in doubt</h2>
+        <p class="wm-howto">
+          Wikiquote traces one of these to another man and one to a forged letter. For the third
+          it finds no source, and we mark it as a lead.
+        </p>
+      </div>
+      <div class="wm-letters">
+        {nots.map((n) => (
+          <article class="wm-letter wm-myth" id={`not-${n.id}`}>
+            <p class="wm-myth__verdict">{n.lead ? `${NOT[n.id].verdict} · A lead, not traced` : NOT[n.id].verdict}</p>
+            <p class="wm-myth__line">“{shown(n.line)}”</p>
+            <div class="wm-notes">
+              <p class="wm-myth__body">{NOT[n.id].body}</p>
+              <p class="wm-myth__links"><a href={WQ.url} rel="noopener" target="_blank">Wikiquote</a></p>
+            </div>
+          </article>
+        ))}
+      </div>
     </section>
 
-    <TextPageMore
-      title="More of Mozart on this site"
-      links={[{ href: '/figures/wolfgang-amadeus-mozart/', label: parentName }]}
-    />
+    <section class="wm-part wm-end" id="more">
+      <div class="wm-end__col">
+        <h2 class="wm-h2">More of Mozart on this site</h2>
+        <ul class="wm-more"><li><a href="/figures/wolfgang-amadeus-mozart/">{parentName}</a></li></ul>
+        <LeonardoSources
+          sources={sources}
+          title={heading}
+          path={PAGE_PATH}
+          note="Every passage is copied word for word from Lady Wallace’s translation of 1866 or Henry Edward Krehbiel’s of 1905, both now in the public domain, as Project Gutenberg transcribes them. Capitals for emphasis are kept as printed. Double hyphens and long dashes are printed as short dashes, and straight quotation marks as curly ones. The passage on the French language starts at the beginning of its sentence, before the dash where a shorter cut would start. Wallace’s letters keep her headings with their dates and places. The other dates and places, and every addressee, are in our words, from the lines the books print with each passage. The section titles and the notes are ours."
+        />
+        {CREDITS.length > 0 && (
+          <Fragment>
+            <h2 class="wm-h2 wm-h2--small">{LABELS.pictures}</h2>
+            <ul class="wm-pictures">
+              {CREDITS.map((c) => <li>{c.before} <a href={c.href} rel="noopener" target="_blank">{c.link}</a>, {c.after}</li>)}
+            </ul>
+          </Fragment>
+        )}
+        <h2 class="wm-h2 wm-h2--small">{LABELS.type}</h2>
+        {COLOPHON.map((p) => <p class="wm-colophon">{p}</p>)}
+      </div>
+    </section>
 
-    <TextPageStories page="mozart_quotes" figureId="mozart" slug="wolfgang-amadeus-mozart" lang="en" life="Mozart’s life" />
-
-    <LeonardoSources
-      sources={sources}
-      title={heading}
-      path={PAGE_PATH}
-      note="Every passage is copied word for word from Lady Wallace’s translation of 1866 or Henry Edward Krehbiel’s of 1905, both now in the public domain, as Project Gutenberg transcribes them. Capitals for emphasis are kept as printed. Double hyphens and long dashes are printed as short dashes, and straight quotation marks as curly ones. The passage on the French language starts at the beginning of its sentence, before the dash where a shorter cut would start. Dates, places and addressees are given in our words, from the letter headings and the lines the books print with each passage. The headings and the notes are ours."
-    />
-    <BackLink at="end" href="/figures/wolfgang-amadeus-mozart/" label={parentName} />
+    <div class="wm-crumbs">
+      <Breadcrumbs
+        lang={lang}
+        items={[
+          { label: 'Figures', path: '/figures' },
+          { label: parentName, path: '/figures/wolfgang-amadeus-mozart' },
+          { label: heading },
+        ]}
+      />
+    </div>
   </div>
+  <script src="/leonardo/leonardo-doors.js" is:inline defer></script>
+  <script is:inline src={hideUrl} defer></script>
 </Public>
-
-<style>
-  .mq-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2.2rem;
-  }
-</style>

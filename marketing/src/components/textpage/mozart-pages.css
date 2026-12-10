@@ -1,0 +1,261 @@
+/* His type, then the house dressed by a look, pulled in here and not imported by the page, so the two files reach
+   only his page's own style chunk. */
+@import '../../looks/mozart/look.css';
+@import '../../looks/base.css';
+
+/* Mozart's quotes page (.wm): a layout variant of the text-page family for letters. Two inks: his words and the
+   printed heads of his letters in --look-ink, everything of ours in --look-ours (short notes in italic). Every rule
+   hangs on .wm under [data-look="mozart"], so the shared parts stay as they are on every other page. Reads only
+   var(--look-*). */
+:root[data-look="mozart"] .wm { --wm-pad: 16px; max-width: 1360px; margin: 0 auto; padding: 0 var(--wm-pad) 28px; font-family: var(--look-face); font-size: 15px; line-height: 1.5; font-style: normal; color: var(--look-ours); }
+:where(:root[data-look="mozart"]) .wm :where(h1, h2, h3, p, ol, ul, figure, blockquote) { margin: 0; padding: 0; font-weight: 400; }
+:where(:root[data-look="mozart"]) .wm :where(ol, ul) { list-style: none; }
+:root[data-look="mozart"] .wm a { color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+:root[data-look="mozart"] .wm img { display: block; max-width: 100%; height: auto; }
+:root[data-look="mozart"] .wm cite { font-style: inherit; }
+:root[data-look="mozart"] .wm-paper { border: 1px solid var(--look-rule); }
+/* our short notes: italic */
+:root[data-look="mozart"] :is(.wm-cap, .wm-lede, .wm-key, .wm-where, .wm-notes, .wm-howto, .wm-date--ours, .wm-door__line, .wm-door__what, .wm-myth__verdict, .wm-crumbs) { font-style: italic; }
+:root[data-look="mozart"] .wm-cap { font-size: 13.5px; line-height: 1.42; }
+:root[data-look="mozart"] .wm-credit { display: block; font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
+/* the key line names the inks, which change with the device's setting */
+:root[data-look="mozart"] .wm-night { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root[data-look="mozart"] .wm-day { display: none; }
+  :root[data-look="mozart"] .wm-night { display: inline; }
+}
+
+/* the head: the silhouette beside the title */
+:root[data-look="mozart"] .wm-head { display: grid; grid-template-columns: minmax(0, 1fr) 140px; grid-template-rows: auto auto auto 1fr; column-gap: 16px; align-items: start; padding-top: 12px; }
+:root[data-look="mozart"] .wm-shadow { display: contents; }
+/* he faces left, so he stands at the right and looks at his words */
+:root[data-look="mozart"] .wm-shadow picture { grid-column: 2; grid-row: 1 / span 4; }
+:root[data-look="mozart"] .wm-shadow figcaption { grid-column: 1; grid-row: 4; align-self: end; margin-top: 8px; }
+:root[data-look="mozart"] .wm-title { grid-column: 1; grid-row: 1; font-size: 33px; line-height: 1.06; }
+:root[data-look="mozart"] .wm-lede { grid-column: 1; grid-row: 2; margin-top: 8px; font-size: 13.5px; line-height: 1.42; }
+:root[data-look="mozart"] .wm-key { grid-column: 1; grid-row: 3; margin-top: 6px; font-size: 13.5px; line-height: 1.42; }
+:root[data-look="mozart"] .wm-lede__more { display: none; }
+:root[data-look="mozart"] :is(.wm-lede, .wm-where, .wm-cap, .wm-pictures) a { display: inline-block; padding: 13px 3px; margin: -13px -3px; }
+@media (max-width: 359.98px) {
+  :root[data-look="mozart"] .wm-head { grid-template-columns: minmax(0, 1fr) 116px; column-gap: 12px; }
+  :root[data-look="mozart"] .wm-title { font-size: 30px; }
+}
+
+/* his words */
+:root[data-look="mozart"] .wm-his, :root[data-look="mozart"] .wm-date { font-style: normal; color: var(--look-ink); }
+:root[data-look="mozart"] .wm-date--ours { font-style: italic; color: var(--look-ours); }
+:root[data-look="mozart"] .wm-date { text-align: right; font-size: 15px; line-height: 1.4; }
+:root[data-look="mozart"] .wm-his p { font-size: 16.5px; line-height: 1.6; }
+:root[data-look="mozart"] .wm-his p + p { text-indent: 1.4em; }
+
+/* the first passage */
+:root[data-look="mozart"] .wm-first { margin-top: 12px; }
+:root[data-look="mozart"] .wm-first .wm-his p { font-size: 20.5px; line-height: 1.42; margin-top: 2px; }
+:root[data-look="mozart"] .wm-where { margin-top: 8px; font-size: 13.5px; }
+
+/* his hand, the opening */
+:root[data-look="mozart"] .wm-opening { margin: 6px calc(-1 * var(--wm-pad)) 0; }
+:root[data-look="mozart"] .wm-opening .wm-paper { border-left: 0; border-right: 0; }
+:root[data-look="mozart"] .wm-opening picture { display: block; }
+:root[data-look="mozart"] .wm-opening img { width: 100%; }
+:root[data-look="mozart"] .wm-opening figcaption { margin-top: 6px; padding: 0 var(--wm-pad); }
+
+/* the door: the house's own, in the page's second ink */
+:root[data-look="mozart"] .wm-door { margin-top: 22px; padding: 14px 0 0; border-top: 1px solid var(--look-rule); }
+:root[data-look="mozart"] .wm-door__tie { font-size: 15.5px; line-height: 1.45; }
+:root[data-look="mozart"] .wm-door__line { margin-top: 3px; font-size: 20px; line-height: 1.32; }
+:root[data-look="mozart"] .wm-door__what { margin-top: 9px; font-size: 13.5px; line-height: 1.45; }
+:root[data-look="mozart"] .wm-door__do { margin-top: 4px; }
+:root[data-look="mozart"] .wm-door .sp-door { margin: 8px 0 0; padding: 0; border: 0; background: none; text-align: left; max-width: none; --sp-accent: var(--look-ours); --sp-ink: var(--look-ours); --sp-ink-2: var(--look-ours); --sp-ink-3: var(--look-ours); --sp-plate: transparent; --sp-plate-hover: transparent; --sp-hair-strong: var(--look-rule); --sp-hair: var(--look-faint); --sp-disc: var(--look-ours); --sp-disc-hover: var(--look-prose); --sp-disc-ink: var(--look-wall); --sp-ring: var(--look-ours); --sp-ring-track: var(--look-faint); }
+:root[data-look="mozart"] .wm-door .sp-door__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-look="mozart"] .wm-door .sp-door__note { display: none; }
+:root[data-look="mozart"] .wm-door .sp-plate { width: 100%; max-width: 26em; min-height: 60px; padding: 5px 16px 5px 5px; gap: 10px; border-radius: 0; border: 1px solid var(--look-rule); background: none; box-shadow: none; }
+:root[data-look="mozart"] .wm-door .sp-disc { width: 48px; height: 48px; }
+/* a filled play mark, one tap */
+:root[data-look="mozart"] .wm-door .sp-disc__core { width: 44px; height: 44px; border-radius: 50%; box-shadow: none; background: var(--look-ours); color: var(--look-wall); }
+:root[data-look="mozart"] .wm-door .sp-plate__do { font-family: var(--look-face); font-style: normal; font-size: 20px; color: var(--look-ours); }
+:root[data-look="mozart"] .wm-door .sp-plate__what { font-family: var(--look-face); font-style: italic; font-size: 15px; color: var(--look-ours); }
+:root[data-look="mozart"] .wm-door :is(.sp-label, .sp-label > summary, .sp-label > p) { font-family: var(--look-face); font-style: italic; color: var(--look-prose); }
+/* two thin signs of the house's label take the strongest ink: no pixel of them reaches a stroke's core */
+:root[data-look="mozart"] .wm-door .sp-label__i { border-radius: 0; font-style: normal; color: var(--look-ink); border-color: var(--look-rule); }
+:root[data-look="mozart"] .wm-door .sp-label__half > span[aria-hidden] { color: var(--look-ink); }
+:root[data-look="mozart"] .wm-door .sp-textlink { font-family: var(--look-face); font-style: italic; font-size: 15.5px; color: var(--look-ours); text-decoration-color: var(--look-ours); }
+:root[data-look="mozart"] .wm-door .sp-hero__links { column-gap: 22px; }
+
+/* a part: the silhouette's double rule opens it */
+:root[data-look="mozart"] .wm-part { margin-top: 36px; padding-top: 14px; border-top: 4px double var(--look-rule); scroll-margin-top: 5rem; }
+:root[data-look="mozart"] .wm-h2 { font-size: 25px; line-height: 1.2; }
+:root[data-look="mozart"] .wm-howto { margin-top: 6px; font-size: 14px; line-height: 1.45; }
+:root[data-look="mozart"] .wm-h3 { font-size: 19px; line-height: 1.25; }
+
+/* the twenty: what the page holds, the way to its parts as ruled rows, and our reading */
+:root[data-look="mozart"] .wm-fact { margin-top: 8px; font-size: 16px; line-height: 1.5; }
+:root[data-look="mozart"] .wm-toc ol { margin-top: 12px; border-top: 1px solid var(--look-rule); }
+:root[data-look="mozart"] .wm-toc li { border-bottom: 1px solid var(--look-faint); }
+:root[data-look="mozart"] .wm-toc li:last-child { border-bottom-color: var(--look-rule); }
+:root[data-look="mozart"] .wm-toc a { display: flex; align-items: center; min-height: 45px; font-size: 17px; line-height: 1.25; text-decoration: none; }
+:root[data-look="mozart"] .wm-hidewrap { margin-top: 14px; }
+:root[data-look="mozart"] .wm-hide { font: inherit; font-style: italic; font-size: 15px; color: var(--look-ours); background: none; border: 1px solid var(--look-rule); border-radius: 0; min-height: 44px; padding: 0 14px; cursor: pointer; }
+:root[data-look="mozart"] .wm-reading { margin-top: 24px; }
+:root[data-look="mozart"] .wm-reading p { margin-top: 6px; font-size: 15.5px; line-height: 1.56; }
+:root[data-look="mozart"] .wm.is-bare :is(.wm-gloss, .wm-known, .wm-reading) { display: none; }
+
+/* a letter: its head as a letter carries it, at the right; then his words; then ours */
+:root[data-look="mozart"] .wm-letter { margin-top: 26px; scroll-margin-top: 5.5rem; }
+:root[data-look="mozart"] .wm-letter + .wm-letter { padding-top: 22px; border-top: 1px solid var(--look-faint); }
+:root[data-look="mozart"] .wm-letter .wm-his { margin-top: 4px; }
+:root[data-look="mozart"] .wm-notes { margin-top: 8px; font-size: 13.5px; line-height: 1.45; }
+:root[data-look="mozart"] :is(.wm-known, .wm-gloss) { margin-top: 5px; }
+/* the glossed word stands as in his text: upright, in his ink */
+:root[data-look="mozart"] .wm-gloss__w { font-style: normal; color: var(--look-ink); }
+:root[data-look="mozart"] .wm-aside { margin-top: 14px; }
+:root[data-look="mozart"] .wm-aside img { width: 100%; }
+:root[data-look="mozart"] .wm-notes .wm-aside { max-width: 360px; }
+:root[data-look="mozart"] .wm-aside figcaption { margin-top: 5px; }
+
+/* the page in his hand */
+:root[data-look="mozart"] .wm-page { margin: 34px calc(-1 * var(--wm-pad)) 0; scroll-margin-top: 5.5rem; }
+:root[data-look="mozart"] .wm-page .wm-h3 { margin: 0 var(--wm-pad) 8px; }
+:root[data-look="mozart"] .wm-page__pic { display: block; border-left: 0; border-right: 0; }
+:root[data-look="mozart"] .wm-page__pic img { width: 100%; }
+:root[data-look="mozart"] .wm-page__cap { margin: 8px var(--wm-pad) 0; font-size: 14px; line-height: 1.45; }
+:root[data-look="mozart"] .wm-page__cap div + div { margin-top: 8px; }
+:root[data-look="mozart"] .wm-page__later { width: 100%; max-width: 358px; margin: 2px 0 6px; }
+:root[data-look="mozart"] .wm-page__cap .wm-credit { margin-top: 8px; }
+
+/* his engraved name closes his own words */
+:root[data-look="mozart"] .wm-name { margin-top: 34px; }
+:root[data-look="mozart"] .wm-name img { width: 100%; max-width: 300px; }
+:root[data-look="mozart"] .wm-name figcaption { margin-top: 6px; }
+
+/* lines that are not his: never his ink */
+:root[data-look="mozart"] .wm-myth__verdict { font-size: 15px; line-height: 1.4; }
+:root[data-look="mozart"] .wm-myth__line { margin-top: 4px; font-size: 17px; line-height: 1.5; }
+:root[data-look="mozart"] .wm-myth__body { font-style: normal; }
+:root[data-look="mozart"] .wm-myth__links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* the end: more, sources, cite, pictures, type */
+:root[data-look="mozart"] .wm-more a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16.5px; }
+:root[data-look="mozart"] .wm-h2--small { margin-top: 26px; font-size: 19px; }
+:root[data-look="mozart"] .wm-pictures { margin-top: 8px; font-size: 14px; line-height: 1.45; }
+:root[data-look="mozart"] .wm-pictures li + li { margin-top: 8px; }
+:root[data-look="mozart"] .wm-colophon { margin-top: 12px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* the end: the house's sources block in the page's dress */
+:root[data-look="mozart"] .wm .leo-sources { margin: 0; padding: 0; border: 0; color: var(--look-ours); }
+:root[data-look="mozart"] .wm .leo-sources__title { margin: 26px 0 0; font-family: var(--look-face); font-weight: 400; font-style: normal; font-size: 19px; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="mozart"] .wm .leo-sources__list { display: block; margin: 4px 0 0; padding: 0; list-style: none; max-width: none; font-size: 14px; line-height: 1.45; color: var(--look-ours); }
+:root[data-look="mozart"] .wm .leo-sources__list li { margin-top: 10px; }
+:root[data-look="mozart"] .wm .leo-sources__list li::marker { content: none; }
+:root[data-look="mozart"] .wm .leo-sources__list a { display: inline-flex; align-items: center; min-height: 44px; color: var(--look-ours); overflow-wrap: anywhere; }
+:root[data-look="mozart"] .wm .leo-sources__note { display: block; }
+:root[data-look="mozart"] .wm :is(.leo-sources__text, .leo-sources__cite) { margin: 12px 0 0; max-width: none; font-size: 14px; line-height: 1.5; color: var(--look-ours); overflow-wrap: anywhere; }
+:root[data-look="mozart"] .wm .leo-sources__cite-label { display: block; margin: 0; font-family: var(--look-face); font-size: 16.5px; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+
+/* the way back, at the page's foot: the house's crumbs as plain links */
+:root[data-look="mozart"] .wm-crumbs { margin-top: 30px; border-top: 1px solid var(--look-faint); font-style: italic; }
+:root[data-look="mozart"] .wm-crumbs .pub-breadcrumbs { margin: 0; padding: 0; font-family: var(--look-face); color: var(--look-ours); }
+:root[data-look="mozart"] .wm-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+:root[data-look="mozart"] .wm-crumbs li { display: flex; align-items: center; min-height: 44px; font-size: inherit; }
+:root[data-look="mozart"] .wm-crumbs a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; margin: 0; padding: 0; color: var(--look-ours); }
+:root[data-look="mozart"] .wm-crumbs [aria-current] { color: var(--look-ours); }
+:root[data-look="mozart"] .wm-crumbs .pub-breadcrumbs__sep { display: none; }
+:root[data-look="mozart"] .wm-crumbs li:last-child { display: none; }
+
+@media (min-width: 700px) and (max-width: 1279.98px) {
+  :root[data-look="mozart"] .wm { max-width: 640px; }
+  :root[data-look="mozart"] .wm-page { margin-left: 0; margin-right: 0; }
+  :root[data-look="mozart"] .wm-page__pic { border-left: 1px solid var(--look-rule); border-right: 1px solid var(--look-rule); }
+  :root[data-look="mozart"] :is(.wm-page .wm-h3, .wm-page__cap) { margin-left: 0; margin-right: 0; }
+  :root[data-look="mozart"] .wm-opening .wm-paper { border: 1px solid var(--look-rule); }
+  :root[data-look="mozart"] .wm-opening figcaption { padding: 0; }
+  /* the top as on the wide screen: the silhouette at the right of the title and of his first words, looking at them */
+  :root[data-look="mozart"] .wm-top { display: grid; grid-template-columns: minmax(0, 1fr) 210px; column-gap: 24px; align-items: start; padding-top: 20px; }
+  :root[data-look="mozart"] .wm-head { display: contents; }
+  :root[data-look="mozart"] .wm-shadow { display: block; grid-column: 2; grid-row: 1 / span 4; margin-top: 8px; }
+  :root[data-look="mozart"] .wm-shadow img { width: 100%; }
+  :root[data-look="mozart"] .wm-title { grid-column: 1; grid-row: 1; font-size: 46px; }
+  :root[data-look="mozart"] .wm-lede { grid-column: 1; grid-row: 2; font-size: 15px; margin-top: 10px; }
+  :root[data-look="mozart"] .wm-key { grid-column: 1; grid-row: 3; font-size: 15px; margin-top: 4px; }
+  :root[data-look="mozart"] .wm-lede__more { display: inline; }
+  :root[data-look="mozart"] .wm-first { grid-column: 1; grid-row: 4; margin-top: 16px; }
+  :root[data-look="mozart"] .wm-first .wm-his p { font-size: 23px; }
+  :root[data-look="mozart"] .wm-opening { grid-column: 1 / -1; grid-row: 5; margin: 14px 0 0; }
+  :root[data-look="mozart"] .wm-door { grid-column: 1 / -1; grid-row: 6; }
+  :root[data-look="mozart"] .wm-crumbs li:last-child { display: flex; }
+}
+@media (min-width: 1000px) and (max-width: 1279.98px) {
+  :root[data-look="mozart"] .wm { max-width: 720px; }
+  :root[data-look="mozart"] .wm-top { grid-template-columns: minmax(0, 1fr) 230px; }
+}
+
+@media (min-width: 1280px) {
+  :root[data-look="mozart"] .wm { --wm-pad: 40px; --wm-cols: 210px minmax(0, 600px) minmax(0, 1fr); --wm-gap: 52px; font-size: 16px; padding-bottom: 36px; }
+  :root[data-look="mozart"] .wm-cap { font-size: 14.5px; }
+  :root[data-look="mozart"] .wm-credit { font-size: 13px; }
+  /* the top: his words across the margin and the text column, the silhouette at the right, looking at them */
+  :root[data-look="mozart"] .wm-top { display: grid; grid-template-columns: var(--wm-cols); column-gap: var(--wm-gap); align-items: start; padding-top: 14px; }
+  :root[data-look="mozart"] .wm-lede__more { display: inline; }
+  :root[data-look="mozart"] .wm-head { display: contents; }
+  :root[data-look="mozart"] .wm-shadow { display: block; grid-column: 3; grid-row: 1 / span 5; width: min(320px, 100%); margin-top: 8px; }
+  :root[data-look="mozart"] .wm-shadow img { width: 100%; }
+  :root[data-look="mozart"] .wm-shadow figcaption { margin-top: 8px; }
+  :root[data-look="mozart"] .wm-title { grid-column: 1 / span 2; grid-row: 1; font-size: 58px; line-height: 1.05; }
+  :root[data-look="mozart"] .wm-lede { grid-column: 1 / span 2; grid-row: 2; margin-top: 10px; font-size: 16px; }
+  :root[data-look="mozart"] .wm-key { grid-column: 1 / span 2; grid-row: 3; margin-top: 2px; font-size: 16px; }
+  :root[data-look="mozart"] .wm-first { grid-column: 1 / span 2; grid-row: 4; margin-top: 10px; }
+  :root[data-look="mozart"] .wm-first .wm-his p { font-size: 31px; line-height: 1.38; }
+  :root[data-look="mozart"] .wm-date { font-size: 16.5px; }
+  :root[data-look="mozart"] .wm-first .wm-date { font-size: 18px; }
+  :root[data-look="mozart"] .wm-where { font-size: 15px; }
+  :root[data-look="mozart"] .wm-opening { grid-column: 1 / span 2; grid-row: 5; margin: 10px 0 0; }
+  :root[data-look="mozart"] .wm-opening .wm-paper { border: 1px solid var(--look-rule); }
+  :root[data-look="mozart"] .wm-opening figcaption { padding: 0; }
+  /* the door: a ruled band as wide as his score above it */
+  :root[data-look="mozart"] .wm-door { grid-column: 1 / span 2; grid-row: 6; margin-top: 34px; padding: 20px 0 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26em); column-gap: var(--wm-gap); align-items: start; }
+  :root[data-look="mozart"] .wm-door__tie { font-size: 17px; }
+  :root[data-look="mozart"] .wm-door__line { font-size: 25px; }
+  :root[data-look="mozart"] .wm-door__what { font-size: 14.5px; margin-top: 12px; }
+  :root[data-look="mozart"] .wm-door__do { margin-top: 0; }
+  :root[data-look="mozart"] .wm-door .sp-door { margin-top: 0; }
+
+  :root[data-look="mozart"] .wm-part { margin-top: 56px; padding-top: 18px; }
+  :root[data-look="mozart"] :is(.wm-part__head, .wm-letter, .wm-end, .wm-twenty__body) { display: grid; grid-template-columns: var(--wm-cols); column-gap: var(--wm-gap); align-items: start; }
+  :root[data-look="mozart"] .wm-h2 { grid-column: 2; font-size: 32px; }
+  :root[data-look="mozart"] .wm-howto { grid-column: 3; margin-top: 10px; font-size: 15px; max-width: 26em; }
+  :root[data-look="mozart"] .wm-twenty__way { grid-column: 2; }
+  :root[data-look="mozart"] .wm-fact { font-size: 18px; margin-top: 10px; }
+  :root[data-look="mozart"] .wm-toc a { font-size: 19px; min-height: 48px; }
+  :root[data-look="mozart"] .wm-reading { grid-column: 3; margin-top: 10px; max-width: 26em; }
+  :root[data-look="mozart"] .wm-reading p { font-size: 16px; }
+  :root[data-look="mozart"] .wm-h3 { font-size: 22px; }
+  :root[data-look="mozart"] .wm-letter { margin-top: 34px; }
+  :root[data-look="mozart"] .wm-letter + .wm-letter { padding-top: 30px; }
+  /* the head stands in the margin before the first line, as the names of the parts stand before his staves */
+  :root[data-look="mozart"] .wm-letter :is(.wm-date, .wm-myth__verdict) { grid-column: 1; padding-top: 3px; text-align: right; }
+  :root[data-look="mozart"] .wm-letter .wm-his, :root[data-look="mozart"] .wm-myth__line { grid-column: 2; margin-top: 0; }
+  :root[data-look="mozart"] .wm-his p { font-size: 19px; line-height: 1.6; }
+  :root[data-look="mozart"] .wm-notes { grid-column: 3; margin-top: 5px; font-size: 15px; max-width: 26em; }
+  :root[data-look="mozart"] .wm-aside--wide { display: contents; }
+  :root[data-look="mozart"] .wm-aside--wide picture { grid-column: 2; margin-top: 16px; }
+  :root[data-look="mozart"] .wm-aside--wide figcaption { grid-column: 3; margin-top: 16px; max-width: 26em; }
+  :root[data-look="mozart"] .wm-name { display: grid; grid-template-columns: var(--wm-cols); column-gap: var(--wm-gap); align-items: end; margin-top: 44px; }
+  :root[data-look="mozart"] .wm-name img { grid-column: 2; max-width: 340px; }
+  :root[data-look="mozart"] .wm-name figcaption { grid-column: 3; max-width: 26em; margin-top: 0; }
+  :root[data-look="mozart"] .wm-myth__line { font-size: 20px; }
+  :root[data-look="mozart"] .wm-myth__verdict { font-size: 16px; }
+  :root[data-look="mozart"] .wm-page { margin: 56px 0 0; }
+  :root[data-look="mozart"] .wm-page .wm-h3 { margin: 0 0 10px; font-size: 24px; }
+  :root[data-look="mozart"] .wm-page__pic { border: 1px solid var(--look-rule); max-width: 1180px; }
+  :root[data-look="mozart"] .wm-page__cap { margin: 12px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; max-width: 1180px; font-size: 15px; }
+  :root[data-look="mozart"] .wm-page__cap div + div { margin-top: 0; }
+  :root[data-look="mozart"] .wm-page__cap .wm-credit { grid-column: 1 / -1; margin-top: 10px; }
+  :root[data-look="mozart"] .wm-h2--small { font-size: 23px; margin-top: 34px; }
+  :root[data-look="mozart"] .wm-end__col { grid-column: 2; }
+  :root[data-look="mozart"] :is(.wm-colophon, .wm-pictures) { font-size: 15px; }
+  :root[data-look="mozart"] .wm :is(.leo-sources__list, .leo-sources__text, .leo-sources__cite) { font-size: 15px; }
+  :root[data-look="mozart"] .wm .leo-sources__title { font-size: 23px; margin-top: 34px; }
+  :root[data-look="mozart"] .wm-crumbs { margin-top: 44px; }
+  :root[data-look="mozart"] .wm-crumbs ol { font-size: 14.5px; }
+  :root[data-look="mozart"] .wm-crumbs li:last-child { display: flex; }
+}

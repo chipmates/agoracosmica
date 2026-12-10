@@ -1,0 +1,23 @@
+/* Mozart's look: its face. Its colours stand in client/src/index.css under [data-look="mozart"]. Values only: no
+   layout here. One family for the whole page: Libre Caslon Text, upright for his words and the heads of the letters,
+   italic for ours. The two files are the ones Woolf's look serves, the same bytes, used by reference with the licence
+   beside them. His hand and the engraved script stand only in the pictures, so no script face is loaded. */
+/* type:start */
+@font-face {
+  font-family: 'Mozart Caslon';
+  src: url('../woolf/fonts/libre-caslon-text-v5-latin-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Mozart Caslon';
+  src: url('../woolf/fonts/libre-caslon-text-v5-latin-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */
+[data-look="mozart"] {
+  --look-face: 'Mozart Caslon', 'Libre Caslon Text', Georgia, 'Times New Roman', serif;
+}

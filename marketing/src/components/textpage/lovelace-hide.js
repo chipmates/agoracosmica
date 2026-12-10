@@ -1,11 +1,13 @@
-// "Hide our notes" on Ada Lovelace's quotes page (.al), Jane Austen's Pride and Prejudice page (.ja) and Virginia
-// Woolf's A Room of One's Own page (.vw): the notes of ours around her words go, her words stay. Loaded by its
-// address: an inline script would need its hash in the shared CSP header list.
+// "Hide our notes" on Ada Lovelace's quotes page (.al), Jane Austen's Pride and Prejudice page (.ja), Virginia
+// Woolf's A Room of One's Own page (.vw) and Mozart's quotes page (.wm): the notes of ours around the figure's words
+// go, the figure's words stay. Loaded by its address: an inline script would need its hash in the shared CSP header
+// list.
 (() => {
   const PAGES = [
     { root: '.al:not([data-al-ready])', ready: 'alReady', button: '[data-al-hide]' },
     { root: '.ja:not([data-ja-ready])', ready: 'jaReady', button: '[data-ja-hide]' },
     { root: '.vw:not([data-vw-ready])', ready: 'vwReady', button: '[data-vw-hide]' },
+    { root: '.wm:not([data-wm-ready])', ready: 'wmReady', button: '[data-wm-hide]' },
   ];
   const setUp = () => {
     PAGES.forEach(({ root, ready, button }) => {
