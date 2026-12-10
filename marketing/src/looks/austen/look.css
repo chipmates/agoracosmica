@@ -1,0 +1,31 @@
+/* Jane Austen's look: its faces. Its colours stand in client/src/index.css under [data-look="austen"]. Values only.
+   Old Standard sets the title, the heads and her words at every width: the Lovelace look's cut, used by reference
+   (one file for both looks, its licence beside it there). Literata, the house's reading face (files and licence in
+   public/fonts/literata/), sets our words, in italics. */
+/* type:start */
+@font-face {
+  font-family: 'Austen Modern';
+  src: url('../lovelace/fonts/lovelace-modern-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Austen Reader';
+  src: url('/fonts/literata/literata-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Austen Reader';
+  src: url('/fonts/literata/literata-400i-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */
+[data-look="austen"] {
+  --look-face: 'Austen Reader', Georgia, 'Times New Roman', serif;
+  --look-face-modern: 'Austen Modern', 'Old Standard TT', Georgia, 'Times New Roman', serif;
+}

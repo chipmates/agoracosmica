@@ -250,23 +250,6 @@ export const prideQuotes = [
     ]
   },
   {
-    "id": "my-good-opinion-once-lost-is",
-    "volume": 1,
-    "chapter": 11,
-    "chapter1894": 11,
-    "speaker": "Mr. Darcy",
-    "toWhom": "Elizabeth",
-    "narration": false,
-    "parts": [
-      {
-        "who": null,
-        "text": "My good opinion once lost is lost for ever."
-      }
-    ],
-    "quoted": false,
-    "differs1813": []
-  },
-  {
     "id": "follies-and-nonsense-whims-and-inconsistencies",
     "volume": 1,
     "chapter": 11,
@@ -278,6 +261,23 @@ export const prideQuotes = [
       {
         "who": null,
         "text": "I hope I never ridicule what is wise or good. Follies and nonsense, whims and inconsistencies, do divert me, I own, and I laugh at them whenever I can."
+      }
+    ],
+    "quoted": false,
+    "differs1813": []
+  },
+  {
+    "id": "my-good-opinion-once-lost-is",
+    "volume": 1,
+    "chapter": 11,
+    "chapter1894": 11,
+    "speaker": "Mr. Darcy",
+    "toWhom": "Elizabeth",
+    "narration": false,
+    "parts": [
+      {
+        "who": null,
+        "text": "My good opinion once lost is lost for ever."
       }
     ],
     "quoted": false,

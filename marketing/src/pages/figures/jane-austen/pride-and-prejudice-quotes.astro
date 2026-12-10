@@ -3,10 +3,13 @@
 // 1894, each with who says it to whom and the 1813 volume and chapter numbers;
 // then four lines of the 2005 film that are not in the novel.
 // Rendered from the text module verbatim. English single page, no hreflang.
+// Set in her look (looks/austen/): the page opens as the book of 1813 opens, under the heads its first printing gives
+// a chapter; her words upright in the book's face, ours in italics in the red of her seal.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
 import PlayerDock from '../../../components/player/PlayerDock.astro';
+import StoryDoor from '../../../components/player/StoryDoor.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BackLink from '../../../components/BackLink.astro';
 import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
@@ -15,10 +18,16 @@ import TextPageQuote from '../../../components/textpage/TextPageQuote.astro';
 import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/austen-pages.css';
+import hideUrl from '../../../components/textpage/lovelace-hide.js?url&no-inline';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { numberWord } from '../../../lib/figureWorld';
+import { getStoryChapter } from '../../../lib/stories';
 import { isStoryCompanionPath } from '../../../player/pages';
+import { buildStoryQueue } from '../../../player/queue';
+import { playerStrings } from '../../../player/strings';
 import {
   PRIDE_PREJUDICE_QUOTES_PATH,
   prideFilmLines,
@@ -27,6 +36,23 @@ import {
   prideVolumesSource,
 } from '../../../data/texts/pride-prejudice-quotes.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import {
+  COLOPHON,
+  DOOR,
+  FIRST_PAGE,
+  GLOSSES,
+  KEY,
+  LETTER,
+  LETTER_PAGE,
+  READING,
+  TITLE_LEAF,
+  WATSONS,
+  ruleHtml,
+  type Beside,
+} from '../../../looks/austen/look';
+
+// Kept imported so the shared style chunks of the other text pages stay as they were.
+void [TextPageStories, TextPageQuote, TextPageMyths, BackLink];
 
 const lang = 'en' as const;
 const parentName = getFigureById('austen', lang)!.name;
@@ -36,6 +62,8 @@ const heading = 'Pride and Prejudice quotes';
 const metaTitle = 'Pride and Prejudice Quotes by Volume and Chapter, Sourced';
 const metaDescription =
   'Thirty-two passages from Jane Austen’s Pride and Prejudice, each with who says it to whom and its volume and chapter, and four film lines not in the novel.';
+const holds =
+  'Thirty-two passages from Jane Austen’s novel of 1813 in the order they come, each with who says it to whom and its volume and chapter, in the text of the 1894 edition.';
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
 
 type Quote = {
@@ -62,6 +90,13 @@ const byId = (id: string) => {
   const q = quotes.find((x) => x.id === id);
   if (!q) throw new Error(`Pride and Prejudice quotes: no passage ${id}`);
   return q;
+};
+const roman = (n: number) => {
+  let out = '';
+  for (const [v, r] of [[50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']] as const) {
+    while (n >= v) { out += r; n -= v; }
+  }
+  return out;
 };
 
 // The film lines, each tied to the novel's nearest words on this page.
@@ -107,6 +142,58 @@ const FILM_LINK: Record<string, { href: string; label: string }> = {
   bewitched: { href: '#not-film-bewitched', label: 'The film’s “bewitched me body and soul”' },
   'in-vain-have-i-struggled': { href: '#not-film-ardently', label: 'The film’s “Most ardently”' },
 };
+// A cut inside a line is marked with an ellipsis, written as one character (as the house's list of such lines does).
+const shown = (line: string) => line.replace(/\s*\.\.\.\s*$/, ' …').replace(/\s\.\.\.\s/g, ' … ');
+
+// A gloss shows only with a meaning read in a source; its word is marked where it first stands in the passage.
+const glossesOf = (id: string) => GLOSSES.filter((g) => g.passage === id && g.meaning);
+for (const g of GLOSSES) byId(g.passage);
+const marked = (q: Quote, text: string) => {
+  const parts: { t: string; w: boolean }[] = [];
+  let rest = text;
+  for (const g of glossesOf(q.id)) {
+    const i = rest.indexOf(g.word);
+    if (i < 0) continue;
+    parts.push({ t: rest.slice(0, i), w: false }, { t: g.word, w: true });
+    rest = rest.slice(i + g.word.length);
+  }
+  parts.push({ t: rest, w: false });
+  return parts.filter((p) => p.t);
+};
+for (const g of GLOSSES.filter((x) => x.meaning)) {
+  if (!byId(g.passage).parts.some((p) => p.text.includes(g.word))) throw new Error(`austen: "${g.word}" is not in ${g.passage}`);
+}
+
+// Objects beside the passage they answer: written once, placed by width in the stylesheet.
+const BESIDE = [WATSONS, LETTER].filter((b): b is Beside => b !== null);
+for (const b of BESIDE) byId(b.beside);
+const besideOf = (id: string) => BESIDE.filter((b) => b.beside === id);
+
+// Story 1 opens the door. Its first sentence is cut at its true end: a title's point ("Mrs.") is no end.
+const story1 = getStoryChapter('austen', lang, 1);
+const sentenceOf = (opening: string) => {
+  const ends = [...opening.matchAll(/[.!?](?=\s|$)/g)].map((m) => m.index ?? 0);
+  const cut = ends.find((i) => !/\b(Mr|Mrs|Ms|Dr|St|Rev|Capt|Col|Esq)$/.test(opening.slice(0, i)));
+  return (cut === undefined ? opening : opening.slice(0, cut + 1)).trim();
+};
+const storyFirst = story1 ? sentenceOf(story1.opening) : null;
+const storyCount = buildStoryQueue('austen', 'jane-austen', parentName, lang).entries.filter((e) => e.n > 0).length;
+const doorWhat = `Agora Cosmica also tells Jane Austen’s life in ${numberWord(storyCount, lang)} short stories, written with AI from the sources and read by a synthetic voice. ${playerStrings(lang).retellingNote(true)}`;
+
+const [v1, v2, v3] = VOLS.map((v) => ({ ...v, quotes: quotes.filter((q) => q.volume === v.n) }));
+const q1 = v1.quotes[0];
+// The first read: every passage of the first chapter.
+const group = v1.quotes.filter((q) => q.chapter === q1.chapter);
+const rest = v1.quotes.slice(group.length);
+// The first read is drawn without the extras a later passage may carry; a first-chapter passage with one is a fault.
+for (const q of group) {
+  if (q.differs1813.some((d) => d.y1813 === 'blameable') || FILM_LINK[q.id] || besideOf(q.id).length) {
+    throw new Error(`austen: ${q.id} in the first read carries a note this part of the page does not draw`);
+  }
+}
+if (glossesOf(q1.id).length) throw new Error('austen: the first sentence carries a gloss the opening does not draw');
+const withHeads = (list: Quote[], last: number | null) =>
+  list.map((q, i) => ({ q, head: q.chapter !== (i === 0 ? last : list[i - 1].chapter) ? `Chapter ${roman(q.chapter)}.` : null }));
 
 const austen = {
   '@type': 'Person',
@@ -145,7 +232,7 @@ const sources = [
   {
     label: prideVolumesSource.title,
     href: prideVolumesSource.url,
-    note: 'The 1813 volume and chapter numbers of each passage (23, 19 and 19 chapters), the 1813 title page this file repeats before each volume, and our comparison of the wording. No word of this file is quoted.',
+    note: 'The 1813 volume and chapter numbers of each passage (23, 19 and 19 chapters), the 1813 title page this file repeats before each volume, and our comparison of the wording. Only one word of this file is quoted, “blameable”.',
   },
   {
     label: 'Wikiquote, “Pride and Prejudice (2005 film)”',
@@ -168,105 +255,240 @@ const sources = [
   stickyCta={false}
   reading={true}
   schemas={schemas}
+  look="austen"
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
-    <Breadcrumbs
-      lang={lang}
-      items={[
-        { label: 'Figures', path: '/figures' },
-        { label: parentName, path: '/figures/jane-austen' },
-        { label: heading },
-      ]}
-    />
-    <BackLink at="top" href="/figures/jane-austen/" label={parentName} />
-
-    <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        Thirty-two passages from Jane Austen’s novel of 1813 in the order they come, each
-        with who says it to whom and its volume and chapter, in the text of the 1894 edition.
-      </p>
-    </header>
-
-    <nav class="leo-jump" aria-label="Volumes of the novel">
-      <ul class="leo-jump__list">
-        {VOLS.map((v) => (
-          <li><a class="leo-jump__link" href={`#volume-${v.n}`}>{v.label}</a></li>
-        ))}
-        <li><a class="leo-jump__link" href="#film">Film lines</a></li>
-      </ul>
-    </nav>
-
-    {VOLS.map((v) => (
-      <section class="leo-section" id={`volume-${v.n}`}>
-        <h2 class="leo-h2">{v.label}</h2>
-        <div class="pp-list">
-          {quotes.filter((q) => q.volume === v.n).map((q) => (
-            <TextPageQuote
-              id={q.id}
-              speeches={q.parts.map((p) => ({ who: p.who, lines: [p.text] }))}
-              prose={true}
-              who={who(q)}
-              cite={where(q)}
-            >
-              {q.differs1813.filter((d) => d.y1813 === 'blameable').map((d) => (
-                <p class="tp-known">The file that gives this page its 1813 volume and chapter numbers reads “{d.y1813}” where the 1894 text has “{d.y1894}”.</p>
+  <div class="pub-content ja">
+    <div class="ja-block ja-block--open">
+      {TITLE_LEAF && (
+        <figure class="ja-obj ja-leaf ja-paper">
+          <picture>
+            <source media="(min-width: 1100px)" srcset={TITLE_LEAF.whole.src} width={TITLE_LEAF.whole.width} height={TITLE_LEAF.whole.height} />
+            <source media="(min-width: 640px)" srcset={TITLE_LEAF.bandWide.src} width={TITLE_LEAF.bandWide.width} height={TITLE_LEAF.bandWide.height} />
+            <img class="ja-leaf__open" src={TITLE_LEAF.band.src} width={TITLE_LEAF.band.width} height={TITLE_LEAF.band.height} alt={TITLE_LEAF.openAlt} />
+          </picture>
+          <figcaption class="ja-cap">
+            <span class="ja-narrow">{TITLE_LEAF.bandCap} <a class="ja-inline" href="#the-leaf">{TITLE_LEAF.more}</a></span>
+            <span class="ja-wideonly">{TITLE_LEAF.cap} <span class="ja-credit">{TITLE_LEAF.credit}</span></span>
+          </figcaption>
+        </figure>
+      )}
+      <div class="ja-flow">
+        <h1 class="ja-title">{heading}</h1>
+        <p class="ja-key">
+          <span class="ja-key__hers">{KEY.hers}</span>{' '}<span class="ja-only-light">{KEY.ours.light}</span><span class="ja-only-dark">{KEY.ours.dark}</span>{' '}<button type="button" class="ja-hide ja-inline ja-key__hide" data-ja-hide data-hide={KEY.hide} data-show={KEY.show} aria-pressed="false">{KEY.hide}</button>
+        </p>
+        <nav class="ja-jump" aria-label="Volumes of the novel">
+          {VOLS.map((v) => <a href={`#volume-${v.n}`}>{v.label}</a>)}
+          <a href="#film">Film lines</a>
+        </nav>
+        <section class="ja-first" aria-labelledby="volume-1">
+          <Fragment set:html={ruleHtml('swelled', true)} />
+          <h2 class="ja-volhead" id="volume-1">{v1.label}.</h2>
+          <h3 class="ja-chap">Chapter {roman(q1.chapter)}.</h3>
+          <div class="ja-first__q" id={q1.id}>
+            <blockquote class="ja-hers" data-passage={q1.id}>
+              {q1.parts.map((p) => (
+                <Fragment>
+                  {p.who && <p class="ja-speaker">{p.who}</p>}
+                  <p class="ja-first__text">{marked(q1, p.text).map((x) => (x.w ? <span class="ja-w">{x.t}</span> : x.t))}</p>
+                </Fragment>
               ))}
-              {FILM_LINK[q.id] && <p class="tp-where pp-link"><a href={FILM_LINK[q.id].href}>{FILM_LINK[q.id].label}</a></p>}
-            </TextPageQuote>
+            </blockquote>
+            <div class="ja-m"><p class="ja-who">{who(q1)}</p> <p class="ja-where"><cite>{where(q1)}</cite></p></div>
+          </div>
+        </section>
+        {FIRST_PAGE && (
+          <figure class:list={['ja-proof', FIRST_PAGE.night ? 'ja-proof--ink' : 'ja-proof--scan ja-paper']}>
+            <picture>
+              {FIRST_PAGE.night && <source media="(prefers-color-scheme: dark)" srcset={FIRST_PAGE.night} width={FIRST_PAGE.width} height={FIRST_PAGE.height} />}
+              <img class="ja-proof__img" src={FIRST_PAGE.src} width={FIRST_PAGE.width} height={FIRST_PAGE.height} alt={FIRST_PAGE.alt} />
+            </picture>
+            <figcaption class="ja-cap">
+              {FIRST_PAGE.cap} <span class="ja-credit">{FIRST_PAGE.credit} <span class="ja-only-light">{FIRST_PAGE.scan.light}</span><span class="ja-only-dark">{FIRST_PAGE.scan.dark}</span></span>
+            </figcaption>
+          </figure>
+        )}
+        {group.slice(1).map((q) => (
+          <article class="ja-q" id={q.id}>
+            <blockquote class="ja-hers" data-passage={q.id}>
+              {q.parts.map((p) => (
+                <Fragment>
+                  {p.who && <p class="ja-speaker">{p.who}</p>}
+                  <p>{marked(q, p.text).map((x) => (x.w ? <span class="ja-w">{x.t}</span> : x.t))}</p>
+                </Fragment>
+              ))}
+            </blockquote>
+            <div class="ja-m">
+              <p class="ja-who">{who(q)}</p> <p class="ja-where"><cite>{where(q)}</cite></p>
+              {glossesOf(q.id).map((g) => <p class="ja-gloss"><span class="ja-gloss__w">{g.word}</span> {g.meaning}</p>)}
+            </div>
+          </article>
+        ))}
+        <aside class="ja-reading" aria-labelledby="ja-reading-h">
+          <h3 class="ja-h3" id="ja-reading-h">{READING.title}</h3>
+          <p>{READING.sentences.join(' ')}</p>
+          <p class="ja-reading__holds">{holds}</p>
+        </aside>
+        <section class="ja-door" id="ja-door" data-leo-stories="txt_pride_prejudice_quotes" aria-label="The stories">
+          {storyFirst && <p class="ja-door__tie">{DOOR.tie}</p>}
+          {storyFirst && <p class="ja-door__first">“{storyFirst}”</p>}
+          <p class="ja-door__what">{doorWhat}</p>
+          <StoryDoor figureId="austen" slug="jane-austen" lang="en" portraits={false} start={1} />
+        </section>
+      </div>
+    </div>
+
+    {[
+      { cls: 'ja-block ja-block--cont', head: null, list: withHeads(rest, q1.chapter), obj: null },
+      { cls: 'ja-block ja-block--vol', head: v2, list: withHeads(v2.quotes, null), obj: null },
+      { cls: 'ja-block ja-block--vol', head: v3, list: withHeads(v3.quotes, null), obj: LETTER_PAGE },
+    ].map((b) => (
+      <div class={b.cls}>
+        {b.obj && (
+          <figure class="ja-obj ja-obj--wide ja-paper">
+            <img src={b.obj.pic.src} width={b.obj.pic.width} height={b.obj.pic.height} loading="lazy" alt={b.obj.alt} />
+            <figcaption class="ja-cap">{b.obj.cap} <span class="ja-credit">{b.obj.credit}</span></figcaption>
+          </figure>
+        )}
+        <div class="ja-flow">
+          {b.head && (
+            <div class="ja-volhead-wrap">
+              <Fragment set:html={ruleHtml('swelled')} />
+              <h2 class="ja-volhead" id={`volume-${b.head.n}`}>{b.head.label}.</h2>
+              <Fragment set:html={ruleHtml('double')} />
+            </div>
+          )}
+          {b.list.map(({ q, head }) => (
+            <Fragment>
+              {head && <h3 class="ja-chap">{head}</h3>}
+              <article class="ja-q" id={q.id}>
+                <blockquote class="ja-hers" data-passage={q.id}>
+                  {q.parts.map((p) => (
+                    <Fragment>
+                      {p.who && <p class="ja-speaker">{p.who}</p>}
+                      <p>{marked(q, p.text).map((x) => (x.w ? <span class="ja-w">{x.t}</span> : x.t))}</p>
+                    </Fragment>
+                  ))}
+                </blockquote>
+                <div class="ja-m">
+                  <p class="ja-who">{who(q)}</p> <p class="ja-where"><cite>{where(q)}</cite></p>
+                  {q.differs1813.filter((d) => d.y1813 === 'blameable').map((d) => (
+                    <p class="ja-known">The file that gives this page its 1813 volume and chapter numbers reads “{d.y1813}” where the 1894 text has “{d.y1894}”.</p>
+                  ))}
+                  {glossesOf(q.id).map((g) => <p class="ja-gloss"><span class="ja-gloss__w">{g.word}</span> {g.meaning}</p>)}
+                  {FILM_LINK[q.id] && <p class="ja-link"><a href={FILM_LINK[q.id].href}>{FILM_LINK[q.id].label}</a></p>}
+                </div>
+                {besideOf(q.id).map((o) => (
+                  <div class={`ja-beside ja-beside--${o.align}`} data-beside={o.id}>
+                    {o.figures.map((f) => (
+                      <figure class:list={['ja-paper', { 'ja-narrowonly': f.narrowOnly }]}>
+                        {f.wide ? (
+                          <picture>
+                            <source media="(min-width: 1100px)" srcset={f.wide.src} width={f.wide.width} height={f.wide.height} />
+                            <img src={f.pic.src} width={f.pic.width} height={f.pic.height} loading="lazy" alt={f.alt} />
+                          </picture>
+                        ) : (
+                          <img src={f.pic.src} width={f.pic.width} height={f.pic.height} loading="lazy" alt={f.alt} />
+                        )}
+                        <figcaption class="ja-cap">
+                          {f.cap}
+                          {f.ink && <Fragment>{' '}<span class="ja-only-light">{f.ink.light}</span><span class="ja-only-dark">{f.ink.dark}</span></Fragment>}
+                          {' '}<span class:list={['ja-credit', { 'ja-wideonly': f.creditWideOnly }]}>{f.credit}</span>
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                ))}
+              </article>
+            </Fragment>
           ))}
         </div>
-      </section>
+      </div>
     ))}
 
-    <section class="leo-section" id="film">
-      <h2 class="leo-h2">Lines from the 2005 film</h2>
-      <p class="leo-p">
-        Four lines of the 2005 film, as Wikiquote lists them. We searched two transcriptions
-        of the novel for their key words and did not find them.
-      </p>
-      <TextPageMyths items={myths} />
-    </section>
+    <div class="ja-block ja-block--ours">
+      {TITLE_LEAF && (
+        <figure class="ja-obj ja-obj--wide ja-imprint ja-paper">
+          <img src={TITLE_LEAF.imprint.src} width={TITLE_LEAF.imprint.width} height={TITLE_LEAF.imprint.height} loading="lazy" alt={TITLE_LEAF.imprintAlt} />
+          <figcaption class="ja-cap">{TITLE_LEAF.imprintCap} <span class="ja-credit">{TITLE_LEAF.credit}</span></figcaption>
+        </figure>
+      )}
+      <div class="ja-flow">
+        <section class="ja-sec" id="film">
+          <Fragment set:html={ruleHtml('swelled')} />
+          <h2 class="ja-h2">Lines from the 2005 film</h2>
+          <p class="ja-p">
+            Four lines of the 2005 film, as Wikiquote lists them. We searched two transcriptions
+            of the novel for their key words and did not find them.
+          </p>
+          <div class="ja-nots">
+            {myths.map((m) => (
+              <article class="ja-not" id={`not-${m.id}`}>
+                <p class="ja-not__line">“{shown(m.line)}”</p>
+                <p class="ja-not__verdict">{m.verdict}</p>
+                <p class="ja-not__body">{m.body}</p>
+                <p class="ja-not__links">
+                  {m.links.map((l) => <a href={l.href} {...('external' in l && l.external ? { rel: 'noopener', target: '_blank' } : {})}>{l.label}</a>)}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section class="ja-sec" id="the-text">
+          <Fragment set:html={ruleHtml('swelled')} />
+          <h2 class="ja-h2">Volumes, chapters and the text</h2>
+          {TITLE_LEAF && (
+            <figure class="ja-leaf--late ja-paper" id="the-leaf">
+              <img class="ja-leaf__img" src={TITLE_LEAF.whole.src} width={TITLE_LEAF.whole.width} height={TITLE_LEAF.whole.height} loading="lazy" alt={TITLE_LEAF.alt} />
+              <figcaption class="ja-cap">{TITLE_LEAF.cap} <span class="ja-credit">{TITLE_LEAF.credit}</span></figcaption>
+            </figure>
+          )}
+          <p class="ja-p">
+            Pride and Prejudice came out in 1813 in three volumes, printed in London for
+            T. Egerton. Its title page names no author, only the author of Sense and
+            Sensibility. The volumes hold 23, 19 and 19 chapters, so the 1894 edition, which
+            numbers its chapters straight through, has 61. Where the two numbers differ, the
+            1894 one stands in brackets.
+          </p>
+          <p class="ja-p">
+            The passages are in the text of the 1894 edition. Its punctuation and a few
+            spellings differ from Project Gutenberg ebook 42671, edited by R. W. Chapman, the
+            file that gives the 1813 volume and chapter numbers. In these passages one word
+            differs in meaning: “blameless” in Volume II, Chapter 13, where that file reads
+            “blameable”.
+          </p>
+        </section>
+      </div>
+    </div>
 
-    <section class="leo-section" id="the-text">
-      <h2 class="leo-h2">Volumes, chapters and the text</h2>
-      <p class="leo-p">
-        Pride and Prejudice came out in 1813 in three volumes, printed in London for
-        T. Egerton. Its title page names no author, only the author of Sense and
-        Sensibility. The volumes hold 23, 19 and 19 chapters, so the 1894 edition, which
-        numbers its chapters straight through, has 61. Where the two numbers differ, the
-        1894 one stands in brackets.
-      </p>
-      <p class="leo-p">
-        The passages are in the text of the 1894 edition. Its punctuation and a few
-        spellings differ from Project Gutenberg ebook 42671, edited by R. W. Chapman, the
-        file that gives the 1813 volume and chapter numbers. In these passages one word
-        differs in meaning: “blameless” in Volume II, Chapter 13, where that file reads
-        “blameable”.
-      </p>
-    </section>
-
-    <TextPageStories page="pride_prejudice_quotes" figureId="austen" slug="jane-austen" lang="en" life="Jane Austen’s life" />
-
-    <LeonardoSources
-      sources={sources}
-      title={heading}
-      path={PAGE_PATH}
-      note={`Every passage is the text of the George Allen edition of 1894, with a preface by George Saintsbury and illustrations by Hugh Thomson, as Project Gutenberg ebook ${prideSource.gutenbergEbook} transcribes it, with its spelling and punctuation. Its page numbers and picture captions are left out, the novel’s first word, printed “IT”, is set as “It”, and its long dashes are printed as short ones. A passage that starts or ends inside a sentence is cut there. Where a passage holds narration as well as speech, it keeps the novel’s quotation marks. Volume and chapter are the 1813 numbers as Project Gutenberg ebook 42671, edited by R. W. Chapman, gives them. We compared the wording of every passage with that file and give the one difference in meaning. The headings, the lines under each passage and the notes on the film lines are ours.`}
-    />
-    <BackLink at="end" href="/figures/jane-austen/" label={parentName} />
+    <div class="ja-block ja-block--end">
+      <div class="ja-flow">
+        <div class="ja-sec ja-sources">
+          <Fragment set:html={ruleHtml('swelled')} />
+          <LeonardoSources
+            sources={sources}
+            title={heading}
+            path={PAGE_PATH}
+            note={`Every passage is the text of the George Allen edition of 1894, with a preface by George Saintsbury and illustrations by Hugh Thomson, as Project Gutenberg ebook ${prideSource.gutenbergEbook} transcribes it, with its spelling and punctuation. Its page numbers and picture captions are left out, the novel’s first word, printed “IT”, is set as “It”, and its long dashes are printed as short ones. A passage that starts or ends inside a sentence is cut there. Where a passage holds narration as well as speech, it keeps the novel’s quotation marks. Volume and chapter are the 1813 numbers as Project Gutenberg ebook 42671, edited by R. W. Chapman, gives them. We compared the wording of every passage with that file and give the one difference in meaning. The headings, the lines under each passage and the notes on the film lines are ours.`}
+          />
+        </div>
+        <footer class="ja-colophon"><Fragment set:html={ruleHtml('double')} /><p>{COLOPHON.pride}</p></footer>
+        <p class="ja-again"><a href="#ja-door">{DOOR.again}</a></p>
+        <div class="ja-back">
+          <Breadcrumbs
+            lang={lang}
+            items={[
+              { label: 'Figures', path: '/figures' },
+              { label: parentName, path: '/figures/jane-austen' },
+              { label: heading },
+            ]}
+          />
+        </div>
+      </div>
+    </div>
   </div>
+  <script src="/leonardo/leonardo-doors.js" is:inline defer></script>
+  <script is:inline src={hideUrl} defer></script>
 </Public>
-
-<style>
-  .pp-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2.2rem;
-  }
-  .pp-link a {
-    min-height: 44px;
-  }
-</style>

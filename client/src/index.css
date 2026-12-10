@@ -866,6 +866,32 @@ button {
 }
 /* look:end buddha */
 
+/* look:austen (the title page of Pride and Prejudice, London 1813, the Lilly Library's copy, and her letter of
+   12 May 1801, each value measured on the scans). Light: the print of 1813 on the house's grey, ours in the red of
+   the letter's seal. Dark: the ink of that letter as the ground, the paper of the title leaf as the letters, ours in
+   the seal where the light falls. */
+[data-look="austen"] {
+  --look-wall: #d3d2c8;  /* RIJKS cool gray */
+  --look-ink: #383125;   /* the print of the title page at its darkest (the strokes of PRIDE): her words */
+  --look-prose: #443f31; /* the same print, the median of its strokes */
+  --look-ours: #8f2c14;  /* the seal of her letter of 1801 where it lies in shadow: ours */
+  --look-mark: #8f2c14;  /* as ours */
+  --look-rule: #383125;  /* the print: the rules are cut from the title page */
+  --look-faint: #a8a49b; /* RIJKS mid gray: hairlines only */
+}
+@media (prefers-color-scheme: dark) {
+  [data-look="austen"] {
+    --look-wall: #2a0e04;  /* the iron-gall ink of her letter, its darkest strokes */
+    --look-ink: #f4e6c5;   /* the paper of the 1813 title page, its main tone: her words */
+    --look-prose: #e7d8b8; /* the same paper in its shade */
+    --look-ours: #d08b6f;  /* the seal where the light falls: ours */
+    --look-mark: #d08b6f;
+    --look-rule: #917659;  /* the letter's paper in shadow */
+    --look-faint: #4a3a2a; /* the ink where it thins: hairlines only */
+  }
+}
+/* look:end austen */
+
 /* =================
    COSMIC PARTICLES (Battery Optimized)
    Paused by default - activate only when needed

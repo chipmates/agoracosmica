@@ -3,6 +3,7 @@
 // with who says it to whom and where it stands (volume where the text has one,
 // chapter, the 1902 page of Sense and Sensibility); four lines not in the novels.
 // English single page without a DE twin, so no hreflang block.
+// Set in her look (looks/austen/): its ground, inks, type, title setting and rules; the words and parts as before.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
@@ -15,6 +16,7 @@ import TextPageQuote from '../../../components/textpage/TextPageQuote.astro';
 import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/austen-pages.css';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -22,6 +24,7 @@ import { isStoryCompanionPath } from '../../../player/pages';
 import { AUSTEN_QUOTES_PATH, austenNovels, austenQuotes, notInAustenNovels } from '../../../data/texts/austen-quotes.mjs';
 import { PRIDE_PREJUDICE_QUOTES_PATH, prideSource, prideVolumesSource } from '../../../data/texts/pride-prejudice-quotes.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import { ruleHtml } from '../../../looks/austen/look';
 
 const lang = 'en' as const;
 const parentName = getFigureById('austen', lang)!.name;
@@ -170,10 +173,11 @@ const sources = [
   stickyCta={false}
   reading={true}
   schemas={schemas}
+  look="austen"
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo ja-t">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -203,6 +207,7 @@ const sources = [
 
     {novels.map((n) => (
       <section class="leo-section" id={n.id}>
+        <Fragment set:html={ruleHtml('swelled')} />
         <h2 class="leo-h2">{n.title}</h2>
         <p class="tp-howto aq-frame">{FRAME[n.id]}</p>
         {n.id === 'pride-and-prejudice' && (
@@ -219,7 +224,8 @@ const sources = [
       </section>
     ))}
 
-    <section class="leo-section" id={NOT_ID}>
+    <section class="leo-section ja-t-ours" id={NOT_ID}>
+      <Fragment set:html={ruleHtml('swelled')} />
       <h2 class="leo-h2">Lines that are not in the novels</h2>
       <p class="leo-p">
         These travel under her name. Two come from a film and a television serial.
@@ -231,6 +237,7 @@ const sources = [
 
     <TextPageStories page="austen_quotes" figureId="austen" slug="jane-austen" lang="en" life="Jane Austen’s life" />
 
+    <Fragment set:html={ruleHtml('double')} />
     <LeonardoSources
       sources={sources}
       title={heading}
