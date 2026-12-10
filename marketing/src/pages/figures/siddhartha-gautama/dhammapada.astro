@@ -1,23 +1,42 @@
 ---
-// The Dhammapada whole: 423 verses in 26 chapters in F. Max Müller's
-// translation, a folded chapter list, then what is known of the book.
-// Rendered from the text module verbatim. English single page, no hreflang.
+// The Dhammapada whole: 423 verses in 26 chapters in F. Max Müller's translation, in the Buddha's look
+// (looks/buddha/): the pillar's line that names his birthplace first, the verses set as the Oxford page of 1881
+// sets them with that page beside them, the twin verses joined and their changed words marked, the things that
+// carried him, then what is known of the book. Rendered from the text module verbatim. English single page, no hreflang.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
 import PlayerDock from '../../../components/player/PlayerDock.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BackLink from '../../../components/BackLink.astro';
-import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
 import TextPageStories from '../../../components/textpage/TextPageStories.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/buddha-pages.css';
+import storiesEn from '@client/data/public/stories/en/gautama.json';
+import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
 import { isStoryCompanionPath } from '../../../player/pages';
+import { buildStoryQueue } from '../../../player/queue';
 import { DHAMMAPADA_PATH, dhammapadaChapters, dhammapadaSource } from '../../../data/texts/dhammapada.mjs';
 import { BUDDHA_QUOTES_PATH } from '../../../data/texts/buddha-quotes.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import {
+  BETWEEN,
+  COLOPHON,
+  DOOR_RELIEF,
+  OURS,
+  PRINT_1881,
+  STONE,
+  STONE_CREDIT,
+  THINGS,
+  TWIN_LINE,
+  TWINS_READ,
+  doorTie,
+  type Part,
+  type Thing,
+} from '../../../looks/buddha/look';
 
 const lang = 'en' as const;
 const PAGE_PATH = DHAMMAPADA_PATH;
@@ -27,6 +46,10 @@ const metaTitle = 'The Dhammapada: All 423 Verses in 26 Chapters, Full Text';
 const metaDescription =
   'The whole Dhammapada, 423 verses in 26 chapters, in F. Max Müller’s English translation as printed in 1881, with a chapter list and what is known of the book.';
 const storyDock = isStoryCompanionPath(Astro.url.pathname);
+const PARENT = { href: '/figures/siddhartha-gautama/', label: 'Siddhartha Gautama' };
+// The live page's how-to line and its link to the quotes page, kept word for word in the key.
+const HOWTO = 'The numbers are Müller’s verse numbers, and round brackets are his. Thirty-six of these verses also stand, grouped by theme, on the Buddha quotes page.';
+const QUOTES_LINK = 'Buddha quotes, by theme';
 
 type Verse = { id: string; nums: number[]; text: string; onQuotesPage: boolean };
 type Chapter = { n: number; roman: string; title: string; verses: Verse[] };
@@ -36,11 +59,137 @@ if (chapters.length !== 26 || verseCount !== 423) throw new Error('Dhammapada: 2
 // Verses, not paragraphs: a printed pair counts as two.
 const onQuotes = chapters.reduce((s, c) => s + c.verses.filter((v) => v.onQuotesPage).reduce((n, v) => n + v.nums.length, 0), 0);
 if (onQuotes !== 36) throw new Error(`Dhammapada: ${onQuotes} verses on the quotes page, the line says thirty-six`);
-const range = (c: Chapter) => {
-  const first = c.verses[0].nums[0];
-  const last = c.verses[c.verses.length - 1].nums.at(-1)!;
-  return `verses ${first} to ${last}`;
+const range = (c: Chapter) => `verses ${c.verses[0].nums[0]} to ${c.verses[c.verses.length - 1].nums.at(-1)}`;
+
+const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const parts = (ps: Part[], external = false) =>
+  ps.map((p) => (typeof p === 'string' ? esc(p) : `<a href="${esc(p.href)}" rel="noopener"${external ? ' target="_blank"' : ''}>${esc(p.label)}</a>`)).join('');
+
+// Twins: neighbouring verses that share half of their words or more, and the pairs a reading adds. A run of them is
+// one family joined by one rule; in every verse after the first the words that differ from the verse before get dots.
+const norm = (w: string) => w.toLowerCase().replace(/[^a-z']/g, '');
+const WEAK = new Set(['the', 'a', 'an', 'of', 'that', 'and', 'in', 'to', 'is', 'he', 'him', 'his', 'who', 'as', 'by', 'it', 'be', 'for', 'or', 'with', 'not', 'like', 'will', 'one', 'they', 'are', 'then', 'on', 'from']);
+function lcs(a: string[], b: string[]) {
+  const n = a.length;
+  const m = b.length;
+  const d = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) d[i][j] = a[i] === b[j] ? d[i + 1][j + 1] + 1 : Math.max(d[i + 1][j], d[i][j + 1]);
+  const keepB = new Array<boolean>(m).fill(false);
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { keepB[j] = true; i++; j++; }
+    else if (d[i + 1][j] >= d[i][j + 1]) i++;
+    else j++;
+  }
+  return { keepB, common: d[0][0] };
+}
+// A lone small word left standing between two changed runs reads as noise: it joins the run.
+function settle(words: string[], keep: boolean[]) {
+  const k = [...keep];
+  for (let i = 0; i < k.length; i++) {
+    if (!k[i]) continue;
+    let j = i;
+    while (j < k.length && k[j]) j++;
+    const run = words.slice(i, j);
+    const edged = i > 0 && j < k.length;
+    const atEnd = i > 0 && j === k.length;
+    if ((edged || atEnd) && run.length <= 2 && run.every((w) => WEAK.has(norm(w)))) for (let x = i; x < j; x++) k[x] = false;
+    i = j;
+  }
+  return k;
+}
+function marked(words: string[], keep: boolean[]) {
+  let html = '';
+  for (let i = 0; i < words.length; ) {
+    if (keep[i]) { html += esc(words[i]) + (i < words.length - 1 ? ' ' : ''); i++; continue; }
+    let j = i;
+    while (j < words.length && !keep[j]) j++;
+    // the dots start after opening punctuation and stop before closing punctuation
+    const run = words.slice(i, j).join(' ');
+    const head = run.match(/^[("“‘]*/)![0];
+    const tail = run.slice(head.length).match(/[.,;:!?"”’)]*$/)![0];
+    html += `${esc(head)}<span class="bd-x">${esc(run.slice(head.length, run.length - tail.length))}</span>${esc(tail)}${j < words.length ? ' ' : ''}`;
+    i = j;
+  }
+  return html;
+}
+const unesc = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+const sim = (a: Verse, b: Verse) => {
+  if (a.nums.length !== 1 || b.nums.length !== 1) return 0;
+  const wa = a.text.split(' ');
+  const wb = b.text.split(' ');
+  return (2 * lcs(wa.map(norm), wb.map(norm)).common) / (wa.length + wb.length);
 };
+const joined = (a: Verse, b: Verse) => sim(a, b) >= TWIN_LINE || TWINS_READ.some(([x, y]) => a.nums[0] === x && b.nums[0] === y);
+const html = new Map<string, string>();
+const famSize = new Map<string, number>();
+for (const c of chapters) {
+  for (let i = 0; i < c.verses.length - 1; ) {
+    let j = i;
+    while (j < c.verses.length - 1 && joined(c.verses[j], c.verses[j + 1])) j++;
+    if (j === i) { i++; continue; }
+    for (let k = i + 1; k <= j; k++) {
+      const a = c.verses[k - 1];
+      const b = c.verses[k];
+      const wb = b.text.split(' ');
+      const h = marked(wb, settle(wb, lcs(a.text.split(' ').map(norm), wb.map(norm)).keepB));
+      if (unesc(h) !== b.text) throw new Error(`Dhammapada verse ${b.nums[0]}: the marked text differs from the data`);
+      html.set(b.id, h);
+    }
+    famSize.set(c.verses[i].id, j - i + 1);
+    i = j + 1;
+  }
+}
+for (const [x, y] of TWINS_READ) if (!html.has(`v${y}`)) throw new Error(`Dhammapada: the read pair ${x} and ${y} is not joined`);
+// Our reading counts the verses in pairs in chapter I in words: the marks must show the same count.
+const ch1 = chapters[0];
+const ch1Total = ch1.verses.reduce((t, v) => t + v.nums.length, 0);
+let ch1Paired = 0;
+for (let i = 0; i < ch1.verses.length; i++) {
+  const size = famSize.get(ch1.verses[i].id);
+  if (size) { ch1Paired += size; i += size - 1; }
+}
+if (ch1Paired !== OURS.readPaired || ch1Total !== OURS.readTotal) {
+  throw new Error(`Dhammapada: chapter I has ${ch1Paired} of ${ch1Total} verses in pairs, our reading says ${OURS.readPaired} of ${OURS.readTotal}`);
+}
+
+const verseHtml = (v: Verse) =>
+  `<span class="bd-v__n">${v.nums.map((n, i) => `<span class="bd-v__num"${i > 0 ? ` id="v${n}"` : ''}>${n}.</span>`).join('')}</span><span class="bd-v__t">${html.get(v.id) ?? esc(v.text)}</span>`;
+const chapterHtml = (c: Chapter) => {
+  let list = '';
+  for (let i = 0; i < c.verses.length; i++) {
+    const v = c.verses[i];
+    const size = famSize.get(v.id);
+    if (size) {
+      list += `<li class="bd-pair">${c.verses.slice(i, i + size).map((w) => `<div class="bd-v" id="${w.id}">${verseHtml(w)}</div>`).join('')}</li>`;
+      if (v.nums[0] === 1) list += `<li class="bd-aside bd-aside--under"><p class="bd-note">${esc(OURS.twin)}</p></li>`;
+      i += size - 1;
+    } else list += `<li class="bd-v" id="${v.id}">${verseHtml(v)}</li>`;
+  }
+  // the margin's running head: the book's name as page 65 sets it, the chapter, its verses, and the way on
+  const before = chapters[c.n - 2];
+  const after = chapters[c.n];
+  const go = (o: Chapter) => `<a class="bd-run__go" href="#chapter-${o.n}" aria-label="Chapter ${o.roman}, ${esc(o.title)}">${o.roman}</a>`;
+  const run = c.n > 1
+    ? `<div class="bd-run"><div class="bd-run__in"><span class="bd-run__book" aria-hidden="true">${esc(OURS.runBook)}</span><span class="bd-run__n" aria-hidden="true">${c.roman}</span><span class="bd-run__t" aria-hidden="true">${esc(c.title)}</span><span class="bd-run__r" aria-hidden="true">${range(c)}</span><span class="bd-run__nav">${before ? go(before) : ''}<span class="bd-run__sep" aria-hidden="true"></span>${after ? go(after) : ''}</span></div></div>`
+    : '';
+  return `<section class="bd-ch" id="chapter-${c.n}">${run}<h2 class="bd-ch__h"><span class="bd-ch__n">Chapter ${c.roman}.</span> <span class="bd-ch__t">${esc(c.title)}</span></h2><p class="bd-ch__range">${range(c)}</p><ol class="bd-verses">${list}</ol></section>`;
+};
+const firstChapter = chapterHtml(chapters[0]);
+const restChapters = chapters.slice(1).map(chapterHtml).join('\n');
+
+// The door: story 1's own first sentence and its year, place and age, from the story data.
+const story1 = (storiesEn as { chapters: Array<{ segment: number; opening: string }> }).chapters.find((c) => c.segment === 1);
+if (!story1) throw new Error('Dhammapada: story 1 has no opening');
+const firstSentence = (story1.opening.match(/^[^.!?]+[.!?]/) ?? [story1.opening])[0];
+const figureName = getFigureById('gautama', lang)?.name ?? '';
+const s1 = buildStoryQueue('gautama', 'siddhartha-gautama', figureName, lang).entries.find((e) => e.n === 1);
+if (!s1) throw new Error('Dhammapada: no story 1 in the queue');
+const tie = doorTie(s1);
+
+const v1 = chapters[0].verses[0].text;
+const thingAlt = (t: Thing) => (t.key === 'print' && PRINT_1881 ? PRINT_1881.pageAlt(v1) : t.alt);
 
 const buddha = {
   '@type': 'Person',
@@ -70,7 +219,9 @@ const schemas = [
   ]),
 ];
 
-const sources = [
+// Sources: the texts first, then one row per picture. A row whose note runs on after its label is written as one line.
+const SBE_FILE = 'https://commons.wikimedia.org/wiki/File:The_sacred_books_of_the_East_(IA_1922707.0010.001.umich.edu).pdf';
+const sources: Array<{ label: string; href: string; note: string; runOn?: boolean }> = [
   {
     label: `Dhammapada, a Collection of Verses, translated by F. Max Müller, Project Gutenberg ebook ${dhammapadaSource.gutenbergEbook}`,
     href: dhammapadaSource.url,
@@ -82,11 +233,19 @@ const sources = [
     note: 'The volume, its publisher and its year: Oxford, the Clarendon Press, 1881.',
   },
   {
+    label: 'F. Max Müller, Introduction to the Dhammapada, The Sacred Books of the East, vol. X, Oxford 1881',
+    href: SBE_FILE,
+    note: 'where the book stands in the Pâli Canon, the commentary, and how its date can be reached.',
+    runOn: true,
+  },
+  {
     label: 'Wikipedia, “Dhammapada”',
     href: 'https://en.wikipedia.org/wiki/Dhammapada',
-    note: 'What the book is, where it stands in the Pāli Canon, its manuscripts, the commentary and the other old versions.',
+    note: 'where the words of Brough and Geiger quoted here were found.',
+    runOn: true,
   },
 ];
+const sourceNote = `Every verse is the translation by F. Max Müller (${dhammapadaSource.translatorDates}), printed in 1881 in volume X of The Sacred Books of the East and now in the public domain, from Project Gutenberg ebook ${dhammapadaSource.gutenbergEbook}. Chapter numbers and English titles are the edition’s (it gives no Pâli chapter names), and the full point after each title is set by us as the 1881 print sets it. Nine pairs of verses printed as one paragraph, such as 153 and 154, keep their two numbers. Where the file writes a single quotation mark as \`, it is printed as ‘, and its long dashes are printed as short ones. The file leaves out Müller’s accents, so his Mâra stands as Mara, and in verse 9 it leaves out his word “also”: the 1881 print reads “who disregards also temperance and truth”. The headings, the verse ranges under them and the notes on the book are ours.`;
 ---
 <Public
   title={metaTitle}
@@ -102,233 +261,212 @@ const sources = [
   stickyCta={false}
   reading={true}
   schemas={schemas}
+  look="buddha"
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
-    <Breadcrumbs
-      lang={lang}
-      items={[
-        { label: 'Figures', path: '/figures' },
-        { label: 'Siddhartha Gautama', path: '/figures/siddhartha-gautama' },
-        { label: heading },
-      ]}
-    />
-    <BackLink at="top" href="/figures/siddhartha-gautama/" label="Siddhartha Gautama" />
-
-    <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        All 423 verses of the Dhammapada, a collection of sayings of the Buddha in verse,
-        in F. Max Müller’s translation as printed in 1881 in The Sacred Books of the East.
-      </p>
-    </header>
-
-    <details class="dh-jump" id="chapters">
-      <summary>Go to a chapter</summary>
-      <ol class="dh-jump__list">
-        {chapters.map((c) => (
-          <li>
-            <a class="dh-jump__link" href={`#chapter-${c.n}`}>
-              <span class="dh-jump__n">{c.roman}</span>{c.title}
-            </a>
-          </li>
-        ))}
-      </ol>
-    </details>
-
-    <p class="tp-howto dh-howto">
-      The numbers are Müller’s verse numbers, and round brackets are his. Thirty-six of
-      these verses also stand, grouped by theme, on the Buddha quotes page.
-    </p>
-    <p class="tp-where dh-quotes"><a href={`${BUDDHA_QUOTES_PATH}/`}>Buddha quotes, by theme</a></p>
-
-    <div class="dh-book">
-      {chapters.map((c) => (
-        <section class="dh-ch" id={`chapter-${c.n}`}>
-          <h2 class="dh-ch__h">
-            <span class="dh-ch__n">Chapter {c.roman}</span>
-            <span class="dh-ch__t">{c.title}</span>
-          </h2>
-          <p class="dh-ch__range">{range(c)}</p>
-          <ol class="dh-verses">
-            {c.verses.map((v) => (
-              <li class="dh-v" id={v.id}>
-                <span class="dh-v__n">{v.nums.map((n, i) => <span class="dh-v__num" id={i > 0 ? `v${n}` : undefined}>{n}</span>)}</span>
-                <span class="dh-v__t">{v.text}</span>
+  <div class="pub-content leo bd">
+    {STONE && (
+      <figure class="bd-stone bd-stone--wide">
+        <span class="bd-rel"><img src={STONE.line.src} width={STONE.line.width} height={STONE.line.height} alt={STONE.lineAlt} decoding="async" /><span class="bd-mark bd-mark--wide" aria-hidden="true"></span></span>
+        <figcaption><span class="bd-cap">{OURS.capBand}</span> <span class="bd-credit" set:html={parts(STONE_CREDIT)} /></figcaption>
+      </figure>
+    )}
+    <div class="bd-grid">
+      <aside class="bd-rail" aria-label={OURS.railLabel}>
+        {STONE && (
+          <div class="bd-railitem">
+            <p class="bd-obj__when"><span class="bd-obj__date">{THINGS[0].when}</span> <span class="bd-obj__what">{THINGS[0].what}</span></p>
+            <p class="bd-railcap"><span class="bd-cap">{OURS.capWide}</span> <span class="bd-credit" set:html={parts(STONE_CREDIT)} /></p>
+          </div>
+        )}
+        <p class="bd-note bd-note--side">{OURS.twinSide}</p>
+        <div class="bd-stick">
+          <p class="bd-index__h">{OURS.index}</p>
+          <nav class="bd-index" aria-label={OURS.byNumber}>
+            <ol class="bd-index__list">
+              {chapters.map((c) => <li><a href={`#chapter-${c.n}`} aria-label={`Chapter ${c.roman}, ${c.title}`}>{c.roman}</a></li>)}
+            </ol>
+          </nav>
+          <details class="bd-titles">
+            <summary><span>{OURS.titles}</span></summary>
+            <ol class="bd-jump__list">
+              {chapters.map((c) => <li><a class="bd-jump__link" href={`#chapter-${c.n}`}><span class="bd-jump__n">{c.roman}</span><span>{c.title}</span></a></li>)}
+            </ol>
+          </details>
+        </div>
+      </aside>
+      <div class="bd-text">
+        <header class="bd-head">
+          {STONE && (
+            <figure class="bd-stone bd-stone--band">
+              <span class="bd-rel"><img src={STONE.band.src} width={STONE.band.width} height={STONE.band.height} alt={STONE.bandAlt} decoding="async" /><span class="bd-mark bd-mark--band" aria-hidden="true"></span></span>
+              <figcaption><span class="bd-cap">{OURS.capBand}</span> <span class="bd-credit" set:html={parts(STONE_CREDIT)} /></figcaption>
+            </figure>
+          )}
+          <h1 class="bd-h1">{heading}</h1>
+          <p class="bd-sub">
+            {OURS.sub[0]}<a href={PARENT.href}>{PARENT.label}</a>{OURS.sub[1]}{verseCount}{OURS.sub[2]}{dhammapadaSource.translator}{OURS.sub[3]}{PRINT_1881 && <a class="bd-sub__doc" href="#printed">{OURS.subDoc}</a>}<span class:list={['bd-sub__plain', { 'bd-sub__plain--always': !PRINT_1881 }]}>{OURS.subDoc}</span>{OURS.sub[4]}
+          </p>
+          <p class="bd-whose">{OURS.whose[0]}<span class="bd-x">{OURS.whose[1]}</span>{OURS.whose[2]}</p>
+          <div class="bd-ctl">
+            <details class="bd-jump" id="chapters">
+              <summary><span>{OURS.chapters(chapters.length)}</span></summary>
+              <ol class="bd-jump__list">
+                {chapters.map((c) => <li><a class="bd-jump__link" href={`#chapter-${c.n}`}><span class="bd-jump__n">{c.roman}</span><span>{c.title}</span></a></li>)}
+              </ol>
+            </details>
+            <nav class="bd-strip" aria-label={OURS.byNumber}>
+              <ol class="bd-strip__list">
+                {chapters.map((c) => <li><a href={`#chapter-${c.n}`} aria-label={`Chapter ${c.roman}, ${c.title}`}>{c.roman}</a></li>)}
+              </ol>
+            </nav>
+          </div>
+        </header>
+        <div class="bd-book">
+          <p class="bd-runhead" aria-hidden="true">{OURS.runBook}</p>
+          <Fragment set:html={firstChapter} />
+          <section class="bd-read" aria-labelledby="bd-read-h">
+            <h2 class="bd-read__h" id="bd-read-h">{OURS.readH}</h2>
+            <p class="bd-read__p">{OURS.read}</p>
+          </section>
+          <section class="bd-door" aria-label={OURS.doorLabel}>
+            <p class="bd-door__lead">{OURS.doorLead}</p>
+            <p class="bd-door__first">“{firstSentence}”</p>
+            {DOOR_RELIEF && (
+              <figure class="bd-door__fig">
+                <img src={DOOR_RELIEF.img.src} width={DOOR_RELIEF.img.width} height={DOOR_RELIEF.img.height} alt={DOOR_RELIEF.alt} loading="lazy" decoding="async" />
+                <figcaption><span class="bd-cap">{DOOR_RELIEF.cap}</span> <span class="bd-credit" set:html={parts(DOOR_RELIEF.credit)} /></figcaption>
+              </figure>
+            )}
+            <p class="bd-door__tie">{tie}</p>
+            <TextPageStories page="dhammapada" figureId="gautama" slug="siddhartha-gautama" lang="en" life="his life" />
+          </section>
+          {THINGS.length > 0 && (
+            <section class="bd-road" aria-labelledby="bd-road-h">
+              <h2 class="bd-road__h" id="bd-road-h">{OURS.roadH}</h2>
+              <p class="bd-road__lead">{OURS.roadLead}</p>
+              <ol class="bd-road__list">
+                {THINGS.map((t) => (
+                  <li>
+                    <a class="bd-stop" href={`#obj-${t.key}`}>
+                      <span class:list={['bd-stop__pic', { 'bd-sheet': t.key === 'print' }]}><img src={t.thumb.src} width={t.thumb.width} height={t.thumb.height} alt={t.thumbAlt} loading="lazy" decoding="async" /></span>
+                      <span class="bd-stop__txt"><span class="bd-stop__when"><span class="bd-obj__date">{t.when}</span> <span class="bd-obj__what">{t.what}</span></span><span class="bd-stop__cap">{t.short}</span></span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              {PRINT_1881 && (
+                <figure class="bd-doc bd-doc--under" id="printed">
+                  <div class="bd-sheet"><img src={PRINT_1881.head.src} width={PRINT_1881.head.width} height={PRINT_1881.head.height} alt={PRINT_1881.headAlt(v1)} loading="lazy" decoding="async" /></div>
+                  <figcaption><span class="bd-cap">{PRINT_1881.capShort}</span> <span class="bd-credit" set:html={parts(PRINT_1881.credit)} /> <a class="bd-older" href="#obj-print">{PRINT_1881.whole}</a></figcaption>
+                </figure>
+              )}
+            </section>
+          )}
+          <Fragment set:html={restChapters} />
+          <div class="bd-key bd-key--end">
+            <p class="bd-key__line">{OURS.key}</p>
+            <p class="bd-key__how">{HOWTO} <a href={`${BUDDHA_QUOTES_PATH}/`}>{QUOTES_LINK}</a></p>
+          </div>
+        </div>
+      </div>
+      <aside class="bd-docs" aria-label={OURS.docsLabel}>
+        {PRINT_1881 && (
+          <figure class="bd-doc bd-doc--side">
+            <p class="bd-obj__when"><span class="bd-obj__date">1881</span> <span class="bd-obj__what">print</span></p>
+            <div class="bd-sheet"><img src={PRINT_1881.page.src} width={PRINT_1881.page.width} height={PRINT_1881.page.height} alt={PRINT_1881.pageAlt(v1)} decoding="async" /></div>
+            <figcaption><span class="bd-cap">{PRINT_1881.cap}</span> <span class="bd-credit" set:html={parts(PRINT_1881.credit)} /></figcaption>
+          </figure>
+        )}
+        <div class="bd-key bd-key--side">
+          <p class="bd-key__line">{OURS.key}</p>
+          <p class="bd-key__how">{HOWTO} <a href={`${BUDDHA_QUOTES_PATH}/`}>{QUOTES_LINK}</a></p>
+        </div>
+        {BETWEEN.length > 0 && (
+          <div class="bd-between">
+            <p class="bd-rail__between">{OURS.between}</p>
+            {BETWEEN.map((t) => (
+              <figure class="bd-obj bd-obj--rail">
+                <p class="bd-obj__when"><span class="bd-obj__date">{t.when}</span> <span class="bd-obj__what">{t.what}</span></p>
+                <div class="bd-obj__pic"><span class="bd-rel"><img src={t.img.src} width={t.img.width} height={t.img.height} alt={thingAlt(t)} loading="lazy" decoding="async" /></span></div>
+                <figcaption><span class="bd-cap">{t.cap}</span> <span class="bd-credit" set:html={parts(t.credit)} /></figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+      </aside>
+    </div>
+    <section class="bd-after" id="about">
+      <div class="bd-about">
+        <h2 class="bd-h2">What the Dhammapada is</h2>
+        <p class="bd-p bd-p--lead">
+          All 423 verses of the Dhammapada, a collection of sayings of the Buddha in verse,
+          in F. Max Müller’s translation, printed in 1881 in The Sacred Books of the East.
+        </p>
+        <p class="bd-p">
+          Müller’s title page calls it “a collection of verses being one of the canonical books of the Buddhists”.
+          It stands in the Khuddaka Nikâya, the fifth collection of the Sutta Pitaka in the Pâli Canon. Wilhelm
+          Geiger noted that more than half of its verses also stand in other canonical texts.
+        </p>
+        <p class="bd-p">
+          No compiler is named. Müller wrote that its date can only be reached through the date of the canon it
+          belongs to. Müller read in the Mahâvamsa, a chronicle of Ceylon, that Asoka was taught the verses on
+          earnestness, and took it that a collection like Chapter II existed in the third century BCE. That is a
+          reading, not a date. A commentary in Pâli, ascribed to Buddhaghosa in the first half of the fifth century
+          CE, gives a story for nearly every verse.
+        </p>
+        <p class="bd-p">
+          Other old versions exist, among them the Gândhârî Dharmapada, the Patna Dharmapada and the Udânavarga.
+          Comparing the Pâli Dhammapada, the Gândhârî text and the Udânavarga, John Brough found no evidence that
+          any one of the three represents a “primitive Dharmapada” more faithfully than the others.
+        </p>
+      </div>
+      {THINGS.length > 0 && (
+        <div class="bd-survives" id="survives">
+          <h2 class="bd-h2">{OURS.survivesH}</h2>
+          <p class="bd-p bd-survives__lead">{OURS.survivesLead}</p>
+          <div class="bd-objs">
+            {THINGS.map((t) => (
+              <figure class:list={['bd-obj', { 'bd-obj--page': t.key === 'print' }]} id={`obj-${t.key}`}>
+                <p class="bd-obj__when"><span class="bd-obj__date">{t.when}</span> <span class="bd-obj__what">{t.what}</span></p>
+                <div class:list={['bd-obj__pic', { 'bd-sheet': t.key === 'print' }]}>
+                  <span class="bd-rel"><img src={t.img.src} width={t.img.width} height={t.img.height} alt={thingAlt(t)} loading="lazy" decoding="async" />{t.key === 'stone' && <span class="bd-mark bd-mark--whole" aria-hidden="true"></span>}</span>
+                </div>
+                <figcaption><span class="bd-cap">{t.cap}</span> <span class="bd-credit" set:html={parts(t.credit)} /></figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      )}
+      <div class="bd-end">
+        <section class="leo-sources bd-sources" aria-labelledby="leo-sources-title">
+          <h2 class="leo-sources__title" id="leo-sources-title">Sources</h2>
+          <ul class="leo-sources__list">
+            {sources.map((s) => (
+              <li class:list={[{ 'bd-src-run': s.runOn }]}>
+                <a href={s.href} rel="noopener" target="_blank">{s.label}</a>{s.runOn ? <span>: {s.note}</span> : <span class="leo-sources__note">{s.note}</span>}
               </li>
             ))}
-          </ol>
+            {THINGS.map((t) => <li class="bd-src-run" set:html={parts(t.source, true)} />)}
+          </ul>
+          <p class="leo-sources__text">{sourceNote}</p>
+          <p class="leo-sources__cite">
+            <span class="leo-sources__cite-label">Cite this page</span>
+            “{heading}.” Agora Cosmica, ChipMates gemeinnützige GmbH. <span class="leo-sources__url">{PAGE_URL}</span>
+          </p>
         </section>
-      ))}
-    </div>
-
-    <section class="leo-section" id="about">
-      <h2 class="leo-h2">What the Dhammapada is</h2>
-      <p class="leo-p">
-        Wikipedia calls the Dhammapada “a collection of sayings of the Buddha in verse
-        form”. Its original version is in the Khuddaka Nikāya, a division of the Pāli Canon
-        of Theravāda Buddhism, and over half of its verses also stand in other parts of the
-        Canon.
-      </p>
-      <p class="leo-p">
-        No compiler is named, and Wikipedia gives no date for when it was compiled. Its oldest
-        available manuscripts date to 1500 CE. A scholar Wikipedia quotes thinks its source may go back to
-        the third century BCE. That is a reading, not a date. A commentary of the 4th or
-        5th century CE, attributed to Buddhaghosa, tells 305 stories that give the verses a
-        setting.
-      </p>
-      <p class="leo-p">
-        Other old versions exist, among them the Gāndhārī Dharmapada, the Patna Dharmapada
-        and the Udānavarga. A comparison of the Pāli Dhammapada, the Gāndhārī text and the
-        Udānavarga found no evidence that any one of the three represents a “primitive
-        Dharmapada” more faithfully than the others.
-      </p>
+        <p class="bd-colophon">{COLOPHON}</p>
+        <Breadcrumbs
+          lang={lang}
+          items={[
+            { label: 'Figures', path: '/figures' },
+            { label: 'Siddhartha Gautama', path: '/figures/siddhartha-gautama' },
+            { label: heading },
+          ]}
+        />
+        <BackLink at="end" href={PARENT.href} label={PARENT.label} />
+      </div>
     </section>
-
-    <TextPageStories page="dhammapada" figureId="gautama" slug="siddhartha-gautama" lang="en" life="his life" />
-
-    <LeonardoSources
-      sources={sources}
-      title={heading}
-      path={PAGE_PATH}
-      note={`Every verse is the translation by F. Max Müller (${dhammapadaSource.translatorDates}), printed in 1881 in volume X of The Sacred Books of the East and now in the public domain, from Project Gutenberg ebook ${dhammapadaSource.gutenbergEbook}. Chapter numbers and English titles are the edition’s (it gives no Pāli chapter names), with the full stop after the title of chapter VII left out. Nine pairs of verses printed as one paragraph, such as 153 and 154, keep their two numbers. Where the file writes a single quotation mark as \`, it is printed as ‘, and its long dashes are printed as short ones. The headings, the verse ranges under them and the notes on the book are ours.`}
-    />
-    <BackLink at="end" href="/figures/siddhartha-gautama/" label="Siddhartha Gautama" />
   </div>
 </Public>
-
-<style>
-  /* The chapter list, folded so the text comes first: every row a full touch target. */
-  .dh-jump {
-    margin: 0 0 1.25rem;
-    padding: 0.5rem 0;
-    border-top: 1px solid color-mix(in srgb, var(--gold-subtle) 20%, transparent);
-    border-bottom: 1px solid color-mix(in srgb, var(--gold-subtle) 20%, transparent);
-  }
-  .dh-jump summary {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    cursor: pointer;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-sm);
-    color: var(--gold-primary);
-  }
-  .dh-jump__list {
-    list-style: none;
-    margin: 0.25rem 0 0.5rem;
-    padding: 0;
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-  .dh-jump__link {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 44px;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
-    text-decoration: none;
-  }
-  .dh-jump__link:hover,
-  .dh-jump__link:focus-visible {
-    color: var(--gold-hover);
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
-  .dh-jump__n {
-    flex: 0 0 3rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--gold-primary);
-  }
-  .dh-howto {
-    margin-bottom: 0;
-  }
-  .dh-quotes {
-    margin: 0 0 1.75rem;
-  }
-  .dh-ch {
-    padding: 1.75rem 0 1.5rem;
-    border-top: 1px solid color-mix(in srgb, var(--gold-subtle) 15%, transparent);
-    scroll-margin-top: 4.5rem;
-  }
-  .dh-ch__h {
-    margin: 0;
-    font-family: var(--font-content, 'Libre Caslon Text', serif);
-    font-weight: 400;
-    line-height: 1.25;
-  }
-  .dh-ch__n {
-    display: block;
-    margin-bottom: 0.3rem;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-medium);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--gold-subtle);
-  }
-  .dh-ch__t {
-    display: block;
-    font-size: clamp(1.35rem, 3.2vw, 1.7rem);
-    color: var(--gold-primary);
-  }
-  .dh-ch__range {
-    margin: 0.35rem 0 1.25rem;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-sm);
-    color: var(--text-tertiary);
-  }
-  .dh-verses {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    max-width: 37rem;
-  }
-  .dh-v {
-    display: grid;
-    grid-template-columns: 2.6rem minmax(0, 1fr);
-    column-gap: 0.6rem;
-    margin: 0 0 1rem;
-    scroll-margin-top: 5rem;
-  }
-  .dh-v__n {
-    padding-top: 0.32rem;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: 0.78rem;
-    line-height: 1.4;
-    font-variant-numeric: tabular-nums;
-    color: var(--gold-subtle);
-  }
-  /* A pair the edition prints as one paragraph: its two numbers one under the other. */
-  .dh-v__num {
-    display: block;
-  }
-  .dh-v__t {
-    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
-    font-size: 1.08rem;
-    line-height: 1.7;
-    color: var(--text-primary);
-    overflow-wrap: break-word;
-  }
-  .dh-v:target .dh-v__t {
-    color: var(--gold-primary);
-  }
-  @media (min-width: 700px) {
-    .dh-jump__list {
-      grid-template-columns: 1fr 1fr;
-      column-gap: 2rem;
-    }
-  }
-  @media (max-width: 560px) {
-    .dh-v {
-      grid-template-columns: 2.2rem minmax(0, 1fr);
-      column-gap: 0.45rem;
-    }
-    .dh-v__t {
-      font-size: 1.04rem;
-    }
-  }
-</style>

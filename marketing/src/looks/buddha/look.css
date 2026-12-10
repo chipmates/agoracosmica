@@ -1,0 +1,32 @@
+/* The Buddha's look: its faces. Its colours stand in client/src/index.css under [data-look="buddha"]. Values only: no
+   layout here. Old Standard sets the title, the heads, the numerals, the dates and, from 1100 px, the verses: the
+   Lovelace look's cut, used by reference (one file for both looks, its licence beside it there). Literata, the house's
+   reading face (files and licence in public/fonts/literata/), sets the verses on narrow screens, our prose and every
+   italic. The Brahmi stays in the photograph: no face for it is loaded. */
+/* type:start */
+@font-face {
+  font-family: 'Buddha Modern';
+  src: url('../lovelace/fonts/lovelace-modern-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Buddha Reader';
+  src: url('/fonts/literata/literata-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Buddha Reader';
+  src: url('/fonts/literata/literata-400i-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */
+[data-look="buddha"] {
+  --look-face: 'Buddha Modern', 'Buddha Reader', Georgia, 'Times New Roman', serif;
+  --look-face-reader: 'Buddha Reader', Georgia, 'Times New Roman', serif;
+}

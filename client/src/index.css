@@ -834,6 +834,38 @@ button {
 }
 /* look:end goethe */
 
+/* look:buddha (Asoka's pillar at Lumbini and the first slab of the Dhammapada at Mandalay, read from the photographs).
+   Light: the pillar's stone where the light falls on it as the wall, the schist's deepest shade for the verses, the
+   stone in its shade for ours, the red painted round the slab for our marks. Dark: the stone at its darkest as the
+   wall, its lightest as the letters, the same red made lighter. The optional pair carries two materials that stay the
+   same in both modes: --look-leaf the sheet under a black and white scan (the house's cool gray, so a scan never reads
+   as old paper), --look-leaf-ink the rule we set on the photograph of the stone (the slab's red made lighter still). */
+[data-look="buddha"] {
+  --look-wall: #d5bda2;  /* the pillar's stone in the light: the median of its lightest tenth, the top 1 % left out */
+  --look-ink: #221f1a;   /* the schist's deepest shade */
+  --look-prose: #443026; /* the pillar's stone at its darkest */
+  --look-ours: #4d3930;  /* the pillar's stone in its shade */
+  --look-mark: #6a291c;  /* the slab's painted rim, its darker red */
+  --look-rule: #624c3f;  /* the pillar's middle brown */
+  --look-faint: #b59983; /* the pillar between light and shade */
+  --look-leaf: #d3d2c8;  /* RIJKS cool gray, under a scan */
+  --look-leaf-ink: #f4b8a2; /* the slab's red made lighter still, on the photograph */
+}
+@media (prefers-color-scheme: dark) {
+  [data-look="buddha"] {
+    --look-wall: #4d372d;  /* the pillar's stone at its darkest, where the letters are cut */
+    --look-ink: #efdec8;   /* the stone at its lightest (the lightest 1 %) */
+    --look-prose: #e3cdb2; /* the stone in the sun */
+    --look-ours: #d5bda2;  /* the day's wall: the stone in the light */
+    --look-mark: #eba68c;  /* the slab's red, made lighter so that it shows on the stone */
+    --look-rule: #b29680;  /* the stone between light and shade */
+    --look-faint: #897062; /* the stone in half shade */
+    --look-leaf: #d3d2c8;
+    --look-leaf-ink: #f4b8a2;
+  }
+}
+/* look:end buddha */
+
 /* =================
    COSMIC PARTICLES (Battery Optimized)
    Paused by default - activate only when needed

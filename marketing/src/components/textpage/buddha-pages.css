@@ -1,0 +1,455 @@
+/* His type, then the house dressed by a look, pulled in here and not imported by the pages, so the two files reach
+   only his pages' own style chunk. */
+@import '../../looks/buddha/look.css';
+@import '../../looks/base.css';
+
+/* The Buddha's text pages in his look: a layout variant of the text-page family. Every rule hangs on .bd (his
+   Dhammapada page) or .bdt (his other text pages) under [data-look="buddha"], so the shared parts stay as they are on
+   every other page. Colours only by var(--look-*).
+   The Dhammapada: one column up to 1019 px. From 1020 px the printed page of 1881 stands beside the verses, and each
+   chapter has its running head in that margin. From 1280 px a third column at the left: the stone's caption and the
+   chapters. */
+
+:root[data-look="buddha"] .bd {
+  --bd-modern: var(--look-face);
+  --bd-reader: var(--look-face-reader);
+  --bd-pad: 16px;
+  --bd-his: 16.5px;
+  --bd-n: 2.1rem;
+  --bd-gap: 0.75rem;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 8px;
+  font-family: var(--bd-reader);
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--look-ink);
+  font-synthesis: none;
+}
+:root[data-look="buddha"] .bd :where(h1, h2, p, figure, ol) { margin: 0; padding: 0; }
+:root[data-look="buddha"] .bd a { color: var(--look-ours); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+:root[data-look="buddha"] .bd :is(a, summary, button):focus-visible { outline: 2px solid var(--look-ink); outline-offset: 2px; }
+
+/* ---- the stone */
+:root[data-look="buddha"] .bd-rel { position: relative; display: block; }
+:root[data-look="buddha"] .bd-rel img { display: block; width: 100%; height: auto; }
+:root[data-look="buddha"] .bd-mark { position: absolute; height: 2px; background: var(--look-leaf-ink); }
+:root[data-look="buddha"] .bd :is(figcaption, .bd-railcap) { font-style: italic; font-size: 13.5px; line-height: 1.42; color: var(--look-ours); }
+:root[data-look="buddha"] .bd-credit { font-size: 12.5px; }
+:root[data-look="buddha"] .bd-stone--wide { display: none; }
+:root[data-look="buddha"] .bd-stone--band figcaption { padding: 6px var(--bd-pad) 0; font-size: 13px; line-height: 1.38; text-wrap: balance; text-align: center; }
+:root[data-look="buddha"] :is(.bd-rail, .bd-docs) { display: none; }
+
+/* ---- the head */
+:root[data-look="buddha"] .bd-h1 {
+  margin: 10px 0 0;
+  padding: 0 var(--bd-pad) 0 calc(var(--bd-pad) + 0.2em);
+  font-family: var(--bd-modern);
+  font-weight: 400;
+  font-size: 25px;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--look-ink);
+}
+:root[data-look="buddha"] .bd-sub {
+  max-width: 31rem;
+  margin: 4px auto 0;
+  padding: 0 var(--bd-pad);
+  font-size: 14px;
+  line-height: 1.42;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--look-prose);
+}
+:root[data-look="buddha"] .bd-sub a { color: inherit; }
+:root[data-look="buddha"] .bd-sub__plain { display: none; }
+:root[data-look="buddha"] .bd-whose { margin: 2px 0 0; padding: 0 var(--bd-pad); text-align: center; font-style: italic; font-size: 13px; line-height: 1.42; color: var(--look-ours); }
+:root[data-look="buddha"] .bd-ctl { display: flex; flex-wrap: wrap; margin: 9px 0 0; padding: 0 var(--bd-pad); }
+:root[data-look="buddha"] .bd-jump { flex: 0 0 auto; min-width: 0; border: 1px solid var(--look-rule); }
+:root[data-look="buddha"] .bd-jump[open] { flex-basis: 100%; }
+:root[data-look="buddha"] .bd-jump > summary {
+  display: flex; align-items: center; justify-content: center; gap: 0.6em;
+  min-height: 44px; padding: 0 12px; cursor: pointer; list-style: none; white-space: nowrap;
+  font-family: var(--bd-modern); font-size: 17px; letter-spacing: 0.04em; color: var(--look-ink);
+}
+:root[data-look="buddha"] .bd :is(.bd-jump, .bd-titles) > summary::-webkit-details-marker { display: none; }
+:root[data-look="buddha"] .bd :is(.bd-jump, .bd-titles) > summary::after {
+  content: ''; width: 7px; height: 7px; margin-top: -4px;
+  border-right: 1px solid var(--look-ink); border-bottom: 1px solid var(--look-ink); transform: rotate(45deg);
+}
+:root[data-look="buddha"] .bd :is(.bd-jump, .bd-titles)[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+:root[data-look="buddha"] .bd-jump__list { list-style: none; display: grid; grid-template-columns: 1fr; padding: 0 12px 8px; border-top: 1px solid var(--look-faint); }
+:root[data-look="buddha"] .bd-jump__link { display: flex; align-items: center; gap: 0.75rem; min-height: 44px; font-size: 15.5px; color: var(--look-ink); text-decoration: none; }
+:root[data-look="buddha"] .bd-jump__n { flex: 0 0 3rem; font-family: var(--bd-modern); letter-spacing: 0.04em; }
+/* every chapter by its number: beside the list on a phone, one row to push sideways. A grid from 700 px */
+:root[data-look="buddha"] .bd-strip { flex: 1 1 0; min-width: 0; border: 1px solid var(--look-rule); border-left: 0; }
+:root[data-look="buddha"] .bd-jump[open] + .bd-strip { border-left: 1px solid var(--look-rule); border-top: 0; }
+:root[data-look="buddha"] :is(.bd-strip__list, .bd-index__list) { list-style: none; }
+:root[data-look="buddha"] .bd-strip__list { display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+:root[data-look="buddha"] .bd-strip__list::-webkit-scrollbar { display: none; }
+:root[data-look="buddha"] .bd-strip__list li { flex: 0 0 46px; }
+:root[data-look="buddha"] :is(.bd-strip, .bd-index) a {
+  display: flex; align-items: center; justify-content: center; min-height: 44px;
+  font-family: var(--bd-modern); font-size: 15px; letter-spacing: 0.03em; color: var(--look-ink); text-decoration: none;
+}
+:root[data-look="buddha"] .bd-strip__list li + li a { border-left: 1px solid var(--look-faint); }
+
+/* ---- the book */
+:root[data-look="buddha"] .bd-runhead { display: none; }
+:root[data-look="buddha"] .bd-ch { padding: 0 var(--bd-pad); scroll-margin-top: 4.5rem; }
+:root[data-look="buddha"] .bd-ch__h {
+  margin: 30px 0 0; text-align: center; font-family: var(--bd-modern); font-weight: 400; color: var(--look-ink);
+}
+:root[data-look="buddha"] .bd-ch__h::before { content: ''; display: block; width: 44px; margin: 0 auto 14px; border-top: 1px solid var(--look-ink); }
+:root[data-look="buddha"] .bd-ch__n { display: block; font-size: 17px; line-height: 1.3; letter-spacing: 0.16em; text-transform: uppercase; padding-left: 0.16em; }
+:root[data-look="buddha"] .bd-ch__t { display: block; margin-top: 5px; font-size: 13px; line-height: 1.4; letter-spacing: 0.24em; text-transform: uppercase; padding-left: 0.24em; }
+/* the full point after a head, as page 65 of the print sets it; not part of the data's title */
+:root[data-look="buddha"] :is(.bd-ch__t, .bd-run__t)::after { content: '.'; }
+:root[data-look="buddha"] .bd-ch__range { margin: 3px 0 11px; text-align: center; font-style: italic; font-size: 13px; color: var(--look-ours); }
+:root[data-look="buddha"] #chapter-1 .bd-ch__h { margin-top: 13px; }
+:root[data-look="buddha"] #chapter-1 .bd-ch__h::before { content: none; }
+:root[data-look="buddha"] #chapter-1 .bd-ch__range { margin-bottom: 8px; }
+:root[data-look="buddha"] .bd-verses { list-style: none; }
+:root[data-look="buddha"] .bd-v { display: grid; grid-template-columns: var(--bd-n) minmax(0, 1fr); column-gap: var(--bd-gap); margin: 0 0 11px; scroll-margin-top: 5rem; }
+:root[data-look="buddha"] .bd-v__n { text-align: right; font-family: var(--bd-modern); font-size: 15px; line-height: calc(var(--bd-his) * 1.55); font-variant-numeric: tabular-nums; color: var(--look-ink); }
+:root[data-look="buddha"] .bd-v__num { display: block; }
+:root[data-look="buddha"] .bd-v__t { font-size: var(--bd-his); line-height: 1.55; overflow-wrap: break-word; color: var(--look-ink); }
+:root[data-look="buddha"] .bd-v:target .bd-v__t { text-decoration: underline; text-decoration-color: var(--look-mark); text-underline-offset: 4px; }
+/* twins: one rule of ours joins them, in the gap between the numbers and the text */
+:root[data-look="buddha"] .bd-pair { position: relative; margin: 0 0 11px; }
+:root[data-look="buddha"] .bd-pair::before { content: ''; position: absolute; left: calc(var(--bd-n) + var(--bd-gap) / 2); top: 6px; bottom: 6px; border-left: 1px solid var(--look-mark); }
+:root[data-look="buddha"] .bd-pair .bd-v { margin-bottom: 0; }
+:root[data-look="buddha"] .bd-pair .bd-v + .bd-v { margin-top: 7px; }
+:root[data-look="buddha"] .bd-x { text-decoration: underline dotted; text-decoration-color: var(--look-mark); text-decoration-thickness: 1.5px; text-underline-offset: 4.5px; }
+:root[data-look="buddha"] .bd-aside { margin: 2px 0 14px calc(var(--bd-n) + var(--bd-gap)); }
+:root[data-look="buddha"] .bd-note { font-style: italic; font-size: 13.5px; line-height: 1.42; color: var(--look-ours); }
+:root[data-look="buddha"] .bd-run { display: none; }
+
+/* ---- after the first chapter: our reading, the door, the road, whose words */
+:root[data-look="buddha"] .bd-read { margin: 22px var(--bd-pad) 0; padding-top: 14px; border-top: 1px solid var(--look-rule); }
+:root[data-look="buddha"] .bd-read__h { font-family: var(--bd-reader); font-style: italic; font-weight: 400; font-size: 13.5px; line-height: 1.42; color: var(--look-ours); }
+:root[data-look="buddha"] .bd-read__p { margin-top: 4px; font-size: 15.5px; line-height: 1.5; color: var(--look-prose); }
+:root[data-look="buddha"] .bd-door { margin: 22px var(--bd-pad) 0; padding: 18px 0 14px; border-top: 1px solid var(--look-ink); border-bottom: 1px solid var(--look-ink); text-align: center; }
+:root[data-look="buddha"] .bd-door__lead { font-style: italic; font-size: 13.5px; color: var(--look-ours); }
+:root[data-look="buddha"] .bd-door__first { margin: 4px auto 12px; max-width: 24rem; font-family: var(--bd-modern); font-size: 24px; line-height: 1.25; color: var(--look-ink); text-wrap: balance; }
+:root[data-look="buddha"] .bd-door__fig { max-width: 26rem; margin: 0 auto; }
+:root[data-look="buddha"] .bd-door__fig img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 28%; }
+:root[data-look="buddha"] .bd-door__fig figcaption { padding-top: 6px; font-size: 13px; text-wrap: balance; }
+:root[data-look="buddha"] .bd-door__tie { max-width: 30rem; margin: 12px auto 0; font-style: italic; font-size: 13.5px; line-height: 1.42; color: var(--look-ours); text-wrap: balance; }
+:root[data-look="buddha"] .bd .tp-stories { margin: 0; padding: 0; border: 0; }
+:root[data-look="buddha"] .bd .tp-stories__what { max-width: 30rem; margin: 6px auto 12px; font-style: italic; font-size: 13.5px; line-height: 1.42; color: var(--look-ours); text-wrap: balance; }
+:root[data-look="buddha"] .bd .sp-door {
+  --sp-accent: var(--look-ink); --sp-ink: var(--look-ink); --sp-ink-2: var(--look-prose); --sp-ink-3: var(--look-ours);
+  --sp-plate: transparent; --sp-plate-hover: transparent; --sp-hair-strong: var(--look-ink); --sp-hair: var(--look-faint);
+  --sp-disc: transparent; --sp-disc-hover: transparent; --sp-disc-ink: var(--look-ink); --sp-ring: var(--look-ink); --sp-ring-track: var(--look-faint);
+  margin: 0; padding: 0; border: 0; background: none; font-family: var(--bd-reader);
+}
+:root[data-look="buddha"] .bd .sp-door__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-look="buddha"] .bd .sp-door__note { display: none; }
+:root[data-look="buddha"] .bd .sp-door :is(.sp-plate, .sp-label, .sp-label__i, button, a) { border-radius: 0; }
+:root[data-look="buddha"] .bd .sp-plate-wrap { display: flex; flex-direction: column; align-items: center; }
+:root[data-look="buddha"] .bd .sp-label { width: fit-content; margin-left: auto; margin-right: auto; }
+:root[data-look="buddha"] .bd .sp-hero__links { justify-content: center; }
+/* the road of five dated things, right after the first chapter */
+:root[data-look="buddha"] .bd-road { margin: 30px var(--bd-pad) 0; }
+:root[data-look="buddha"] .bd-road__h { font-family: var(--bd-modern); font-weight: 400; font-size: 22px; line-height: 1.25; text-align: center; text-wrap: balance; color: var(--look-ink); }
+:root[data-look="buddha"] .bd-road__lead { margin-top: 4px; text-align: center; font-style: italic; font-size: 13.5px; line-height: 1.42; color: var(--look-ours); text-wrap: balance; }
+:root[data-look="buddha"] .bd-road__list { list-style: none; margin-top: 12px; border-top: 1px solid var(--look-rule); }
+:root[data-look="buddha"] .bd-road__list li { border-bottom: 1px solid var(--look-faint); }
+:root[data-look="buddha"] .bd-road__list li:last-child { border-bottom-color: var(--look-rule); }
+:root[data-look="buddha"] .bd .bd-stop { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 12px; align-items: center; min-height: 68px; padding: 6px 0; text-decoration: none; color: var(--look-prose); }
+:root[data-look="buddha"] .bd-stop__pic { display: block; width: 56px; height: 56px; }
+:root[data-look="buddha"] .bd-stop__pic img { display: block; width: 56px; height: 56px; }
+:root[data-look="buddha"] .bd-stop__when { display: flex; align-items: baseline; gap: 0.6em; }
+:root[data-look="buddha"] .bd-stop__when .bd-obj__date { font-size: 17px; line-height: 1.25; }
+:root[data-look="buddha"] .bd-stop__cap { display: block; font-size: 13.5px; line-height: 1.38; color: var(--look-prose); }
+:root[data-look="buddha"] .bd-doc { scroll-margin-top: 5rem; }
+:root[data-look="buddha"] .bd-doc--under { margin-top: 14px; }
+/* a scan has no paper colour: its sheet is the look's leaf, the same cool gray in both modes */
+:root[data-look="buddha"] .bd-sheet { background: var(--look-leaf); border: 1px solid var(--look-rule); }
+:root[data-look="buddha"] .bd-sheet img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+:root[data-look="buddha"] .bd-doc figcaption { padding-top: 7px; }
+:root[data-look="buddha"] .bd-older { display: flex; align-items: center; min-height: 44px; }
+:root[data-look="buddha"] .bd-key { margin: 30px var(--bd-pad) 0; padding-top: 14px; border-top: 1px solid var(--look-rule); }
+:root[data-look="buddha"] .bd-key--side { display: none; }
+:root[data-look="buddha"] .bd-key p { font-style: italic; font-size: 13.5px; line-height: 1.42; color: var(--look-ours); }
+:root[data-look="buddha"] .bd-key__how { margin-top: 8px; }
+:root[data-look="buddha"] .bd-key a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ---- after the book */
+:root[data-look="buddha"] .bd-after { margin-top: 40px; padding: 0 var(--bd-pad); }
+:root[data-look="buddha"] .bd-after > div { max-width: 38rem; margin-left: auto; margin-right: auto; }
+:root[data-look="buddha"] .bd-about { padding-top: 22px; border-top: 1px solid var(--look-ink); }
+:root[data-look="buddha"] .bd-h2 { font-family: var(--bd-modern); font-weight: 400; font-size: 24px; line-height: 1.25; text-align: center; text-wrap: balance; color: var(--look-ink); }
+:root[data-look="buddha"] .bd-p { margin-top: 12px; font-size: 16.5px; line-height: 1.55; color: var(--look-prose); }
+:root[data-look="buddha"] .bd-survives { padding-top: 44px; scroll-margin-top: 4rem; }
+:root[data-look="buddha"] .bd-objs { display: grid; grid-template-columns: 1fr; row-gap: 30px; margin-top: 24px; }
+:root[data-look="buddha"] .bd-obj { scroll-margin-top: 5rem; }
+:root[data-look="buddha"] .bd-obj__when { display: flex; align-items: baseline; gap: 0.7em; padding-bottom: 6px; margin-bottom: 10px; border-bottom: 1px solid var(--look-rule); }
+:root[data-look="buddha"] .bd-obj__date { font-family: var(--bd-modern); font-size: 19px; color: var(--look-ink); }
+:root[data-look="buddha"] .bd-obj__what { font-style: italic; font-size: 13.5px; color: var(--look-ours); }
+:root[data-look="buddha"] .bd-obj__pic { display: flex; justify-content: center; }
+:root[data-look="buddha"] .bd-obj__pic .bd-rel { display: block; }
+:root[data-look="buddha"] .bd-obj__pic img { width: auto; max-width: 100%; height: auto; max-height: 330px; }
+:root[data-look="buddha"] .bd-obj__pic.bd-sheet { width: fit-content; margin: 0 auto; }
+:root[data-look="buddha"] .bd-obj--page .bd-obj__pic.bd-sheet { width: auto; }
+:root[data-look="buddha"] .bd-obj--page .bd-obj__pic img { width: 100%; max-height: none; }
+:root[data-look="buddha"] .bd-obj figcaption { padding-top: 8px; }
+:root[data-look="buddha"] .bd-end { padding-top: 44px; }
+:root[data-look="buddha"] .bd .leo-sources { margin: 0; padding-top: 4px; border-top: 1px solid var(--look-ink); }
+:root[data-look="buddha"] .bd .leo-sources__title { margin: 18px 0 10px; font-family: var(--bd-modern); font-size: 24px; font-weight: 400; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--look-ink); text-align: center; }
+:root[data-look="buddha"] .bd .leo-sources__list { max-width: none; font-size: 14.5px; line-height: 1.5; color: var(--look-prose); }
+:root[data-look="buddha"] .bd .leo-sources__list li::marker { color: var(--look-ours); }
+:root[data-look="buddha"] .bd .leo-sources__list a { display: inline-flex; align-items: center; min-height: 44px; color: var(--look-ours); }
+:root[data-look="buddha"] .bd :is(.leo-sources__text, .leo-sources__cite) { max-width: none; font-size: 14.5px; line-height: 1.5; color: var(--look-prose); }
+/* the cite line stands by itself, under its own rule */
+:root[data-look="buddha"] .bd .leo-sources__cite { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--look-faint); }
+:root[data-look="buddha"] .bd .leo-sources__cite-label { display: block; margin-bottom: 4px; font-family: var(--bd-reader); font-style: italic; font-size: 14.5px; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="buddha"] .bd-colophon { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--look-faint); font-style: italic; font-size: 13.5px; line-height: 1.45; color: var(--look-ours); }
+:root[data-look="buddha"] .bd .pub-breadcrumbs { padding: 0; margin: 14px 0 0; font-style: italic; font-size: 13px; color: var(--look-ours); }
+:root[data-look="buddha"] .bd .pub-breadcrumbs ol { flex-wrap: wrap; justify-content: center; }
+:root[data-look="buddha"] .bd .pub-breadcrumbs li { font-size: inherit; }
+:root[data-look="buddha"] .bd .pub-breadcrumbs a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; color: var(--look-ours); text-decoration: none; }
+:root[data-look="buddha"] .bd .pub-breadcrumbs [aria-current] { color: var(--look-ours); }
+:root[data-look="buddha"] .bd .pub-back--end { display: flex; justify-content: center; margin: 4px 0 0; }
+:root[data-look="buddha"] .bd .pub-back__link {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+  border: 1px solid var(--look-rule); border-radius: 0; background: none; box-shadow: none;
+  font-family: var(--bd-modern); font-size: 16px; font-weight: 400; letter-spacing: 0.08em; color: var(--look-ink); text-decoration: none;
+}
+:root[data-look="buddha"] .bd .pub-back__link :is(svg, .pub-back__chev) { display: none; }
+:root[data-look="buddha"] .bd .pub-back__link::before { content: none; }
+
+@media (max-width: 359px) {
+  :root[data-look="buddha"] .bd-h1 { font-size: 21px; letter-spacing: 0.16em; padding-left: calc(var(--bd-pad) + 0.16em); }
+  :root[data-look="buddha"] .bd-jump > summary { font-size: 15.5px; letter-spacing: 0; }
+  :root[data-look="buddha"] .bd-whose { font-size: 12.5px; }
+}
+
+@media (min-width: 700px) {
+  :root[data-look="buddha"] .bd-text { max-width: 38rem; margin: 0 auto; }
+  :root[data-look="buddha"] .bd-stone--band { display: none; }
+  :root[data-look="buddha"] .bd-stone--wide { display: block; max-width: 1600px; margin: 0 auto; }
+  :root[data-look="buddha"] .bd-stone--wide figcaption { max-width: 38rem; margin: 0 auto; padding: 8px var(--bd-pad) 0; text-align: center; text-wrap: balance; }
+  :root[data-look="buddha"] .bd-jump__list { grid-template-columns: 1fr 1fr; column-gap: 2rem; }
+  :root[data-look="buddha"] .bd-h1 { font-size: 34px; }
+  :root[data-look="buddha"] .bd-objs { grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  :root[data-look="buddha"] .bd-obj--page { grid-column: 1 / -1; max-width: 26rem; margin: 0 auto; }
+  :root[data-look="buddha"] .bd-ctl { justify-content: center; }
+  :root[data-look="buddha"] .bd-jump { flex: 0 1 220px; border-bottom: 0; }
+  :root[data-look="buddha"] .bd-jump[open] { flex-basis: 100%; }
+  :root[data-look="buddha"] .bd-strip { flex: 1 1 100%; border-left: 1px solid var(--look-rule); }
+  :root[data-look="buddha"] .bd-strip__list { display: grid; grid-template-columns: repeat(13, 1fr); overflow: visible; }
+  :root[data-look="buddha"] .bd-strip__list li:nth-child(n + 14) a { border-top: 1px solid var(--look-faint); }
+  :root[data-look="buddha"] .bd-strip__list li:nth-child(14) a { border-left: 0; }
+  /* the print's running title over its first chapter */
+  :root[data-look="buddha"] .bd-runhead { display: block; margin: 20px 0 0; text-align: center; font-family: var(--bd-modern); font-size: 14px; line-height: 1.3; letter-spacing: 0.3em; text-transform: uppercase; padding-left: 0.3em; color: var(--look-ink); }
+  :root[data-look="buddha"] #chapter-1 .bd-ch__h { margin-top: 10px; }
+  :root[data-look="buddha"] #chapter-1 .bd-ch__h::before { content: ''; margin-bottom: 12px; }
+  :root[data-look="buddha"] .bd-read__p { font-size: 16.5px; line-height: 1.55; }
+  /* the door in two columns: the relief beside the story's first line */
+  :root[data-look="buddha"] .bd-door { display: grid; grid-template-columns: 236px minmax(0, 1fr); column-gap: 28px; padding: 22px 0 16px; text-align: left; }
+  :root[data-look="buddha"] .bd-door > * { grid-column: 2; }
+  :root[data-look="buddha"] .bd-door__fig { grid-column: 1; grid-row: 1 / span 4; align-self: start; margin: 4px 0 0; }
+  :root[data-look="buddha"] .bd-door__fig img { aspect-ratio: auto; }
+  :root[data-look="buddha"] .bd-door__fig figcaption { text-wrap: wrap; }
+  :root[data-look="buddha"] .bd-door__fig .bd-credit { display: block; margin-top: 3px; }
+  :root[data-look="buddha"] .bd-door__first { margin: 2px 0 8px; max-width: none; font-size: 26px; }
+  :root[data-look="buddha"] .bd-door__tie { margin: 0; max-width: none; text-wrap: wrap; }
+  :root[data-look="buddha"] .bd .tp-stories__what { margin: 6px 0 10px; max-width: none; text-wrap: wrap; }
+  :root[data-look="buddha"] .bd .sp-plate-wrap { align-items: stretch; }
+  :root[data-look="buddha"] .bd .sp-label { margin-left: 0; }
+  :root[data-look="buddha"] .bd .sp-hero__links { justify-content: flex-start; }
+}
+
+/* From 1020 px the printed page of 1881 stands beside chapter I, and each chapter has its running head there. */
+@media (min-width: 1020px) {
+  :root[data-look="buddha"] .bd-grid {
+    display: grid; grid-template-columns: minmax(0, 640px) minmax(280px, 340px); column-gap: 40px; justify-content: center;
+    padding: 12px 32px 0; align-items: start;
+  }
+  :root[data-look="buddha"] .bd-text { max-width: none; margin: 0; }
+  :root[data-look="buddha"] :is(.bd-ctl, .bd-ch) { padding: 0; }
+  :root[data-look="buddha"] .bd-sub__doc { display: none; }
+  :root[data-look="buddha"] .bd-sub__plain { display: inline; }
+  :root[data-look="buddha"] .bd-h1 { margin-top: 0; padding: 0 0 0 0.22em; }
+  :root[data-look="buddha"] :is(.bd-read, .bd-door, .bd-road) { margin-left: 0; margin-right: 0; }
+  :root[data-look="buddha"] .bd-key--end { display: none; }
+  :root[data-look="buddha"] .bd-key--side { display: block; margin: 18px 0 0; }
+  :root[data-look="buddha"] .bd-stone--wide figcaption { max-width: 46rem; }
+  :root[data-look="buddha"] .bd-docs { display: block; padding-top: 6px; }
+  :root[data-look="buddha"] .bd-between { display: none; }
+  :root[data-look="buddha"] .bd-doc--under { display: none; }
+  :root[data-look="buddha"] .bd-door { margin-top: 34px; }
+  :root[data-look="buddha"] .bd-after { margin-top: 64px; padding: 0 32px; }
+  /* the running head: the book, the chapter and its verses beside the text while that chapter is read */
+  :root[data-look="buddha"] .bd-run { display: block; position: sticky; top: 96px; height: 0; z-index: 1; }
+  :root[data-look="buddha"] .bd-run__in { position: absolute; left: calc(100% + 40px); top: 30px; width: 240px; display: flex; flex-direction: column; align-items: flex-start; }
+  :root[data-look="buddha"] .bd-run__book { font-family: var(--bd-modern); font-size: 13px; line-height: 1.4; letter-spacing: 0.3em; text-transform: uppercase; color: var(--look-ink); }
+  :root[data-look="buddha"] .bd-run__book::after { content: ''; display: block; width: 44px; margin: 9px 0 0; border-top: 1px solid var(--look-ink); }
+  :root[data-look="buddha"] .bd-run__n { margin-top: 8px; font-family: var(--bd-modern); font-size: 44px; line-height: 1.1; letter-spacing: 0.04em; color: var(--look-ink); }
+  :root[data-look="buddha"] .bd-run__t { margin-top: 4px; font-family: var(--bd-modern); font-size: 13px; line-height: 1.45; letter-spacing: 0.22em; text-transform: uppercase; color: var(--look-ink); }
+  :root[data-look="buddha"] .bd-run__r { margin-top: 2px; font-style: italic; font-size: 13px; color: var(--look-ours); }
+  :root[data-look="buddha"] .bd-run__nav { display: flex; align-items: center; gap: 0; margin-top: 8px; border: 1px solid var(--look-rule); }
+  :root[data-look="buddha"] .bd .bd-run__go { display: flex; align-items: center; justify-content: center; min-width: 56px; min-height: 44px; padding: 0 10px; font-family: var(--bd-modern); font-size: 15px; letter-spacing: 0.03em; color: var(--look-ink); text-decoration: none; }
+  :root[data-look="buddha"] .bd-run__sep { align-self: stretch; border-left: 1px solid var(--look-faint); }
+  :root[data-look="buddha"] .bd-run__go:first-child::before { content: '\00ab\00a0'; }
+  :root[data-look="buddha"] .bd-run__go:last-child::after { content: '\00a0\00bb'; }
+}
+
+/* From 1100 px the verses are set in the look's own face. */
+@media (min-width: 1100px) {
+  :root[data-look="buddha"] .bd { --bd-his: 18.5px; --bd-n: 2.4rem; --bd-gap: 0.9rem; }
+  :root[data-look="buddha"] .bd-v__t { font-family: var(--bd-modern); line-height: 1.58; }
+  :root[data-look="buddha"] .bd-v__n { font-size: 17px; line-height: calc(var(--bd-his) * 1.58); }
+  :root[data-look="buddha"] .bd-v { margin-bottom: 13px; }
+  :root[data-look="buddha"] .bd-ch__n { font-size: 20px; }
+  :root[data-look="buddha"] .bd-ch__t { font-size: 14px; }
+  :root[data-look="buddha"] .bd-ch__h { margin-top: 48px; }
+  :root[data-look="buddha"] .bd-h1 { font-size: 40px; letter-spacing: 0.22em; }
+  :root[data-look="buddha"] .bd-sub { margin-top: 8px; font-size: 16.5px; }
+  :root[data-look="buddha"] .bd-whose { font-size: 13.5px; }
+}
+
+/* From 1280 px a third column at the left: the stone's caption, the note on the pairs and every chapter by its
+   number, which stays beside the verses to the end of the book. */
+@media (min-width: 1280px) {
+  :root[data-look="buddha"] .bd-grid { grid-template-columns: minmax(222px, 260fr) 640px minmax(270px, 340fr); max-width: 1320px; margin: 0 auto; box-sizing: content-box; }
+  :root[data-look="buddha"] .bd-rail { display: block; align-self: stretch; padding-top: 6px; }
+  :root[data-look="buddha"] .bd :is(.bd-rail, .bd-docs) .bd-credit { display: block; margin-top: 4px; }
+  :root[data-look="buddha"] .bd-stone--wide figcaption { display: none; }
+  :root[data-look="buddha"] :is(.bd-ctl, .bd-aside--under, .bd-road, .bd-survives) { display: none; }
+  :root[data-look="buddha"] .bd-note--side { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--look-rule); }
+  :root[data-look="buddha"] .bd-stick { position: sticky; top: 84px; margin-top: 26px; max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: thin; }
+  :root[data-look="buddha"] .bd-titles > summary { display: flex; align-items: center; gap: 0.6em; min-height: 44px; cursor: pointer; list-style: none; font-style: italic; font-size: 13.5px; color: var(--look-ours); }
+  :root[data-look="buddha"] .bd-titles > summary::after { border-color: var(--look-ours); }
+  :root[data-look="buddha"] .bd-titles .bd-jump__list { grid-template-columns: 1fr; padding: 0; border-top: 1px solid var(--look-faint); }
+  :root[data-look="buddha"] .bd-titles .bd-jump__link { font-size: 14.5px; gap: 0.4rem; }
+  :root[data-look="buddha"] .bd-titles .bd-jump__n { flex-basis: 2.7rem; }
+  :root[data-look="buddha"] .bd-runhead { margin-top: 26px; }
+  :root[data-look="buddha"] .bd-index__h { padding-bottom: 6px; border-bottom: 1px solid var(--look-rule); font-family: var(--bd-modern); font-size: 19px; line-height: 1.3; color: var(--look-ink); }
+  :root[data-look="buddha"] .bd-index__list { display: grid; grid-template-columns: repeat(5, 1fr); }
+  :root[data-look="buddha"] .bd-index__list li { border-bottom: 1px solid var(--look-faint); }
+  :root[data-look="buddha"] .bd-index__list li:not(:nth-child(5n + 1)) a { border-left: 1px solid var(--look-faint); }
+  :root[data-look="buddha"] .bd-between { display: block; }
+  :root[data-look="buddha"] .bd-rail__between { margin: 34px 0 0; font-family: var(--bd-modern); font-size: 19px; line-height: 1.3; color: var(--look-ink); }
+  :root[data-look="buddha"] .bd-obj--rail { margin-top: 22px; }
+  :root[data-look="buddha"] .bd-obj--rail .bd-obj__pic { height: auto; justify-content: flex-start; }
+  :root[data-look="buddha"] .bd-obj--rail .bd-obj__pic img { max-height: 340px; }
+  :root[data-look="buddha"] .bd-after > div { max-width: 640px; }
+}
+
+/* where our rule stands on each cut of the photograph (the cuts in looks/buddha/look.ts), under the letters Bu-dhe */
+:root[data-look="buddha"] .bd-mark--band { left: 19.53%; width: 15.35%; top: 85.48%; }
+:root[data-look="buddha"] .bd-mark--wide { left: 60.55%; width: 7.52%; top: 80%; }
+:root[data-look="buddha"] .bd-mark--whole { left: 60.55%; width: 7.52%; top: 35.23%; }
+
+/* ---- the credit at the opening picture at every width, links in credits, Sources written by the page */
+:root[data-look="buddha"] .bd-sub__plain--always { display: inline; }
+:root[data-look="buddha"] .bd-stone figcaption .bd-credit { font-size: 12.5px; }
+:root[data-look="buddha"] .bd-credit a { color: inherit; }
+/* a link inside a running line keeps the line's height; its own box is 44 px high */
+:root[data-look="buddha"] :is(.bd-credit, .bd-sub, .bd-key__how) a { padding: 13px 0; }
+:root[data-look="buddha"] .bd .leo-sources__list { display: flex; flex-direction: column; gap: 0.55rem; margin: 0 0 1rem; padding-left: 1.1rem; }
+:root[data-look="buddha"] .bd .leo-sources__list a { overflow-wrap: anywhere; }
+:root[data-look="buddha"] .bd .leo-sources__note { display: block; }
+:root[data-look="buddha"] .bd .leo-sources__text { margin: 0 0 1rem; }
+:root[data-look="buddha"] .bd .leo-sources__url { overflow-wrap: anywhere; }
+
+/* ---- his other text pages (.bdt): the Dhammapada page's ground, inks, type, title setting and rules; their parts and
+   words as live. His words in his ink, set as the Dhammapada's verses are; our prose in the reading face; our labels,
+   notes and links in our italics. */
+:root[data-look="buddha"] .bdt {
+  --font-ui: var(--look-face-reader);
+  --font-content: var(--look-face-reader);
+  color: var(--look-prose);
+  font-family: var(--look-face-reader);
+  font-synthesis: none;
+}
+:root[data-look="buddha"] .bdt a { color: var(--look-ours); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+:root[data-look="buddha"] .bdt :is(a, summary, button):focus-visible { outline: 2px solid var(--look-ink); outline-offset: 2px; }
+/* the title as the Dhammapada sets it: spaced capitals in Old Standard */
+:root[data-look="buddha"] .bdt .leo-hero { margin: 0.6rem 0 1.8rem; text-align: center; }
+:root[data-look="buddha"] .bdt .leo-hero__title {
+  margin: 0 0 10px; padding-left: 0.2em; color: var(--look-ink); font: 400 25px/1.2 var(--look-face);
+  letter-spacing: 0.2em; text-transform: uppercase; text-wrap: balance;
+}
+:root[data-look="buddha"] .bdt .leo-hero__fact { max-width: 31rem; margin: 0 auto; color: var(--look-prose); font-size: 14px; line-height: 1.42; text-wrap: balance; }
+/* the way through the page: its links between two rules */
+:root[data-look="buddha"] .bdt .leo-jump { margin: 1.2rem 0 2.2rem; padding: 0; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="buddha"] .bdt .leo-jump__list { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 22px; row-gap: 0; margin: 0; padding: 0; list-style: none; }
+:root[data-look="buddha"] .bdt .leo-jump__list li { margin: 0; padding: 0; }
+:root[data-look="buddha"] .bdt .leo-jump__link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none;
+  color: var(--look-ours); font: italic 15px/1.3 var(--look-face-reader); letter-spacing: 0; text-transform: none;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em;
+}
+/* our sections: the head in Old Standard under a short rule, as each chapter's head on the Dhammapada page */
+:root[data-look="buddha"] .bdt .leo-h2 { margin: 0 0 0.9rem; color: var(--look-ink); font: 400 24px/1.25 var(--look-face); text-align: center; text-wrap: balance; }
+:root[data-look="buddha"] .bdt .leo-h2::before { content: ''; display: block; width: 44px; margin: 0 auto 14px; border-top: 1px solid var(--look-ink); }
+:root[data-look="buddha"] .bdt .leo-h3 { color: var(--look-ink); font-family: var(--look-face); }
+:root[data-look="buddha"] .bdt :is(.leo-p, .leo-list) { color: var(--look-prose); font-family: var(--look-face-reader); font-size: 16.5px; line-height: 1.55; }
+:root[data-look="buddha"] .bdt .leo-list li::marker { color: var(--look-rule); }
+:root[data-look="buddha"] .bdt .leo-ours { color: var(--look-ours); font: italic 13.5px/1.45 var(--look-face-reader); letter-spacing: 0; text-transform: none; }
+:root[data-look="buddha"] .bdt :is(.tp-known, .tp-howto) { color: var(--look-ours); font: italic 14px/1.5 var(--look-face-reader); }
+:root[data-look="buddha"] .bdt .tp-where { color: var(--look-prose); font: normal 13.5px/1.5 var(--look-face-reader); }
+:root[data-look="buddha"] .bdt .tp-where cite { color: var(--look-prose); font-style: italic; }
+/* his words: in his ink, in the reading face on narrow screens and in Old Standard from 1100 px, as the verses are */
+:root[data-look="buddha"] .bdt :is(.tp-verse, .tp-prose, .leo-quote__text) { color: var(--look-ink); font-family: var(--look-face-reader); font-size: 16.5px; line-height: 1.55; }
+:root[data-look="buddha"] .bdt .tp-steph { color: var(--look-ours); font-family: var(--look-face-reader); }
+:root[data-look="buddha"] .bdt .leo-quote { border-left: 1px solid var(--look-rule); padding-left: 1.1rem; }
+:root[data-look="buddha"] .bdt .leo-quote__where { color: var(--look-prose); font-family: var(--look-face-reader); }
+:root[data-look="buddha"] .bdt .leo-quote__where cite { color: var(--look-prose); font-style: italic; }
+/* the lines that are not his: in the reading face and our prose ink, each verdict in our italics */
+:root[data-look="buddha"] .bdt .tp-myth { border-left-color: var(--look-rule); }
+:root[data-look="buddha"] .bdt .tp-myth__line { color: var(--look-prose); font-family: var(--look-face-reader); }
+:root[data-look="buddha"] .bdt :is(.tp-myth__verdict, .tp-myth__lead) { color: var(--look-ours); font: italic 13.5px/1.45 var(--look-face-reader); letter-spacing: 0; text-transform: none; }
+:root[data-look="buddha"] .bdt .tp-myth__body { color: var(--look-prose); }
+:root[data-look="buddha"] .bdt .tpm a { color: var(--look-ours); font: italic 15px/1.4 var(--look-face-reader); }
+/* the house's door, as on the Dhammapada page: between two rules of his ink, square */
+:root[data-look="buddha"] .bdt .tp-stories { --font-ui: var(--look-face); --font-content: var(--look-face); margin: 2.6rem 0 2rem; padding: 1.3rem 0 0; border-top: 1px solid var(--look-ink); border-bottom: 0; }
+/* the sources' own rule closes the door */
+:root[data-look="buddha"] .bdt .tp-stories__what { max-width: none; margin: 0 0 0.6rem; color: var(--look-ours); font: italic 13.5px/1.42 var(--look-face-reader); }
+:root[data-look="buddha"] .bdt .sp-door {
+  --sp-accent: var(--look-ink); --sp-ink: var(--look-ink); --sp-ink-2: var(--look-prose); --sp-ink-3: var(--look-ours);
+  --sp-plate: transparent; --sp-plate-hover: transparent; --sp-hair-strong: var(--look-ink); --sp-hair: var(--look-faint);
+  --sp-disc: transparent; --sp-disc-hover: transparent; --sp-disc-ink: var(--look-ink); --sp-ring: var(--look-ink); --sp-ring-track: var(--look-faint);
+  margin: 0; padding: 0; border: 0; background: none;
+}
+:root[data-look="buddha"] .bdt .sp-door :is(.sp-plate, .sp-label, .sp-label__i, button, a) { border-radius: 0; }
+/* the house's sources block in the Dhammapada page's dress */
+:root[data-look="buddha"] .bdt .leo-sources { padding-top: 4px; border-top: 1px solid var(--look-ink); }
+:root[data-look="buddha"] .bdt .leo-sources__title { margin: 18px 0 10px; color: var(--look-ink); font: 400 24px/1.25 var(--look-face); letter-spacing: 0; text-transform: none; text-align: center; }
+:root[data-look="buddha"] .bdt .leo-sources__list { max-width: none; color: var(--look-prose); font-size: 14.5px; line-height: 1.5; }
+:root[data-look="buddha"] .bdt .leo-sources__list li::marker { color: var(--look-ours); }
+:root[data-look="buddha"] .bdt .leo-sources__list a { display: inline-flex; align-items: center; min-height: 44px; color: var(--look-ours); }
+:root[data-look="buddha"] .bdt :is(.leo-sources__text, .leo-sources__cite) { max-width: none; color: var(--look-prose); font-size: 14.5px; line-height: 1.5; }
+:root[data-look="buddha"] .bdt .leo-sources__cite { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--look-faint); }
+:root[data-look="buddha"] .bdt .leo-sources__cite-label { display: block; margin-bottom: 4px; color: var(--look-ours); font: italic 14.5px/1.45 var(--look-face-reader); letter-spacing: 0; text-transform: none; }
+/* the house's crumbs, brought to the looks' floor, and the way back as the Dhammapada sets it */
+:root[data-look="buddha"] .bdt .pub-breadcrumbs :is(ol, li, a, span) { font-size: 13px; }
+:root[data-look="buddha"] .bdt .pub-breadcrumbs { font-style: italic; color: var(--look-ours); }
+:root[data-look="buddha"] .bdt .pub-breadcrumbs a { color: var(--look-ours); }
+:root[data-look="buddha"] .bdt .pub-breadcrumbs .pub-breadcrumbs__sep { color: var(--look-prose); }
+:root[data-look="buddha"] .bdt .pub-back--top { justify-content: center; }
+:root[data-look="buddha"] .bdt .pub-back__link {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+  border: 1px solid var(--look-rule); border-radius: 0; background: none; box-shadow: none;
+  font-family: var(--look-face); font-size: 16px; font-weight: 400; letter-spacing: 0.08em; color: var(--look-ink); text-decoration: none;
+}
+:root[data-look="buddha"] .bdt .pub-back__link :is(svg, .pub-back__chev) { display: none; }
+:root[data-look="buddha"] .bdt .pub-back__link::before { content: none; }
+:root[data-look="buddha"] :is(.bd, .bdt) .sp-label > summary { color: var(--look-prose); }
+@media (min-width: 700px) {
+  :root[data-look="buddha"] .bdt .leo-hero__title { font-size: 34px; }
+}
+@media (min-width: 1100px) {
+  :root[data-look="buddha"] .bdt .leo-hero { margin-top: 1.4rem; }
+  :root[data-look="buddha"] .bdt .leo-hero__title { font-size: 40px; letter-spacing: 0.22em; padding-left: 0.22em; }
+  :root[data-look="buddha"] .bdt .leo-hero__fact { font-size: 16.5px; }
+  :root[data-look="buddha"] .bdt :is(.tp-verse, .tp-prose, .leo-quote__text) { font-family: var(--look-face); font-size: 18.5px; line-height: 1.58; }
+}
+/* a source row that runs on after its link: the links stay in the line, each with a 44 px box */
+:root[data-look="buddha"] .bd .leo-sources__list .bd-src-run a { display: inline; min-height: 0; padding: 12px 0; }
