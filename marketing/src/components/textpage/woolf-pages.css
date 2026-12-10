@@ -1,0 +1,396 @@
+/* Her type, then the house dressed by a look, pulled in here and not imported by the page, so the two files reach
+   only her pages' own style chunk. */
+@import '../../looks/woolf/look.css';
+@import '../../looks/base.css';
+
+/* Virginia Woolf's A Room of One's Own page (.vw): a layout variant of the text-page family. The book her own press
+   printed in 1929, set again: her photograph and the foot of the title page at the head, her words in one measure
+   with the 1929 page figures in its gutter, ours outside it, at the line on a phone and in both margins from 1400 px.
+   Her quotes and Mrs Dalloway pages (.vw-t) take its ground, inks, type, title setting and rules. Every rule hangs on
+   .vw or .vw-t under [data-look="woolf"], so the shared parts stay as they are on every other page. Reads only
+   var(--look-*). */
+
+:root[data-look="woolf"] .pub-content.vw {
+  --vw-pad: 16px;
+  --vw-gut: 30px;
+  --vw-size: 16.5px;
+  --vw-lead: 1.6;
+  position: relative;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 44px;
+  font-family: var(--look-face);
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--look-ink);
+  font-variant-numeric: oldstyle-nums;
+  font-kerning: normal;
+}
+:root[data-look="woolf"] .vw :where(h1, h2, p, figure, ul) { margin: 0; }
+:root[data-look="woolf"] .vw img { display: block; width: 100%; height: auto; }
+:root[data-look="woolf"] .vw a { color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:root[data-look="woolf"] .vw-dark { display: none; }
+
+/* The head: her photograph beside the title, the foot of the 1929 title page, the first lines of page 5. */
+:root[data-look="woolf"] .vw-title {
+  position: relative;
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  column-gap: 14px;
+  grid-template-rows: auto auto auto auto 1fr;
+  grid-template-areas: "face h1" "face by" "face cap" "face key" "face ctl" "band band" "open open";
+  padding: 13px var(--vw-pad) 0;
+}
+/* The figure's two parts take their own places in the head's grid. */
+:root[data-look="woolf"] .vw-facebox, :root[data-look="woolf"] .vw-face { display: contents; }
+:root[data-look="woolf"] .vw-face .vw-credit { display: none; }
+:root[data-look="woolf"] .vw-face img { grid-area: face; align-self: start; }
+:root[data-look="woolf"] .vw-face .vw-cap { grid-area: cap; margin-top: 9px; font-size: 12.5px; }
+/* The title stays the live H1's words alone: the mark of her note stands beside it, outside the heading. */
+:root[data-look="woolf"] .vw-h1box { grid-area: h1; margin-top: -4px; font-size: 19px; line-height: 1.34; }
+:root[data-look="woolf"] .vw-h1 { display: inline; margin-top: -4px; font-family: var(--look-face); font-weight: 400; font-size: 19px; line-height: 1.34; letter-spacing: 0.1em; text-transform: uppercase; color: var(--look-ink); }
+:root[data-look="woolf"] .vw .vw-sup { display: inline-block; padding: 15px 20px; margin: -15px -20px -15px -18px; font-size: 13px; line-height: 14px; letter-spacing: 0; vertical-align: 0.8em; color: var(--look-ink); text-decoration: none; }
+:root[data-look="woolf"] .vw-by { grid-area: by; margin-top: 7px; padding-left: 0.02em; font-size: 12.5px; line-height: 1.3; letter-spacing: 0.13em; text-transform: uppercase; color: var(--look-ink); }
+:root[data-look="woolf"] .vw-jump { display: none; }
+:root[data-look="woolf"] .vw-jump a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-size: 14.5px; font-style: italic; }
+/* One "Hide our notes" control, in the head at every width, so a phone reaches it before the first note. */
+:root[data-look="woolf"] .vw-hide { grid-area: ctl; align-self: end; justify-self: start; margin-top: 8px; min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid var(--look-rule); border-radius: 0; background: none; color: var(--look-ours); font: italic 14.5px/1 var(--look-face); cursor: pointer; }
+:root[data-look="woolf"] .vw-imprint { grid-area: band; margin: 11px calc(-1 * var(--vw-pad)) 0; }
+:root[data-look="woolf"] .vw-imprint img { max-width: 420px; margin: 0 auto; border-top: 1px solid var(--look-faint); border-bottom: 1px solid var(--look-faint); }
+:root[data-look="woolf"] .vw-cap { margin-top: 6px; font-size: 13px; line-height: 1.4; font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-cap a { display: inline-block; padding: 13px 0; margin: -13px 0; }
+:root[data-look="woolf"] .vw-credit { font-size: 12.5px; }
+:root[data-look="woolf"] .vw-imprint .vw-cap { padding: 0 var(--vw-pad); text-align: center; }
+:root[data-look="woolf"] .vw-open { grid-area: open; margin-top: 10px; }
+:root[data-look="woolf"] .vw-open .vw-cap { text-align: center; }
+:root[data-look="woolf"] .vw-key { grid-area: key; margin-top: 8px; font-size: 12.5px; line-height: 1.4; font-style: italic; color: var(--look-ours); }
+/* Centred lines of ours break in even halves, not over a last word alone. */
+:root[data-look="woolf"] :is(.vw-key, .vw-imprint .vw-cap, .vw-open .vw-cap, .vw-tp__gap) { text-wrap: balance; }
+/* A cut of a printed page stands between two faint rules, as the foot of the title page does. */
+:root[data-look="woolf"] :is(.vw-open, .vw-crop, .vw-scrap, .vw-tp, .vw-printer) img { border-top: 1px solid var(--look-faint); border-bottom: 1px solid var(--look-faint); }
+
+/* Her words: one measure, ragged at every width, paragraphs told by their indent. The gutter at the left holds the
+   pages of the 1929 printing. */
+:root[data-look="woolf"] .vw-text { padding: 0 var(--vw-pad) 0 calc(var(--vw-pad) + var(--vw-gut)); }
+:root[data-look="woolf"] .vw-row--1 > .vw-text { margin-top: 9px; }
+:root[data-look="woolf"] .vw-row + .vw-row { margin-top: 30px; }
+:root[data-look="woolf"] .vw-side + .vw-text { margin-top: 30px; }
+/* Under 1100 px the first lines of page 5 stand over the text with the 1929 page's own chapter line said in their
+   caption, so the chapter's label is kept for a screen reader only. */
+:root[data-look="woolf"] .vw-chapter { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; scroll-margin-top: 5rem; }
+:root[data-look="woolf"] .vw-p { position: relative; font-size: var(--vw-size); line-height: var(--vw-lead); text-align: left; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 3 3; text-indent: 1.5em; overflow-wrap: break-word; color: var(--look-ink); scroll-margin-top: 5rem; }
+:root[data-look="woolf"] .vw-p--open { text-indent: 0; }
+:root[data-look="woolf"] .vw-sc { font-size: 0.8em; letter-spacing: 0.05em; text-transform: uppercase; }
+/* A page of 1929 in the gutter, at the line where it begins. It takes no room in her line, and it never parts from
+   the first word of its page at a line's end. */
+:root[data-look="woolf"] .vw-pgw { white-space: nowrap; }
+:root[data-look="woolf"] .vw-pg { position: absolute; left: calc(-1 * var(--vw-gut)); width: calc(var(--vw-gut) - 9px); text-align: right; text-indent: 0; font-size: 13px; font-style: normal; line-height: calc(var(--vw-size) * var(--vw-lead)); letter-spacing: 0; color: var(--look-ours); -webkit-hyphens: none; hyphens: none; }
+/* A running head as page 6 of 1929 sets it: the page's figure at the left, the title in small capitals, a rule. */
+:root[data-look="woolf"] .vw-head { display: grid; grid-template-columns: 2.5em 1fr 2.5em; align-items: baseline; margin: 0 0 14px; padding-bottom: 7px; border-bottom: 1px solid var(--look-rule); color: var(--look-ours); }
+:root[data-look="woolf"] .vw-head__n { font-size: 14px; line-height: 1.3; }
+:root[data-look="woolf"] .vw-head__t { padding-left: 0.14em; text-align: center; font-size: 12.5px; line-height: 1.3; letter-spacing: 0.14em; text-transform: uppercase; }
+:root[data-look="woolf"] .vw-p + .vw-head { margin-top: 0; }
+:root[data-look="woolf"] .vw-n { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); text-indent: 0; }
+:root[data-look="woolf"] .vw-line { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--look-mark); text-decoration-thickness: 1.5px; text-underline-offset: 4px; scroll-margin-top: 7rem; }
+:root[data-look="woolf"] .vw-gap { margin: 0 0 22px; text-align: center; text-indent: 0; font-size: 14px; line-height: 1.45; font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-src { margin-top: 22px; font-size: 13.5px; line-height: 1.5; font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-src cite { font-style: inherit; }
+
+/* Ours at the line: a name explained under the sentence that holds it, and the same lines as 1929 prints them. */
+:root[data-look="woolf"] .vw-w { text-decoration: underline dotted var(--look-mark); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+:root[data-look="woolf"] .vw.is-bare .vw-w { text-decoration: none; }
+:root[data-look="woolf"] .vw-gl { display: block; margin: 5px 0 7px; text-indent: 0; text-align: left; font-size: 14px; line-height: 1.42; font-style: italic; letter-spacing: 0; color: var(--look-ours); -webkit-hyphens: manual; hyphens: manual; }
+:root[data-look="woolf"] .vw-gl__i { display: block; padding-left: 1.1em; text-indent: -1.1em; }
+:root[data-look="woolf"] .vw-gl__w { font-style: normal; color: var(--look-ink); }
+:root[data-look="woolf"] .vw-scrap { display: block; margin: 7px 0 9px; text-indent: 0; text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+:root[data-look="woolf"] .vw-scrap img { max-width: 420px; }
+:root[data-look="woolf"] .vw-scrap .vw-cap { display: block; }
+
+/* Her note to the title, under the first passage as it stands under the first page. */
+:root[data-look="woolf"] .vw-note { margin-top: 20px; scroll-margin-top: 5rem; }
+:root[data-look="woolf"] .vw-note__hers { position: relative; font-size: 14px; line-height: 1.5; text-align: left; text-indent: 1.4em; color: var(--look-ink); }
+:root[data-look="woolf"] .vw-note__n { margin-right: 0.35em; font-size: 12.5px; line-height: 1; vertical-align: 0.3em; }
+:root[data-look="woolf"] .vw-note__ours { margin-top: 5px; font-size: 13.5px; line-height: 1.45; font-style: italic; color: var(--look-ours); }
+
+/* The door, where the excerpt ends: one sentence tied to what was just read, the story's own first line, what the
+   stories are, then the shared door. */
+:root[data-look="woolf"] .vw-door { margin: 30px var(--vw-pad) 0; padding: 14px 0 4px; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); scroll-margin-top: 5rem; }
+:root[data-look="woolf"] .vw-door__tie { font-size: 14.5px; line-height: 1.45; font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-door__first { margin: 7px 0 0; font-size: 19px; line-height: 1.35; font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-door__label { display: block; font-size: 14.5px; }
+:root[data-look="woolf"] .vw-door__line { display: block; }
+:root[data-look="woolf"] .vw-door__what { margin-top: 9px; font-size: 13.5px; line-height: 1.45; font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-door .sp-door { margin: 9px 0 0; padding: 0; border: 0; background: none; text-align: left; max-width: none; --sp-accent: var(--look-ours); --sp-ink: var(--look-ink); --sp-ink-2: var(--look-prose); --sp-ink-3: var(--look-prose); --sp-plate: transparent; --sp-plate-hover: transparent; --sp-hair-strong: var(--look-rule); --sp-hair: var(--look-faint); --sp-disc: transparent; --sp-disc-hover: transparent; --sp-disc-ink: var(--look-ours); --sp-ring: var(--look-ours); --sp-ring-track: var(--look-faint); }
+:root[data-look="woolf"] .vw-door .sp-door__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-look="woolf"] .vw-door .sp-door__note { display: none; }
+:root[data-look="woolf"] .vw-door .sp-plate { width: 100%; max-width: 26em; min-height: 56px; padding: 4px 14px 4px 4px; gap: 6px; border-radius: 0; border: 1px solid var(--look-rule); background: none; box-shadow: none; }
+:root[data-look="woolf"] .vw-door .sp-disc { width: 48px; height: 48px; }
+:root[data-look="woolf"] .vw-door .sp-disc__core { width: 40px; height: 40px; border-radius: 0; box-shadow: none; background: none; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-door .sp-plate__do { font-family: var(--look-face); font-size: 19px; color: var(--look-ink); }
+:root[data-look="woolf"] .vw-door .sp-plate__what { font-family: var(--look-face); font-style: italic; font-size: 15px; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-door :is(.sp-label, .sp-label > summary, .sp-label > p) { font-family: var(--look-face); color: var(--look-ours); }
+:root[data-look="woolf"] .vw-door .sp-label__i { border-radius: 0; }
+:root[data-look="woolf"] .vw-door .sp-textlink { font-family: var(--look-face); font-style: italic; font-size: 15.5px; color: var(--look-ours); text-decoration-color: var(--look-ours); }
+:root[data-look="woolf"] .vw-door .sp-hero__links { column-gap: 22px; }
+
+/* Ours, outside her measure: the pages of 1929 and our notes. */
+:root[data-look="woolf"] .vw-side { margin-top: 26px; padding: 0 var(--vw-pad); color: var(--look-ours); }
+:root[data-look="woolf"] .vw-doc { max-width: 400px; margin: 0 auto; scroll-margin-top: 5rem; }
+:root[data-look="woolf"] .vw-doc a { display: block; }
+:root[data-look="woolf"] .vw-sec { display: flex; flex-direction: column; padding-top: 13px; border-top: 1px solid var(--look-rule); scroll-margin-top: 5rem; }
+:root[data-look="woolf"] .vw-side > * + .vw-sec, :root[data-look="woolf"] .vw-side > * + .vw-tp { margin-top: 24px; }
+:root[data-look="woolf"] .vw-h2 { margin-bottom: 7px; font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 20px; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-sec p { font-size: 15.5px; line-height: 1.55; font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-sec p + p { margin-top: 8px; }
+:root[data-look="woolf"] .vw-crop { margin-top: 14px; }
+:root[data-look="woolf"] .vw-tp { max-width: 400px; }
+:root[data-look="woolf"] .vw-tp__gap { padding: 9px 0; text-align: center; font-size: 13px; line-height: 1.4; font-style: italic; color: var(--look-ours); border-left: 0; }
+
+/* The foot: the shared sources block, the pictures' holders, the colophon under the 1929 printer's own line. */
+:root[data-look="woolf"] .vw-foot { margin-top: 40px; padding: 0 var(--vw-pad); }
+:root[data-look="woolf"] .vw .leo-sources { margin: 0; padding-top: 14px; border-top: 1px solid var(--look-rule); color: var(--look-prose); font-size: 14.5px; line-height: 1.55; }
+:root[data-look="woolf"] .vw .leo-sources__title, :root[data-look="woolf"] .vw-credits__title { margin: 0; padding-bottom: 6px; font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 20px; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="woolf"] .vw .leo-sources__list { display: block; margin: 0; padding: 0; list-style: none; font-size: inherit; line-height: inherit; max-width: none; }
+:root[data-look="woolf"] .vw .leo-sources__list li { padding: 5px 0; }
+:root[data-look="woolf"] .vw .leo-sources__list li::before, :root[data-look="woolf"] .vw .leo-sources__list li::marker { content: none; }
+:root[data-look="woolf"] .vw .leo-sources__list a { display: inline-block; padding: 12px 0; margin: -8px 0; color: var(--look-ours); font-style: italic; overflow-wrap: anywhere; }
+:root[data-look="woolf"] .vw :is(.leo-sources__text, .leo-sources__cite, .leo-sources__note) { max-width: none; font-size: inherit; line-height: inherit; font-style: italic; color: var(--look-prose); }
+:root[data-look="woolf"] .vw :is(.leo-sources__text, .leo-sources__cite) { margin: 10px 0 0; }
+:root[data-look="woolf"] .vw .leo-sources__cite { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--look-faint); }
+:root[data-look="woolf"] .vw .leo-sources__cite-label { margin: 0; font-family: var(--look-face); font-size: inherit; font-style: italic; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-credits { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--look-faint); }
+:root[data-look="woolf"] .vw-credits ul { padding: 0; list-style: none; }
+:root[data-look="woolf"] .vw-credits li { padding: 3px 0; font-size: 13px; line-height: 1.5; font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-colophon { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--look-rule); }
+:root[data-look="woolf"] .vw-printer { max-width: 330px; }
+:root[data-look="woolf"] .vw-colophon > p { margin-top: 12px; font-size: 13.5px; line-height: 1.5; font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-back { margin-top: 18px; }
+:root[data-look="woolf"] .vw-back .pub-breadcrumbs { margin: 0; padding: 0; font-size: 12.5px; line-height: 1.4; font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-back .pub-breadcrumbs ol { display: flex; flex-wrap: wrap; justify-content: flex-start; column-gap: 0.1em; margin: 0; padding: 0; list-style: none; }
+:root[data-look="woolf"] .vw-back .pub-breadcrumbs li { display: inline-flex; align-items: center; column-gap: 0.45em; font-size: inherit; }
+:root[data-look="woolf"] .vw-back .pub-breadcrumbs a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; margin: 0; padding: 0 0.2em; color: var(--look-ours); text-decoration: none; }
+:root[data-look="woolf"] .vw-back .pub-breadcrumbs__sep { font-style: normal; font-size: 16px; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-back .pub-breadcrumbs [aria-current] { padding: 0 0.2em; color: var(--look-ours); }
+
+/* "Hide our notes": the notes at the line, the notes beside the text and the cuts they bring go. Her words, her
+   note, the documents at the head and the door stay. */
+:root[data-look="woolf"] .vw.is-bare :is(.vw-gl, .vw-scrap, .vw-sec, .vw-tp, .vw-note__ours) { display: none; }
+
+/* Night: the ink is the ground, so the cuts of the printed pages are shown with their light and dark exchanged
+   and stand in the ground as they do by day. The photograph is dimmed a little. */
+@media (prefers-color-scheme: dark) {
+  :root[data-look="woolf"] .vw-light { display: none; }
+  :root[data-look="woolf"] .vw-dark { display: inline; }
+  :root[data-look="woolf"] .vw-scan img { filter: invert(1) hue-rotate(180deg) contrast(1.15) brightness(0.82); border-color: transparent; }
+  /* The whole page keeps its print and loses its edges: the binding's cloth and the gutter's shadow turn false colours when exchanged. */
+  :root[data-look="woolf"] .vw-doc img { clip-path: inset(0.6% 5.2% 0.8% 1.6%); }
+  :root[data-look="woolf"] .vw-face img { filter: brightness(0.9); }
+}
+
+@media (max-width: 359px) {
+  :root[data-look="woolf"] .vw-title { grid-template-columns: 112px minmax(0, 1fr); column-gap: 12px; }
+  :root[data-look="woolf"] .vw-h1 { font-size: 16.5px; }
+}
+
+@media (min-width: 700px) {
+  :root[data-look="woolf"] .pub-content.vw { --vw-pad: max(24px, calc((100vw - 640px) / 2)); }
+  :root[data-look="woolf"] .vw-title { grid-template-columns: 184px minmax(0, 1fr); column-gap: 28px; grid-template-rows: auto auto auto 1fr auto; grid-template-areas: "face h1" "face by" "face cap" "face key" "face ctl" "band band" "open open" "jump jump"; padding-top: 34px; }
+  :root[data-look="woolf"] .vw-face .vw-credit { display: inline; }
+  :root[data-look="woolf"] .vw-h1 { margin-top: 6px; font-size: 25px; letter-spacing: 0.11em; }
+  :root[data-look="woolf"] .vw-h1box { margin-top: 6px; font-size: 25px; }
+  :root[data-look="woolf"] .vw-by { margin-top: 12px; font-size: 15px; }
+  :root[data-look="woolf"] .vw-face .vw-cap { margin-top: 22px; font-size: 13.5px; }
+  :root[data-look="woolf"] .vw-imprint { margin: 22px 0 0; }
+  :root[data-look="woolf"] .vw-imprint img { max-width: 520px; }
+  :root[data-look="woolf"] .vw-imprint .vw-cap { padding: 0; }
+  :root[data-look="woolf"] .vw-open { margin-top: 14px; }
+  :root[data-look="woolf"] .vw-open img { max-width: 520px; margin: 0 auto; }
+  :root[data-look="woolf"] .vw-cap { font-size: 13.5px; }
+  :root[data-look="woolf"] .vw-key { margin-top: 10px; font-size: 13.5px; }
+  /* Five links wrap as three over two, the rule over them at the full width. */
+  :root[data-look="woolf"] .vw-jump { grid-area: jump; display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1rem; margin-top: 12px; padding: 0 max(0px, calc((100% - 440px) / 2)); border-top: 1px solid var(--look-rule); }
+  :root[data-look="woolf"] .vw-row--1 > .vw-text { margin-top: 18px; }
+  :root[data-look="woolf"] .vw-door { margin-top: 36px; }
+}
+
+/* From 1100 px: an opened book. Her measure with its title page at the left, ours in a second column beside it,
+   each note in the row of the passage it concerns. */
+@media (min-width: 1100px) {
+  :root[data-look="woolf"] .pub-content.vw {
+    --vw-pad: 0px;
+    --vw-gut: 64px;
+    --vw-size: 20px;
+    --vw-text: 624px;
+    --vw-gap: 72px;
+    --vw-side: clamp(300px, calc(100vw - 624px - 72px - 96px), 400px);
+    --c-text: 1;
+    --c-side: 3;
+    display: grid;
+    grid-template-columns: var(--vw-text) var(--vw-gap) var(--vw-side);
+    justify-content: center;
+    align-items: start;
+    padding: 0 0 64px;
+  }
+  :root[data-look="woolf"] .vw-row, :root[data-look="woolf"] .vw-side { display: contents; }
+  :root[data-look="woolf"] .vw-title { grid-column: var(--c-text); grid-row: 1; margin-left: var(--vw-gut); padding: 60px 0 0; grid-template-columns: 176px minmax(0, 1fr); column-gap: 24px; grid-template-areas: "face h1" "face by" "face cap" "face key" "face ctl" "band band" "jump jump"; }
+  :root[data-look="woolf"] .vw-imprint img { max-width: none; }
+  :root[data-look="woolf"] .vw-h1, :root[data-look="woolf"] .vw-h1box { font-size: 22px; }
+  :root[data-look="woolf"] .vw-open { display: none; }
+  :root[data-look="woolf"] .vw-imprint { margin-top: 26px; }
+  :root[data-look="woolf"] .vw-jump { margin-top: 14px; }
+  :root[data-look="woolf"] .vw-jump a { font-size: 14px; }
+  :root[data-look="woolf"] .vw-text { grid-column: var(--c-text); }
+  :root[data-look="woolf"] .vw-row--1 > .vw-text { grid-row: 2; margin-top: 0; }
+  :root[data-look="woolf"] .vw-row--2 > .vw-text { grid-row: 3; }
+  :root[data-look="woolf"] .vw-row--3 > .vw-text { grid-row: 4; }
+  :root[data-look="woolf"] .vw-row--4 > .vw-text { grid-row: 5; }
+  :root[data-look="woolf"] .vw-row:not(.vw-row--1) > .vw-text { margin-top: 52px; }
+  :root[data-look="woolf"] .vw-door { grid-column: var(--c-text); grid-row: 6; margin: 44px 0 0 var(--vw-gut); }
+  :root[data-look="woolf"] .vw-foot { grid-column: var(--c-text) / span 3; grid-row: 7; display: grid; grid-template-columns: var(--vw-text) var(--vw-side); column-gap: var(--vw-gap); align-items: start; margin-top: 56px; }
+  /* The chapter's own label stands again where the whole of page 5 stands beside the text. */
+  :root[data-look="woolf"] .vw-chapter { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 30px 0 16px; padding-left: 0.13em; text-align: center; font-family: var(--look-face); font-weight: 400; font-size: 18px; line-height: 1.3; letter-spacing: 0.13em; text-transform: uppercase; color: var(--look-ink); }
+  :root[data-look="woolf"] .vw-head { margin-bottom: 18px; padding-bottom: 9px; }
+  :root[data-look="woolf"] .vw-head__n { font-size: 17px; }
+  :root[data-look="woolf"] .vw-head__t { font-size: 14.5px; }
+  :root[data-look="woolf"] .vw-pg { font-size: 15px; width: calc(var(--vw-gut) - 18px); }
+  :root[data-look="woolf"] .vw-gap { margin: 0 0 30px; font-size: 15.5px; }
+  :root[data-look="woolf"] .vw-note__hers { font-size: 16px; }
+  :root[data-look="woolf"] .vw-gl { font-size: 14.5px; }
+  /* The side column: each part in the row of its passage. */
+  :root[data-look="woolf"] .vw-side > * { grid-column: var(--c-side); margin-top: 0; }
+  :root[data-look="woolf"] .vw-doc { grid-row: 1 / span 2; align-self: start; max-width: none; margin: 60px 0 0; }
+  :root[data-look="woolf"] #where { grid-row: 2; align-self: center; }
+  :root[data-look="woolf"] #talks { grid-row: 2; align-self: end; }
+  :root[data-look="woolf"] #fernham { grid-row: 3; align-self: start; margin-top: 52px; }
+  :root[data-look="woolf"] #dinner { grid-row: 4; align-self: start; margin-top: 52px; }
+  :root[data-look="woolf"] #rights { grid-row: 5; align-self: start; margin-top: 52px; }
+  :root[data-look="woolf"] .vw-tp { grid-row: 6; align-self: start; max-width: none; margin-top: 44px; }
+  :root[data-look="woolf"] #where .vw-crop { order: -1; margin: 0 0 16px; }
+  :root[data-look="woolf"] #where { padding-top: 0; border-top: 0; }
+  /* The same lines as 1929 prints them stand in the side column at their own line: an element taken out of the
+     flow with no offset of its own keeps the height it had in her line. */
+  :root[data-look="woolf"] .vw-scrap { position: absolute; display: inline; left: calc(100% + var(--vw-gap)); width: var(--vw-side); margin: 0; }
+  :root[data-look="woolf"] .vw-scrap img { max-width: none; }
+  :root[data-look="woolf"] .vw .leo-sources { margin-left: var(--vw-gut); }
+  :root[data-look="woolf"] .vw-colophon { margin-top: 0; }
+  :root[data-look="woolf"] .vw-credits { margin-left: var(--vw-gut); }
+  :root[data-look="woolf"] .vw-back { grid-column: 1 / -1; margin-left: var(--vw-gut); }
+}
+/* The line on money and a room as page 6 prints it, level with that line in her text. Where a browser cannot tie
+   one element's place to another's, the note stands in the middle of its row instead. */
+@supports (anchor-name: --a) {
+  @media (min-width: 1100px) {
+    :root[data-look="woolf"] .vw-line { anchor-name: --vw-money; }
+    :root[data-look="woolf"] .vw-doc { anchor-name: --vw-doc; }
+    :root[data-look="woolf"] #where { position: absolute; top: anchor(--vw-money top); left: anchor(--vw-doc left); width: anchor-size(--vw-doc width); }
+  }
+}
+
+/* From 1400 px: both margins. Her photograph and the notes on names stand at the left, each note at its line. */
+@media (min-width: 1400px) {
+  :root[data-look="woolf"] .pub-content.vw {
+    --vw-left: 220px;
+    --vw-lgap: 44px;
+    --vw-side: clamp(340px, calc(100vw - 220px - 44px - 624px - 72px - 80px), 400px);
+    --c-text: 3;
+    --c-side: 5;
+    grid-template-columns: var(--vw-left) var(--vw-lgap) var(--vw-text) var(--vw-gap) var(--vw-side);
+  }
+  :root[data-look="woolf"] .vw-title { display: block; padding-top: 76px; text-align: center; }
+  :root[data-look="woolf"] .vw-facebox { display: block; position: absolute; top: 76px; right: calc(100% + var(--vw-gut) + var(--vw-lgap)); width: var(--vw-left); text-align: left; }
+  :root[data-look="woolf"] .vw-face { display: block; }
+  :root[data-look="woolf"] .vw-face .vw-cap { margin-top: 8px; }
+  :root[data-look="woolf"] .vw-hide { margin-top: 14px; }
+  :root[data-look="woolf"] .vw-h1 { margin-top: 0; padding-left: 0.12em; font-size: 30px; letter-spacing: 0.12em; }
+  :root[data-look="woolf"] .vw-h1box { margin-top: 0; font-size: 30px; }
+  :root[data-look="woolf"] .vw .vw-sup { font-size: 16px; vertical-align: 0.95em; }
+  :root[data-look="woolf"] .vw-by { margin-top: 18px; padding-left: 0.13em; font-size: 18px; }
+  :root[data-look="woolf"] .vw-imprint { margin-top: 38px; }
+  :root[data-look="woolf"] .vw-key { margin-top: 8px; text-align: center; }
+  :root[data-look="woolf"] .vw-doc { margin-top: 76px; }
+  /* Her text stays ragged here too: set justified in this measure, 141 gaps between words opened wider than 0.6 of
+     the type size (measure-r4), the widest 20.7 px. */
+  :root[data-look="woolf"] .vw-gl { position: absolute; display: inline; right: calc(100% + var(--vw-gut) + var(--vw-lgap)); width: var(--vw-left); margin: 0; text-align: right; font-size: 14px; line-height: 1.45; }
+  :root[data-look="woolf"] .vw-gl__i { padding-left: 0; text-indent: 0; }
+  :root[data-look="woolf"] .vw-gl__i + .vw-gl__i { margin-top: 8px; }
+  :root[data-look="woolf"] .vw-gl--r { right: auto; left: calc(100% + var(--vw-gap)); width: var(--vw-side); text-align: left; font-size: 14.5px; }
+  :root[data-look="woolf"] .vw-note .vw-gl { right: calc(100% + var(--vw-gut) + var(--vw-lgap)); }
+}
+
+/* Her quotes and Mrs Dalloway pages (.vw-t): the A Room of One's Own page's ground, inks, type, title setting and
+   rules on the house's parts; their words, notes and links as before. Her words upright in her ink, ours in italics
+   in the cloth's brown, each head of ours under a rule. */
+:root[data-look="woolf"] .vw-t { color: var(--look-ink); font-family: var(--look-face); font-synthesis: none; font-kerning: normal; }
+:root[data-look="woolf"] .vw-t a { color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:root[data-look="woolf"] .vw-t a:focus-visible { outline: 2px solid var(--look-ours); outline-offset: 2px; }
+:root[data-look="woolf"] .vw-t :is(.pub-breadcrumbs, .pub-back) { font-family: var(--look-face); font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t :is(.pub-breadcrumbs, .pub-back) :is(a, span) { color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t .pub-breadcrumbs :is(ol, li, a, span) { font-size: 13px; }
+/* The way back as a line of ours, not a box. */
+:root[data-look="woolf"] .vw-t .pub-back { justify-content: center; }
+:root[data-look="woolf"] .vw-t .pub-back__link { min-height: 44px; padding: 0 4px; border: 0; border-radius: 0; background: none; box-shadow: none; font-family: var(--look-face); font-size: 15.5px; font-style: italic; color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* The title in spaced capitals, as the 1929 title page sets hers. */
+:root[data-look="woolf"] .vw-t .leo-hero { margin: 0.6rem 0 0.4rem; text-align: center; }
+:root[data-look="woolf"] .vw-t .leo-hero__title { margin: 0; padding-left: 0.1em; font-family: var(--look-face); font-weight: 400; font-size: 21px; line-height: 1.34; letter-spacing: 0.1em; text-transform: uppercase; color: var(--look-ink); text-wrap: balance; }
+:root[data-look="woolf"] .vw-t .leo-hero__fact { max-width: 33em; margin: 12px auto 0; font-size: 15px; line-height: 1.5; font-style: italic; color: var(--look-ours); text-wrap: balance; }
+:root[data-look="woolf"] .vw-t .leo-jump { margin: 14px 0 0; padding: 0; border: 0; border-top: 1px solid var(--look-rule); }
+:root[data-look="woolf"] .vw-t .leo-jump__list { justify-content: center; column-gap: 1rem; row-gap: 0; }
+:root[data-look="woolf"] .vw-t .leo-jump__link { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--look-face); font-size: 14.5px; font-style: italic; color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:root[data-look="woolf"] .vw-t .leo-section { margin: 0; padding-top: 40px; }
+:root[data-look="woolf"] .vw-t .leo-h2 { margin: 0 0 12px; padding-top: 13px; border-top: 1px solid var(--look-rule); font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 20px; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--look-ours); scroll-margin-top: 5rem; }
+:root[data-look="woolf"] .vw-t :is(.leo-p, .tp-howto, .tp-known, .leo-ours) { font-family: var(--look-face); font-size: 15.5px; line-height: 1.55; font-style: italic; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t .leo-ours { font-size: 14px; }
+/* Her words: upright, in her ink, ragged. */
+:root[data-look="woolf"] .vw-t .leo-quote { border-left: 0; padding-left: 0; }
+:root[data-look="woolf"] .vw-t .leo-quote__text { font-family: var(--look-face); font-style: normal; font-size: 18px; line-height: 1.55; color: var(--look-ink); max-width: 34em; text-wrap: pretty; }
+:root[data-look="woolf"] .vw-t .tp-speaker { font-family: var(--look-face); font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t .tp-prose { font-family: var(--look-face); font-style: normal; font-size: 17px; line-height: 1.6; color: var(--look-ink); -webkit-hyphens: auto; hyphens: auto; }
+:root[data-look="woolf"] .vw-t .tp-prose .tp-steph { font-style: normal; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t .tp-where { margin-top: 6px; font-family: var(--look-face); font-size: 14px; line-height: 1.45; font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t .tp-where cite { font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t .tp-where a { display: inline-flex; align-items: center; min-height: 44px; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t .tp-myths { gap: 24px; }
+:root[data-look="woolf"] .vw-t .tp-myth { padding-left: 14px; border-left: 1px solid var(--look-ours); }
+:root[data-look="woolf"] .vw-t .tp-myth__line { font-family: var(--look-face); font-size: 18px; line-height: 1.4; font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t :is(.tp-myth__verdict, .tp-myth__lead) { font-family: var(--look-face); font-size: 14px; font-style: italic; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t .tp-myth__body { font-family: var(--look-face); font-size: 15px; line-height: 1.5; font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t .tp-myth__links { column-gap: 22px; }
+:root[data-look="woolf"] .vw-t .tpm a { font-family: var(--look-face); font-style: italic; color: var(--look-ours); }
+/* The door, in the page's own look, between its rule and the rule over the sources. */
+:root[data-look="woolf"] .vw-t .tp-stories { margin: 3rem 0 2rem; padding: 13px 0 6px; border-top: 1px solid var(--look-rule); border-bottom: 0; }
+:root[data-look="woolf"] .vw-t .tp-stories__what { max-width: none; font-family: var(--look-face); font-size: 13.5px; line-height: 1.45; font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t .sp-door {
+  margin: 8px 0 0; padding: 0; border: 0; background: none; text-align: left; max-width: none;
+  --sp-accent: var(--look-ours); --sp-ink: var(--look-ink); --sp-ink-2: var(--look-prose); --sp-ink-3: var(--look-prose);
+  --sp-plate: transparent; --sp-plate-hover: transparent; --sp-hair-strong: var(--look-rule); --sp-hair: var(--look-faint);
+  --sp-disc: transparent; --sp-disc-hover: transparent; --sp-disc-ink: var(--look-ours); --sp-ring: var(--look-ours);
+  --sp-ring-track: var(--look-faint);
+}
+:root[data-look="woolf"] .vw-t .sp-door__title { font-family: var(--look-face); font-weight: 400; font-size: 19px; color: var(--look-ink); }
+:root[data-look="woolf"] .vw-t .sp-door__note { font-family: var(--look-face); font-style: italic; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t .sp-plate { width: 100%; max-width: 26em; min-height: 56px; padding: 4px 14px 4px 4px; gap: 6px; border-radius: 0; border: 1px solid var(--look-rule); background: none; box-shadow: none; }
+:root[data-look="woolf"] .vw-t .sp-disc { width: 48px; height: 48px; }
+:root[data-look="woolf"] .vw-t .sp-disc__core { width: 40px; height: 40px; border-radius: 0; box-shadow: none; background: none; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t .sp-plate__do { font-family: var(--look-face); font-size: 19px; color: var(--look-ink); }
+:root[data-look="woolf"] .vw-t .sp-plate__what { font-family: var(--look-face); font-style: italic; font-size: 15px; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t :is(.sp-label, .sp-label > summary, .sp-label > p) { font-family: var(--look-face); color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t .sp-label__i { border-radius: 0; }
+:root[data-look="woolf"] .vw-t .sp-textlink { font-family: var(--look-face); font-style: italic; font-size: 15.5px; color: var(--look-ours); text-decoration-color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t .sp-hero__links { column-gap: 22px; }
+/* Sources, under a rule, as on her A Room of One's Own page. */
+:root[data-look="woolf"] .vw-t .leo-sources { padding-top: 14px; border-top: 1px solid var(--look-rule); color: var(--look-prose); }
+:root[data-look="woolf"] .vw-t .leo-sources__title { margin: 0 0 8px; font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 20px; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="woolf"] .vw-t .leo-sources__list { list-style: none; padding: 0; font-size: 14.5px; line-height: 1.55; font-style: italic; color: var(--look-prose); }
+:root[data-look="woolf"] .vw-t .leo-sources__list li::before, :root[data-look="woolf"] .vw-t .leo-sources__list li::marker { content: none; }
+:root[data-look="woolf"] .vw-t .leo-sources__list a { display: inline-block; padding: 6px 0; min-height: 44px; box-sizing: border-box; color: var(--look-ours); font-style: italic; overflow-wrap: anywhere; }
+:root[data-look="woolf"] .vw-t :is(.leo-sources__text, .leo-sources__cite, .leo-sources__note) { font-size: 14.5px; line-height: 1.55; font-style: italic; color: var(--look-prose); }
+:root[data-look="woolf"] .vw-t .leo-sources__cite-label { font-family: var(--look-face); font-size: inherit; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+@media (min-width: 700px) {
+  :root[data-look="woolf"] .vw-t .leo-hero__title { font-size: 27px; letter-spacing: 0.11em; }
+  :root[data-look="woolf"] .vw-t .leo-quote__text { font-size: 19px; }
+  :root[data-look="woolf"] .vw-t .tp-prose { font-size: 18.5px; }
+}
+@media (min-width: 1100px) {
+  :root[data-look="woolf"] .vw-t .leo-hero__title { font-size: 30px; letter-spacing: 0.12em; }
+  :root[data-look="woolf"] .vw-t .tp-prose { font-size: 20px; }
+}

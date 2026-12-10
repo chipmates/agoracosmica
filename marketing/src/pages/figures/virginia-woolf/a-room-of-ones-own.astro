@@ -4,23 +4,63 @@
 // no printing, then where the money line stands, Oxbridge and Fernham, the
 // talks behind the essay, and its copyright as the sources give it.
 // English single page without a DE twin, so no hreflang block.
+// Set in her look (looks/woolf/): the book her own press printed in 1929, set again, with the page figures of that
+// printing in the margin and our notes at the line. Her words are rendered from the data module at build time.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
 import PlayerDock from '../../../components/player/PlayerDock.astro';
+import StoryDoor from '../../../components/player/StoryDoor.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BackLink from '../../../components/BackLink.astro';
 import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
 import TextPageStories from '../../../components/textpage/TextPageStories.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/woolf-pages.css';
+import hideUrl from '../../../components/textpage/lovelace-hide.js?url&no-inline';
+import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { numberWord } from '../../../lib/figureWorld';
+import { getStoryChapter } from '../../../lib/stories';
 import { isStoryCompanionPath } from '../../../player/pages';
+import { buildStoryQueue } from '../../../player/queue';
+import { playerStrings } from '../../../player/strings';
 import { ROOM_PATH, roomNote, roomParagraphs, roomSource } from '../../../data/texts/room-of-ones-own.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import {
+  COLOPHON,
+  CREDITS,
+  CREDITS_TITLE,
+  DOOR_TIE,
+  GLOSSES,
+  HIDE,
+  IMPRINT,
+  KEY,
+  LABELS,
+  LINE,
+  NOTE_OURS,
+  ODTAA,
+  OPENING,
+  PAGE5,
+  PAGES_1929,
+  PHOTO,
+  PRINTER,
+  SCRAPS,
+  SRC_MORE,
+  TITLEPAGE,
+  gapLine,
+  srcLine,
+  type Gloss,
+  type Pic,
+} from '../../../looks/woolf/look';
+
+// Kept imported so the shared style chunks of the other text pages stay as they were.
+void [TextPageStories, BackLink];
 
 const lang = 'en' as const;
+const parentName = getFigureById('woolf', lang)!.name;
 const PAGE_PATH = ROOM_PATH;
 const PAGE_URL = canonicalUrl(PAGE_PATH);
 const heading = 'A Room of One’s Own';
@@ -32,8 +72,128 @@ const storyDock = isStoryCompanionPath(Astro.url.pathname);
 type Run = ['t', string] | ['a', string, string];
 type Para = { n: number; runs: Run[] };
 const paras = roomParagraphs as Para[];
-// Where the page leaves paragraphs of the chapter out, a line of ours says so.
-const before = (n: number, i: number) => (i > 0 && paras[i - 1].n + 1 < n ? [paras[i - 1].n + 1, n - 1] : null);
+const byN = (n: number) => {
+  const p = paras.find((x) => x.n === n);
+  if (!p) throw new Error(`woolf: no paragraph ${n} in the data module`);
+  return p;
+};
+for (const n of [1, 2, 3, 4, 26, 33]) byN(n);
+if (paras.length !== 6) throw new Error(`woolf: ${paras.length} paragraphs in the data module, the page draws six`);
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const attr = (s: string) => esc(s).replace(/"/g, '&quot;');
+// Her file's straight marks set as typographic ones, as the 1929 page has them: an opening mark after a space, a
+// bracket or the start, a closing mark or apostrophe elsewhere. Turned back, the text is the data's again.
+const curl = (s: string, before = ' ') =>
+  s.replace(/'/g, (_m: string, at: number) => {
+    const prev = at === 0 ? before : s[at - 1];
+    return /[\s(–]/.test(prev) && /[A-Za-z]/.test(s[at + 1] ?? '') ? '‘' : '’';
+  });
+const imgTag = (pic: Pic, extra = '') =>
+  `<img src="${attr(pic.src)}" width="${pic.width}" height="${pic.height}" alt="${attr(pic.alt)}"${extra}>`;
+
+// A note of ours at the line: the name in her ink, our words after it; and, where the 1929 printing differs, its own
+// lines as a cut. Spans only, so they may stand inside her paragraph's element without ending it.
+const item = (it: { w: string; t: string }) =>
+  `<span class="vw-gl__i"><span class="vw-gl__w">${esc(it.w)}</span> ${esc(it.t)}</span>`;
+const glossHtml = (g: Gloss) => {
+  let h = '';
+  if (g.items.length) h += `<span class="vw-gl${g.side === 'r' ? ' vw-gl--r' : ''}" role="note">${g.items.map(item).join('')}</span>`;
+  const sc = g.scrap ? SCRAPS[g.scrap] : null;
+  if (sc) {
+    h += `<span class="vw-scrap vw-scan" role="figure" aria-label="${attr(sc.alt)}">${imgTag(sc, ' loading="lazy"')}<span class="vw-cap">${esc(sc.cap)} <span class="vw-credit">${esc(sc.credit)}</span></span></span>`;
+  }
+  return h;
+};
+
+// Her paragraphs, with the 1929 pages in the margin, the famous line marked and our notes at the line. No word of
+// hers is typed here. A page figure is bound to the first word of its page, so a line's end never parts them.
+let lastPage = 0;
+const pgSpan = (page: number) => `<span class="vw-pg" role="note" aria-label="${attr(LABELS.page(page))}">${page}</span>`;
+const para = (p: Para, i: number) => {
+  const marks = (PAGES_1929[p.n] ?? []).filter((m) => {
+    if (m.kind === 'begins' && m.page === lastPage) return false;
+    lastPage = m.page;
+    return true;
+  });
+  // Where her text takes up again on a page of 1929, that page's running head stands over it as 1929 sets it.
+  let head = '';
+  if (i > 0 && marks.length && marks[0].at === 0) {
+    const m = marks.shift()!;
+    head = `<p class="vw-head" role="note" aria-label="${attr(LABELS.page(m.page))}"><span class="vw-head__n">${m.page}</span><span class="vw-head__t">${esc(heading)}</span></p>`;
+  }
+  const flat = p.runs.map((r) => (r[0] === 'a' ? r[2] : r[1])).join('');
+  type Ins = { at: number; html: string; order: number; page?: number };
+  const pending: Ins[] = marks.map((m) => ({ at: m.at, html: '', order: 1, page: m.page }));
+  for (const g of GLOSSES.filter((x) => x.p === p.n)) {
+    const k = flat.indexOf(g.after);
+    if (k < 0) throw new Error(`woolf: the words a note stands after are not in paragraph ${p.n}: ${g.after}`);
+    const anchor = k + g.after.length;
+    pending.push({ at: anchor, html: glossHtml(g), order: 1 });
+    // Her word that the note explains gets a dotted rule in the second ink.
+    for (const it of g.items) {
+      const s = flat.indexOf(it.m, Math.max(0, anchor - 260));
+      if (s < 0 || s + it.m.length > anchor) throw new Error(`woolf: "${it.m}" is not before its note in paragraph ${p.n}`);
+      pending.push({ at: s, html: '<span class="vw-w">', order: 2 }, { at: s + it.m.length, html: '</span>', order: 0 });
+    }
+  }
+  pending.sort((a, b) => a.at - b.at || a.order - b.order);
+  let at = 0;
+  let out = '';
+  for (const run of p.runs) {
+    const raw = run[0] === 'a' ? run[2] : run[1];
+    const text = curl(raw, at === 0 ? ' ' : flat[at - 1]);
+    if (text.replace(/[‘’]/g, "'") !== raw || text.length !== raw.length) throw new Error('woolf: the typographic marks changed her text');
+    let piece = '';
+    let k = 0;
+    while (pending.length && pending[0].at < at + text.length) {
+      const m = pending.shift()!;
+      const cut = Math.max(0, m.at - at);
+      piece += esc(text.slice(k, cut));
+      k = cut;
+      if (m.page === undefined) {
+        piece += m.html;
+        continue;
+      }
+      // The first word of the page, up to the next space, goes with its figure.
+      const end = text.slice(cut).search(/\s/);
+      const wordEnd = end < 0 ? text.length : cut + end;
+      if (end === 0 || (pending.length && pending[0].at < at + wordEnd)) throw new Error(`woolf: page ${m.page} in paragraph ${p.n} cannot be bound to a word`);
+      let word = esc(text.slice(cut, wordEnd));
+      // The opening word as the 1929 page sets it: a capital, then small capitals. The letters stay the data's.
+      if (i === 0 && at + cut === 0) word = word.replace(/^([A-Z])([a-z]+)/, '$1<span class="vw-sc">$2</span>');
+      piece += `<span class="vw-pgw">${pgSpan(m.page)}${word}</span>`;
+      k = wordEnd;
+    }
+    piece += esc(text.slice(k));
+    out += run[0] === 'a' ? `<mark class="vw-line" id="${attr(run[1])}">${piece}</mark>` : piece;
+    at += text.length;
+  }
+  out += pending.map((m) => m.html).join(''); // a note after the paragraph's last word
+  return `${head}<p class="vw-p${i === 0 ? ' vw-p--open' : ''}" id="p${p.n}"><span class="vw-n" role="note" aria-label="${attr(LABELS.para(p.n))}">${p.n}</span>${out}</p>`;
+};
+const P: Record<number, string> = Object.fromEntries(paras.map((p, i) => [p.n, para(p, i)]));
+if (!/<span class="vw-sc">/.test(P[1])) throw new Error('woolf: the opening word was not set');
+
+// Her note to the title, its one name explained at the line.
+if (roomNote.split(ODTAA.w).length !== 2) throw new Error('woolf: the note does not name Odtaa once');
+const noteHtml = esc(curl(roomNote)).replace(ODTAA.w, `<span class="vw-w">${ODTAA.w}</span>`) + `<span class="vw-gl" role="note">${item(ODTAA)}</span>`;
+
+// One numbering: where paragraphs are left out, the line speaks in the pages of 1929.
+const lastOf = (n: number) => PAGES_1929[n].at(-1)!.page;
+const firstOf = (n: number) => PAGES_1929[n][0].page;
+const ranges: [number, number][] = [[firstOf(1), lastOf(4)], [firstOf(26), lastOf(26)], [firstOf(33), lastOf(33)]];
+
+// Story 1 opens the door. Its first sentence is cut at its true end: a title's point ("Mrs.") is no end.
+const story1 = getStoryChapter('woolf', lang, 1);
+const sentenceOf = (opening: string) => {
+  const ends = [...opening.matchAll(/[.!?](?=\s|$)/g)].map((m) => m.index ?? 0);
+  const cut = ends.find((i) => !/\b(Mr|Mrs|Ms|Dr|St|Rev|Capt|Col|Esq)$/.test(opening.slice(0, i)));
+  return (cut === undefined ? opening : opening.slice(0, cut + 1)).trim();
+};
+const storyFirst = story1 ? sentenceOf(story1.opening) : null;
+const storyCount = buildStoryQueue('woolf', 'virginia-woolf', parentName, lang).entries.filter((e) => e.n > 0).length;
+const doorWhat = `Agora Cosmica also tells Woolf’s life in ${numberWord(storyCount, lang)} short stories, written with AI from the sources and read by a synthetic voice. ${playerStrings(lang).retellingNote(true)}`;
 
 const NEWNHAM = 'https://newn.cam.ac.uk/feminist-radical-histories/virginia-woolf';
 const OBP = 'https://onlinebooks.library.upenn.edu/webbin/who/Woolf%2C%20Virginia%2C%201882-1941';
@@ -110,180 +270,206 @@ const sources = [
   stickyCta={false}
   reading={true}
   schemas={schemas}
+  look="woolf"
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
-    <Breadcrumbs
-      lang={lang}
-      items={[
-        { label: 'Figures', path: '/figures' },
-        { label: 'Virginia Woolf', path: '/figures/virginia-woolf' },
-        { label: heading },
-      ]}
-    />
-    <BackLink at="top" href="/figures/virginia-woolf/" label="Virginia Woolf" />
-
-    <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        Virginia Woolf’s essay of 1929. Here are her note and parts of chapter 1,
-        with the line on money and a room.
-      </p>
+  <div class="pub-content leo vw">
+    <header class="vw-title">
+      <div class="vw-facebox">
+        {PHOTO && (
+          <figure class="vw-face">
+            <img
+              src={PHOTO.src}
+              srcset={`${PHOTO.small} 300w, ${PHOTO.src} 600w`}
+              sizes="(min-width: 1400px) 220px, (min-width: 700px) 184px, 140px"
+              width={PHOTO.width}
+              height={PHOTO.height}
+              alt={PHOTO.alt}
+            />
+            <figcaption class="vw-cap">{PHOTO.cap} <span class="vw-credit">{PHOTO.credit}</span></figcaption>
+          </figure>
+        )}
+        <button type="button" class="vw-hide" data-vw-hide data-hide={HIDE.hide} data-show={HIDE.show} aria-pressed="false">{HIDE.hide}</button>
+      </div>
+      <div class="vw-h1box"><h1 class="vw-h1">{heading}</h1><a class="vw-sup" href="#her-note" aria-label={LABELS.sup}>1</a></div>
+      <p class="vw-by">{parentName}</p>
+      {IMPRINT && (
+        <figure class="vw-imprint vw-scan">
+          <img src={IMPRINT.src} width={IMPRINT.width} height={IMPRINT.height} alt={IMPRINT.alt} />
+          <figcaption class="vw-cap">{IMPRINT.cap}</figcaption>
+        </figure>
+      )}
+      {OPENING && (
+        <figure class="vw-open vw-scan">
+          <img src={OPENING.src} width={OPENING.width} height={OPENING.height} alt={OPENING.alt} />
+          <figcaption class="vw-cap">{OPENING.cap}</figcaption>
+        </figure>
+      )}
+      <p class="vw-key"><span class="vw-light">{KEY.light}</span><span class="vw-dark">{KEY.dark}</span></p>
+      <nav class="vw-jump" aria-label="On this page">
+        <a href="#text">Chapter 1</a>
+        <a href="#money-and-a-room">Money and a room</a>
+        <a href="#fernham">Oxbridge and Fernham</a>
+        <a href="#talks">The talks of 1928</a>
+        <a href="#rights">Public domain?</a>
+      </nav>
     </header>
 
-    <nav class="leo-jump" aria-label="On this page">
-      <ul class="leo-jump__list">
-        <li><a class="leo-jump__link" href="#text">Chapter 1</a></li>
-        <li><a class="leo-jump__link" href="#money-and-a-room">Money and a room</a></li>
-        <li><a class="leo-jump__link" href="#fernham">Oxbridge and Fernham</a></li>
-        <li><a class="leo-jump__link" href="#talks">The talks of 1928</a></li>
-        <li><a class="leo-jump__link" href="#rights">Public domain?</a></li>
-      </ul>
-    </nav>
-
-    <section class="leo-section" id="text">
-      <p class="rm-note"><span class="rm-note__label">Her note at the head of the essay</span>{roomNote}</p>
-      <h2 class="rm-chapter">One</h2>
-      <div class="tp-prose rm-text">
-        {paras.map((p, i) => (
-          <>
-            {before(p.n, i) && (
-              <p class="rm-gap">
-                Paragraphs {before(p.n, i)![0]} to {before(p.n, i)![1]} of the chapter are left out here.
-              </p>
-            )}
-            <p id={`p${p.n}`}>
-              <span class="tp-steph" aria-label={`Paragraph ${p.n}`}>{p.n}</span>
-              {p.runs.map((r) => (r[0] === 'a' ? <mark class="rm-famous" id={r[1]}>{r[2]}</mark> : r[1]))}
-            </p>
-          </>
-        ))}
+    <div class="vw-row vw-row--1">
+      <div class="vw-text" lang="en-GB">
+        <h2 class="vw-chapter" id="text">One</h2>
+        <Fragment set:html={P[1]} />
+        <div class="vw-note" id="her-note" role="note" aria-label={LABELS.sup}>
+          <p class="vw-note__hers"><span class="vw-note__n">1</span><Fragment set:html={noteHtml} /></p>
+          <p class="vw-note__ours">{NOTE_OURS}</p>
+        </div>
       </div>
-      <p class="tp-where rm-src">
-        <cite>A Room of One’s Own, chapter 1</cite>, paragraphs 1 to 4, 26 and 33 of
-        33, numbered by us. From the text as Project Gutenberg Australia gives it.
-      </p>
+      <aside class="vw-side vw-side--money" aria-label={LABELS.side}>
+        <section class="vw-sec" id="where">
+          <h2 class="vw-h2">Where the line on money and a room stands</h2>
+          <p>
+            In the first paragraph of chapter 1. Woolf says she will never be able to
+            come to a conclusion about women and fiction. All she can offer is “an
+            opinion upon one minor point”: “a woman must have money and a room of her
+            own if she is to write fiction”. Then she says she will try to show how
+            she arrived at this opinion.
+          </p>
+          {LINE && (
+            <figure class="vw-crop vw-scan">
+              <img src={LINE.src} width={LINE.width} height={LINE.height} alt={LINE.alt} loading="lazy" />
+              <figcaption class="vw-cap">{LINE.cap} <span class="vw-credit">{LINE.credit}</span></figcaption>
+            </figure>
+          )}
+        </section>
+      </aside>
+    </div>
+
+    <div class="vw-row vw-row--2">
+      <div class="vw-text" lang="en-GB">
+        <Fragment set:html={P[2] + P[3] + P[4]} />
+      </div>
+      <aside class="vw-side vw-side--docs" aria-label={LABELS.side}>
+        {PAGE5 && (
+          <figure class="vw-doc vw-scan" id="document">
+            <a href={PAGE5.src}><img src={PAGE5.src} width={PAGE5.width} height={PAGE5.height} alt={PAGE5.alt} loading="lazy" /></a>
+            <figcaption class="vw-cap">{PAGE5.cap} <span class="vw-credit">{PAGE5.credit}</span></figcaption>
+          </figure>
+        )}
+        <section class="vw-sec" id="talks">
+          <h2 class="vw-h2">The talks behind the essay</h2>
+          <p>
+            Her own note says the essay is based on two papers read in October 1928,
+            to the Arts Society at Newnham and to the Odtaa at Girton, and that they
+            were too long to be read in full. Newnham College dates its paper to 20
+            October 1928. Odtaa was a literary society at Girton, and its name stood
+            for “One Damned Thing After Another”.
+          </p>
+          <p>
+            At Newnham she stayed for dinner in Clough Hall. She arrived late and
+            brought an unannounced guest, her husband Leonard Woolf. She never studied
+            at Newnham, but her cousin Katherine Stephen was its librarian and later
+            its principal. A student reviewed the talk in the Newnham student magazine.
+          </p>
+        </section>
+        <section class="vw-sec" id="fernham">
+          <h2 class="vw-h2">Oxbridge, Fernham and Mary Beton</h2>
+          <p>
+            The places are made up, and Woolf says so: “Oxbridge is an invention; so
+            is Fernham.” The “I” who tells the story has no fixed name either: “call
+            me Mary Beton, Mary Seton, Mary Carmichael or by any name you please”.
+          </p>
+        </section>
+      </aside>
+    </div>
+
+    <div class="vw-row vw-row--3">
+      <div class="vw-text" lang="en-GB">
+        <p class="vw-gap">{gapLine(lastOf(4), firstOf(26))}</p>
+        <Fragment set:html={P[26]} />
+      </div>
+      <aside class="vw-side vw-side--dinner" aria-label={LABELS.side}>
+        <section class="vw-sec" id="dinner">
+          <p>
+            Newnham College reads the plain dinner at Fernham, gravy
+            soup, beef, prunes and custard, as a picture of its own food.
+          </p>
+        </section>
+      </aside>
+    </div>
+
+    <div class="vw-row vw-row--4">
+      <div class="vw-text" lang="en-GB">
+        <p class="vw-gap">{gapLine(lastOf(26), firstOf(33))}</p>
+        <Fragment set:html={P[33]} />
+        <p class="vw-src"><cite>A Room of One’s Own, chapter 1</cite>{srcLine(ranges)} {SRC_MORE}</p>
+      </div>
+    </div>
+
+    <section class="vw-door" data-leo-stories="txt_room_of_ones_own" aria-label="The stories">
+      {storyFirst && <p class="vw-door__tie">{DOOR_TIE}</p>}
+      {storyFirst && <p class="vw-door__first"><span class="vw-door__label">{LABELS.story}</span> <span class="vw-door__line">“{storyFirst}”</span></p>}
+      <p class="vw-door__what">{doorWhat}</p>
+      <StoryDoor figureId="woolf" slug="virginia-woolf" lang="en" portraits={false} start={1} />
     </section>
 
-    <section class="leo-section" id="where">
-      <h2 class="leo-h2">Where the line on money and a room stands</h2>
-      <p class="leo-p">
-        In the first paragraph of chapter 1. Woolf says she will never be able to
-        come to a conclusion about women and fiction. All she can offer is “an
-        opinion upon one minor point”: “a woman must have money and a room of her
-        own if she is to write fiction”. Then she says she will try to show how
-        she arrived at this opinion.
-      </p>
-    </section>
+    <aside class="vw-side vw-side--rights" aria-label={LABELS.side}>
+      <section class="vw-sec" id="rights">
+        <h2 class="vw-h2">Is A Room of One’s Own in the public domain?</h2>
+        <p>
+          Woolf died in 1941. German copyright law ends copyright seventy years
+          after the author’s death, so by our count the essay has been free in
+          Germany since 1 January 2012. In the United States, Cornell
+          University Library’s chart lists works published before 1931 as in the
+          public domain, and the essay appeared in 1929.
+        </p>
+      </section>
+      {TITLEPAGE && (
+        <figure class="vw-tp vw-scan">
+          <img src={TITLEPAGE.head.src} width={TITLEPAGE.head.width} height={TITLEPAGE.head.height} alt={TITLEPAGE.head.alt} loading="lazy" />
+          <p class="vw-tp__gap">{TITLEPAGE.between}</p>
+          <img src={TITLEPAGE.foot.src} width={TITLEPAGE.foot.width} height={TITLEPAGE.foot.height} alt={TITLEPAGE.foot.alt} loading="lazy" />
+          <figcaption class="vw-cap">{TITLEPAGE.cap} <span class="vw-credit">{TITLEPAGE.credit}</span></figcaption>
+        </figure>
+      )}
+    </aside>
 
-    <section class="leo-section" id="fernham">
-      <h2 class="leo-h2">Oxbridge, Fernham and Mary Beton</h2>
-      <p class="leo-p">
-        The places are made up, and Woolf says so: “Oxbridge is an invention; so
-        is Fernham.” The “I” who tells the story has no fixed name either: “call
-        me Mary Beton, Mary Seton, Mary Carmichael or by any name you please”.
-      </p>
-      <p class="leo-p">
-        Newnham College reads the plain dinner at Fernham in paragraph 26, gravy
-        soup, beef, prunes and custard, as a picture of its own food.
-      </p>
-    </section>
-
-    <section class="leo-section" id="talks">
-      <h2 class="leo-h2">The talks behind the essay</h2>
-      <p class="leo-p">
-        Her own note says the essay is based on two papers read in October 1928,
-        to the Arts Society at Newnham and to the Odtaa at Girton, and that they
-        were too long to be read in full. Newnham College dates its paper to 20
-        October 1928. Odtaa was a literary society at Girton, and its name stood
-        for “One Damned Thing After Another”.
-      </p>
-      <p class="leo-p">
-        At Newnham she stayed for dinner in Clough Hall. She arrived late and
-        brought an unannounced guest, her husband Leonard Woolf. She never studied
-        at Newnham, but her cousin Katherine Stephen was its librarian and later
-        its principal. A student reviewed the talk in the Newnham student magazine.
-      </p>
-    </section>
-
-    <section class="leo-section" id="rights">
-      <h2 class="leo-h2">Is A Room of One’s Own in the public domain?</h2>
-      <p class="leo-p">
-        Woolf died in 1941. German copyright law ends copyright seventy years
-        after the author’s death, so by our count the essay has been free in
-        Germany since 1 January 2012. In the United States, Cornell
-        University Library’s chart lists works published before 1931 as in the
-        public domain, and the essay appeared in 1929.
-      </p>
-    </section>
-
-    <TextPageStories page="room_of_ones_own" figureId="woolf" slug="virginia-woolf" lang="en" life="Woolf’s life" />
-
-    <LeonardoSources
-      sources={sources}
-      title={heading}
-      path={PAGE_PATH}
-      note="The text is copied word for word from the Project Gutenberg Australia file. That file says it keeps no ebook in line with a particular paper edition, and we have not checked it against a printed edition. Two slips of the file are mended: “Newnharn” is printed as Newnham, and a broken character as the ë of Brontës. Its double hyphens are printed as short dashes. The paragraph numbers, the headings and the notes on this page are ours."
-    />
-    <BackLink at="end" href="/figures/virginia-woolf/" label="Virginia Woolf" />
+    <div class="vw-foot">
+      <div class="vw-foot__main">
+        <LeonardoSources
+          sources={sources}
+          title={heading}
+          path={PAGE_PATH}
+          note="The text is copied word for word from the Project Gutenberg Australia file. That file says it keeps no ebook in line with a particular paper edition, and we have not checked it against a printed edition. Two slips of the file are mended: “Newnharn” is printed as Newnham, and a broken character as the ë of Brontës. Its double hyphens are printed as short dashes. The paragraph numbers, the headings and the notes on this page are ours."
+        />
+        {CREDITS.length > 0 && (
+          <section class="vw-credits" aria-label={CREDITS_TITLE}>
+            <h2 class="vw-credits__title">{CREDITS_TITLE}</h2>
+            <ul>{CREDITS.map((c) => <li>{c}</li>)}</ul>
+          </section>
+        )}
+      </div>
+      <footer class="vw-colophon">
+        {PRINTER && (
+          <figure class="vw-printer vw-scan">
+            <img src={PRINTER.src} width={PRINTER.width} height={PRINTER.height} alt={PRINTER.alt} loading="lazy" />
+            <figcaption class="vw-cap">{PRINTER.cap} <span class="vw-credit">{PRINTER.credit}</span></figcaption>
+          </figure>
+        )}
+        <p>{COLOPHON}</p>
+      </footer>
+      <div class="vw-back">
+        <Breadcrumbs
+          lang={lang}
+          items={[
+            { label: 'Figures', path: '/figures' },
+            { label: 'Virginia Woolf', path: '/figures/virginia-woolf' },
+            { label: heading },
+          ]}
+        />
+      </div>
+    </div>
   </div>
+  <script src="/leonardo/leonardo-doors.js" is:inline defer></script>
+  <script is:inline src={hideUrl} defer></script>
 </Public>
-
-<style>
-  .rm-note {
-    margin: 0 0 2rem;
-    max-width: 37rem;
-    font-family: 'Iowan Old Style', Palatino, Georgia, 'Times New Roman', serif;
-    font-size: 1rem;
-    line-height: 1.65;
-    font-style: italic;
-    color: var(--text-secondary);
-  }
-  .rm-note__label {
-    display: block;
-    margin-bottom: 0.3rem;
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-style: normal;
-    font-size: var(--text-xs);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-tertiary);
-  }
-  .rm-chapter {
-    margin: 0 0 1rem;
-    font-family: var(--font-content, 'Libre Caslon Text', serif);
-    font-weight: 400;
-    font-size: 1.3rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-primary);
-  }
-  .rm-text p {
-    scroll-margin-top: 5.5rem;
-  }
-  /* A paragraph number, not a note mark: on the line, with room after it. */
-  .rm-text .tp-steph {
-    vertical-align: baseline;
-    font-size: 0.68em;
-    margin-right: 0.55em;
-  }
-  .rm-gap {
-    font-family: var(--font-ui, 'Space Grotesk', sans-serif);
-    font-size: var(--text-sm);
-    color: var(--text-tertiary);
-    padding: 0.6rem 0;
-    border-top: 1px dashed color-mix(in srgb, var(--gold-subtle) 30%, transparent);
-    border-bottom: 1px dashed color-mix(in srgb, var(--gold-subtle) 30%, transparent);
-  }
-  .rm-famous {
-    background: color-mix(in srgb, var(--gold-subtle) 18%, transparent);
-    color: inherit;
-    padding: 0 0.1em;
-    border-radius: 2px;
-    scroll-margin-top: 5.5rem;
-  }
-  .rm-src {
-    margin-top: 1rem;
-  }
-</style>

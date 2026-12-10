@@ -892,6 +892,32 @@ button {
 }
 /* look:end austen */
 
+/* look:woolf (A Room of One's Own as the Hogarth Press printed it in 1929, the LSE Library's copy, each value read
+   from the scan). Light: its ink on its paper, ours in the cloth of its binding. Dark: the ink as the ground, the
+   paper as the letters, ours in the cloth where the light falls. The light wall is the scan's paper, a step off the
+   RIJKS cool gray, so the cuts of the 1929 pages stand in it as their own paper. */
+[data-look="woolf"] {
+  --look-wall: #d1ccc5;  /* the paper: the blank field of the title page, its median */
+  --look-ink: #1c1412;   /* the title's strokes at their darkest: her words */
+  --look-prose: #683821; /* as ours */
+  --look-ours: #683821;  /* the cloth of the binding at the right edge of page 5: ours */
+  --look-mark: #683821;  /* as ours */
+  --look-rule: #231a19;  /* the title's ink a step under its darkest: the rules */
+  --look-faint: #aca69f; /* the shadow in the gutter of page 5: hairlines only */
+}
+@media (prefers-color-scheme: dark) {
+  [data-look="woolf"] {
+    --look-wall: #1c1412;  /* the ink at its darkest */
+    --look-ink: #d5d0c9;   /* the paper of the title page, its lightest tenth: her words */
+    --look-prose: #c9977c; /* as ours */
+    --look-ours: #c9977c;  /* the cloth's lightest tenth, lifted until it reads: ours */
+    --look-mark: #c9977c;
+    --look-rule: #95654e;  /* the cloth's lightest tenth: the rules */
+    --look-faint: #3c3633; /* the ink of the footnote on page 5: hairlines only */
+  }
+}
+/* look:end woolf */
+
 /* =================
    COSMIC PARTICLES (Battery Optimized)
    Paused by default - activate only when needed

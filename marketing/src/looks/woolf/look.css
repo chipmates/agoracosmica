@@ -1,0 +1,23 @@
+/* Virginia Woolf's look: its face. Its colours stand in client/src/index.css under [data-look="woolf"]. Values only:
+   no layout here. One face for her words, the titles, the margin and our notes: Libre Caslon Text, roman and italic
+   (the house's files, copied here byte for byte so the licence stands beside them). It is drawn for running text on
+   screens, so it is the reading face at every width. */
+/* type:start */
+@font-face {
+  font-family: 'Woolf Caslon';
+  src: url('./fonts/libre-caslon-text-v5-latin-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Woolf Caslon';
+  src: url('./fonts/libre-caslon-text-v5-latin-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */
+[data-look="woolf"] {
+  --look-face: 'Woolf Caslon', 'Libre Caslon Text', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+}
