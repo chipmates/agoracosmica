@@ -5,6 +5,7 @@
 // the short form year by year as Quote Investigator lists it. The people in its later
 // citations are not named here.
 // English single page without a DE twin, so no hreflang block.
+// Set in his look (looks/gandhi/): his words in the ruled box of a Madras booklet, the page as a page of his weekly.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
@@ -16,13 +17,42 @@ import TextPageStories from '../../../components/textpage/TextPageStories.astro'
 import TextPageMore from '../../../components/textpage/TextPageMore.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/gandhi-pages.css';
 import { getFigureById } from '@client/data/public/figuresCatalog';
+import storiesEn from '@client/data/public/stories/en/gandhi.json';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
+import { numberWord } from '../../../lib/figureWorld';
 import { isStoryCompanionPath } from '../../../player/pages';
+import { buildStoryQueue } from '../../../player/queue';
+import { firstSentence, curly } from '../../../components/sonnets/words';
 import { BE_THE_CHANGE_PATH, beTheChange } from '../../../data/texts/be-the-change.mjs';
 import { GANDHI_QUOTES_PATH } from '../../../data/texts/gandhi-quotes.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import {
+  BOX_FOOT,
+  COLOPHON,
+  DOOR_SOURCE,
+  DOOR_TIE,
+  FACE,
+  FACE_SIZES,
+  GLOSS_NOTE,
+  GLOSSES,
+  HIDE_NOTES,
+  KEY,
+  LEGEND,
+  NEAR,
+  ORIGINAL,
+  PAPER_HEAD,
+  PAPER_PAGE,
+  PARIS_PAGE,
+  PLATE_UPPER,
+  SIDE,
+  SIDE_IS_PLATE,
+  SIDE_SIZES,
+  WRAPPER,
+  type Picture,
+} from '../../../looks/gandhi/look';
 
 const lang = 'en' as const;
 const parentName = getFigureById('gandhi', lang)!.name;
@@ -101,6 +131,74 @@ const sources = [
     note: `The first edition of the Collected Works, published between 1958 and 1994 by the Publications Division, Government of India, and its licence: “${B.gandhiserve.licence}”`,
   },
 ];
+
+// Other people's words inside our lines keep their quotation marks and take the ink of quoted words.
+type Seg = { text: string; q?: boolean; lang?: string };
+const quoted = (t: string): Seg[] => t.split(/(“[^”]*”)/).filter(Boolean).map((text) => ({ text, q: /^“[^”]*”$/.test(text) }));
+const runs = (cap: Picture['cap']): Seg[] =>
+  ([] as (string | { lang: string; text: string })[]).concat(cap).flatMap((r) =>
+    typeof r === 'string' ? quoted(r) : [{ text: r.text, lang: r.lang, q: /^“[^”]*”$/.test(r.text) }],
+  );
+
+// The lede's second sentence only points down the page: on a phone it gives its place to the passage.
+const LEDE = 'A saying credited to Gandhi that has not been traced in his writings. What he did write, in 1913, comes first below, then the history of the short form.';
+const ledeCut = LEDE.indexOf('. ') + 1;
+const FIRST_HEAD = 'What Gandhi wrote in 1913';
+
+// Our marks in his passage: the sentence closest to the saying and the glossed words, cut from the data by place.
+const passage: string = B.passage;
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const nearStart = passage.indexOf(NEAR.from);
+const nearEnd = passage.indexOf(NEAR.to, nearStart) + 1;
+if (nearStart < 0 || nearEnd <= nearStart) throw new Error('be the change: the marked sentence is not in the data passage');
+const marks: { start: number; end: number; cls: string }[] = [{ start: nearStart, end: nearEnd, cls: 'gd-near' }];
+const glosses = GLOSSES.map((g) => {
+  if (g.nth !== 1) throw new Error('be the change: only the first place of a glossed word is supported');
+  const i = passage.search(new RegExp(`(?<![A-Za-z])${esc(g.word)}(?![A-Za-z])`));
+  if (i < 0) throw new Error(`be the change: a glossed word is not in the data passage: ${g.word}`);
+  if (i < nearEnd && i + g.word.length > nearStart) throw new Error(`be the change: a gloss falls inside the marked sentence: ${g.word}`);
+  marks.push({ start: i, end: i + g.word.length, cls: 'gd-g' });
+  return { cut: passage.slice(i, i + g.word.length), gloss: g.gloss };
+});
+marks.sort((a, b) => a.start - b.start);
+const passageSegs: { text: string; cls?: string }[] = [];
+let at = 0;
+for (const m of marks) {
+  if (m.start < at) throw new Error('be the change: two marks overlap');
+  if (m.start > at) passageSegs.push({ text: passage.slice(at, m.start) });
+  passageSegs.push({ text: passage.slice(m.start, m.end), cls: m.cls });
+  at = m.end;
+}
+if (at < passage.length) passageSegs.push({ text: passage.slice(at) });
+if (passageSegs.map((s) => s.text).join('') !== passage) throw new Error('be the change: the marked passage is not the data passage');
+const boxFoot = BOX_FOOT.replace('{volume}', String(C.volume)).replace('{page}', String(C.quotePage));
+
+// The door after the first read: story 1, with its year, place and age from its own data.
+const queue = buildStoryQueue('gandhi', 'mahatma-gandhi', parentName, lang);
+const s1 = queue.entries.find((e) => e.n === 1)!;
+const storyCount = queue.entries.filter((e) => e.n > 0).length;
+if (storyCount !== 12) throw new Error(`be the change: the door's line names twelve stories, the data has ${storyCount}`);
+const tie = DOOR_TIE.replace('{year}', String(s1.year))
+  .replace('{place}', String(s1.place).split(',')[0])
+  .replace('{age}', numberWord(Number(s1.age), lang));
+const opening = (storiesEn as { chapters: { segment: number; opening: string }[] }).chapters.find((c) => c.segment === 1)!.opening;
+const first = curly(firstSentence(opening));
+const doorSource = DOOR_SOURCE.replace('{title}', s1.title);
+if (/\{|\}/.test(tie + doorSource + boxFoot)) throw new Error('be the change: a line of ours is missing its data');
+
+// The printed things: his likeness beside the title (the plate's cut, or the photograph of 1930 while the plate is
+// off), the plate's place in the first read, his weekly, the wrapper, the Paris page.
+const cut = (p: Picture) => (p === PLATE_UPPER ? '' : ' gd-fig--paris-cut');
+const band = PAPER_HEAD ? [{ cls: 'gd-band', pic: PAPER_HEAD, sizes: undefined, lazy: false }] : [];
+const face = FACE ? [{ cls: `gd-face${cut(FACE)}`, pic: FACE, sizes: FACE_SIZES, lazy: false }] : [];
+const plates = [
+  ...(SIDE ? [{ cls: SIDE_IS_PLATE ? 'gd-plate' : 'gd-plate gd-plate--cut gd-fig--paris-cut', pic: SIDE, sizes: SIDE_SIZES, lazy: true }] : []),
+  ...(PAPER_PAGE ? [{ cls: 'gd-paper', pic: PAPER_PAGE, sizes: undefined, lazy: true }] : []),
+  ...(WRAPPER ? [{ cls: 'gd-cover', pic: WRAPPER, sizes: undefined, lazy: true }] : []),
+];
+const paris = PARIS_PAGE ? [{ cls: 'gd-paris', pic: PARIS_PAGE, sizes: undefined, lazy: true }] : [];
+// Without the wrapper the colophon no longer points at it.
+const colophon = WRAPPER ? COLOPHON : COLOPHON.map((p) => p.replace(', shown on this page', ''));
 ---
 <Public
   title={metaTitle}
@@ -115,11 +213,12 @@ const sources = [
   robots="noindex, follow"
   stickyCta={false}
   reading={true}
+  look="gandhi"
   schemas={schemas}
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo gd">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -128,42 +227,96 @@ const sources = [
         { label: heading },
       ]}
     />
+    {band.map((f) => (
+      <figure class={`gd-fig ${f.cls}`}>
+        <span class="gd-sheet"><img src={f.pic.src} srcset={f.pic.srcset} sizes={f.sizes ?? f.pic.sizes} width={f.pic.width} height={f.pic.height} alt={f.pic.alt} loading={f.lazy ? 'lazy' : undefined} decoding="async" /></span>
+        <figcaption class="gd-cap"><span class="gd-cap__text">{runs(f.pic.cap).map((s) => (s.lang ? <span lang={s.lang}>{s.q ? <span class="gd-q">{s.text}</span> : s.text}</span> : s.q ? <span class="gd-q">{s.text}</span> : s.text))}</span>{f.pic.credit && <Fragment>{' '}<span class="gd-cap__credit">{f.pic.credit}</span></Fragment>}</figcaption>
+      </figure>
+    ))}
     <BackLink at="top" href="/figures/mahatma-gandhi/" label={parentName} />
 
     <header class="leo-hero">
       <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        A saying credited to Gandhi that has not been traced in his writings. What he did write, in
-        1913, comes first below, then the history of the short form.
-      </p>
+      <p class="leo-hero__fact">{LEDE.slice(0, ledeCut)}<span class="gd-fact__more">{LEDE.slice(ledeCut)}</span></p>
+      {face.map((f) => (
+        <figure class={`gd-fig ${f.cls}`}>
+          <span class="gd-sheet"><img src={f.pic.src} srcset={f.pic.srcset} sizes={f.sizes ?? f.pic.sizes} width={f.pic.width} height={f.pic.height} alt={f.pic.alt} loading={f.lazy ? 'lazy' : undefined} decoding="async" /></span>
+          <figcaption class="gd-cap"><span class="gd-cap__text">{runs(f.pic.cap).map((s) => (s.lang ? <span lang={s.lang}>{s.q ? <span class="gd-q">{s.text}</span> : s.text}</span> : s.q ? <span class="gd-q">{s.text}</span> : s.text))}</span>{f.pic.credit && <Fragment>{' '}<span class="gd-cap__credit">{f.pic.credit}</span></Fragment>}</figcaption>
+        </figure>
+      ))}
+      <nav class="leo-jump gd-jump--head" aria-label="On this page">
+        <ul class="leo-jump__list">
+          <li><a class="leo-jump__link" href="#what-he-wrote">{FIRST_HEAD}</a></li>
+          <li><a class="leo-jump__link" href="#short-form">The short form, year by year</a></li>
+          <li><a class="leo-jump__link" href="#said-it">Did he ever say it?</a></li>
+        </ul>
+      </nav>
     </header>
 
-    <section class="leo-section bc-first" id="what-he-wrote">
-      <h2 class="leo-h2">What Gandhi wrote in 1913</h2>
-      <p class="leo-p">
-        The passage stands in part {C.chapter.match(/XXXII/)![0]} of “General Knowledge About Health”, a
-        piece on accidents and snakebite that Gandhi wrote in Gujarati for Indian Opinion in 1913:
-      </p>
-      <blockquote class="leo-quote">
-        <p class="leo-quote__text">{B.passage}</p>
-        <p class="tp-where bc-where">
-          Gandhi, translated from his Gujarati, as Quote Investigator quotes it from the Collected Works
-          of Mahatma Gandhi, vol. {C.volume}, p. {C.quotePage}<br />
-          <cite>“{C.chapter}” ({C.from})</cite>
-        </p>
-      </blockquote>
-      <p class="leo-p bc-gap">
-        The English is the translation printed in the Collected Works in {C.year}, not Gandhi’s own
-        English. Quote Investigator sums up: “{B.qi.conclusion}”
-      </p>
-    </section>
+    <div class="gd-first">
+      <section class="leo-section bc-first" id="what-he-wrote">
+        <div class="gd-lead">
+          <div class="gd-box">
+            <h2 class="leo-h2 gd-box__head"><span>{FIRST_HEAD}</span></h2>
+            <blockquote class="leo-quote">
+              <p class="leo-quote__text">{passageSegs.map((s) => (s.cls ? <span class={s.cls}>{s.text}</span> : s.text))}</p>
+            </blockquote>
+            <p class="gd-box__foot" aria-hidden="true"><span>{boxFoot}</span></p>
+          </div>
+          <p class="gd-original">{ORIGINAL}</p>
+          <div class="gd-notes">
+            <div class="gd-notes__body">
+              <p class="gd-legend">{LEGEND}</p>
+              {glosses.map((g) => (
+                <p class="gd-gloss"><span class="gd-gloss__w">{g.cut}</span><span class="gd-gloss__t">{g.gloss}</span></p>
+              ))}
+              <p class="gd-gloss-note">{GLOSS_NOTE}</p>
+            </div>
+            <label class="gd-hide"><input class="gd-hide__box" type="checkbox" /><span class="gd-hide__on">{HIDE_NOTES.on}</span><span class="gd-hide__off">{HIDE_NOTES.off}</span></label>
+          </div>
+        </div>
+        <div class="gd-under">
+          <p class="leo-p gd-after">
+            The passage stands in part {C.chapter.match(/XXXII/)![0]} of <span class="gd-q">“General Knowledge About Health”</span>, a
+            piece on accidents and snakebite that Gandhi wrote in Gujarati for Indian Opinion in 1913.
+          </p>
+          <p class="leo-p bc-gap">
+            The English is the translation printed in the Collected Works in {C.year}, not Gandhi’s own
+            English. Quote Investigator sums up: <span class="gd-q">“{B.qi.conclusion}”</span>
+          </p>
+          <p class="tp-where bc-where">
+            Gandhi, translated from his Gujarati, as Quote Investigator quotes it from the Collected Works
+            of Mahatma Gandhi, vol. {C.volume}, p. {C.quotePage}<br />
+            <cite><span class="gd-q">“{C.chapter}”</span> ({C.from})</cite>
+          </p>
+          <p class="gd-key">{KEY}</p>
+        </div>
+      </section>
 
-    <nav class="leo-jump" aria-label="On this page">
-      <ul class="leo-jump__list">
-        <li><a class="leo-jump__link" href="#short-form">The short form, year by year</a></li>
-        <li><a class="leo-jump__link" href="#said-it">Did he ever say it?</a></li>
-      </ul>
-    </nav>
+      <section class="gd-door" id="stories">
+        <p class="gd-door__legend" aria-hidden="true">The stories</p>
+        <p class="gd-door__tie">{tie}</p>
+        <p class="gd-door__first">“{first}”</p>
+        <p class="gd-door__src">{doorSource}</p>
+        <TextPageStories page="be_the_change" figureId="gandhi" slug="mahatma-gandhi" lang="en" life="Gandhi’s life" />
+      </section>
+
+      <nav class="leo-jump gd-jump--flow" aria-label="On this page">
+        <ul class="leo-jump__list">
+          <li><a class="leo-jump__link" href="#short-form">The short form, year by year</a></li>
+          <li><a class="leo-jump__link" href="#said-it">Did he ever say it?</a></li>
+        </ul>
+      </nav>
+
+      <aside class="gd-plates" aria-label="The printed things beside the passage">
+        {plates.map((f) => (
+          <figure class={`gd-fig ${f.cls}`}>
+            <span class="gd-sheet"><img src={f.pic.src} srcset={f.pic.srcset} sizes={f.sizes ?? f.pic.sizes} width={f.pic.width} height={f.pic.height} alt={f.pic.alt} loading={f.lazy ? 'lazy' : undefined} decoding="async" /></span>
+            <figcaption class="gd-cap"><span class="gd-cap__text">{runs(f.pic.cap).map((s) => (s.lang ? <span lang={s.lang}>{s.q ? <span class="gd-q">{s.text}</span> : s.text}</span> : s.q ? <span class="gd-q">{s.text}</span> : s.text))}</span>{f.pic.credit && <Fragment>{' '}<span class="gd-cap__credit">{f.pic.credit}</span></Fragment>}</figcaption>
+          </figure>
+        ))}
+      </aside>
+    </div>
 
     <section class="leo-section" id="short-form">
       <h2 class="leo-h2">The short form, year by year</h2>
@@ -176,7 +329,7 @@ const sources = [
           <li class="bc-year">
             <span class="bc-year__n">{t.year}</span>
             <div class="bc-year__body">
-              <p class="leo-p bc-year__what">{t.what}</p>
+              <p class="leo-p bc-year__what">{quoted(t.what).map((s) => (s.q ? <span class="gd-q">{s.text}</span> : s.text))}</p>
               {t.quote && <p class="bc-year__quote">“{t.quote}”</p>}
               {t.after && <p class="leo-p bc-year__after">{t.after}</p>}
             </div>
@@ -185,28 +338,33 @@ const sources = [
       </ol>
     </section>
 
-    <section class="leo-section" id="said-it">
-      <h2 class="leo-h2">Did he ever say it?</h2>
-      <p class="leo-p">
-        No source we have read shows that he did. Wikiquote: “{B.wikiquote.sentence}”
-      </p>
-      <p class="leo-p">
-        The Yale Book of Quotations, as Quote Investigator quotes it, reports that according to the
-        Gandhi Institute for Nonviolence this has not been traced in Gandhi’s writings, but
-        “{Q.family}”
-      </p>
-    </section>
+    <div class="gd-last">
+      <section class="leo-section" id="said-it">
+        <h2 class="leo-h2">Did he ever say it?</h2>
+        <p class="leo-p">
+          No source we have read shows that he did. Wikiquote: <span class="gd-q">“{B.wikiquote.sentence}”</span>
+        </p>
+        <p class="leo-p">
+          The Yale Book of Quotations, as Quote Investigator quotes it, reports that according to the
+          Gandhi Institute for Nonviolence this has not been traced in Gandhi’s writings, but <span class="gd-q">“{Q.family}”</span>
+        </p>
+        {paris.map((f) => (
+          <figure class={`gd-fig ${f.cls}`}>
+            <span class="gd-sheet"><img src={f.pic.src} srcset={f.pic.srcset} sizes={f.sizes ?? f.pic.sizes} width={f.pic.width} height={f.pic.height} alt={f.pic.alt} loading={f.lazy ? 'lazy' : undefined} decoding="async" /></span>
+            <figcaption class="gd-cap"><span class="gd-cap__text">{runs(f.pic.cap).map((s) => (s.lang ? <span lang={s.lang}>{s.q ? <span class="gd-q">{s.text}</span> : s.text}</span> : s.q ? <span class="gd-q">{s.text}</span> : s.text))}</span>{f.pic.credit && <Fragment>{' '}<span class="gd-cap__credit">{f.pic.credit}</span></Fragment>}</figcaption>
+          </figure>
+        ))}
+      </section>
 
-    <TextPageMore
-      title="More of Gandhi on this site"
-      links={[
-        { href: `${GANDHI_QUOTES_PATH}/`, label: 'Gandhi quotes, from Hind Swaraj in his own English' },
-        { href: `${GANDHI_QUOTES_PATH}/#not-his`, label: 'Lines Gandhi is not known to have said' },
-        { href: '/figures/mahatma-gandhi/', label: parentName },
-      ]}
-    />
-
-    <TextPageStories page="be_the_change" figureId="gandhi" slug="mahatma-gandhi" lang="en" life="Gandhi’s life" />
+      <TextPageMore
+        title="More of Gandhi on this site"
+        links={[
+          { href: `${GANDHI_QUOTES_PATH}/`, label: 'Gandhi quotes, from Hind Swaraj in his own English' },
+          { href: `${GANDHI_QUOTES_PATH}/#not-his`, label: 'Lines Gandhi is not known to have said' },
+          { href: '/figures/mahatma-gandhi/', label: parentName },
+        ]}
+      />
+    </div>
 
     <LeonardoSources
       sources={sources}
@@ -214,6 +372,9 @@ const sources = [
       path={PAGE_PATH}
       note={`Gandhi’s passage is quoted whole and unchanged, as Quote Investigator quotes it from the Collected Works of Mahatma Gandhi, vol. ${C.volume}, p. ${C.quotePage}: the English of the Collected Works, ${C.publisher}, ${C.year}, under the licence GandhiServe states. We have not seen the volume itself. The other quoted lines are given as Quote Investigator quotes them. The people its later citations name are not named here. The headings and the lines between the quotations are ours.`}
     />
+    <div class="gd-foot">
+      {colophon.map((p) => <p>{p}</p>)}
+    </div>
     <BackLink at="end" href="/figures/mahatma-gandhi/" label={parentName} />
   </div>
 </Public>

@@ -1,0 +1,33 @@
+/* Gandhi's look: its faces. Its colours stand in client/src/index.css under [data-look="gandhi"]. Values only: no
+   layout here. Old Standard sets the saying, his passage, every quoted line, the heads and the years: the Lovelace
+   look's cut, used by reference (one file for both looks, its licence beside it there). Literata, the house's reading
+   face (files and licence in public/fonts/literata/), sets our running prose, our notes and every italic. The
+   Gujarati stands only inside the picture of the paper's head: the data holds no Gujarati text, so no Gujarati face
+   is loaded. */
+/* type:start */
+@font-face {
+  font-family: 'Gandhi Modern';
+  src: url('../lovelace/fonts/lovelace-modern-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Gandhi Reader';
+  src: url('/fonts/literata/literata-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Gandhi Reader';
+  src: url('/fonts/literata/literata-400i-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */
+[data-look="gandhi"] {
+  --look-face: 'Gandhi Reader', Georgia, 'Times New Roman', serif;
+  --look-face-modern: 'Gandhi Modern', 'Old Standard TT', Georgia, 'Times New Roman', serif;
+}

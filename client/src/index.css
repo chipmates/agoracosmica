@@ -781,6 +781,33 @@ button {
 }
 /* look:end rumi */
 
+/* look:gandhi (every value read from one object, the paper wrapper of The Great Trial of Mahatma Gandhi & Mr. Banker,
+   Ganesh & Co., Madras 1922, on its scan, the 910 x 1287 render of the PDF's first page). Light: the wrapper's black
+   print on the paler paper that shows where the wrapper is torn, ours in the wrapper's brown. Dark: the brown wrapper
+   as the ground, the paper of the 1925 plate as the letters, ours in the wrapper's worn edge. It leaves the RIJKS
+   greys in both modes: the owner's call. */
+[data-look="gandhi"] {
+  --look-wall: #d6b283;  /* the paper at the tear on the wrapper's right edge, its lightest tenth (x 820 to 850, y 790 to 850) */
+  --look-ink: #140f10;   /* the wrapper's print at its darkest (the title strokes, darkest fiftieth): his words */
+  --look-prose: #2c1f16; /* the same print a step under its darkest, between the title strokes (#1c160e) and the small type (#38261a): other people's quoted words */
+  --look-ours: #432f21;  /* the wrapper's brown where it is darkest, at the spine edge (it reads #452e1e; the field reads #513a28), a touch darker so the small notes read: ours */
+  --look-mark: #432f21;  /* as ours: the line under the sentence, the dotted lines */
+  --look-rule: #140f10;  /* the print: the rules of the box and of a paper are its ink */
+  --look-faint: #b88d62; /* the same torn paper at the wrapper's foot, its median: the faintest lines only */
+}
+@media (prefers-color-scheme: dark) {
+  [data-look="gandhi"] {
+    --look-wall: #4b3424;  /* the wrapper in its shade (its field's darkest tenth) */
+    --look-ink: #f3ecdc;   /* the paper of the 1925 plate where it is lit: his words */
+    --look-prose: #e2dacd; /* the same plate, the lightest tenth of the whole: other people's quoted words */
+    --look-ours: #e0bd95;  /* the torn paper (it reads #d6b283 to #b88d62), lifted until it reads: ours */
+    --look-mark: #e0bd95;
+    --look-rule: #bd9267;  /* the torn paper at the wrapper's foot (its upper quarter reads #bc9268) */
+    --look-faint: #6f5644; /* a step lighter than the wrapper, for the faintest lines */
+  }
+}
+/* look:end gandhi */
+
 /* =================
    COSMIC PARTICLES (Battery Optimized)
    Paused by default - activate only when needed

@@ -1,0 +1,443 @@
+/* His type, then the house dressed by a look, pulled in here and not imported by the pages, so the two files reach
+   only his pages' own style chunk. */
+@import '../../looks/gandhi/look.css';
+@import '../../looks/base.css';
+
+/* Gandhi's text pages in his look: a layout variant of the text-page family. Every rule hangs on .gd (his Be the
+   change page) or .gdq (his quotes page) under [data-look="gandhi"], so the shared parts stay as they are on every
+   other page. Colours only by var(--look-*). The page is set as a page of his weekly (a head, double rules, items
+   under their year, from 1100 px columns parted by column rules) and his words stand in the ruled box of the Madras
+   wrapper of 1922. Three inks: --look-ink his words, --look-prose other people's quoted words, --look-ours ours. */
+
+:root[data-look="gandhi"] .gd {
+  --gd-his: 18px;
+  --gd-ours: 16px;
+  --gd-small: 14.5px;
+  --gd-h2: 24px;
+  --gd-modern: var(--look-face-modern);
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+  background: var(--look-wall);
+  color: var(--look-ours);
+  font-family: var(--look-face);
+  font-size: var(--gd-ours);
+  line-height: 1.55;
+  font-weight: 400;
+  font-synthesis: none;
+  font-variant-numeric: lining-nums;
+  text-align: left;
+}
+:root[data-look="gandhi"] .gd :is(p, li, td, th, dd, dt, blockquote, summary, cite, span, a, em, small, strong, div, figcaption, button, label, h1, h2, h3) {
+  font-family: inherit;
+  font-weight: 400;
+}
+:root[data-look="gandhi"] .gd a { color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:root[data-look="gandhi"] .gd :focus-visible { outline: 2px solid var(--look-ink); outline-offset: 2px; }
+:root[data-look="gandhi"] .gd img { display: block; width: 100%; height: auto; }
+:root[data-look="gandhi"] .gd .pub-back--top { display: none; }
+/* Other people's words inside our lines: their quotation marks stay, so the ink is never the only sign. */
+:root[data-look="gandhi"] .gd .gd-q { color: var(--look-prose); }
+
+/* The double rule of the paper's head: two hair rules, as above and below its date line. */
+:root[data-look="gandhi"] .gd .gd-jump--head { display: none; }
+
+/* The way here, a row of ours. */
+:root[data-look="gandhi"] .gd .pub-breadcrumbs { margin: 3px 0 0; padding: 0; font-style: italic; font-size: 13.5px; line-height: 1.3; text-align: center; color: var(--look-ours); }
+:root[data-look="gandhi"] .gd .pub-breadcrumbs ol { justify-content: center; }
+:root[data-look="gandhi"] .gd .pub-breadcrumbs :is(a, span, li) { color: var(--look-ours); font-size: 13.5px; }
+:root[data-look="gandhi"] .gd .pub-breadcrumbs .pub-breadcrumbs__sep { font-style: normal; color: var(--look-ink); }
+@media (max-width: 599.98px) {
+  :root[data-look="gandhi"] .gd .pub-breadcrumbs li:last-child { display: none; }
+  :root[data-look="gandhi"] .gd .gd-fact__more { display: none; }
+}
+
+/* The opening band below 1100 px: the head of his weekly at the size of the file, never enlarged. */
+:root[data-look="gandhi"] .gd .gd-fig { margin: 26px 0 0; }
+:root[data-look="gandhi"] .gd .gd-band { margin: 2px auto 0; }
+:root[data-look="gandhi"] .gd .gd-sheet { display: block; }
+:root[data-look="gandhi"] .gd :is(.gd-band, .gd-paper) .gd-sheet { width: 294px; max-width: 100%; margin: 0 auto; }
+:root[data-look="gandhi"] .gd .gd-cap { margin: 7px 0 0; font-style: italic; font-size: var(--gd-small); line-height: 1.4; color: var(--look-ours); text-wrap: pretty; }
+:root[data-look="gandhi"] .gd .gd-cap__credit { display: block; margin-top: 3px; font-size: 13px; }
+:root[data-look="gandhi"] .gd .gd-band .gd-cap { max-width: 20.5rem; margin: 5px auto 0; font-size: 13.5px; line-height: 1.32; text-align: center; text-wrap: balance; }
+/* The scan of his weekly is black and white: its white is the scanner's, not the paper's. By day it takes the
+   page's ground. By night the white scans are dimmed on the ground and nothing in them is recoloured. */
+:root[data-look="gandhi"] .gd :is(.gd-band, .gd-paper) img { mix-blend-mode: multiply; }
+@media (prefers-color-scheme: dark) {
+  :root[data-look="gandhi"] .gd :is(.gd-band, .gd-paper) img { mix-blend-mode: normal; opacity: 0.72; }
+  :root[data-look="gandhi"] .gd .gd-paris img { opacity: 0.86; }
+}
+/* The wrapper is the colour of the night ground: a hairline holds its edge. */
+:root[data-look="gandhi"] .gd .gd-cover img { box-sizing: border-box; border: 1px solid var(--look-rule); }
+:root[data-look="gandhi"] .gd .gd-cover .gd-sheet { width: 220px; max-width: 100%; margin: 0 auto; }
+
+/* The head: the saying is quoted and not his, so it stands in the ink of quoted words. His photograph beside it. */
+:root[data-look="gandhi"] .gd .leo-hero { display: grid; grid-template-columns: minmax(0, 1fr) 112px; column-gap: 14px; align-items: start; margin: 16px 0 0; text-align: left; }
+:root[data-look="gandhi"] .gd .leo-hero__title { grid-column: 1; margin: 0 0 8px; font-family: var(--gd-modern); font-size: 32px; line-height: 1.08; letter-spacing: 0; color: var(--look-prose); text-wrap: balance; }
+:root[data-look="gandhi"] .gd .leo-hero__fact { grid-column: 1; max-width: 31rem; margin: 0; font-size: 16px; line-height: 1.4; color: var(--look-ours); text-wrap: pretty; }
+:root[data-look="gandhi"] .gd .gd-face { grid-column: 2; grid-row: 1 / span 2; margin: 4px 0 0; }
+:root[data-look="gandhi"] .gd .gd-face .gd-cap { margin-top: 5px; font-size: 13px; line-height: 1.3; }
+
+/* Our heads: centred as a paper centres its cross-heads, a short rule above each as between its items. */
+:root[data-look="gandhi"] .gd .leo-section { margin: 0 0 26px; scroll-margin-top: 5rem; }
+:root[data-look="gandhi"] .gd :is(.leo-h2, .leo-sources__title, .tp-more__title, .gd-door__legend) { margin: 24px 0 12px; font-family: var(--gd-modern); font-style: normal; font-size: var(--gd-h2); line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--look-ours); text-align: center; text-wrap: balance; }
+:root[data-look="gandhi"] .gd :is(.leo-h2, .leo-sources__title, .tp-more__title)::before { content: ''; display: block; width: 48px; margin: 0 auto 16px; border-top: 1px solid var(--look-rule); }
+:root[data-look="gandhi"] .gd :is(.leo-p, .leo-list) { max-width: none; margin: 0 0 12px; font-size: var(--gd-ours); line-height: 1.55; color: var(--look-ours); text-wrap: pretty; }
+
+/* His passage in the ruled box of the Madras wrapper: heavy rules at head and foot, thin sides, our heading set
+   into the upper rule and the place of the words into the lower. The largest running text on the page. */
+:root[data-look="gandhi"] .gd #what-he-wrote { margin: 0; }
+:root[data-look="gandhi"] .gd .gd-box { position: relative; margin: 28px 0 0; padding: 19px 12px 17px; border-style: solid; border-color: var(--look-rule); border-width: 2.5px 1px; }
+:root[data-look="gandhi"] .gd :is(.gd-box__head, .gd-box__foot) { position: absolute; left: 0; right: 0; margin: 0; font-family: var(--gd-modern); line-height: 1; text-align: center; white-space: nowrap; color: var(--look-ours); }
+:root[data-look="gandhi"] .gd :is(.gd-box__head, .gd-box__foot)::before { display: none; }
+:root[data-look="gandhi"] .gd .gd-box__head { top: -0.6em; font-size: 19px; }
+:root[data-look="gandhi"] .gd .gd-box__foot { bottom: -0.56em; font-size: 15px; }
+:root[data-look="gandhi"] .gd :is(.gd-box__head, .gd-box__foot) > span { padding: 0 0.5em; background: var(--look-wall); }
+:root[data-look="gandhi"] .gd .leo-quote { margin: 0; padding: 0; border: 0; }
+:root[data-look="gandhi"] .gd .leo-quote__text { max-width: none; margin: 0; font-family: var(--gd-modern); font-style: normal; font-size: var(--gd-his); line-height: 1.46; color: var(--look-ink); text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+:root[data-look="gandhi"] .gd .leo-quote__text::first-letter { float: left; margin: 0.05em 0.07em 0 0; font-size: 3.02em; line-height: 0.86; }
+/* Our two marks in his text. The words stay as they are, and no word of the marked sentence is broken. */
+:root[data-look="gandhi"] .gd .gd-near { hyphens: manual; -webkit-hyphens: manual; text-decoration: underline solid var(--look-mark); text-decoration-thickness: 2px; text-underline-offset: 0.22em; text-decoration-skip-ink: none; }
+:root[data-look="gandhi"] .gd .gd-g { text-decoration: underline dotted var(--look-mark); text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+
+/* Our notes at the passage, and the control that hides them so the source stands alone. */
+:root[data-look="gandhi"] .gd .gd-notes { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--look-faint); }
+:root[data-look="gandhi"] .gd .gd-hide { display: inline-flex; align-items: center; min-height: 44px; margin: 0; font-style: italic; font-size: var(--gd-small); color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+:root[data-look="gandhi"] .gd .gd-hide__box { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+:root[data-look="gandhi"] .gd .gd-hide:has(.gd-hide__box:focus-visible) { outline: 2px solid var(--look-ink); outline-offset: 2px; }
+:root[data-look="gandhi"] .gd .gd-hide__off { display: none; }
+:root[data-look="gandhi"] .gd:has(.gd-hide__box:checked) .gd-hide__on { display: none; }
+:root[data-look="gandhi"] .gd:has(.gd-hide__box:checked) .gd-hide__off { display: inline; }
+:root[data-look="gandhi"] .gd:has(.gd-hide__box:checked) .gd-notes__body { display: none; }
+:root[data-look="gandhi"] .gd:has(.gd-hide__box:checked) :is(.gd-near, .gd-g) { text-decoration: none; }
+:root[data-look="gandhi"] .gd .gd-legend { margin: 0 0 8px; font-style: italic; font-size: var(--gd-small); line-height: 1.42; color: var(--look-ours); text-wrap: pretty; }
+:root[data-look="gandhi"] .gd .gd-gloss { margin: 0 0 3px; padding-left: 1.1em; text-indent: -1.1em; font-style: italic; font-size: var(--gd-small); line-height: 1.42; color: var(--look-ours); }
+:root[data-look="gandhi"] .gd .gd-gloss__w { margin-right: 0.45em; font-family: var(--gd-modern); font-style: normal; font-size: 17px; color: var(--look-ink); }
+:root[data-look="gandhi"] .gd .gd-gloss-note { margin: 6px 0 0; font-style: italic; font-size: var(--gd-small); line-height: 1.42; color: var(--look-ours); }
+:root[data-look="gandhi"] .gd .gd-original { max-width: none; margin: 14px 0 0; font-size: 15.5px; line-height: 1.45; color: var(--look-ours); text-wrap: pretty; }
+:root[data-look="gandhi"] .gd .gd-under { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--look-faint); }
+:root[data-look="gandhi"] .gd .tp-where { max-width: none; margin: 14px 0 0; font-style: italic; font-size: var(--gd-small); line-height: 1.42; color: var(--look-ours); }
+:root[data-look="gandhi"] .gd .tp-where cite { font-style: italic; color: var(--look-ours); }
+:root[data-look="gandhi"] .gd .gd-after { margin-top: 0; }
+:root[data-look="gandhi"] .gd .bc-gap { margin-top: 0; }
+:root[data-look="gandhi"] .gd .gd-key { max-width: 30rem; margin: 18px auto 0; padding: 10px 0 0; border-top: 1px solid var(--look-faint); font-style: italic; font-size: var(--gd-small); line-height: 1.4; color: var(--look-ours); text-align: center; text-wrap: balance; }
+
+/* The door to his stories, where the first read ends, under the paper's double rule. The box stays his words'. */
+:root[data-look="gandhi"] .gd .gd-door { position: relative; margin: 34px 0 0; padding: 0 0 18px; text-align: center; }
+:root[data-look="gandhi"] .gd .gd-door::before { content: ''; display: block; height: 3px; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="gandhi"] .gd .gd-door__legend { margin: 20px 0 10px; }
+:root[data-look="gandhi"] .gd .gd-door__tie { max-width: 30rem; margin: 0 auto; font-size: var(--gd-ours); line-height: 1.45; color: var(--look-ours); text-wrap: balance; }
+:root[data-look="gandhi"] .gd .gd-door__first { max-width: 30rem; margin: 10px auto 8px; font-family: var(--gd-modern); font-size: 21px; line-height: 1.32; color: var(--look-prose); text-wrap: balance; }
+:root[data-look="gandhi"] .gd .gd-door__src { max-width: 30rem; margin: 0 auto 14px; font-style: italic; font-size: var(--gd-small); line-height: 1.4; color: var(--look-ours); text-wrap: balance; }
+:root[data-look="gandhi"] .gd .tp-stories { margin: 0; padding: 0; border: 0; }
+:root[data-look="gandhi"] .gd .tp-stories__what { max-width: 30rem; margin: 0 auto 12px; font-style: italic; font-size: var(--gd-small); line-height: 1.4; color: var(--look-ours); text-wrap: balance; }
+:root[data-look="gandhi"] .gd .gd-door .sp-door { margin: 0; padding: 0; border: 0; background: none; text-align: center; --sp-accent: var(--look-ink); --sp-ink: var(--look-ink); --sp-ink-2: var(--look-prose); --sp-ink-3: var(--look-ours); --sp-plate: transparent; --sp-plate-hover: transparent; --sp-hair-strong: var(--look-ink); --sp-hair: var(--look-faint); --sp-disc: transparent; --sp-disc-hover: transparent; --sp-disc-ink: var(--look-mark); --sp-ring: var(--look-ink); }
+:root[data-look="gandhi"] .gd .gd-door .sp-door__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-look="gandhi"] .gd .gd-door .sp-door__note { display: none; }
+:root[data-look="gandhi"] .gd .gd-door .sp-plate-wrap { display: flex; flex-direction: column; align-items: center; }
+:root[data-look="gandhi"] .gd .gd-door .sp-plate { width: 100%; max-width: 22em; min-height: 56px; margin: 0 auto; padding: 4px 14px 4px 4px; gap: 6px; border-radius: 0; border: 1px solid var(--look-ink); background: none; box-shadow: none; text-align: left; }
+:root[data-look="gandhi"] .gd .gd-door .sp-disc { width: 48px; height: 48px; }
+:root[data-look="gandhi"] .gd .gd-door .sp-disc__core { width: 40px; height: 40px; border-radius: 0; box-shadow: none; background: none; color: var(--look-mark); }
+:root[data-look="gandhi"] .gd .gd-door .sp-ring { display: none; }
+:root[data-look="gandhi"] .gd .gd-door .sp-plate__do { font-family: var(--gd-modern); font-size: 21px; color: var(--look-prose); }
+:root[data-look="gandhi"] .gd .gd-door .sp-plate__what { font-style: italic; font-size: 15.5px; color: var(--look-ours); }
+:root[data-look="gandhi"] .gd .gd-door :is(.sp-label, .sp-label > summary, .sp-label > p) { color: var(--look-ours); font-size: var(--gd-small); font-style: italic; }
+:root[data-look="gandhi"] .gd .gd-door .sp-label { display: inline-block; margin: 0 auto 8px; }
+:root[data-look="gandhi"] .gd .gd-door .sp-label > summary { min-height: 44px; display: inline-flex; align-items: center; }
+:root[data-look="gandhi"] .gd .gd-door .sp-label__i { border-radius: 0; font-style: normal; }
+:root[data-look="gandhi"] .gd .gd-door .sp-textlink { font-style: italic; font-size: 16px; color: var(--look-ours); text-decoration-color: var(--look-ours); min-height: 44px; }
+:root[data-look="gandhi"] .gd .gd-door .sp-hero__links { justify-content: center; column-gap: 22px; margin: 4px 0 0; }
+:root[data-look="gandhi"] .gd .gd-door__foot { margin: 0; }
+:root[data-look="gandhi"] .gd .gd-door__foot .sp-textlink { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* The jump list: a row of ours between the paper's double rules. */
+:root[data-look="gandhi"] .gd .leo-jump { margin: 0; padding: 0; border: 0; }
+:root[data-look="gandhi"] .gd .leo-jump::before, :root[data-look="gandhi"] .gd .leo-jump::after { content: ''; display: block; height: 3px; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="gandhi"] .gd .leo-jump__list { justify-content: center; column-gap: 22px; row-gap: 0; margin: 0; padding: 2px 0; }
+:root[data-look="gandhi"] .gd .leo-jump__link { min-height: 44px; min-width: 44px; font-style: italic; font-size: 16px; color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* The printed things of the first read, each at a plate's size. */
+:root[data-look="gandhi"] .gd .gd-plates { margin: 0; }
+:root[data-look="gandhi"] .gd .gd-plates .gd-fig { margin-top: 30px; }
+
+/* The short form, year by year. Below 1100 px a ledger: the year in the margin, one rule per entry. */
+:root[data-look="gandhi"] .gd .bc-years { display: block; max-width: none; margin: 0; padding: 0; list-style: none; }
+:root[data-look="gandhi"] .gd .bc-year { display: grid; grid-template-columns: 3.1rem minmax(0, 1fr); column-gap: 12px; margin: 0; padding: 12px 0 10px; border-top: 1px solid var(--look-faint); break-inside: avoid; }
+:root[data-look="gandhi"] .gd .bc-year:first-child { border-top: 0; }
+:root[data-look="gandhi"] .gd .bc-year__n { display: block; margin: 0; font-family: var(--gd-modern); font-size: 21px; line-height: 1.2; color: var(--look-ours); }
+:root[data-look="gandhi"] .gd .bc-year__what, :root[data-look="gandhi"] .gd .bc-year__after { margin: 0; font-size: var(--gd-ours); line-height: 1.55; color: var(--look-ours); }
+:root[data-look="gandhi"] .gd .bc-year__after { margin-top: 6px; }
+:root[data-look="gandhi"] .gd .bc-year__quote { margin: 6px 0 0; font-family: var(--gd-modern); font-size: 18px; line-height: 1.4; color: var(--look-prose); }
+
+/* The ways on, the sources, the colophon. */
+:root[data-look="gandhi"] .gd .tpm { margin: 0; padding: 0; text-align: center; }
+:root[data-look="gandhi"] .gd .tpm a { min-height: 44px; font-family: var(--look-face); font-style: italic; font-size: var(--gd-ours); color: var(--look-ours); }
+:root[data-look="gandhi"] .gd .leo-sources { margin: 0; padding-top: 0; border-top: 0; }
+:root[data-look="gandhi"] .gd .leo-sources__cite-label { font-family: var(--look-face); font-style: italic; font-size: var(--gd-small); letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="gandhi"] .gd :is(.leo-sources__list, .leo-sources__text, .leo-sources__cite) { max-width: none; font-size: 15.5px; line-height: 1.5; color: var(--look-ours); }
+:root[data-look="gandhi"] .gd .leo-sources__list { gap: 4px; }
+:root[data-look="gandhi"] .gd .leo-sources__list li { padding: 0; }
+:root[data-look="gandhi"] .gd .leo-sources__list li::marker { color: var(--look-ours); }
+:root[data-look="gandhi"] .gd .leo-sources__list a { display: block; min-height: 44px; padding: 10px 0 0; box-sizing: border-box; color: var(--look-ours); }
+:root[data-look="gandhi"] .gd .leo-sources__note { display: block; margin-top: 0; font-style: italic; color: var(--look-ours); }
+:root[data-look="gandhi"] .gd .gd-foot { margin: 22px 0 0; padding: 14px 0 0; font-style: italic; font-size: var(--gd-small); line-height: 1.45; color: var(--look-ours); }
+:root[data-look="gandhi"] .gd .gd-foot::before { content: ''; display: block; height: 3px; margin: 0 0 14px; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="gandhi"] .gd .gd-foot p { margin: 0 0 6px; }
+:root[data-look="gandhi"] .gd .pub-back--end { display: flex; justify-content: center; margin-top: 18px; }
+:root[data-look="gandhi"] .gd .pub-back__link { width: auto; min-width: 0; padding: 0 20px; border: 1px solid var(--look-rule); border-radius: 0; background: none; box-shadow: none; font-family: var(--look-face); font-style: italic; font-weight: 400; font-size: 16px; color: var(--look-ours); }
+
+/* Between a phone and the column layout: a larger head, the plates at a plate's size. */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root[data-look="gandhi"] .gd { --gd-his: 20px; --gd-ours: 17px; }
+  :root[data-look="gandhi"] .gd .leo-hero { grid-template-columns: minmax(0, 1fr) 170px; column-gap: 26px; margin-top: 20px; }
+  :root[data-look="gandhi"] .gd .leo-hero__title { font-size: 44px; margin-bottom: 14px; }
+  :root[data-look="gandhi"] .gd .leo-hero__fact { font-size: 18px; }
+  :root[data-look="gandhi"] .gd .gd-box { margin-top: 30px; padding: 24px 22px 22px; }
+  :root[data-look="gandhi"] .gd :is(.gd-plate, .gd-paris) { max-width: 26rem; margin-left: auto; margin-right: auto; }
+  :root[data-look="gandhi"] .gd .gd-cover .gd-cap { max-width: 26rem; margin-left: auto; margin-right: auto; }
+  :root[data-look="gandhi"] .gd .gd-paper .gd-cap { max-width: 26rem; margin-left: auto; margin-right: auto; }
+}
+
+@media (min-width: 1100px) {
+  :root[data-look="gandhi"] .gd {
+    --gd-his: 22px;
+    --gd-ours: 18px;
+    --gd-small: 15.5px;
+    --gd-h2: 29px;
+    max-width: 1180px;
+    padding: 0 28px 72px;
+    box-sizing: border-box;
+  }
+  :root[data-look="gandhi"] .gd :is(.gd-band, .gd-face, .gd-jump--flow) { display: none; }
+  :root[data-look="gandhi"] .gd .gd-jump--head { display: block; grid-column: 1 / -1; margin-top: 20px; }
+  :root[data-look="gandhi"] .gd .pub-breadcrumbs { margin-top: 18px; font-size: 15px; }
+  :root[data-look="gandhi"] .gd .pub-breadcrumbs :is(a, span, li) { font-size: 15px; }
+  :root[data-look="gandhi"] .gd .leo-hero { display: block; margin-top: 0; text-align: center; }
+  :root[data-look="gandhi"] .gd .leo-hero__title { max-width: 15em; margin: 14px auto 14px; font-size: 66px; line-height: 1.04; letter-spacing: -0.012em; }
+  :root[data-look="gandhi"] .gd .leo-hero__fact { max-width: 41rem; margin: 0 auto; font-size: 20px; line-height: 1.38; text-wrap: balance; }
+
+  /* The first read as the front of a paper. Row 1: the plate, his passage with the line on the original and our
+     notes, the paper it ran in. Row 2: our lines on the passage, under all three, in two columns. Row 3: the
+     wrapper the box and the colours come from, and beside it the door. */
+  :root[data-look="gandhi"] .gd .gd-first { display: grid; grid-template-columns: 276px minmax(0, 1fr) 326px; grid-template-rows: auto auto auto; column-gap: 0; padding: 26px 0 0; }
+  :root[data-look="gandhi"] .gd #what-he-wrote { display: contents; }
+  :root[data-look="gandhi"] .gd .gd-lead { grid-column: 2; grid-row: 1; margin: 0 28px; }
+  :root[data-look="gandhi"] .gd .gd-box { margin-top: 8px; padding: 25px 22px 23px; }
+  :root[data-look="gandhi"] .gd .gd-box__head { font-size: 25px; }
+  :root[data-look="gandhi"] .gd .gd-box__foot { font-size: 17px; }
+  :root[data-look="gandhi"] .gd .gd-original { font-size: 16.5px; }
+  :root[data-look="gandhi"] .gd .gd-plates { display: contents; }
+  :root[data-look="gandhi"] .gd .gd-plates .gd-fig { margin: 0; }
+  :root[data-look="gandhi"] .gd .gd-plates .gd-plate { grid-column: 1; grid-row: 1; padding-right: 30px; border-right: 1px solid var(--look-rule); }
+  :root[data-look="gandhi"] .gd .gd-plates .gd-paper { grid-column: 3; grid-row: 1; padding-left: 31px; border-left: 1px solid var(--look-rule); }
+  :root[data-look="gandhi"] .gd .gd-paper .gd-sheet { margin: 0; }
+  :root[data-look="gandhi"] .gd .gd-cap__credit { font-size: 14px; }
+  :root[data-look="gandhi"] .gd .gd-gloss__w { font-size: 19px; }
+  :root[data-look="gandhi"] .gd .gd-under { grid-column: 1 / -1; grid-row: 2; margin: 26px 0 0; padding: 22px 0 0; border-top: 1px solid var(--look-rule); columns: 2; column-gap: 68px; column-rule: 1px solid var(--look-rule); }
+  :root[data-look="gandhi"] .gd .gd-under > * { break-inside: avoid; }
+  :root[data-look="gandhi"] .gd .gd-under .tp-where { margin-top: 0; }
+  :root[data-look="gandhi"] .gd .gd-under .gd-key { max-width: none; margin-top: 14px; text-align: left; text-wrap: pretty; }
+
+  :root[data-look="gandhi"] .gd .gd-plates .gd-cover { grid-column: 1; grid-row: 3; margin: 30px 0 0; padding: 0 30px 0 0; border-right: 1px solid var(--look-rule); }
+  :root[data-look="gandhi"] .gd .gd-plates .gd-cover::before { content: ''; display: block; height: 3px; margin: 0 -30px 26px 0; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+  :root[data-look="gandhi"] .gd .gd-cover .gd-sheet { width: auto; margin: 0; }
+  :root[data-look="gandhi"] .gd .gd-door { grid-column: 2 / -1; grid-row: 3; margin: 30px 0 0; padding-bottom: 8px; }
+  :root[data-look="gandhi"] .gd .gd-door__legend { margin: 44px 0 16px; }
+  :root[data-look="gandhi"] .gd .gd-door__first { margin: 16px auto 12px; }
+  :root[data-look="gandhi"] .gd .gd-door__src { margin-bottom: 22px; }
+  :root[data-look="gandhi"] .gd .tp-stories__what { margin-bottom: 18px; }
+  :root[data-look="gandhi"] .gd .gd-door .sp-label { margin-bottom: 16px; }
+  :root[data-look="gandhi"] .gd .gd-door .sp-hero__links { margin-top: 12px; }
+  :root[data-look="gandhi"] .gd .gd-door__first { font-size: 26px; max-width: 36rem; }
+  :root[data-look="gandhi"] .gd :is(.gd-door__tie, .gd-door__src, .tp-stories__what) { max-width: 36rem; }
+  :root[data-look="gandhi"] .gd .leo-jump__link { font-size: 18px; }
+
+  :root[data-look="gandhi"] .gd #short-form > .leo-p { max-width: 40rem; margin: 0 auto 8px; text-align: center; text-wrap: balance; }
+  :root[data-look="gandhi"] .gd .bc-years { columns: 2; column-gap: 68px; column-rule: 1px solid var(--look-rule); }
+  :root[data-look="gandhi"] .gd .bc-year { display: block; padding: 0 0 6px; border-top: 0; }
+  :root[data-look="gandhi"] .gd .bc-year__n { margin: 0 0 6px; padding-top: 12px; font-size: 30px; line-height: 1.1; text-align: center; }
+  :root[data-look="gandhi"] .gd .bc-year__n::before { content: ''; display: block; width: 48px; margin: 0 auto 16px; border-top: 1px solid var(--look-rule); }
+  :root[data-look="gandhi"] .gd .bc-year__quote { margin-top: 7px; padding-left: 17px; font-size: 22px; }
+
+  /* The last read and the ways on share a row with the Paris page: text and links left, the page right. */
+  :root[data-look="gandhi"] .gd .gd-last { display: grid; grid-template-columns: minmax(0, 1fr) 500px; grid-template-rows: auto auto auto auto 1fr; column-gap: 0; }
+  :root[data-look="gandhi"] .gd .gd-last > #said-it { display: contents; }
+  :root[data-look="gandhi"] .gd #said-it > .leo-h2 { grid-column: 1 / -1; }
+  :root[data-look="gandhi"] .gd #said-it > .leo-p { grid-column: 1; margin-right: 40px; }
+  :root[data-look="gandhi"] .gd #said-it > .gd-paris { grid-column: 2; grid-row: 2 / -1; margin: 0; padding-left: 36px; border-left: 1px solid var(--look-rule); }
+  :root[data-look="gandhi"] .gd .gd-last > #more { grid-column: 1; margin: 0 40px 0 0; }
+
+  :root[data-look="gandhi"] .gd :is(.leo-sources, .gd-foot) { max-width: 46rem; margin-left: auto; margin-right: auto; }
+  :root[data-look="gandhi"] .gd :is(.leo-sources__list, .leo-sources__text, .leo-sources__cite) { font-size: 17px; }
+}
+
+/* Where the three columns are tight, the side columns and the passage step down. */
+@media (min-width: 1100px) and (max-width: 1279.98px) {
+  :root[data-look="gandhi"] .gd { --gd-his: 20.5px; --gd-ours: 17px; }
+  :root[data-look="gandhi"] .gd .gd-first { grid-template-columns: 240px minmax(0, 1fr) 320px; }
+  :root[data-look="gandhi"] .gd .gd-lead { margin: 0 22px; }
+  :root[data-look="gandhi"] .gd .gd-plates .gd-plate, :root[data-look="gandhi"] .gd .gd-plates .gd-cover { padding-right: 24px; }
+  :root[data-look="gandhi"] .gd .gd-plates .gd-cover::before { margin-right: -24px; }
+  :root[data-look="gandhi"] .gd .gd-plates .gd-paper { padding-left: 25px; }
+  :root[data-look="gandhi"] .gd .gd-box { padding: 24px 18px 22px; }
+  :root[data-look="gandhi"] .gd .gd-box__head { font-size: 22px; }
+  :root[data-look="gandhi"] .gd .leo-hero__title { font-size: 58px; }
+  :root[data-look="gandhi"] .gd .gd-last { grid-template-columns: minmax(0, 1fr) 440px; }
+}
+
+@media print {
+  :root[data-look="gandhi"] .gd :is(.gd-door, .leo-jump, .gd-hide) { display: none; }
+}
+
+/* The port's own rules for this page: the shared door, the sources and the more-links are the site's components,
+   so the parts the sketch moved by hand are placed here. */
+:root[data-look="gandhi"] .gd #more > .leo-h2 { margin: 24px 0 12px; }
+:root[data-look="gandhi"] .gd .pub-back--end .pub-back__link { display: flex; justify-content: center; margin-top: 18px; }
+/* The door's way to all twelve stories on a line of its own under the other two. */
+:root[data-look="gandhi"] .gd .gd-door .sp-hero__links a[data-door="poem_all_stories"] { order: 3; flex-basis: 100%; justify-content: center; }
+:root[data-look="gandhi"] .gd .gd-door .sp-hero__links { margin-bottom: 0; }
+/* The photograph of 1930 as his likeness while the plate is off: a newspaper scan, dimmed at night as the page it
+   is cut from. In the plate's place only from 1100 px, as its whole page stands further down. */
+@media (prefers-color-scheme: dark) {
+  :root[data-look="gandhi"] .gd .gd-fig--paris-cut img { opacity: 0.86; }
+}
+@media (max-width: 1099.98px) {
+  :root[data-look="gandhi"] .gd .gd-plates .gd-plate--cut { display: none; }
+}
+
+/* His quotes page (.gdq): the same ground, inks, type, title setting and rules; its parts, texts and links as live.
+   His passages stand in the ruled box in his ink, the lines that are not his in the ink of quoted words, ours in the
+   wrapper's brown. */
+:root[data-look="gandhi"] .gdq {
+  --gd-his: 18px;
+  --gd-ours: 16px;
+  --gd-small: 14.5px;
+  --gd-h2: 24px;
+  --gd-modern: var(--look-face-modern);
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+  background: var(--look-wall);
+  color: var(--look-ours);
+  font-family: var(--look-face);
+  font-size: var(--gd-ours);
+  line-height: 1.55;
+  font-weight: 400;
+  font-synthesis: none;
+  font-variant-numeric: lining-nums;
+  text-align: left;
+}
+:root[data-look="gandhi"] .gdq :is(p, li, td, th, dd, dt, blockquote, summary, cite, span, a, em, small, strong, div, figcaption, button, label, h1, h2, h3) {
+  font-family: inherit;
+  font-weight: 400;
+}
+:root[data-look="gandhi"] .gdq a { color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:root[data-look="gandhi"] .gdq :focus-visible { outline: 2px solid var(--look-ink); outline-offset: 2px; }
+:root[data-look="gandhi"] .gdq .pub-back--top { display: none; }
+:root[data-look="gandhi"] .gdq .pub-breadcrumbs { margin: 3px 0 0; padding: 0; font-style: italic; font-size: 13.5px; line-height: 1.3; text-align: center; color: var(--look-ours); }
+:root[data-look="gandhi"] .gdq .pub-breadcrumbs ol { justify-content: center; }
+:root[data-look="gandhi"] .gdq .pub-breadcrumbs :is(a, span, li) { color: var(--look-ours); font-size: 13.5px; }
+:root[data-look="gandhi"] .gdq .pub-breadcrumbs .pub-breadcrumbs__sep { font-style: normal; color: var(--look-ink); }
+@media (max-width: 599.98px) {
+  :root[data-look="gandhi"] .gdq .pub-breadcrumbs li:last-child { display: none; }
+}
+/* The title as on his Be the change page: his paper's modern face, at the left on a phone, centred from 1100 px. */
+:root[data-look="gandhi"] .gdq .leo-hero { margin: 16px 0 0; padding: 0; text-align: left; }
+:root[data-look="gandhi"] .gdq .leo-hero__title { margin: 0 0 8px; font-family: var(--gd-modern); font-size: 32px; line-height: 1.08; letter-spacing: 0; color: var(--look-ours); text-wrap: balance; }
+:root[data-look="gandhi"] .gdq .leo-hero__fact { max-width: 31rem; margin: 0; font-size: 16px; line-height: 1.4; color: var(--look-ours); text-wrap: pretty; }
+/* The jump list: a row of ours between the paper's double rules. */
+:root[data-look="gandhi"] .gdq .leo-jump { margin: 22px 0 0; padding: 0; border: 0; }
+:root[data-look="gandhi"] .gdq .leo-jump::before, :root[data-look="gandhi"] .gdq .leo-jump::after { content: ''; display: block; height: 3px; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="gandhi"] .gdq .leo-jump__list { justify-content: center; column-gap: 22px; row-gap: 0; margin: 0; padding: 2px 0; }
+:root[data-look="gandhi"] .gdq .leo-jump__link { min-height: 44px; min-width: 44px; font-style: italic; font-size: 16px; color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* Our heads: centred as a paper centres its cross-heads, a short rule above each. */
+:root[data-look="gandhi"] .gdq .leo-section { margin: 0 0 26px; scroll-margin-top: 5rem; }
+:root[data-look="gandhi"] .gdq :is(.leo-h2, .leo-sources__title) { margin: 24px 0 12px; font-family: var(--gd-modern); font-style: normal; font-size: var(--gd-h2); line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--look-ours); text-align: center; text-wrap: balance; }
+:root[data-look="gandhi"] .gdq :is(.leo-h2, .leo-sources__title)::before { content: ''; display: block; width: 48px; margin: 0 auto 16px; border-top: 1px solid var(--look-rule); }
+:root[data-look="gandhi"] .gdq :is(.leo-p, .leo-list) { max-width: none; margin: 0 0 12px; font-size: var(--gd-ours); line-height: 1.55; color: var(--look-ours); text-wrap: pretty; }
+:root[data-look="gandhi"] .gdq .leo-p a { color: var(--look-ours); }
+/* The live page's own spacing around its list of passages, kept against the paragraph rule above. */
+:root[data-look="gandhi"] .gdq .gq-framing { margin-bottom: 22px; }
+:root[data-look="gandhi"] .gdq .gq-after { margin-top: 28px; }
+/* His passages: each in the ruled box of the Madras wrapper, in his ink and his paper's face. */
+:root[data-look="gandhi"] .gdq .leo-quote { margin: 0; padding: 19px 12px 17px; border-style: solid; border-color: var(--look-rule); border-width: 2.5px 1px; scroll-margin-top: 5rem; }
+:root[data-look="gandhi"] .gdq .leo-quote__text { max-width: none; margin: 0; padding: 0; border: 0; font-family: var(--gd-modern); font-style: normal; font-size: var(--gd-his); line-height: 1.46; color: var(--look-ink); text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+:root[data-look="gandhi"] .gdq .leo-quote__text p { margin: 0; font-size: inherit; line-height: inherit; color: inherit; }
+:root[data-look="gandhi"] .gdq .leo-quote .tp-where { margin: 12px 0 0; }
+:root[data-look="gandhi"] .gdq .tp-where { max-width: none; font-style: italic; font-size: var(--gd-small); line-height: 1.42; color: var(--look-ours); }
+:root[data-look="gandhi"] .gdq .tp-where cite { font-style: italic; color: var(--look-ours); }
+/* The lines that are not his: a ledger, one rule per line, each line in the ink of quoted words. */
+:root[data-look="gandhi"] .gdq .tp-myths { gap: 0; }
+:root[data-look="gandhi"] .gdq .tp-myth { max-width: none; margin: 0; padding: 14px 0 10px; border-left: 0; border-top: 1px solid var(--look-faint); }
+:root[data-look="gandhi"] .gdq .tp-myth:first-child { border-top: 0; padding-top: 0; }
+:root[data-look="gandhi"] .gdq .tp-myth__line { font-family: var(--gd-modern); font-size: 18px; line-height: 1.4; color: var(--look-prose); }
+:root[data-look="gandhi"] .gdq :is(.tp-myth__verdict, .tp-myth__lead) { font-family: var(--look-face); font-style: italic; font-size: var(--gd-small); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="gandhi"] .gdq .tp-myth__body { font-size: var(--gd-ours); line-height: 1.55; color: var(--look-ours); }
+:root[data-look="gandhi"] .gdq .tp-myth__links { margin-top: 2px; }
+:root[data-look="gandhi"] .gdq .tp-myth__links a { display: inline-flex; align-items: center; min-height: 44px; font-style: italic; color: var(--look-ours); }
+/* The door at the end, under the paper's double rule, as on his Be the change page. */
+:root[data-look="gandhi"] .gdq .tp-stories { margin: 34px 0 0; padding: 0 0 18px; border: 0; text-align: center; }
+:root[data-look="gandhi"] .gdq .tp-stories::before { content: ''; display: block; height: 3px; margin: 0 0 18px; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="gandhi"] .gdq .tp-stories__what { max-width: 30rem; margin: 0 auto 12px; font-style: italic; font-size: var(--gd-small); line-height: 1.4; color: var(--look-ours); text-wrap: balance; }
+:root[data-look="gandhi"] .gdq .sp-door { margin: 0; padding: 0; border: 0; background: none; text-align: center; --sp-accent: var(--look-ink); --sp-ink: var(--look-ink); --sp-ink-2: var(--look-prose); --sp-ink-3: var(--look-ours); --sp-plate: transparent; --sp-plate-hover: transparent; --sp-hair-strong: var(--look-ink); --sp-hair: var(--look-faint); --sp-disc: transparent; --sp-disc-hover: transparent; --sp-disc-ink: var(--look-mark); --sp-ring: var(--look-ink); }
+:root[data-look="gandhi"] .gdq .sp-door__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-look="gandhi"] .gdq .sp-door__note { display: none; }
+:root[data-look="gandhi"] .gdq .sp-plate-wrap { display: flex; flex-direction: column; align-items: center; }
+:root[data-look="gandhi"] .gdq .sp-plate { width: 100%; max-width: 22em; min-height: 56px; margin: 0 auto; padding: 4px 14px 4px 4px; gap: 6px; border-radius: 0; border: 1px solid var(--look-ink); background: none; box-shadow: none; text-align: left; }
+:root[data-look="gandhi"] .gdq .sp-disc { width: 48px; height: 48px; }
+:root[data-look="gandhi"] .gdq .sp-disc__core { width: 40px; height: 40px; border-radius: 0; box-shadow: none; background: none; color: var(--look-mark); }
+:root[data-look="gandhi"] .gdq .sp-ring { display: none; }
+:root[data-look="gandhi"] .gdq .sp-plate__do { font-family: var(--gd-modern); font-size: 21px; color: var(--look-prose); }
+:root[data-look="gandhi"] .gdq .sp-plate__what { font-style: italic; font-size: 15.5px; color: var(--look-ours); }
+:root[data-look="gandhi"] .gdq :is(.sp-label, .sp-label > summary, .sp-label > p) { color: var(--look-ours); font-size: var(--gd-small); font-style: italic; }
+:root[data-look="gandhi"] .gdq .sp-label { display: inline-block; margin: 0 auto 8px; }
+:root[data-look="gandhi"] .gdq .sp-label > summary { min-height: 44px; display: inline-flex; align-items: center; }
+:root[data-look="gandhi"] .gdq .sp-label__i { border-radius: 0; font-style: normal; }
+:root[data-look="gandhi"] .gdq .sp-textlink { font-style: italic; font-size: 16px; color: var(--look-ours); text-decoration-color: var(--look-ours); min-height: 44px; }
+:root[data-look="gandhi"] .gdq .sp-hero__links { justify-content: center; column-gap: 22px; margin: 4px 0 0; }
+:root[data-look="gandhi"] .gdq .sp-hero__links a[data-door="poem_all_stories"] { order: 3; flex-basis: 100%; justify-content: center; }
+/* The sources and the way back. */
+:root[data-look="gandhi"] .gdq .leo-sources { margin: 0; padding-top: 0; border-top: 0; }
+:root[data-look="gandhi"] .gdq .leo-sources__cite-label { font-family: var(--look-face); font-style: italic; font-size: var(--gd-small); letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="gandhi"] .gdq :is(.leo-sources__list, .leo-sources__text, .leo-sources__cite) { max-width: none; font-size: 15.5px; line-height: 1.5; color: var(--look-ours); }
+:root[data-look="gandhi"] .gdq .leo-sources__list { gap: 4px; }
+:root[data-look="gandhi"] .gdq .leo-sources__list li { padding: 0; }
+:root[data-look="gandhi"] .gdq .leo-sources__list li::marker { color: var(--look-ours); }
+:root[data-look="gandhi"] .gdq .leo-sources__list a { display: block; min-height: 44px; padding: 10px 0 0; box-sizing: border-box; color: var(--look-ours); }
+:root[data-look="gandhi"] .gdq .leo-sources__note { display: block; margin-top: 0; font-style: italic; color: var(--look-ours); }
+:root[data-look="gandhi"] .gdq .pub-back--end { display: flex; justify-content: center; margin-top: 18px; }
+:root[data-look="gandhi"] .gdq .pub-back__link { width: auto; min-width: 0; padding: 0 20px; border: 1px solid var(--look-rule); border-radius: 0; background: none; box-shadow: none; font-family: var(--look-face); font-style: italic; font-weight: 400; font-size: 16px; color: var(--look-ours); }
+/* A short passage in a phone's narrow box opens wide gaps when justified: it stands ragged there. */
+@media (max-width: 599.98px) {
+  :root[data-look="gandhi"] .gdq .leo-quote__text { text-align: left; }
+}
+@media (min-width: 600px) {
+  :root[data-look="gandhi"] .gdq { --gd-his: 20px; --gd-ours: 17px; }
+  :root[data-look="gandhi"] .gdq .leo-hero { margin-top: 20px; }
+  :root[data-look="gandhi"] .gdq .leo-hero__title { font-size: 44px; margin-bottom: 14px; }
+  :root[data-look="gandhi"] .gdq .leo-hero__fact { font-size: 18px; }
+  :root[data-look="gandhi"] .gdq .leo-quote { padding: 24px 22px 22px; }
+}
+@media (min-width: 1100px) {
+  :root[data-look="gandhi"] .gdq {
+    --gd-his: 22px;
+    --gd-ours: 18px;
+    --gd-small: 15.5px;
+    --gd-h2: 29px;
+    max-width: 50rem;
+    padding: 0 28px 72px;
+    box-sizing: border-box;
+  }
+  :root[data-look="gandhi"] .gdq .pub-breadcrumbs { margin-top: 18px; font-size: 15px; }
+  :root[data-look="gandhi"] .gdq .pub-breadcrumbs :is(a, span, li) { font-size: 15px; }
+  :root[data-look="gandhi"] .gdq .leo-hero { margin-top: 0; text-align: center; }
+  :root[data-look="gandhi"] .gdq .leo-hero__title { max-width: 15em; margin: 14px auto 14px; font-size: 66px; line-height: 1.04; letter-spacing: -0.012em; }
+  :root[data-look="gandhi"] .gdq .leo-hero__fact { max-width: 41rem; margin: 0 auto; font-size: 20px; line-height: 1.38; text-wrap: balance; }
+  :root[data-look="gandhi"] .gdq .leo-jump { margin-top: 20px; }
+  :root[data-look="gandhi"] .gdq .leo-jump__link { font-size: 18px; }
+  :root[data-look="gandhi"] .gdq :is(.tp-stories__what) { max-width: 36rem; }
+  :root[data-look="gandhi"] .gdq :is(.leo-sources__list, .leo-sources__text, .leo-sources__cite) { font-size: 17px; }
+}
+@media print {
+  :root[data-look="gandhi"] .gdq :is(.tp-stories, .leo-jump) { display: none; }
+}

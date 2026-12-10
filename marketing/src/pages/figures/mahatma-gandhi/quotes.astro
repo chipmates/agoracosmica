@@ -4,6 +4,7 @@
 // page, the short foreword whole; his autobiography named, never quoted; then
 // the lines Wikiquote lists as misattributed or disputed, "be the change"
 // first. English single page, no twin.
+// Set in his look (looks/gandhi/): its ground, inks, type, title setting and rules; its parts as live.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
@@ -15,6 +16,7 @@ import TextPageStories from '../../../components/textpage/TextPageStories.astro'
 import TextPageMyths from '../../../components/textpage/TextPageMyths.astro';
 import '../../../components/leonardo/leonardo.css';
 import '../../../components/textpage/textpage.css';
+import '../../../components/textpage/gandhi-pages.css';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
@@ -191,11 +193,12 @@ const sources = [
   robots="noindex, follow"
   stickyCta={false}
   reading={true}
+  look="gandhi"
   schemas={schemas}
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="en" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content leo gdq">
     <Breadcrumbs
       lang={lang}
       items={[
