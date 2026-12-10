@@ -22,7 +22,7 @@ preview_id = "10fb01f0552a46cf98c644a206b726cd"
 
 # Environment Variables
 [vars]
-ALLOWED_ORIGINS = "https://agoracosmica.org,https://www.agoracosmica.org"
+ALLOWED_ORIGINS = "https://agoracosmica.org,https://www.agoracosmica.org,https://museumofages.org"
 NEBIUS_MODEL = "Qwen/Qwen3-235B-A22B-Instruct-2507"
 # Free-tier primary model. "qwen" (or any other value) serves NEBIUS_MODEL;
 # "deepseek" arms the switch, which also serves the listen-cap response rules on
