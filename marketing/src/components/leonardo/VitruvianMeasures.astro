@@ -1,0 +1,51 @@
+---
+// One of the Vitruvian texts as a list, one measure to a line (cut by vitruvian.ts), with our count in the margin and
+// our notes under the line they concern: the German under a measure, the misprint at the tenth with its two crops,
+// the doubtful word (the page's own note, as the slot "doubt"), the third of the face.
+import { fraction, lineHtml, noteAt } from './vitruvian';
+import { SLIP, WORDS, type Lang } from '../../looks/leonardo/look';
+
+interface Props {
+  lang: Lang;
+  lines: string[];
+  /** The lines are his Italian. */
+  it?: boolean;
+  /** Our German under each line (an empty string: none). */
+  under?: string[];
+  /** Our count of each part in the margin. */
+  count?: boolean;
+  /** Our notes under the lines they concern. */
+  notes?: boolean;
+}
+
+const { lang, lines, it = false, under, count = false, notes = false } = Astro.props;
+const W = WORDS[lang];
+const none = { slip: false, doubt: false, face: false };
+---
+<ol class:list={['lv-measures', { 'lv-measures--plain': !count }]} lang={it ? 'it' : undefined}>
+  {lines.map((line, i) => {
+    const n = count ? fraction(line) : null;
+    const at = notes ? noteAt(line) : none;
+    return (
+      <li class="lv-m">
+        {n && <span class="lv-m__n"><sup>{n[0]}</sup><i>/</i><sub>{n[1]}</sub></span>}
+        <span class="lv-m__t" set:html={lineHtml(line, it)} />
+        {under && under[i] && <p class="lv-m__de" lang="de">{under[i]}</p>}
+        {at.slip && (
+          <div class="lv-m__note">
+            <p class="lv-m__say">{W.slip}</p>
+            {SLIP && (
+              <figure class="lv-m__crops">
+                <img class="lv-1883" src={SLIP.it.src} width={SLIP.it.width} height={SLIP.it.height} alt={SLIP.altIt[lang]} loading="lazy" decoding="async" />
+                <img class="lv-1883" src={SLIP.en.src} width={SLIP.en.width} height={SLIP.en.height} alt={SLIP.altEn[lang]} loading="lazy" decoding="async" />
+                <figcaption class="lv-cap lv-cap--one">{SLIP.caption[lang]}</figcaption>
+              </figure>
+            )}
+          </div>
+        )}
+        {at.doubt && <div class="lv-m__note"><slot name="doubt" /></div>}
+        {at.face && <p class="lv-m__say">{W.faceNote}</p>}
+      </li>
+    );
+  })}
+</ol>

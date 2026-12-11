@@ -1,10 +1,11 @@
 ---
-// The Vitruvian Man: the sheet itself, then the two texts Leonardo wrote on it
-// in Richter's English and Italian (rendered from the text module verbatim),
-// then what it means and where it is. The picture is Richter's Plate XVIII of
-// 1883, shown whole with only the book's margins trimmed, credited to Leonardo
-// and the Gallerie dell'Accademia, at web size, on a page without ads.
-// English single page without a DE twin, so no hreflang block.
+// The Vitruvian Man: the sheet itself, the two texts Leonardo wrote on it in
+// Richter's English and Italian (rendered from the text module verbatim), then
+// what it means and where it is. English single page without a DE twin, so no
+// hreflang block.
+// Set in his look (looks/leonardo/): the page follows the sheet, his words above the figure, the figure, his words
+// below it; one column on a phone, three columns from 1100 px. His texts are cut one measure to a line at build time
+// (components/leonardo/vitruvian.ts) and must join back to the data, or the build stops.
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
@@ -16,16 +17,26 @@ import LeonardoFigure from '../../../components/leonardo/LeonardoFigure.astro';
 import LeonardoDoors from '../../../components/leonardo/LeonardoDoors.astro';
 import LeonardoStrip from '../../../components/leonardo/LeonardoStrip.astro';
 import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
+import VitruvianDoor from '../../../components/leonardo/VitruvianDoor.astro';
+import VitruvianMeasures from '../../../components/leonardo/VitruvianMeasures.astro';
 import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/vinci-pages.css';
+import hideUrl from '../../../components/textpage/lovelace-hide.js?url&no-inline';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
-import { LEONARDO_PATHS, richterSources, vitruvianBlocks } from '../../../data/texts/leonardo.mjs';
+import { LEONARDO_PATHS, richterSources } from '../../../data/texts/leonardo.mjs';
 import { isIndexable, readingPages } from '../../../data/poems/index.mjs';
+import { M, countWords, englishAboveHtml } from '../../../components/leonardo/vitruvian';
+import { COLOPHON, MS_B, P182, P183_346, P183_END, PLATE, SCALE, VENICE, WORDS } from '../../../looks/leonardo/look';
+
+// Kept imported so the shared style chunks of his other pages stay as they were.
+void [LeonardoFigure];
 
 // The museum door's address: a stop (#s=<n>) or a source word can be added here.
 const MUSEUM_DOOR = 'https://museumofages.org/leonardo-da-vinci/#s=colombine-table&via=agora';
 
 const lang = 'en' as const;
+const W = WORDS.en;
 const PAGE_PATH = LEONARDO_PATHS.vitruvianMan;
 const PAGE_URL = canonicalUrl(PAGE_PATH);
 const heading = 'The Vitruvian Man';
@@ -44,6 +55,18 @@ const blockTitle: Record<string, string> = {
   above: 'The text above the figure',
   below: 'The text below the figure',
 };
+const whereEn = 'his English translation';
+const whereIt = 'Leonardo’s Italian as printed in 1883';
+
+const sheetWhat = 'Leonardo da Vinci, Vitruvian Man, about 1490. Metalpoint, pen and ink, touches of watercolour, on white paper.';
+const sheetAlt =
+  "Leonardo's Vitruvian Man: a nude man drawn twice over himself, arms out in a square and arms raised with legs apart in a circle, with lines of mirror writing above and below.";
+const by = sheetWhat.match(/^(Leonardo da Vinci), [^,]+, (about \d{4})\./);
+if (!by) throw new Error('vitruvian-man: the caption does not open with his name and the year');
+
+const textIntro =
+  'There are two texts, both in his mirror writing, from right to left. The one above the figure repeats the measures the architect Vitruvius gives in his work on architecture. The one below lists the parts of the body as fractions of a man’s height. Both follow here in Leonardo’s Italian as Jean Paul Richter printed it in 1883.';
+const [footA, footB, footC] = countWords('en');
 
 const leonardo = {
   '@type': 'Person',
@@ -60,7 +83,7 @@ const schemas = [
       name: 'Vitruvian Man',
       creator: leonardo,
       artform: 'Drawing',
-      artMedium: 'Pen, brown ink and watercolour over metalpoint on paper',
+      artMedium: 'Metalpoint, pen and ink, touches of watercolour, on white paper',
       image: `${SITE_URL}${IMAGE.base}-900.webp`,
       sameAs: 'https://en.wikipedia.org/wiki/Vitruvian_Man',
     },
@@ -88,14 +111,27 @@ const sources = [
   {
     label: 'Wikipedia, Vitruvian Man',
     href: 'https://en.wikipedia.org/wiki/Vitruvian_Man',
-    note: 'The date, the medium, the name, the chain of owners, the loan to the Louvre, the 2019 transcription that reads “quarta”, and the court cases.',
+    note: 'The date, the name, the loan to the Louvre, the 2019 transcription that reads “quarta”, and the court cases.',
   },
   {
     label: 'Wikimedia Commons, the record of the colour photograph of the sheet',
     href: 'https://en.wikipedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour.jpg',
-    note: 'The numbers 69 and 228 of the Gallerie dell’Accademia, the date “circa 1492”, the loan dates.',
+    note: 'The numbers 69 and 228 of the Gallerie dell’Accademia, the date “circa 1492”, the dates of the Louvre exhibition.',
   },
+  {
+    label: 'Gallerie dell’Accademia, Venice, the museum’s record of the drawing',
+    href: 'https://www.gallerieaccademia.it/en/opera/studio-di-proporzioni-del-corpo-noto-come-uomo-vitruviano/',
+    note: 'The medium, and the owners before Giuseppe Bossi. The record names no year.',
+  },
+  {
+    label: 'Gallerie dell’Accademia, Venice, the page of its exhibition of 2025',
+    href: 'https://www.gallerieaccademia.it/mostra/corpi-moderni-la-costruzione-del-corpo-nella-venezia-del-rinascimento-leonardo-michelangelo-durer-giorgione/',
+    note: 'The year 1498 and the size.',
+  },
+  ...(VENICE ? [VENICE.source.en] : []),
 ];
+const [labelHead, labelTail] = VENICE ? VENICE.label.split(VENICE.licence.text) : ['', ''];
+if (VENICE && labelTail !== '') throw new Error('vitruvian-man: the label must end with its licence words');
 ---
 <Public
   title={metaTitle}
@@ -105,20 +141,17 @@ const sources = [
   canonicalPath={PAGE_PATH}
   lang={lang}
   ogType="article"
-  preloadImage={`${IMAGE.base}-600.webp`}
-  preloadImageSrcset={IMAGE.widths.map((w) => `${IMAGE.base}-${w}.webp ${w}w`).join(', ')}
-  preloadImageSizes="(max-width: 600px) calc(100vw - 2.5rem), 544px"
-  preloadImageType="image/webp"
   noHreflang={true}
   noindex={!isIndexable(readingPages.leoVitruvianMan)}
   robots="noindex, follow"
   stickyCta={false}
   reading={true}
   schemas={schemas}
+  look="leonardo"
 >
   {storyDock && <PlayerHead slot="head" />}
   {storyDock && <PlayerDock slot="dock" lang="en" portraits={false} />}
-  <div class="pub-content leo">
+  <div class="pub-content lv">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -127,153 +160,219 @@ const sources = [
         { label: heading },
       ]}
     />
-    <BackLink at="top" href="/figures/leonardo-da-vinci/" label="Leonardo da Vinci" />
 
-    <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        Leonardo da Vinci’s drawing of a man in a circle and a square, made about
-        1490, with his own notes on the measures of the human body above and below
-        the figure. The sheet is in the Gallerie dell’Accademia in Venice.
-      </p>
-    </header>
+    <article class="lv-sheet" aria-labelledby="lv-title">
+      <header class="lv-head">
+        <p class="lv-by">{by[1]}, {by[2]}</p>
+        <h1 class="lv-title" id="lv-title">{heading}</h1>
+        {SCALE ? (
+          <figure class="lv-band">
+            <img class="lv-1883" src={SCALE.img.src} width={SCALE.img.width} height={SCALE.img.height} alt={SCALE.alt.en} fetchpriority="high" decoding="async" />
+            <figcaption>{SCALE.caption.en} <span class="lv-key">{W.key}</span></figcaption>
+          </figure>
+        ) : (
+          <p class="lv-key">{W.key}</p>
+        )}
+      </header>
 
-    <LeonardoFigure
-      base={IMAGE.base}
-      widths={IMAGE.widths}
-      width={IMAGE.width}
-      height={IMAGE.height}
-      alt="Leonardo's Vitruvian Man: a nude man drawn twice over himself, arms out in a square and arms raised with legs apart in a circle, with lines of mirror writing above and below."
-      what="Leonardo da Vinci, Vitruvian Man, about 1490. Pen, brown ink and watercolour over metalpoint on paper."
-      holder="Gallerie dell’Accademia, Venice, numbers 69 and 228 in the Wikimedia Commons record."
-      credit="The whole sheet as Plate XVIII of Jean Paul Richter, The Literary Works of Leonardo da Vinci (London, 1883), a printed reproduction. Only the book’s margins are trimmed."
-      first={true}
-    />
+      <section class="lv-text lv-text--above" id="text-above">
+        <h2 class="lv-label">{blockTitle.above}</h2>
+        <blockquote class="lv-his"><p set:html={englishAboveHtml(W.gloss.map(([w]) => w))} /></blockquote>
+        <p class="lv-gloss">{W.gloss.map(([w, g], i) => <Fragment>{i > 0 && ' '}<span><b>{w}</b> {g}</span></Fragment>)}</p>
+        <div class="lv-foot">
+          <p class="lv-where"><cite>Richter 343</cite>, {whereEn}</p>
+          <button type="button" class="lv-hide" data-lv-hide data-hide={W.hide} data-show={W.show} aria-pressed="false">{W.hide}</button>
+        </div>
+      </section>
 
-    <section class="leo-section" id="text">
-      <h2 class="leo-h2">What Leonardo wrote on the sheet</h2>
-      <p class="leo-p">
-        There are two texts, both in his mirror writing, from right to left. The
-        one above the figure repeats the measures the architect Vitruvius gives in
-        his work on architecture. The one below lists the parts of the body as
-        fractions of a man’s height. Both follow in Jean Paul Richter’s English,
-        then in Leonardo’s Italian as Richter printed it in 1883.
-      </p>
-      {vitruvianBlocks.map((b) => (
-        <article class="leo-vit" id={`text-${b.id}`}>
-          <h3 class="leo-h3">{blockTitle[b.id]}</h3>
-          <blockquote class="leo-quote">
-            <p class="leo-quote__text">{b.en}</p>
-            <p class="leo-quote__where"><cite>Richter 343</cite>, his English translation</p>
-          </blockquote>
-          <blockquote class="leo-quote leo-quote--it" lang="it">
-            <p class="leo-quote__text">{b.it}</p>
-            <p class="leo-quote__where" lang="en"><cite>Richter 343</cite>, Leonardo’s Italian as printed in 1883</p>
-          </blockquote>
-          {b.id === 'below' && (
-            <p class="leo-p leo-vit__doubt">
-              <span class="leo-ours">Our note</span>
+      {VENICE && (
+        <figure class="lv-leaf" id="sheet">
+          <picture>
+            <source media="(min-width: 1100px)" type="image/webp" srcset={`${VENICE.webp.src} 633w, ${VENICE.webpLarge.src} 1126w`} sizes="436px" />
+            <source type="image/webp" srcset={VENICE.webp.src} />
+            <img class="lv-leaf__img" src={VENICE.jpg.src} width={VENICE.jpg.width} height={VENICE.jpg.height} alt={sheetAlt} fetchpriority="high" decoding="async" />
+          </picture>
+          <figcaption>
+            <p class="lv-leaf__what">{sheetWhat}</p>
+            <p class="lv-leaf__label" lang="en">{labelHead}<a href={VENICE.licence.href} rel="license noopener" target="_blank">{VENICE.licence.text}</a></p>
+          </figcaption>
+        </figure>
+      )}
+      {PLATE && (
+        <figure class="lv-plate">
+          <img class="lv-1883" src={PLATE.img.src} width={PLATE.img.width} height={PLATE.img.height} alt={PLATE.alt.en} loading="lazy" decoding="async" />
+          <figcaption>{PLATE.credit.en} <span class="lv-credit">{PLATE.licence}</span><br /><a href="#text">{PLATE.more.en}</a></figcaption>
+        </figure>
+      )}
+
+      <section class="lv-text lv-text--below" id="text-below">
+        <h2 class="lv-label">{blockTitle.below}</h2>
+        <blockquote class="lv-his">
+          <VitruvianMeasures lang="en" lines={M.enBelow} count notes>
+            <p class="lv-note" slot="doubt">
+              <span class="lv-note__label">Our note</span>
               One word is in doubt. For the length from the elbow to the tip of the
               hand, Richter read <i lang="it">quinta</i>, a fifth of a man’s height.
-              A transcription published in 2019 reads <i lang="it">quarta</i>, a
-              quarter. We have not seen the sheet itself, so this page leaves the
-              question open.
+              Wikipedia quotes a transcription published in 2019 that
+              reads <i lang="it">quarta</i>, a quarter. We have seen neither the sheet nor
+              that transcription, so this page leaves the question open.
             </p>
-          )}
-        </article>
-      ))}
+          </VitruvianMeasures>
+        </blockquote>
+        <p class="lv-where"><cite>Richter 343</cite>, {whereEn}. <span class="lv-listnote">{W.listNote}</span></p>
+      </section>
+
+      {storyDock && <VitruvianDoor lang="en" page="vitruvian_man" />}
+
+      <figure class="lv-count">
+        <figcaption class="lv-count__cap">{W.countCap}</figcaption>
+        <p class="lv-count__say">{W.count1(footA, footB)}</p>
+        <div class="lv-rule lv-rule--24" aria-hidden="true">{Array.from({ length: 24 }, () => <span />)}</div>
+        <span class="lv-part lv-part--6" aria-hidden="true"></span>
+        <p class="lv-rule__names"><span>{W.names1[0]}</span><span>{W.names1[1]}</span></p>
+        <p class="lv-count__say">{W.count2(footC)}</p>
+        <div class="lv-rule lv-rule--7" aria-hidden="true">{Array.from({ length: 7 }, () => <span />)}</div>
+        <span class="lv-part lv-part--7" aria-hidden="true"></span>
+        <p class="lv-rule__names"><span>{W.names2[0]}</span><span>{W.names2[1]}</span></p>
+        <p class="lv-count__end">{W.countEnd}</p>
+      </figure>
+    </article>
+
+    <section class="lv-read" id="meaning">
+      <h2 class="lv-h2">What the drawing means</h2>
+      <div class="lv-body">
+        <p class="lv-p">
+          The drawing puts both texts into lines: the circle from the text above,
+          the square from the first sentence of the text below. Leonardo starts from Vitruvius,
+          who says that “the measurements of the human body are distributed by Nature”
+          in fixed proportions, and that he used the same measures in his buildings.
+          That is where the name comes from: the man drawn after Vitruvius.
+        </p>
+        <p class="lv-p">
+          We see one man in two positions. With his arms straight out, his reach
+          equals his height, so he fits a square. With his legs apart and his arms
+          raised to the level of the top of his head, his hands and feet touch a
+          circle, and the centre of the spread limbs is the navel. The text below
+          then measures the body in parts of the whole: from the hairline to the chin
+          a tenth, the foot a seventh, the whole hand a tenth, the width of the
+          shoulders a quarter.
+        </p>
+      </div>
     </section>
 
-    <section class="leo-section" id="meaning">
-      <h2 class="leo-h2">What the drawing means</h2>
-      <p class="leo-p">
-        The drawing puts both texts into lines: the circle from the text above,
-        the square from the first sentence of the text below. Leonardo starts from Vitruvius,
-        who says that “the measurements of the human body are distributed by Nature”
-        in fixed proportions, and that he used the same measures in his buildings.
-        That is where the name comes from: the man drawn after Vitruvius.
-      </p>
-      <p class="leo-p">
-        We see one man in two positions. With his arms straight out, his reach
-        equals his height, so he fits a square. With his legs apart and his arms
-        raised to the level of the top of his head, his hands and feet touch a
-        circle, and the centre of the spread limbs is the navel. The text below
-        then measures the body in parts of the whole: from the hairline to the chin
-        a tenth, the foot a seventh, the whole hand a tenth, the width of the
-        shoulders a quarter.
-      </p>
+    <section class="lv-read lv-read--book" id="text">
+      <div class="lv-side">
+        <h2 class="lv-h2">What Leonardo wrote on the sheet</h2>
+        <p class="lv-p">{textIntro}</p>
+      </div>
+      <div class="lv-body">
+        {MS_B && (
+          <figure class="lv-hand">
+            <div class="lv-hand__pair">
+              <div><img class="lv-1883" src={MS_B.img.src} width={MS_B.img.width} height={MS_B.img.height} alt={MS_B.alt.en} loading="lazy" decoding="async" /><p class="lv-cap lv-cap--one">{MS_B.as.en}</p></div>
+              <div><img class="lv-hand__turned lv-1883" src={MS_B.img.src} width={MS_B.img.width} height={MS_B.img.height} alt={MS_B.altTurned.en} loading="lazy" decoding="async" /><p class="lv-cap lv-cap--one">{MS_B.turned.en}</p></div>
+            </div>
+            <figcaption>
+              <p class="lv-cap">{MS_B.caption.en}</p>
+              <p class="lv-cap lv-credit">{MS_B.credit}</p>
+            </figcaption>
+          </figure>
+        )}
+        {P183_346 && (
+          <figure class="lv-print">
+            <img class="lv-1883" src={P183_346.img.src} width={P183_346.img.width} height={P183_346.img.height} alt={P183_346.alt.en} loading="lazy" decoding="async" />
+            <figcaption>
+              <p class="lv-cap">{P183_346.caption.en}</p>
+              <p class="lv-cap lv-credit">{P183_346.credit}</p>
+            </figcaption>
+          </figure>
+        )}
+      </div>
+      <div class="lv-book3">
+        <div class="lv-it lv-it--above" id="italian-above">
+          <h3 class="lv-label">{blockTitle.above}</h3>
+          <blockquote class="lv-his"><VitruvianMeasures lang="en" lines={M.itAbove} it /></blockquote>
+          <p class="lv-where"><cite>Richter 343</cite>, {whereIt}. <span class="lv-listnote">{W.itNote}</span></p>
+        </div>
+        {P182 && (
+          <figure class="lv-page" id="page182">
+            <img class="lv-page__img lv-1883" src={P182.img.src} width={P182.img.width} height={P182.img.height} alt={P182.alt.en} loading="lazy" decoding="async" />
+            <figcaption><p class="lv-cap">{P182.caption.en}</p><p class="lv-cap lv-credit">{P182.credit}</p></figcaption>
+          </figure>
+        )}
+        <div class="lv-it lv-it--below" id="italian-below">
+          <h3 class="lv-label">{blockTitle.below}</h3>
+          <blockquote class="lv-his"><VitruvianMeasures lang="en" lines={M.itBelow} it count /></blockquote>
+          <p class="lv-where"><cite>Richter 343</cite>, {whereIt}. <span class="lv-listnote">{W.itNote}</span></p>
+        </div>
+        {P183_END && (
+          <figure class="lv-end">
+            <div class="lv-end__pair">
+              <img class="lv-1883" src={P183_END.it.src} width={P183_END.it.width} height={P183_END.it.height} alt={P183_END.altIt.en} loading="lazy" decoding="async" />
+              <img class="lv-1883" src={P183_END.en.src} width={P183_END.en.width} height={P183_END.en.height} alt={P183_END.altEn.en} loading="lazy" decoding="async" />
+            </div>
+            <figcaption><p class="lv-cap">{P183_END.caption.en}</p></figcaption>
+          </figure>
+        )}
+      </div>
     </section>
 
-    <section class="leo-section" id="where">
-      <h2 class="leo-h2">Where the sheet is</h2>
-      <p class="leo-p">
-        The Gallerie dell’Accademia in Venice acquired the drawing in 1822. The
-        chain of owners before that, as Wikipedia gives it: probably Melzi first,
-        then Venanzio de Pagave, who had Carlo Giuseppe Gerli engrave it, then
-        Giuseppe Bossi. The sheet is fragile and rarely shown. It was lent to the
-        Louvre in Paris from 24 October 2019 to 24 February 2020.
-      </p>
-      <p class="leo-p">
-        Sources date it about 1490, some to 1492, and they give its size in
-        different figures. This page gives none until the holder’s own
-        record can be read.
-      </p>
+    <section class="lv-read" id="where">
+      <h2 class="lv-h2">Where the sheet is</h2>
+      <div class="lv-body">
+        <p class="lv-p">
+          The Gallerie dell’Accademia in Venice acquired the drawing in 1822, with
+          the drawings Giuseppe Bossi had collected. The museum’s own record names
+          the owners before him: Cardinal Cesare Monti, his heir Countess Anna Luisa
+          Monti, then the De Pagave family, from whom Bossi bought the drawings in
+          1807. In 1784, while the De Pagave family held them, Carlo Giuseppe Gerli
+          engraved and published them. The sheet is fragile and rarely shown. In
+          2019 it was lent to the Louvre in Paris for the exhibition marking 500
+          years since his death, which opened on 24 October 2019.
+        </p>
+        <p class="lv-p">
+          Most sources date it about 1490, some to 1492. The museum’s own record
+          names no year, and its exhibition of 2025 gave 1498. That exhibition gave
+          the size as 34.5 by 24.6 centimetres.
+        </p>
+      </div>
     </section>
 
-    <section class="leo-section" id="copies">
-      <h2 class="leo-h2">Who may copy it?</h2>
-      <p class="leo-p">
-        The drawing is far older than any copyright. Italy’s heritage code still
-        lets state museums license and charge for reproductions of what they
-        hold. In 2022 a court in Venice ordered the German puzzle maker
-        Ravensburger to stop producing its Vitruvian Man puzzle for commercial
-        purposes. In March 2024 a German court ruled in the company’s favour.
-        Legal reports sum up its reasoning: the Italian code has no effect outside
-        Italy.
-      </p>
-      <p class="leo-p">
-        The picture on this page comes from a book printed in 1883. It is shown
-        whole and credited, on a page without ads.
-      </p>
+    <section class="lv-read" id="copies">
+      <h2 class="lv-h2">Who may copy it?</h2>
+      <div class="lv-body">
+        <p class="lv-p">
+          The drawing is far older than any copyright. Italy’s heritage code still
+          lets state museums license and charge for reproductions of what they
+          hold. In 2022 a court in Venice barred the German puzzle maker
+          Ravensburger from any commercial use of the drawing’s image, its puzzle
+          included. In March 2024 a German court ruled in the company’s favour.
+          Legal reports sum up its reasoning: the Italian code has no effect outside
+          Italy.
+        </p>
+        <p class="lv-p">{W.copies}</p>
+      </div>
     </section>
 
-    <LeonardoDoors page="vitruvian_man" museumHref={MUSEUM_DOOR} stories={storyDock} />
+    <div class="lv-read lv-read--museum">
+      <div class="lv-body">
+        <LeonardoDoors page="vitruvian_man" museumHref={MUSEUM_DOOR} stories={false} />
+      </div>
+      <LeonardoStrip current={PAGE_PATH} />
+    </div>
 
-    <LeonardoStrip current={PAGE_PATH} />
-
-    <LeonardoSources
-      sources={sources}
-      title={heading}
-      path={PAGE_PATH}
-      note="The English is Richter's translation, copied word for word as Wikisource transcribes it from Project Gutenberg. The Italian is copied word for word from his 1883 edition, which is in the public domain. In the Italian, his line numbers are left out, his dots between words are kept, and a stroke he printed over a letter is given as a macron or a tilde. The explanations on this page are ours."
-    />
-    <BackLink at="end" href="/figures/leonardo-da-vinci/" label="Leonardo da Vinci" />
+    <div class="lv-sources">
+      <div class="lv-sources__in">
+        <LeonardoSources
+          sources={sources}
+          title={heading}
+          path={PAGE_PATH}
+          note="The English is Richter's translation, copied word for word as Wikisource transcribes it from Project Gutenberg. The Italian is copied word for word from his 1883 edition, which is in the public domain. In the Italian, his line numbers are left out, his dots between words are kept, and a stroke he printed over a letter is given as a macron. The explanations on this page are ours."
+        />
+        <div class="lv-sources__end"><p class="lv-colophon">{COLOPHON.en}</p></div>
+      </div>
+    </div>
+    <div class="lv-back"><div class="lv-back__in"><BackLink at="end" href="/figures/leonardo-da-vinci/" label="Leonardo da Vinci" /></div></div>
   </div>
+  <script is:inline src={hideUrl} defer></script>
 </Public>
-
-<style>
-  .leo-vit {
-    margin: 0 0 2rem;
-    scroll-margin-top: 5.5rem;
-  }
-  .leo-vit .leo-quote + .leo-quote {
-    margin-top: 1.25rem;
-  }
-  /* Leonardo's Italian sits under the English, a step quieter. */
-  .leo-quote--it .leo-quote__text {
-    font-size: 1rem;
-    line-height: 1.7;
-    color: var(--text-secondary);
-  }
-  .leo-vit__doubt {
-    margin-top: 1.25rem;
-    padding: 0.9rem 1rem;
-    border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--bg-card) 75%, transparent);
-    font-size: var(--text-sm);
-    line-height: var(--leading-relaxed);
-  }
-  .leo-vit__doubt .leo-ours {
-    display: block;
-  }
-</style>

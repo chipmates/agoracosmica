@@ -1,0 +1,35 @@
+---
+// The German museum door alone, for the Vitruvian page, whose story door stands after the text (LeonardoDoorsDe holds
+// both doors). The words and the counting label are LeonardoDoorsDe's; the page's look styles it.
+interface Props {
+  /** The page's counting label: lowercase letters and underscores only (agc-public.js DOOR_RE). */
+  page: string;
+  /** The museum address, from the page's own constant. */
+  museumHref: string;
+}
+
+const { page, museumHref } = Astro.props;
+if (!/^[a-z_]{1,30}$/.test(page)) {
+  throw new Error(`LeonardoMuseumDe: the label "${page}" must be lowercase letters and underscores`);
+}
+const museumDoor = `leo_${page}_museum`;
+---
+<section class="leo-doors" aria-label="Wie es weitergeht">
+  <div class="leo-museum">
+    <p class="leo-museum__eyebrow">Museum of Ages, ein digitales Museum</p>
+    <h2 class="leo-museum__title">Sein Leben, in 3D begehbar</h2>
+    <p class="leo-museum__text">
+      Der da-Vinci-Flügel des Museum of Ages führt in 3D durch sein Leben. Eintritt frei. Ohne Konto.
+    </p>
+    <a
+      class="leo-museum__button pub-cta__button"
+      href={museumHref}
+      data-agc-cta="start-exploring"
+      data-agc-door={museumDoor}
+    >Den da-Vinci-Flügel betreten</a>
+  </div>
+</section>
+
+{/* A static file, not a bundled script: an inline block would need its hash
+    in the shared CSP header list. */}
+<script src="/leonardo/leonardo-doors.js" is:inline defer></script>

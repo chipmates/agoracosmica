@@ -1022,6 +1022,32 @@ button {
 }
 /* look:end einstein */
 
+/* look:leonardo (the sheet's own ink and a red chalk on the house grey: his colours stand as inks, never as a ground).
+   Light: the pen's darkest strokes for his words, the same ink run thin for our text, red chalk deepened until small
+   italics read for our notes. Dark: the board of the 1883 facsimile volume as the wall, that book's paper as the
+   letters, the chalk where it is lit. */
+[data-look="leonardo"] {
+  --look-wall: #d3d2c8;  /* RIJKS cool gray: the wall the sheet hangs on */
+  --look-ink: #2a1e18;   /* iron gall ink, the darkest strokes of the sheet in the 2019 photograph: his words */
+  --look-prose: #4b3a32; /* the same ink run thinner: our running text */
+  --look-ours: #63301a;  /* red chalk, deepened until thin small italics read */
+  --look-mark: #63301a;  /* as ours */
+  --look-rule: #4b3a32;  /* ink: the lines that divide */
+  --look-faint: #a8a49b; /* RIJKS mid gray: hairlines and frames only */
+}
+@media (prefers-color-scheme: dark) {
+  [data-look="leonardo"] {
+    --look-wall: #1b1a1b;  /* the dark board of the 1883 volume */
+    --look-ink: #f1e5d6;   /* the paper of that book: his words */
+    --look-prose: #cdc2b4; /* the same paper in shade: our running text */
+    --look-ours: #dfa07a;  /* red chalk in the light */
+    --look-mark: #dfa07a;
+    --look-rule: #8f8375;  /* the paper, far in shade */
+    --look-faint: #4a4643; /* a step above the board: lines only */
+  }
+}
+/* look:end leonardo */
+
 /* =================
    COSMIC PARTICLES (Battery Optimized)
    Paused by default - activate only when needed

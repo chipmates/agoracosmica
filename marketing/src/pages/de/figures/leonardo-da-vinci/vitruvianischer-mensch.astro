@@ -1,11 +1,13 @@
 ---
 // Der vitruvianische Mensch: das Blatt, Richters Italienisch beider Texte aus
-// dem Textmodul (wörtlich), je eine deutsche Zusammenfassung, als unsere
-// markiert, dann was die Zeichnung zeigt, wo sie ist und wer sie abbilden darf.
-// Das Bild ist Richters Tafel XVIII von 1883, ganz, nur die Buchränder
-// beschnitten, wie auf der englischen Seite. Die englische Seite gibt Richters
-// englische Übersetzung, diese unsere Zusammenfassungen: keine echten
-// Zwillinge, daher ohne hreflang auf beiden.
+// dem Textmodul (wörtlich), unter jedem Maß unser Deutsch aus der deutschen
+// Zusammenfassung, als unsere markiert, dann was die Zeichnung zeigt, wo sie ist
+// und wer sie abbilden darf. Die englische Seite gibt Richters englische
+// Übersetzung, diese unsere Zusammenfassungen: keine echten Zwillinge, daher ohne
+// hreflang auf beiden.
+// Set in his look (looks/leonardo/): his Italian first, one measure to a line, our German under each; from 1100 px
+// the left and the middle column are stacks of their own. The texts are cut at build time (components/leonardo/
+// vitruvian.ts) and must join back to the data, or the build stops.
 
 import Public from '../../../../layouts/Public.astro';
 import PlayerHead from '../../../../components/player/PlayerHead.astro';
@@ -14,21 +16,32 @@ import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
 import BackLink from '../../../../components/BackLink.astro';
 import LeonardoFigure from '../../../../components/leonardo/LeonardoFigure.astro';
 import LeonardoDoorsDe from '../../../../components/leonardo/de/LeonardoDoorsDe.astro';
+import LeonardoMuseumDe from '../../../../components/leonardo/de/LeonardoMuseumDe.astro';
+import VitruvianDoor from '../../../../components/leonardo/VitruvianDoor.astro';
+import VitruvianMeasures from '../../../../components/leonardo/VitruvianMeasures.astro';
 import TextPageSources from '../../../../components/textpage/TextPageSources.astro';
 import '../../../../components/leonardo/leonardo.css';
+import '../../../../components/textpage/vinci-pages.css';
+import hideUrl from '../../../../components/textpage/lovelace-hide.js?url&no-inline';
 import { getFigureById } from '@client/data/public/figuresCatalog';
 import { getT } from '../../../../i18n';
 import { articleSchema, breadcrumbSchema } from '../../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../../lib/urls';
 import { isStoryCompanionPath } from '../../../../player/pages';
-import { richterSources, vitruvianBlocks } from '../../../../data/texts/leonardo.mjs';
-import { VITRUV_DE_PATH, vitruvSummariesDe } from '../../../../data/texts/vitruvianischer-mensch.mjs';
+import { richterSources } from '../../../../data/texts/leonardo.mjs';
+import { VITRUV_DE_PATH } from '../../../../data/texts/vitruvianischer-mensch.mjs';
 import { isIndexable, readingPages } from '../../../../data/poems/index.mjs';
+import { M, countWords, underBelowDe } from '../../../../components/leonardo/vitruvian';
+import { COLOPHON, MS_B, P182, P183_346, P183_END, PLATE, SCALE, VENICE, WORDS } from '../../../../looks/leonardo/look';
+
+// Kept imported so the shared style chunks of his other pages stay as they were.
+void [LeonardoFigure, LeonardoDoorsDe];
 
 // The museum's German wing; the stop and the source word as on the English page.
 const MUSEUM_DOOR = 'https://museumofages.org/de/leonardo-da-vinci/#s=colombine-table&via=agora';
 
 const lang = 'de' as const;
+const W = WORDS.de;
 const t = getT(lang);
 const parentName = getFigureById('vinci', lang)!.name;
 const PAGE_PATH = VITRUV_DE_PATH;
@@ -50,7 +63,15 @@ const blockTitle: Record<string, string> = {
   above: 'Der Text über der Figur',
   below: 'Der Text unter der Figur',
 };
-const summary = Object.fromEntries((vitruvSummariesDe as { id: string; de: string }[]).map((s) => [s.id, s.de]));
+const summaryLabel = 'Unsere Zusammenfassung, keine Übersetzung';
+const whereIt = 'Leonardos Italienisch im Druck von 1883';
+
+const sheetWhat = 'Leonardo da Vinci, Der vitruvianische Mensch, um 1490. Metallstift, Feder und Tinte, leicht aquarelliert, auf weißem Papier.';
+const sheetAlt =
+  'Leonardos vitruvianischer Mensch: ein nackter Mann, zweimal übereinander gezeichnet, mit ausgestreckten Armen in einem Quadrat und mit erhobenen Armen und gespreizten Beinen in einem Kreis, darüber und darunter Zeilen in Spiegelschrift.';
+const by = sheetWhat.match(/^(Leonardo da Vinci), [^,]+, (um \d{4})\./);
+if (!by) throw new Error('vitruvianischer-mensch: the caption does not open with his name and the year');
+const [footA, footB, footC] = countWords('de');
 
 const leonardo = {
   '@type': 'Person',
@@ -67,7 +88,7 @@ const schemas = [
       name: 'Der vitruvianische Mensch',
       creator: leonardo,
       artform: 'Zeichnung',
-      artMedium: 'Feder, braune Tinte und Aquarell über Metallstift auf Papier',
+      artMedium: 'Metallstift, Feder und Tinte, leicht aquarelliert, auf weißem Papier',
       image: `${SITE_URL}${IMAGE.base}-900.webp`,
       sameAs: 'https://de.wikipedia.org/wiki/Vitruvianischer_Mensch',
     },
@@ -94,19 +115,39 @@ const sources = [
   {
     label: 'Wikipedia (englisch), „Vitruvian Man“',
     href: 'https://en.wikipedia.org/wiki/Vitruvian_Man',
-    note: 'Datierung, Technik, Name, die Besitzer, die Ausleihe an den Louvre, die Transkription von 2019 mit „quarta“ und die Gerichtsverfahren.',
+    note: 'Datierung, Name, die Ausleihe an den Louvre, die Transkription von 2019 mit „quarta“ und die Gerichtsverfahren.',
   },
   {
     label: 'Wikimedia Commons, der Eintrag zum Farbfoto des Blatts',
     href: 'https://en.wikipedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour.jpg',
-    note: 'Die Nummern 69 und 228 der Gallerie dell’Accademia, die Datierung „circa 1492“, die Daten der Ausleihe.',
+    note: 'Die Nummern 69 und 228 der Gallerie dell’Accademia, die Datierung „circa 1492“, die Daten der Ausstellung im Louvre.',
   },
   {
     label: 'Wikipedia, „Vitruvianischer Mensch“',
     href: 'https://de.wikipedia.org/wiki/Vitruvianischer_Mensch',
     note: 'Der deutsche Name der Zeichnung. Auch hier steht „quarta“.',
   },
+  {
+    label: 'Gallerie dell’Accademia, Venedig, der Eintrag des Museums zur Zeichnung',
+    href: 'https://www.gallerieaccademia.it/en/opera/studio-di-proporzioni-del-corpo-noto-come-uomo-vitruviano/',
+    note: 'Die Technik und die Besitzer vor Giuseppe Bossi. Der Eintrag nennt kein Jahr.',
+  },
+  {
+    label: 'Gallerie dell’Accademia, Venedig, die Seite seiner Ausstellung von 2025',
+    href: 'https://www.gallerieaccademia.it/mostra/corpi-moderni-la-costruzione-del-corpo-nella-venezia-del-rinascimento-leonardo-michelangelo-durer-giorgione/',
+    note: 'Die Datierung 1498 und die Größe.',
+  },
+  ...(VENICE ? [VENICE.source.de] : []),
 ];
+const [labelHead, labelTail] = VENICE ? VENICE.label.split(VENICE.licence.text) : ['', ''];
+if (VENICE && labelTail !== '') throw new Error('vitruvianischer-mensch: the label must end with its licence words');
+
+const page182 = P182 && {
+  img: P182.img,
+  alt: P182.alt.de,
+  caption: P182.caption.de,
+  credit: P182.credit,
+};
 ---
 <Public
   title={metaTitle}
@@ -116,20 +157,17 @@ const sources = [
   canonicalPath={PAGE_PATH}
   lang={lang}
   ogType="article"
-  preloadImage={`${IMAGE.base}-600.webp`}
-  preloadImageSrcset={IMAGE.widths.map((w) => `${IMAGE.base}-${w}.webp ${w}w`).join(', ')}
-  preloadImageSizes="(max-width: 600px) calc(100vw - 2.5rem), 544px"
-  preloadImageType="image/webp"
   noHreflang={true}
   noindex={!isIndexable(readingPages.txtVitruvDe)}
   robots="noindex, follow"
   stickyCta={false}
   reading={true}
   schemas={schemas}
+  look="leonardo"
 >
   {storyDock && <PlayerHead slot="head" />}
   <PlayerDock slot="dock" lang="de" persist={storyDock} portraits={false} />
-  <div class="pub-content leo">
+  <div class="pub-content lv">
     <Breadcrumbs
       lang={lang}
       items={[
@@ -138,161 +176,220 @@ const sources = [
         { label: heading },
       ]}
     />
-    <BackLink at="top" href="/de/figures/leonardo-da-vinci/" label={parentName} />
 
-    <header class="leo-hero">
-      <h1 class="leo-hero__title">{heading}</h1>
-      <p class="leo-hero__fact">
-        Leonardo da Vincis Zeichnung eines Mannes in Kreis und Quadrat, entstanden
-        um 1490, mit seinen eigenen Notizen zu den Maßen des menschlichen Körpers
-        über und unter der Figur. Das Blatt ist in der Gallerie dell’Accademia in
-        Venedig.
-      </p>
-    </header>
-
-    <LeonardoFigure
-      base={IMAGE.base}
-      widths={IMAGE.widths}
-      width={IMAGE.width}
-      height={IMAGE.height}
-      alt="Leonardos vitruvianischer Mensch: ein nackter Mann, zweimal übereinander gezeichnet, mit ausgestreckten Armen in einem Quadrat und mit erhobenen Armen und gespreizten Beinen in einem Kreis, darüber und darunter Zeilen in Spiegelschrift."
-      what="Leonardo da Vinci, Der vitruvianische Mensch, um 1490. Feder, braune Tinte und Aquarell über Metallstift auf Papier."
-      holder="Gallerie dell’Accademia, Venedig, Nummern 69 und 228 im Eintrag bei Wikimedia Commons."
-      credit="Das ganze Blatt als Tafel XVIII in Jean Paul Richter, The Literary Works of Leonardo da Vinci (London, 1883), eine gedruckte Wiedergabe. Nur die Ränder des Buchs sind beschnitten."
-      first={true}
-    />
-
-    <section class="leo-section" id="text">
-      <h2 class="leo-h2">Was Leonardo auf das Blatt schrieb</h2>
-      <p class="leo-p">
-        Auf dem Blatt stehen zwei Texte, beide in seiner Spiegelschrift, von
-        rechts nach links. Der obere wiederholt die Maße, die der Architekt Vitruv
-        in seinem Werk über die Baukunst angibt. Der untere nennt die Teile des
-        Körpers als Bruchteile der Körpergröße. Beide folgen in Leonardos
-        Italienisch, wie Jean Paul Richter es 1883 druckte, und darunter je eine
-        Zusammenfassung von uns. Eine freie deutsche Übersetzung haben wir in
-        keiner Ausgabe gefunden, die wir lesen konnten.
-      </p>
-      {vitruvianBlocks.map((b) => (
-        <article class="leo-vit" id={`text-${b.id}`}>
-          <h3 class="leo-h3">{blockTitle[b.id]}</h3>
-          <blockquote class="leo-quote leo-quote--it" lang="it">
-            <p class="leo-quote__text">{b.it}</p>
-            <p class="leo-quote__where" lang="de"><cite>Richter 343</cite>, Leonardos Italienisch im Druck von 1883</p>
-          </blockquote>
-          <div class="vm-summary">
-            <p class="leo-ours">Unsere Zusammenfassung, keine Übersetzung</p>
-            <p class="leo-p">{summary[b.id]}</p>
+    <article class="lv-sheet lv-sheet--de" aria-labelledby="lv-title">
+      <div class="lv-col lv-col--l">
+        <header class="lv-head">
+          <p class="lv-by">{by[1]}, {by[2]}</p>
+          <h1 class="lv-title" id="lv-title">{heading}</h1>
+          {SCALE ? (
+            <figure class="lv-band">
+              <img class="lv-1883" src={SCALE.img.src} width={SCALE.img.width} height={SCALE.img.height} alt={SCALE.alt.de} fetchpriority="high" decoding="async" />
+              <figcaption>{SCALE.caption.de} <span class="lv-key">{W.key}</span></figcaption>
+            </figure>
+          ) : (
+            <p class="lv-key">{W.key}</p>
+          )}
+        </header>
+        <section class="lv-text lv-text--above" id="text-above">
+          <h2 class="lv-label">{blockTitle.above}</h2>
+          <p class="lv-where lv-where--over lv-listnote">{W.underNote} {summaryLabel}.</p>
+          <blockquote class="lv-his"><VitruvianMeasures lang="de" lines={M.itAbove} it under={M.deAbove} /></blockquote>
+          <div class="lv-foot">
+            <p class="lv-where"><cite>Richter 343</cite>, {whereIt}. <span class="lv-listnote">{W.aboveNote}</span></p>
+            <button type="button" class="lv-hide" data-lv-hide data-hide={W.hide} data-show={W.show} aria-pressed="false">{W.hide}</button>
           </div>
-          {b.id === 'below' && (
-            <p class="leo-p leo-vit__doubt">
-              <span class="leo-ours">Unsere Anmerkung</span>
+        </section>
+      </div>
+      <div class="lv-col lv-col--m">
+        {VENICE && (
+          <figure class="lv-leaf" id="sheet">
+            <picture>
+              <source media="(min-width: 1100px)" type="image/webp" srcset={`${VENICE.webp.src} 633w, ${VENICE.webpLarge.src} 1126w`} sizes="436px" />
+              <source type="image/webp" srcset={VENICE.webp.src} />
+              <img class="lv-leaf__img" src={VENICE.jpg.src} width={VENICE.jpg.width} height={VENICE.jpg.height} alt={sheetAlt} fetchpriority="high" decoding="async" />
+            </picture>
+            <figcaption>
+              <p class="lv-leaf__what">{sheetWhat}</p>
+              <p class="lv-leaf__de">{VENICE.labelDe}</p>
+              <p class="lv-leaf__label" lang="en">{labelHead}<a href={VENICE.licence.href} rel="license noopener" target="_blank">{VENICE.licence.text}</a></p>
+            </figcaption>
+          </figure>
+        )}
+        {PLATE && (
+          <figure class="lv-plate">
+            <img class="lv-1883" src={PLATE.img.src} width={PLATE.img.width} height={PLATE.img.height} alt={PLATE.alt.de} loading="lazy" decoding="async" />
+            <figcaption>{PLATE.credit.de} <span class="lv-credit">{PLATE.licence}</span><br /><a href={page182 ? '#page182' : '#text'}>{PLATE.more.de}</a></figcaption>
+          </figure>
+        )}
+      </div>
+
+      <section class="lv-text lv-text--below" id="text-below">
+        <h2 class="lv-label">{blockTitle.below}</h2>
+        <blockquote class="lv-his">
+          <VitruvianMeasures lang="de" lines={M.itBelow} it under={underBelowDe} count notes>
+            <p class="lv-note" slot="doubt">
+              <span class="lv-note__label">Unsere Anmerkung</span>
               Ein Wort ist unsicher. Für die Länge vom Ellbogen bis zur Spitze der
               Hand las Richter <i lang="it">quinta</i>, ein Fünftel der
-              Körpergröße. Eine 2019 veröffentlichte Transkription liest
-              <i lang="it">quarta</i>, ein Viertel. Wir haben das Blatt selbst nicht
-              gesehen und lassen die Frage offen. Darum fehlt dieses Maß in unserer
-              Zusammenfassung.
+              Körpergröße. Die Wikipedia zitiert eine 2019 veröffentlichte
+              Transkription, die <i lang="it">quarta</i> liest, ein Viertel. Wir haben
+              weder das Blatt noch diese Transkription gesehen und lassen die Frage
+              offen. Darum fehlt dieses Maß in unserer Zusammenfassung.
             </p>
-          )}
-        </article>
-      ))}
+          </VitruvianMeasures>
+        </blockquote>
+        <p class="lv-where"><cite>Richter 343</cite>, {whereIt}. <span class="lv-listnote">{W.listNote}</span></p>
+      </section>
+
+      <VitruvianDoor lang="de" page="vitruvianischer_mensch" />
+
+      <figure class="lv-count">
+        <figcaption class="lv-count__cap">{W.countCap}</figcaption>
+        <p class="lv-count__say">{W.count1(footA, footB)}</p>
+        <div class="lv-rule lv-rule--24" aria-hidden="true">{Array.from({ length: 24 }, () => <span />)}</div>
+        <span class="lv-part lv-part--6" aria-hidden="true"></span>
+        <p class="lv-rule__names"><span>{W.names1[0]}</span><span>{W.names1[1]}</span></p>
+        <p class="lv-count__say">{W.count2(footC)}</p>
+        <div class="lv-rule lv-rule--7" aria-hidden="true">{Array.from({ length: 7 }, () => <span />)}</div>
+        <span class="lv-part lv-part--7" aria-hidden="true"></span>
+        <p class="lv-rule__names"><span>{W.names2[0]}</span><span>{W.names2[1]}</span></p>
+        <p class="lv-count__end">{W.countEnd}</p>
+      </figure>
+      {page182 && (
+        <figure class="lv-page" id="page182">
+          <img class="lv-page__img lv-1883" src={page182.img.src} width={page182.img.width} height={page182.img.height} alt={page182.alt} loading="lazy" decoding="async" />
+          <figcaption><p class="lv-cap">{page182.caption}</p><p class="lv-cap lv-credit">{page182.credit}</p></figcaption>
+        </figure>
+      )}
+      {P183_END && (
+        <figure class="lv-end">
+          <div class="lv-end__pair">
+            <img class="lv-1883" src={P183_END.it.src} width={P183_END.it.width} height={P183_END.it.height} alt={P183_END.altIt.de} loading="lazy" decoding="async" />
+            <img class="lv-1883" src={P183_END.en.src} width={P183_END.en.width} height={P183_END.en.height} alt={P183_END.altEn.de} loading="lazy" decoding="async" />
+          </div>
+          <figcaption><p class="lv-cap">{P183_END.caption.de}</p></figcaption>
+        </figure>
+      )}
+    </article>
+
+    <section class="lv-read" id="bedeutung">
+      <h2 class="lv-h2">Was die Zeichnung zeigt</h2>
+      <div class="lv-body">
+        <p class="lv-p">
+          Die Zeichnung setzt beide Texte in Linien um: den Kreis aus dem oberen
+          Text, das Quadrat aus dem ersten Satz des unteren. Leonardo geht von Vitruv
+          aus. Nach ihm hat die Natur die Maße des menschlichen Körpers in festen
+          Verhältnissen verteilt, und dieselben Maße verwendete er in seinen Bauten.
+          Daher kommt der Name: der Mensch, gezeichnet nach Vitruv.
+        </p>
+        <p class="lv-p">
+          Wir sehen einen Mann in zwei Stellungen. Mit waagrecht ausgestreckten
+          Armen ist seine Spannweite so groß wie seine Höhe, darum passt er in ein
+          Quadrat. Mit gespreizten Beinen und bis zur Höhe des Scheitels erhobenen
+          Armen berühren Hände und Füße einen Kreis, und die Mitte der
+          ausgestreckten Glieder ist der Nabel. Der untere Text misst den Körper in
+          Teilen des Ganzen: vom Haaransatz bis zum Kinn ein Zehntel, der Fuß ein
+          Siebtel, die ganze Hand ein Zehntel, die Breite der Schultern ein Viertel.
+        </p>
+      </div>
     </section>
 
-    <section class="leo-section" id="bedeutung">
-      <h2 class="leo-h2">Was die Zeichnung zeigt</h2>
-      <p class="leo-p">
-        Die Zeichnung setzt beide Texte in Linien um: den Kreis aus dem oberen
-        Text, das Quadrat aus dem ersten Satz des unteren. Leonardo geht von Vitruv
-        aus. Nach ihm hat die Natur die Maße des menschlichen Körpers in festen
-        Verhältnissen verteilt, und dieselben Maße verwendete er in seinen Bauten.
-        Daher kommt der Name: der Mensch, gezeichnet nach Vitruv.
-      </p>
-      <p class="leo-p">
-        Wir sehen einen Mann in zwei Stellungen. Mit waagrecht ausgestreckten
-        Armen ist seine Spannweite so groß wie seine Höhe, darum passt er in ein
-        Quadrat. Mit gespreizten Beinen und bis zur Höhe des Scheitels erhobenen
-        Armen berühren Hände und Füße einen Kreis, und die Mitte der
-        ausgestreckten Glieder ist der Nabel. Der untere Text misst den Körper in
-        Teilen des Ganzen: vom Haaransatz bis zum Kinn ein Zehntel, der Fuß ein
-        Siebtel, die ganze Hand ein Zehntel, die Breite der Schultern ein Viertel.
-      </p>
+    <section class="lv-read lv-read--book" id="text">
+      <div class="lv-side">
+        <h2 class="lv-h2">Was Leonardo auf das Blatt schrieb</h2>
+        <p class="lv-p">
+          Auf dem Blatt stehen zwei Texte, beide in seiner Spiegelschrift, von
+          rechts nach links. Der obere wiederholt die Maße, die der Architekt Vitruv
+          in seinem Werk über die Baukunst angibt. Der untere nennt die Teile des
+          Körpers als Bruchteile der Körpergröße. Beide stehen oben in Leonardos
+          Italienisch, wie Jean Paul Richter es 1883 druckte, und unter jedem Maß in
+          unserem Deutsch. Eine gemeinfreie deutsche Übersetzung haben wir in
+          keiner Ausgabe gefunden, die wir lesen konnten.
+        </p>
+      </div>
+      <div class="lv-body">
+        {MS_B && (
+          <figure class="lv-hand">
+            <div class="lv-hand__pair">
+              <div><img class="lv-1883" src={MS_B.img.src} width={MS_B.img.width} height={MS_B.img.height} alt={MS_B.alt.de} loading="lazy" decoding="async" /><p class="lv-cap lv-cap--one">{MS_B.as.de}</p></div>
+              <div><img class="lv-hand__turned lv-1883" src={MS_B.img.src} width={MS_B.img.width} height={MS_B.img.height} alt={MS_B.altTurned.de} loading="lazy" decoding="async" /><p class="lv-cap lv-cap--one">{MS_B.turned.de}</p></div>
+            </div>
+            <figcaption>
+              <p class="lv-cap">{MS_B.caption.de}</p>
+              <p class="lv-cap lv-credit">{MS_B.credit}</p>
+            </figcaption>
+          </figure>
+        )}
+        {P183_346 && (
+          <figure class="lv-print">
+            <img class="lv-1883" src={P183_346.img.src} width={P183_346.img.width} height={P183_346.img.height} alt={P183_346.alt.de} loading="lazy" decoding="async" />
+            <figcaption>
+              <p class="lv-cap">{P183_346.caption.de}</p>
+              <p class="lv-cap lv-credit">{P183_346.credit}</p>
+            </figcaption>
+          </figure>
+        )}
+      </div>
     </section>
 
-    <section class="leo-section" id="wo">
-      <h2 class="leo-h2">Wo das Blatt ist</h2>
-      <p class="leo-p">
-        Seit 1822 gehört die Zeichnung der Gallerie dell’Accademia in Venedig. Die
-        Besitzer davor, wie die englische Wikipedia sie nennt: wahrscheinlich
-        zuerst Melzi, dann Venanzio de Pagave, der sie von Carlo Giuseppe Gerli
-        stechen ließ, dann Giuseppe Bossi. Das Blatt ist empfindlich und wird
-        selten gezeigt. Vom 24.&nbsp;Oktober 2019 bis zum 24.&nbsp;Februar 2020 war
-        es an den Louvre in Paris ausgeliehen.
-      </p>
-      <p class="leo-p">
-        Die Quellen datieren es um 1490, manche auf 1492, und sie geben seine
-        Größe verschieden an. Darum nennt diese Seite keine.
-      </p>
+    <section class="lv-read" id="wo">
+      <h2 class="lv-h2">Wo das Blatt ist</h2>
+      <div class="lv-body">
+        <p class="lv-p">
+          Seit 1822 gehört die Zeichnung der Gallerie dell’Accademia in Venedig, mit
+          den Zeichnungen, die Giuseppe Bossi gesammelt hatte. Der Eintrag des
+          Museums nennt die Besitzer davor: Kardinal Cesare Monti, seine Erbin
+          Gräfin Anna Luisa Monti, dann die Familie De Pagave, von der Bossi die
+          Zeichnungen 1807 kaufte. 1784, als sie der Familie De Pagave gehörten,
+          stach und veröffentlichte Carlo Giuseppe Gerli sie. Das Blatt ist
+          empfindlich und wird selten gezeigt. 2019 wurde es an den Louvre in Paris
+          ausgeliehen, für die Ausstellung zu seinem 500.&nbsp;Todestag, die am
+          24.&nbsp;Oktober 2019 eröffnete.
+        </p>
+        <p class="lv-p">
+          Die meisten Quellen datieren es um 1490, manche auf 1492. Der Eintrag des
+          Museums nennt kein Jahr, seine Ausstellung von 2025 nannte 1498. Dort ist
+          die Größe mit 34,5 mal 24,6 Zentimetern angegeben.
+        </p>
+      </div>
     </section>
 
-    <section class="leo-section" id="abbilden">
-      <h2 class="leo-h2">Wer darf es abbilden?</h2>
-      <p class="leo-p">
-        Die Zeichnung ist weit älter als jedes Urheberrecht. Das italienische
-        Gesetz zum Kulturerbe erlaubt staatlichen Museen trotzdem, Abbildungen
-        ihrer Bestände zu lizenzieren und dafür Geld zu verlangen. 2022 untersagte
-        ein Gericht in Venedig dem deutschen Puzzlehersteller Ravensburger, sein
-        Puzzle mit dem vitruvianischen Menschen für kommerzielle Zwecke
-        herzustellen. Im März 2024 entschied ein deutsches Gericht zugunsten des
-        Unternehmens. Juristische Berichte fassen die Begründung so zusammen: Das
-        italienische Gesetz wirkt nicht außerhalb Italiens.
-      </p>
-      <p class="leo-p">
-        Das Bild auf dieser Seite stammt aus einem Buch, das 1883 gedruckt wurde.
-        Es ist ganz und mit Nachweis zu sehen, auf einer Seite ohne Werbung.
-      </p>
+    <section class="lv-read" id="abbilden">
+      <h2 class="lv-h2">Wer darf es abbilden?</h2>
+      <div class="lv-body">
+        <p class="lv-p">
+          Die Zeichnung ist weit älter als jedes Urheberrecht. Das italienische
+          Gesetz zum Kulturerbe erlaubt staatlichen Museen trotzdem, Abbildungen
+          ihrer Bestände zu lizenzieren und dafür Geld zu verlangen. 2022 untersagte
+          ein Gericht in Venedig dem deutschen Puzzlehersteller Ravensburger jede
+          kommerzielle Nutzung des Bildes der Zeichnung, auch als Puzzle. Im März
+          2024 entschied ein deutsches Gericht zugunsten des Unternehmens.
+          Juristische Berichte fassen die Begründung so zusammen: Das italienische
+          Gesetz wirkt nicht außerhalb Italiens.
+        </p>
+        <p class="lv-p">{W.copies}</p>
+      </div>
     </section>
 
-    <LeonardoDoorsDe page="vitruvianischer_mensch" museumHref={MUSEUM_DOOR} />
+    <div class="lv-read lv-read--museum">
+      <div class="lv-body">
+        <LeonardoMuseumDe page="vitruvianischer_mensch" museumHref={MUSEUM_DOOR} />
+      </div>
+    </div>
 
-    <TextPageSources
-      sources={sources}
-      title={heading}
-      path={PAGE_PATH}
-      note="Leonardos Italienisch ist Wort für Wort aus Richters Ausgabe von 1883 übernommen, die gemeinfrei ist. Seine Zeilenzahlen sind weggelassen, seine Punkte zwischen den Wörtern bleiben, und einen Strich, den er über einen Buchstaben setzte, geben wir als Makron oder Tilde wieder. Die deutschen Zusammenfassungen, die Überschriften und die Erklärungen auf dieser Seite sind von uns."
-    />
-    <BackLink at="end" href="/de/figures/leonardo-da-vinci/" label={parentName} />
+    <div class="lv-sources">
+      <div class="lv-sources__in">
+        <TextPageSources
+          sources={sources}
+          title={heading}
+          path={PAGE_PATH}
+          note="Leonardos Italienisch ist Wort für Wort aus Richters Ausgabe von 1883 übernommen, die gemeinfrei ist. Seine Zeilenzahlen sind weggelassen, seine Punkte zwischen den Wörtern bleiben, und einen Strich, den er über einen Buchstaben setzte, geben wir als Makron wieder. Die deutschen Zusammenfassungen, die Überschriften und die Erklärungen auf dieser Seite sind von uns."
+        />
+        <div class="lv-sources__end"><p class="lv-colophon">{COLOPHON.de}</p></div>
+      </div>
+    </div>
+    <div class="lv-back"><div class="lv-back__in"><BackLink at="end" href="/de/figures/leonardo-da-vinci/" label={parentName} /></div></div>
   </div>
+  <script is:inline src={hideUrl} defer></script>
 </Public>
-
-<style>
-  .leo-vit {
-    margin: 0 0 2rem;
-    scroll-margin-top: 5.5rem;
-  }
-  .leo-quote--it .leo-quote__text {
-    font-size: 1rem;
-    line-height: 1.7;
-    color: var(--text-secondary);
-  }
-  .vm-summary {
-    margin-top: 1.25rem;
-    padding-left: 1rem;
-    border-left: 2px solid color-mix(in srgb, var(--gold-subtle) 35%, transparent);
-  }
-  .vm-summary .leo-ours {
-    display: block;
-    margin-bottom: 0.4rem;
-  }
-  .leo-vit__doubt {
-    margin-top: 1.25rem;
-    padding: 0.9rem 1rem;
-    border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--bg-card) 75%, transparent);
-    font-size: var(--text-sm);
-    line-height: var(--leading-relaxed);
-  }
-  .leo-vit__doubt .leo-ours {
-    display: block;
-  }
-</style>

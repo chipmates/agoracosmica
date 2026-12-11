@@ -1,0 +1,550 @@
+/* His type, then the house dressed by a look, pulled in here and not imported by the pages, so the two files reach
+   only his two pages' own style chunk. */
+@import '../../looks/leonardo/look.css';
+@import '../../looks/base.css';
+
+/* Leonardo's Vitruvian pages (.lv): a layout variant of the text-page family. It reads only var(--look-*).
+   The one idea: the page follows the sheet. His words above the figure, the figure, his words below it.
+   Under 1100 px that is the order of one column. From 1100 px the sheet stands in the middle and the two
+   texts stand left and right of it, and the same three columns run to the page's end. */
+
+:root[data-look="leonardo"] .lv {
+  --lv-pad: 20px;
+  --lv-reader: var(--look-face-reader);
+  max-width: none;
+  margin: 0;
+  padding: 0 0 48px;
+  color: var(--look-ink);
+  font-family: var(--look-face);
+  font-synthesis: none;
+  font-kerning: normal;
+  -webkit-text-size-adjust: 100%;
+}
+:root[data-look="leonardo"] .lv * { box-sizing: border-box; }
+/* Plain line ends everywhere: a balanced last line breaks the rag of a source paragraph. */
+:root[data-look="leonardo"] .lv :is(p, li, figcaption, h1, h2, h3, blockquote, span) { text-wrap: wrap; }
+:root[data-look="leonardo"] .lv :is(p, li, blockquote) { text-wrap: pretty; }
+:root[data-look="leonardo"] .lv a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+:root[data-look="leonardo"] .lv a:focus-visible,
+:root[data-look="leonardo"] .lv button:focus-visible { outline: 2px solid var(--look-ours); outline-offset: 3px; }
+:root[data-look="leonardo"] .lv img { display: block; max-width: 100%; height: auto; }
+
+/* The crumbs: the site's own, in our ink, over the sheet's first column. */
+:root[data-look="leonardo"] .lv > .pub-breadcrumbs { max-width: 36rem; margin: 0 auto; padding: 8px var(--lv-pad) 0; }
+:root[data-look="leonardo"] .lv > .pub-breadcrumbs li:last-child { display: none; }
+:root[data-look="leonardo"] .lv > .pub-breadcrumbs + .lv-sheet { padding-top: 6px; }
+:root[data-look="leonardo"] .lv > .pub-breadcrumbs li { font-family: var(--look-face); font-style: italic; font-size: 14.5px; color: var(--look-ours); }
+:root[data-look="leonardo"] .lv > .pub-breadcrumbs a { color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+:root[data-look="leonardo"] .lv > .pub-breadcrumbs :is(.pub-breadcrumbs__sep, [aria-current="page"]) { color: var(--look-ours); }
+
+/* The sheet: head, text above, leaf, plate, text below, the door, our count. One column, in the sheet's own order. */
+:root[data-look="leonardo"] .lv-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 12px var(--lv-pad) 0;
+}
+:root[data-look="leonardo"] .lv-head { margin: 0; }
+:root[data-look="leonardo"] .lv-by {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+  color: var(--look-ink);
+}
+:root[data-look="leonardo"] .lv-title {
+  margin: 0 0 8px;
+  font-family: var(--look-face);
+  font-weight: 400;
+  font-size: clamp(1.85rem, 7.6vw, 2.5rem);
+  line-height: 1.06;
+  letter-spacing: 0;
+  color: var(--look-ink);
+}
+:root[data-look="leonardo"] .lv-title:lang(en) { font-size: clamp(2rem, 9.2vw, 2.5rem); }
+
+/* The band: his own scale from under the figure, a crop of the plate of 1883. */
+:root[data-look="leonardo"] .lv-band { margin: 0 0 3px; padding: 0; }
+:root[data-look="leonardo"] .lv-band img { width: 100%; max-width: 352px; }
+:root[data-look="leonardo"] .lv-band figcaption,
+:root[data-look="leonardo"] .lv-key {
+  margin: 3px 0 0;
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.3;
+  color: var(--look-ours);
+}
+:root[data-look="leonardo"] .lv-key { margin: 0 0 7px; }
+:root[data-look="leonardo"] .lv-label {
+  margin: 0 0 3px;
+  font-family: var(--look-face);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--look-ours);
+}
+:root[data-look="leonardo"] .lv-his { margin: 0; padding: 0; border: 0; }
+:root[data-look="leonardo"] .lv-his > p,
+:root[data-look="leonardo"] .lv-m__t {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.34;
+  color: var(--look-ink);
+  overflow-wrap: break-word;
+}
+/* His English stands ragged right: a narrow justified column opens gaps between the words. */
+:root[data-look="leonardo"] .lv-text--above .lv-his > p { text-align: left; line-height: 1.3; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 7 3 4; }
+:root[data-look="leonardo"] .lv-w { text-decoration: underline dotted var(--look-ours); text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+:root[data-look="leonardo"] .lv-gloss {
+  margin: 5px 0 0;
+  font-size: 15px;
+  line-height: 1.32;
+  color: var(--look-ours);
+  font-style: italic;
+}
+:root[data-look="leonardo"] .lv-gloss b { font-weight: 400; font-style: normal; font-size: 16px; color: var(--look-ink); }
+:root[data-look="leonardo"] .lv-gloss span { display: inline-block; margin-right: 0.8em; }
+:root[data-look="leonardo"] .lv-gloss span:last-child { margin-right: 0; }
+:root[data-look="leonardo"] .lv-where {
+  margin: 5px 0 0;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--look-ours);
+}
+:root[data-look="leonardo"] .lv-where cite { font-style: italic; }
+:root[data-look="leonardo"] .lv-where--over { margin: 0 0 6px; font-size: 14.5px; }
+:root[data-look="leonardo"] .lv-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 16px; }
+:root[data-look="leonardo"] .lv-foot .lv-where { flex: 1 1 12em; }
+:root[data-look="leonardo"] .lv .lv-hide {
+  flex: 0 0 auto;
+  min-height: 44px;
+  min-width: 44px;
+  margin: -8px 0 -14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--look-ours);
+  font: italic 15px/1.2 var(--look-face);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+:root[data-look="leonardo"] .lv-leaf { margin: 12px 0 0; padding: 0; }
+:root[data-look="leonardo"] .lv-leaf__img { width: 100%; }
+:root[data-look="leonardo"] .lv-leaf__what {
+  margin: 9px 0 0;
+  font-family: var(--lv-reader);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--look-prose);
+}
+:root[data-look="leonardo"] .lv-leaf__label a { display: inline-block; padding: 13px 0; margin: -13px 0; }
+:root[data-look="leonardo"] .lv-leaf__label,
+:root[data-look="leonardo"] .lv-leaf__de {
+  margin: 5px 0 0;
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.36;
+  color: var(--look-ours);
+}
+/* The plate of 1883 beside the photograph: large enough to read the sheet. */
+:root[data-look="leonardo"] .lv-plate {
+  display: grid;
+  grid-template-columns: 217px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: start;
+  margin: 14px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--look-faint);
+}
+:root[data-look="leonardo"] .lv-plate img { width: 100%; border: 1px solid var(--look-faint); }
+:root[data-look="leonardo"] .lv-plate figcaption {
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.36;
+  color: var(--look-ours);
+}
+:root[data-look="leonardo"] .lv-plate figcaption a { display: inline-block; padding: 12px 0; margin: -6px 0 -12px; }
+
+:root[data-look="leonardo"] .lv-text--below { margin: 26px 0 0; }
+
+/* One measure to a line, the fraction in the margin. Our lines stand under the line they concern. */
+:root[data-look="leonardo"] .lv-measures { margin: 0; padding: 0; list-style: none; }
+:root[data-look="leonardo"] .lv-m { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: baseline; margin: 0; padding: 0 0 4px; }
+:root[data-look="leonardo"] .lv-measures--plain .lv-m { grid-template-columns: minmax(0, 1fr); }
+:root[data-look="leonardo"] .lv-measures--plain .lv-m > * { grid-column: 1; }
+:root[data-look="leonardo"] .lv-m__n { grid-column: 1; font-style: italic; font-size: 21px; line-height: 1.15; color: var(--look-ours); white-space: nowrap; }
+:root[data-look="leonardo"] .lv-m__n sup, :root[data-look="leonardo"] .lv-m__n sub { position: relative; vertical-align: baseline; font-size: 0.82em; font-style: normal; }
+:root[data-look="leonardo"] .lv-m__n sup { top: -0.3em; }
+:root[data-look="leonardo"] .lv-m__n sub { top: 0.08em; }
+:root[data-look="leonardo"] .lv-m__n i { font-style: normal; padding: 0 0.03em; }
+:root[data-look="leonardo"] .lv-m__t { grid-column: 2; }
+:root[data-look="leonardo"] .lv-nb { white-space: nowrap; }
+:root[data-look="leonardo"] .lv-m__de {
+  grid-column: 2;
+  margin: 1px 0 5px;
+  font-family: var(--lv-reader);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--look-prose);
+}
+:root[data-look="leonardo"] .lv-m__say {
+  grid-column: 2;
+  margin: 1px 0 5px;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.34;
+  color: var(--look-ours);
+}
+:root[data-look="leonardo"] .lv-m__note { grid-column: 2; margin: 4px 0 10px; }
+:root[data-look="leonardo"] .lv-m__note .lv-note { margin: 0; font-size: 15px; line-height: 1.45; }
+:root[data-look="leonardo"] .lv-m__note .lv-note__label { font-size: 15px; }
+:root[data-look="leonardo"] .lv-m__note .lv-cap { margin-top: 5px; }
+:root[data-look="leonardo"] .lv-m__crops { margin: 7px 0 0; padding: 0; display: grid; row-gap: 5px; }
+:root[data-look="leonardo"] .lv-m__crops img { width: 100%; max-width: 350px; border: 1px solid var(--look-faint); }
+
+/* Our note at the doubtful word. */
+:root[data-look="leonardo"] .lv-note {
+  margin: 14px 0 0;
+  padding: 0 0 0 13px;
+  border-left: 1px solid var(--look-ours);
+  font-family: var(--lv-reader);
+  font-size: 16.5px;
+  line-height: 1.52;
+  color: var(--look-prose);
+}
+:root[data-look="leonardo"] .lv-note__label {
+  display: block;
+  margin: 0 0 2px;
+  font-family: var(--look-face);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--look-ours);
+}
+:root[data-look="leonardo"] .lv-note i { font-style: italic; }
+
+/* Our count: two ruled lines of the same length, one cut in six, one in seven. */
+:root[data-look="leonardo"] .lv-count {
+  margin: 26px 0 0;
+  padding: 0;
+}
+:root[data-look="leonardo"] .lv-count__cap {
+  margin: 0 0 8px;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--look-ours);
+}
+:root[data-look="leonardo"] .lv-count__say {
+  margin: 0 0 6px;
+  font-family: var(--lv-reader);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--look-prose);
+}
+:root[data-look="leonardo"] .lv-rule {
+  display: grid;
+  height: 15px;
+  margin: 0;
+  border-left: 1px solid var(--look-ours);
+  border-bottom: 1px solid var(--look-ours);
+}
+:root[data-look="leonardo"] .lv-rule--24 { grid-template-columns: repeat(24, minmax(0, 1fr)); }
+:root[data-look="leonardo"] .lv-rule--7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+:root[data-look="leonardo"] .lv-rule span { align-self: end; height: 6px; border-right: 1px solid var(--look-ours); }
+:root[data-look="leonardo"] .lv-rule--24 span:nth-child(4n),
+:root[data-look="leonardo"] .lv-rule--7 span { height: 15px; }
+:root[data-look="leonardo"] .lv-part { display: block; height: 4px; margin: 3px 0 0; background: var(--look-ours); }
+:root[data-look="leonardo"] .lv-part--6 { width: 16.6667%; }
+:root[data-look="leonardo"] .lv-part--7 { width: 14.2857%; }
+:root[data-look="leonardo"] .lv-rule__names {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px 0 14px;
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.3;
+  color: var(--look-ours);
+}
+:root[data-look="leonardo"] .lv-count__end {
+  margin: 2px 0 0;
+  font-family: var(--lv-reader);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--look-prose);
+}
+
+/* The door to the stories: after paragraph 343, in the page's inks. */
+:root[data-look="leonardo"] .lv-door { margin: 26px 0 0; padding: 0; }
+:root[data-look="leonardo"] .lv-door__in {
+  padding: 15px 0 16px;
+  border-top: 1px solid var(--look-rule);
+  border-bottom: 1px solid var(--look-rule);
+}
+:root[data-look="leonardo"] .lv-door__what {
+  margin: 0 0 8px;
+  font-style: italic;
+  font-size: 15.5px;
+  line-height: 1.36;
+  color: var(--look-ours);
+}
+:root[data-look="leonardo"] .lv-door__first { margin: 0 0 12px; font-size: 18px; line-height: 1.34; color: var(--look-ink); }
+:root[data-look="leonardo"] .lv-door__label { font-style: italic; font-size: 15.5px; color: var(--look-ours); }
+/* The story's sentence is ours, a retelling: italic, never set like his words. */
+:root[data-look="leonardo"] .lv-door__line { font-style: italic; }
+:root[data-look="leonardo"] .lv .sp-door { margin: 0; padding: 0; border: 0; background: none; max-width: none; }
+:root[data-look="leonardo"] .lv .sp-door__title {
+  margin: 0 0 2px;
+  font-family: var(--look-face);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 25px;
+  line-height: 1.15;
+  letter-spacing: 0;
+  color: var(--look-ours);
+  text-align: left;
+}
+:root[data-look="leonardo"] .lv .sp-door__note {
+  margin: 0 0 8px;
+  font-family: var(--lv-reader);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--look-prose);
+  text-align: left;
+}
+:root[data-look="leonardo"] .lv .sp-label { margin: 0 0 10px; font-family: var(--look-face); font-size: 15px; color: var(--look-ink); }
+:root[data-look="leonardo"] .lv .sp-label :is(summary, span, p) { font-size: 15px; }
+:root[data-look="leonardo"] .lv .sp-label summary { min-height: 44px; }
+:root[data-look="leonardo"] .lv .sp-label__brief, :root[data-look="leonardo"] .lv .sp-label__half { color: var(--look-ink); }
+:root[data-look="leonardo"] .lv .sp-label__half > span { color: var(--look-ink); }
+:root[data-look="leonardo"] .lv .sp-label__i { border-radius: 0; border: 1px solid var(--look-ink); color: var(--look-ink); font-style: normal; }
+:root[data-look="leonardo"] .lv .sp-plate {
+  border: 1px solid var(--look-ink);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  min-height: 56px;
+  color: var(--look-ink);
+}
+:root[data-look="leonardo"] .lv .sp-plate__now { font-family: var(--look-face); font-weight: 400; font-size: 20px; color: var(--look-ink); }
+:root[data-look="leonardo"] .lv .sp-plate__what { font-family: var(--look-face); font-style: italic; font-size: 15.5px; color: var(--look-ours); }
+:root[data-look="leonardo"] .lv .sp-disc, :root[data-look="leonardo"] .lv .sp-disc__core { background: none; box-shadow: none; border: 0; border-radius: 0; color: var(--look-ours); }
+:root[data-look="leonardo"] .lv .sp-disc svg { color: var(--look-ours); fill: currentColor; }
+:root[data-look="leonardo"] .lv .sp-textlink { font-family: var(--look-face); font-size: 16px; font-style: italic; color: var(--look-ours); min-height: 44px; }
+
+/* Our own sections: the reading face, the softer ink. */
+:root[data-look="leonardo"] .lv-read {
+  max-width: 36rem;
+  margin: 34px auto 0;
+  padding: 0 var(--lv-pad);
+}
+:root[data-look="leonardo"] .lv-h2 {
+  margin: 0 0 9px;
+  font-family: var(--look-face);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 27px;
+  line-height: 1.14;
+  letter-spacing: 0;
+  color: var(--look-ours);
+}
+:root[data-look="leonardo"] .lv-p {
+  margin: 0 0 12px;
+  font-family: var(--lv-reader);
+  font-size: 16.5px;
+  line-height: 1.56;
+  color: var(--look-prose);
+}
+:root[data-look="leonardo"] .lv-p:last-child { margin-bottom: 0; }
+
+/* The book of 1883: his hand, the lines as Richter printed them, his Italian, the printed page. */
+:root[data-look="leonardo"] .lv-hand { margin: 18px 0 0; padding: 0; }
+:root[data-look="leonardo"] .lv-hand__pair { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+:root[data-look="leonardo"] .lv-hand__pair img, :root[data-look="leonardo"] .lv-print img { width: 100%; }
+:root[data-look="leonardo"] .lv-hand__turned { transform: scaleX(-1); }
+:root[data-look="leonardo"] .lv-print { margin: 16px 0 0; padding: 0; }
+:root[data-look="leonardo"] .lv-print img { border: 1px solid var(--look-faint); }
+:root[data-look="leonardo"] .lv-cap {
+  margin: 8px 0 0;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.36;
+  color: var(--look-ours);
+}
+:root[data-look="leonardo"] .lv-cap + .lv-cap { margin-top: 4px; }
+:root[data-look="leonardo"] .lv-cap--one { margin-top: 4px; font-size: 14.5px; }
+:root[data-look="leonardo"] .lv-credit { font-size: 14.5px; }
+:root[data-look="leonardo"] .lv-book3 { margin: 30px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
+:root[data-look="leonardo"] .lv-sheet--de > .lv-page, :root[data-look="leonardo"] .lv-sheet--de > .lv-end { margin-top: 26px; }
+:root[data-look="leonardo"] .lv-it, :root[data-look="leonardo"] .lv-page, :root[data-look="leonardo"] .lv-end { margin: 0; padding: 0; }
+:root[data-look="leonardo"] .lv-page__img { width: 100%; border: 1px solid var(--look-faint); }
+:root[data-look="leonardo"] .lv-end__pair { display: grid; row-gap: 5px; }
+:root[data-look="leonardo"] .lv-end__pair img { width: 100%; max-width: 350px; border: 1px solid var(--look-faint); }
+
+/* The door into the museum wing: the site's shared door, its museum half, in the page's inks. */
+:root[data-look="leonardo"] .lv .leo-doors { display: block; margin: 0; }
+:root[data-look="leonardo"] .lv .leo-museum { margin: 0; padding: 16px 16px 18px; border: 1px solid var(--look-rule); border-radius: 0; background: none; }
+:root[data-look="leonardo"] .lv .leo-museum__eyebrow { margin: 0 0 4px; font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 15px; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="leonardo"] .lv .leo-museum__title { margin: 0 0 6px; font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 25px; line-height: 1.15; color: var(--look-ours); }
+:root[data-look="leonardo"] .lv .leo-museum__text { max-width: none; margin: 0 0 13px; font-family: var(--lv-reader); font-size: 16.5px; line-height: 1.5; color: var(--look-prose); }
+:root[data-look="leonardo"] .lv .leo-museum__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  max-width: 100%;
+  padding: 8px 18px;
+  border: 1px solid var(--look-ink);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-family: var(--look-face);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--look-ink);
+  text-decoration: none;
+  text-align: center;
+  white-space: normal;
+}
+:root[data-look="leonardo"] .lv .leo-museum__button:is(:hover, :focus-visible) { background: none; color: var(--look-ours); border-color: var(--look-ours); transform: none; }
+
+:root[data-look="leonardo"] .lv .leo-strip { margin: 24px 0 0; padding: 0; border: 0; }
+:root[data-look="leonardo"] .lv .leo-strip__title { margin: 0; font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="leonardo"] .lv .leo-strip__list { display: flex; flex-wrap: wrap; column-gap: 22px; row-gap: 0; margin: 0; padding: 0; list-style: none; }
+:root[data-look="leonardo"] .lv .leo-strip__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; font-family: var(--look-face); font-size: 18px; color: var(--look-ink); text-decoration: underline; }
+
+:root[data-look="leonardo"] .lv-sources { max-width: 36rem; margin: 26px auto 0; padding: 0 var(--lv-pad); }
+:root[data-look="leonardo"] .lv-sources__in { padding: 16px 0 0; border-top: 1px solid var(--look-rule); }
+:root[data-look="leonardo"] .lv :is(.leo-sources, .tp-sources) { max-width: none; margin: 0; padding: 0; border: 0; }
+:root[data-look="leonardo"] .lv :is(.leo-sources__title, .tp-sources__title) { margin: 0 0 8px; font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 25px; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="leonardo"] .lv :is(.leo-sources__list, .tp-sources__list) { margin: 0 0 12px; padding: 0 0 0 18px; font-family: var(--lv-reader); font-size: 15px; line-height: 1.5; color: var(--look-prose); }
+:root[data-look="leonardo"] .lv :is(.leo-sources__list, .tp-sources__list) li { margin: 0 0 8px; }
+:root[data-look="leonardo"] .lv :is(.leo-sources__list, .tp-sources__list) li::marker { color: var(--look-ours); }
+/* Inline, so the list mark stands at the link's first line; the padding makes the target without moving a line. */
+:root[data-look="leonardo"] .lv :is(.leo-sources__list, .tp-sources__list) a { display: inline; padding: 12px 0; margin: 0; color: var(--look-ink); overflow-wrap: anywhere; }
+:root[data-look="leonardo"] .lv :is(.leo-sources__list, .tp-sources__list) li > span:first-child { color: var(--look-ink); }
+:root[data-look="leonardo"] .lv :is(.leo-sources__note, .tp-sources__note) { display: block; font-size: 15px; color: var(--look-prose); }
+:root[data-look="leonardo"] .lv :is(.leo-sources__text, .tp-sources__text, .leo-sources__cite, .tp-sources__cite) { margin: 0 0 12px; font-family: var(--lv-reader); font-size: 15px; line-height: 1.5; color: var(--look-prose); }
+:root[data-look="leonardo"] .lv :is(.leo-sources__cite-label, .tp-sources__cite-label) { display: block; font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="leonardo"] .lv :is(.leo-sources__url, .tp-sources__url) { overflow-wrap: anywhere; color: inherit; }
+:root[data-look="leonardo"] .lv-colophon { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--look-faint); font-style: italic; font-size: 15px; line-height: 1.4; color: var(--look-ours); }
+
+:root[data-look="leonardo"] .lv-back { max-width: 36rem; margin: 22px auto 0; padding: 0 var(--lv-pad); }
+:root[data-look="leonardo"] .lv .lv-back .pub-back { margin: 0; padding: 0; }
+:root[data-look="leonardo"] .lv .lv-back .pub-back__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border: 1px solid var(--look-ink);
+  font-size: 18px;
+  border-radius: 0;
+  background: none;
+  font-family: var(--look-face);
+  font-weight: 400;
+  color: var(--look-ink);
+  text-decoration: none;
+}
+
+/* "Hide our notes": his words stand alone. */
+:root[data-look="leonardo"] .lv.is-bare :is(.lv-gloss, .lv-m__n, .lv-m__de, .lv-m__say, .lv-m__note, .lv-count, .lv-listnote, .lv-key) { display: none; }
+:root[data-look="leonardo"] .lv.is-bare .lv-w { text-decoration: none; }
+:root[data-look="leonardo"] .lv.is-bare .lv-m { grid-template-columns: minmax(0, 1fr); }
+:root[data-look="leonardo"] .lv.is-bare .lv-m__t { grid-column: 1; }
+
+/* By night the printed pages of 1883 are dimmed. The photograph of the sheet never is. */
+@media (prefers-color-scheme: dark) {
+  :root[data-look="leonardo"] .lv-1883 { filter: brightness(0.8); }
+}
+
+@media (min-width: 700px) {
+  :root[data-look="leonardo"] .lv-hand__pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; }
+  :root[data-look="leonardo"] .lv-plate { grid-template-columns: 272px minmax(0, 1fr); }
+}
+
+/* From 1100 px: the sheet in the middle, the two texts on either side of it. The three columns then run down the
+   page: our headings left, the text in the middle, the second paragraph or a picture right. */
+@media (min-width: 1100px) {
+  :root[data-look="leonardo"] .lv { --lv-pad: 40px; --lv-cols: minmax(0, 22rem) minmax(0, 29rem) minmax(0, 27rem); --lv-gap: clamp(28px, 3.4vw, 48px); padding-bottom: 72px; }
+  :root[data-look="leonardo"] .lv-sheet {
+    max-width: 1400px;
+    grid-template-columns: var(--lv-cols);
+    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-areas:
+      'head  leaf  below'
+      'above leaf  below'
+      'plate leaf  below'
+      'plate count below'
+      'door  door  door';
+    column-gap: var(--lv-gap);
+    justify-content: center;
+    padding-top: 22px;
+  }
+  :root[data-look="leonardo"] .lv-head { grid-area: head; }
+  :root[data-look="leonardo"] .lv-text--above { grid-area: above; }
+  :root[data-look="leonardo"] .lv-leaf { grid-area: leaf; margin: 0; }
+  :root[data-look="leonardo"] .lv-text--below { grid-area: below; margin: 0; padding-top: 4px; }
+  :root[data-look="leonardo"] .lv-count { grid-area: count; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--look-rule); }
+  :root[data-look="leonardo"] .lv-door { grid-area: door; margin-top: 34px; }
+  :root[data-look="leonardo"] .lv-plate { grid-area: plate; display: block; margin-top: 24px; padding-top: 16px; border-top-color: var(--look-rule); }
+  :root[data-look="leonardo"] .lv-plate img { width: 300px; }
+  :root[data-look="leonardo"] .lv-plate figcaption { margin-top: 8px; }
+  :root[data-look="leonardo"] .lv-title, :root[data-look="leonardo"] .lv-title:lang(en) { font-size: 2.75rem; margin-bottom: 10px; }
+  :root[data-look="leonardo"] .lv-key { margin-bottom: 16px; }
+  :root[data-look="leonardo"] .lv-his > p, :root[data-look="leonardo"] .lv-m__t { font-size: 19px; line-height: 1.38; }
+  :root[data-look="leonardo"] .lv-m__n { line-height: 1.2; }
+  :root[data-look="leonardo"] .lv-read, :root[data-look="leonardo"] .lv-sources, :root[data-look="leonardo"] .lv-back { max-width: 1400px; }
+  :root[data-look="leonardo"] .lv-door__in, :root[data-look="leonardo"] .lv-read, :root[data-look="leonardo"] .lv-sources__in, :root[data-look="leonardo"] .lv-back__in { display: grid; grid-template-columns: var(--lv-cols); column-gap: var(--lv-gap); justify-content: center; align-items: start; }
+  :root[data-look="leonardo"] .lv-door__lead { grid-column: 1; }
+  :root[data-look="leonardo"] .lv-door__what { font-size: 16.5px; margin: 4px 0 10px; }
+  :root[data-look="leonardo"] .lv .lv-door__in > .sp-door { grid-column: 2 / span 2; display: grid; grid-template-columns: minmax(0, 29rem) minmax(0, 27rem); column-gap: var(--lv-gap); align-items: end; }
+  :root[data-look="leonardo"] .lv .sp-door > * { grid-column: 1; }
+  :root[data-look="leonardo"] .lv .sp-door > .sp-hero__links { grid-column: 2; grid-row: 1 / span 5; margin: 0; display: flex; flex-direction: column; align-items: flex-start; }
+  :root[data-look="leonardo"] .lv-read { margin-top: 48px; }
+  :root[data-look="leonardo"] .lv-read > .lv-h2 { grid-column: 1; }
+  :root[data-look="leonardo"] .lv-read > .lv-body { grid-column: 2 / span 2; display: grid; grid-template-columns: minmax(0, 29rem) minmax(0, 27rem); column-gap: var(--lv-gap); align-items: start; }
+  :root[data-look="leonardo"] .lv-read--museum > .lv-body { display: block; grid-row: 1; }
+  :root[data-look="leonardo"] .lv .lv-read--museum > .leo-strip { grid-column: 1; grid-row: 1; margin: 0; }
+  :root[data-look="leonardo"] .lv .leo-museum { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--lv-gap); align-items: end; }
+  :root[data-look="leonardo"] .lv .leo-museum > * { grid-column: 1; }
+  :root[data-look="leonardo"] .lv .leo-museum > .leo-museum__button { grid-column: 2; grid-row: 1 / span 3; }
+  :root[data-look="leonardo"] .lv-read > .lv-body > .lv-p { margin: 0; }
+  :root[data-look="leonardo"] .lv-read--book > .lv-side { grid-column: 1; grid-row: 1; }
+  :root[data-look="leonardo"] .lv-read--book > .lv-side .lv-p { margin-top: 4px; font-size: 16px; }
+  :root[data-look="leonardo"] .lv-read--book > .lv-body { display: block; grid-row: 1; }
+  :root[data-look="leonardo"] .lv-hand { margin-top: 6px; }
+  :root[data-look="leonardo"] .lv-print { margin-top: 22px; }
+  :root[data-look="leonardo"] .lv-print figcaption { max-width: 44rem; }
+  :root[data-look="leonardo"] .lv-book3 { grid-column: 1 / -1; grid-template-columns: var(--lv-cols); column-gap: var(--lv-gap); justify-content: center; align-items: start; margin-top: 40px; }
+  :root[data-look="leonardo"] .lv-book3 > .lv-it--above { grid-column: 1; grid-row: 1; }
+  :root[data-look="leonardo"] .lv-book3 > .lv-page { grid-column: 2; grid-row: 1 / span 2; }
+  :root[data-look="leonardo"] .lv-book3 > .lv-it--below { grid-column: 3; grid-row: 1 / span 2; }
+  :root[data-look="leonardo"] .lv-book3 > .lv-end { grid-column: 1; grid-row: 2; }
+  /* The German texts run long: the columns left and middle are stacks of their own, the count and the last lines
+     of 343 follow the left one, the page of 1883 the middle one. */
+  :root[data-look="leonardo"] .lv-sheet--de { grid-template-rows: auto auto 1fr auto; grid-template-areas: 'l m below' 'count g below' 'e g below' 'door door door'; }
+  :root[data-look="leonardo"] .lv-col--l { grid-area: l; }
+  :root[data-look="leonardo"] .lv-col--m { grid-area: m; }
+  :root[data-look="leonardo"] .lv-sheet--de > .lv-page { grid-area: g; margin-top: 24px; max-width: 22rem; }
+  :root[data-look="leonardo"] .lv-sheet--de > .lv-end { grid-area: e; margin-top: 24px; }
+  :root[data-look="leonardo"] .lv-sheet--de > .lv-count { border-top: 1px solid var(--look-rule); }
+  :root[data-look="leonardo"] .lv-h2 { font-size: 30px; }
+  :root[data-look="leonardo"] .lv-back__in > * { grid-column: 2; }
+  :root[data-look="leonardo"] .lv :is(.leo-sources, .tp-sources) { grid-column: 1 / span 2; display: grid; grid-template-columns: subgrid; align-items: start; }
+  :root[data-look="leonardo"] .lv :is(.leo-sources, .tp-sources) > * { grid-column: 2; }
+  :root[data-look="leonardo"] .lv :is(.leo-sources__title, .tp-sources__title) { grid-column: 1; grid-row: 1 / span 4; }
+  :root[data-look="leonardo"] .lv-sources__end { grid-column: 3; grid-row: 1; }
+  :root[data-look="leonardo"] .lv > .pub-breadcrumbs { display: grid; grid-template-columns: var(--lv-cols); column-gap: var(--lv-gap); justify-content: center; max-width: 1400px; padding-top: 14px; }
+  :root[data-look="leonardo"] .lv > .pub-breadcrumbs > * { grid-column: 1 / -1; }
+  :root[data-look="leonardo"] .lv > .pub-breadcrumbs li:last-child { display: flex; }
+  :root[data-look="leonardo"] .lv > .pub-breadcrumbs + .lv-sheet { padding-top: 22px; }
+  :root[data-look="leonardo"] .lv-colophon { margin-top: 0; padding-top: 0; border-top: 0; }
+}

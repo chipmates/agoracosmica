@@ -1,0 +1,46 @@
+---
+// The story door of the two Vitruvian pages, after the text below the figure: the Leonardo doors' own sentence, story
+// 1's first sentence (cut where it truly ends), then the site's shared story door at story 1. Counted as the Leonardo
+// doors are: leonardo-doors.js reads data-leo-stories.
+import StoryDoor from '../player/StoryDoor.astro';
+import { getFigureById } from '@client/data/public/figuresCatalog';
+import { numberWord } from '../../lib/figureWorld';
+import { getStoryChapter } from '../../lib/stories';
+import { buildStoryQueue } from '../../player/queue';
+import { WORDS, type Lang } from '../../looks/leonardo/look';
+
+interface Props {
+  lang: Lang;
+  /** The page's counting label: lowercase letters and underscores only (agc-public.js DOOR_RE). */
+  page: string;
+}
+
+const { lang, page } = Astro.props;
+if (!/^[a-z_]{1,30}$/.test(page)) throw new Error(`VitruvianDoor: the label "${page}" must be lowercase letters and underscores`);
+const name = getFigureById('vinci', lang)?.name ?? '';
+const storyCount = buildStoryQueue('vinci', 'leonardo-da-vinci', name, lang).entries.filter((e) => e.n > 0).length;
+if (storyCount === 0) throw new Error(`VitruvianDoor: no ${lang} stories for vinci`);
+const count = numberWord(storyCount, lang);
+const what =
+  lang === 'de'
+    ? `Agora Cosmica erzählt sein Leben auch in ${count} kurzen Geschichten aus den Quellen.`
+    : `Agora Cosmica also tells his life in ${count} short stories from the sources.`;
+const sentenceOf = (opening: string) => {
+  const ends = [...opening.matchAll(/[.!?](?=["”’“]?(\s|$))/g)].map((m) => m.index ?? 0);
+  const cut = ends.find((i) => !/\b(Mr|Mrs|Ms|Dr|St|Rev|Capt|Col|Esq|Hr|Fr)$/.test(opening.slice(0, i)));
+  return (cut === undefined ? opening : opening.slice(0, cut + 1)).trim();
+};
+const chapter1 = getStoryChapter('vinci', lang, 1);
+const first = chapter1 ? sentenceOf(chapter1.opening) : null;
+const W = WORDS[lang];
+const [open, close] = lang === 'de' ? ['„', '“'] : ['“', '”'];
+---
+<section class="lv-door" data-leo-stories={`leo_${page}_stories`} aria-label={W.doorAria}>
+  <div class="lv-door__in">
+    <div class="lv-door__lead">
+      <p class="lv-door__what">{what}</p>
+      {first && <p class="lv-door__first"><span class="lv-door__label">{W.storyLabel(1)}</span> <span class="lv-door__line">{open}{first}{close}</span></p>}
+    </div>
+    <StoryDoor figureId="vinci" slug="leonardo-da-vinci" lang={lang} portraits={false} start={1} />
+  </div>
+</section>

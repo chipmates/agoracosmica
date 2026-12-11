@@ -1,0 +1,39 @@
+/* Leonardo's look: its faces. Its colours stand in client/src/index.css under [data-look="leonardo"]. Values only:
+   no layout here. EB Garamond sets his words, the title, the heads and our notes (roman and italic): the look's own
+   cut, the Plato look's letters plus the four with a stroke that Richter's Italian prints (U+0101, U+0113, U+016B,
+   U+0304), its licence beside it. Literata, the house's reading face (files and licence in public/fonts/literata/),
+   sets our running text. */
+/* type:start */
+@font-face {
+  font-family: 'Leonardo Garamond';
+  src: url('./fonts/leonardo-garamond-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Leonardo Garamond';
+  src: url('./fonts/leonardo-garamond-400i.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Leonardo Reader';
+  src: url('/fonts/literata/literata-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Leonardo Reader';
+  src: url('/fonts/literata/literata-400i-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* type:end */
+[data-look="leonardo"] {
+  --look-face: 'Leonardo Garamond', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  --look-face-reader: 'Leonardo Reader', Georgia, 'Times New Roman', serif;
+}
