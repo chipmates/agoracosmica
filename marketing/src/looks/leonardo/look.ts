@@ -3,7 +3,7 @@
 // the pages' own sentences stay in the data modules and the page files.
 import { MEDIA_URL } from '../../lib/urls';
 
-const P = `${MEDIA_URL}/leonardo`;
+const P = `${MEDIA_URL}/images/leonardo`;
 
 /** The colour photograph of the sheet, 2019 (CC BY-SA 4.0; the Italian code's non-profit exemption). Whole and
  *  unaltered, never linked at full size, never a share image. Off: the page keeps the plate of 1883. */
