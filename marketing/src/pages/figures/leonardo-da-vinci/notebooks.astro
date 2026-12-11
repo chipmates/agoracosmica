@@ -5,6 +5,7 @@
 // pictures (their holders' terms are unread); the mirror-writing sample is
 // the Vitruvian sheet, shown whole and credited as on its own page.
 // English single page without a DE twin, so no hreflang block.
+// Set in his look (looks/leonardo/, components/textpage/vinci-reading.css).
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
@@ -17,6 +18,7 @@ import LeonardoDoors from '../../../components/leonardo/LeonardoDoors.astro';
 import LeonardoStrip from '../../../components/leonardo/LeonardoStrip.astro';
 import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
 import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/vinci-reading.css';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
 import { LEONARDO_PATHS, richterSources, vitruvianBlocks } from '../../../data/texts/leonardo.mjs';
@@ -119,6 +121,7 @@ const sources = [
   stickyCta={false}
   reading={true}
   schemas={schemas}
+  look="leonardo"
 >
   {storyDock && <PlayerHead slot="head" />}
   {storyDock && <PlayerDock slot="dock" lang="en" portraits={false} />}
@@ -210,7 +213,7 @@ const sources = [
         height={IMAGE.height}
         sizes="(max-width: 600px) calc(100vw - 2.5rem), 352px"
         alt="Leonardo's Vitruvian Man, with lines of his mirror writing above and below the figure."
-        what="Leonardo da Vinci, Vitruvian Man, about 1490. Pen, brown ink and watercolour over metalpoint on paper."
+        what="Leonardo da Vinci, Vitruvian Man, about 1490. Metalpoint, pen and ink, touches of watercolour, on white paper."
         holder="Gallerie dell’Accademia, Venice, numbers 69 and 228 in the Wikimedia Commons record."
         credit="The whole sheet as Plate XVIII of Jean Paul Richter, The Literary Works of Leonardo da Vinci (London, 1883), a printed reproduction. Only the book’s margins are trimmed."
       />
@@ -231,9 +234,10 @@ const sources = [
       </p>
     </section>
 
-    <LeonardoDoors page="notebooks" museumHref={MUSEUM_DOOR} stories={storyDock} />
-
-    <LeonardoStrip current={PAGE_PATH} />
+    <div class="lvr-next">
+      <LeonardoDoors page="notebooks" museumHref={MUSEUM_DOOR} stories={storyDock} />
+      <LeonardoStrip current={PAGE_PATH} />
+    </div>
 
     <LeonardoSources
       sources={sources}

@@ -44,6 +44,7 @@ const FAMILY_CSS = [
   'components/textpage/schopenhauer-pages.css',
   'components/textpage/einstein-pages.css',
   'components/textpage/vinci-pages.css',
+  'components/textpage/vinci-reading.css',
 ].map((p) => join(MARKETING, 'src', p));
 const PUBLIC_ROOTS = [join(MARKETING, 'public'), join(REPO, 'client', 'public')];
 

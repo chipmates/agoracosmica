@@ -5,6 +5,7 @@
 // a source. Lines that are only doubted, with no source read,
 // stay off the page.
 // English single page without a DE twin, so no hreflang block.
+// Set in his look (looks/leonardo/, components/textpage/vinci-reading.css).
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
@@ -16,6 +17,7 @@ import LeonardoDoors from '../../../components/leonardo/LeonardoDoors.astro';
 import LeonardoStrip from '../../../components/leonardo/LeonardoStrip.astro';
 import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
 import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/vinci-reading.css';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
 import {
@@ -174,6 +176,7 @@ const sources = [
   stickyCta={false}
   reading={true}
   schemas={schemas}
+  look="leonardo"
 >
   {storyDock && <PlayerHead slot="head" />}
   {storyDock && <PlayerDock slot="dock" lang="en" portraits={false} />}
@@ -208,8 +211,10 @@ const sources = [
 
     {THEMES.map((theme) => (
       <section class="leo-section" id={theme.id}>
-        <h2 class="leo-h2">{theme.title}</h2>
-        <p class="leo-p leo-q__framing">{theme.framing}</p>
+        <div class="lvr-side">
+          <h2 class="leo-h2">{theme.title}</h2>
+          <p class="leo-p leo-q__framing">{theme.framing}</p>
+        </div>
         <div class="leo-q__list">
           {quotesByTheme(theme.id).map((q) => {
             const { head, body } = splitHead(q.text);
@@ -228,11 +233,13 @@ const sources = [
     ))}
 
     <section class="leo-section" id={NEVER_ID}>
-      <h2 class="leo-h2">Lines wrongly given to Leonardo</h2>
-      <p class="leo-p leo-q__framing">
-        These travel under his name. Each one below has been traced to another
-        source. Lines that are only doubted, with no source read yet, are left out.
-      </p>
+      <div class="lvr-side">
+        <h2 class="leo-h2">Lines wrongly given to Leonardo</h2>
+        <p class="leo-p leo-q__framing">
+          These travel under his name. Each one below has been traced to another
+          source. Lines that are only doubted, with no source read yet, are left out.
+        </p>
+      </div>
       <div class="leo-q__list">
         {notByLeonardo.map((f) => (
           <article class="leo-myth" id={`not-${f.id}`}>
@@ -249,9 +256,10 @@ const sources = [
       </div>
     </section>
 
-    <LeonardoDoors page="quotes" museumHref={MUSEUM_DOOR} stories={storyDock} />
-
-    <LeonardoStrip current={PAGE_PATH} />
+    <div class="lvr-next">
+      <LeonardoDoors page="quotes" museumHref={MUSEUM_DOOR} stories={storyDock} />
+      <LeonardoStrip current={PAGE_PATH} />
+    </div>
 
     <LeonardoSources
       sources={sources}

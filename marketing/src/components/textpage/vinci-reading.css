@@ -1,0 +1,318 @@
+/* His type, then the house dressed by a look, pulled in here and not imported by the pages, so the two files reach
+   only his reading pages' own style chunk. */
+@import '../../looks/leonardo/look.css';
+@import '../../looks/base.css';
+
+/* Leonardo's reading pages (.leo: his quotes, his notebooks, the Mona Lisa) in his look. It reads only var(--look-*).
+   The rules of his Vitruvian pages where they fit a page of reading: his words upright in the old face and the ink,
+   our headings and notes italic in the red, our running text in the reading face and the softer ink, thin rules,
+   no rounded corners. One column under 1100 px; from 1100 px our headings stand in a left column beside the text. */
+
+:root[data-look="leonardo"] .leo {
+  --lv-pad: 20px;
+  --lv-reader: var(--look-face-reader);
+  max-width: calc(36rem + 2 * var(--lv-pad));
+  margin: 0 auto;
+  padding: 0 var(--lv-pad) 48px;
+  color: var(--look-ink);
+  font-family: var(--look-face);
+  font-synthesis: none;
+  font-kerning: normal;
+  -webkit-text-size-adjust: 100%;
+}
+:root[data-look="leonardo"] .leo * { box-sizing: border-box; }
+:root[data-look="leonardo"] .leo :is(p, li, figcaption, h1, h2, h3, blockquote, span, td, th) { text-wrap: wrap; }
+:root[data-look="leonardo"] .leo :is(p, li, blockquote) { text-wrap: pretty; }
+:root[data-look="leonardo"] .leo a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+:root[data-look="leonardo"] .leo a:focus-visible,
+:root[data-look="leonardo"] .leo button:focus-visible { outline: 2px solid var(--look-ours); outline-offset: 3px; }
+
+/* The crumbs, as on his Vitruvian pages: the current page only from 1100 px, so they hold one line. */
+:root[data-look="leonardo"] .leo > .pub-breadcrumbs { margin: 0; padding: 8px 0 0; }
+:root[data-look="leonardo"] .leo > .pub-breadcrumbs li:last-child { display: none; }
+:root[data-look="leonardo"] .leo > .pub-breadcrumbs li { font-family: var(--look-face); font-style: italic; font-size: 14.5px; color: var(--look-ours); }
+:root[data-look="leonardo"] .leo > .pub-breadcrumbs a { color: var(--look-ours); }
+:root[data-look="leonardo"] .leo > .pub-breadcrumbs :is(.pub-breadcrumbs__sep, [aria-current="page"]) { color: var(--look-ours); }
+
+/* The way back: a plain link under the crumbs, a ruled box at the end. */
+:root[data-look="leonardo"] .leo .pub-back--top { margin: 0; }
+:root[data-look="leonardo"] .leo .pub-back--top .pub-back__link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--look-face);
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--look-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+:root[data-look="leonardo"] .leo .pub-back__link::before { border-width: 1.5px 1.5px 0 0; }
+:root[data-look="leonardo"] .leo .pub-back--end { margin: 28px 0 0; }
+:root[data-look="leonardo"] .leo .pub-back--end .pub-back__link {
+  justify-content: center;
+  min-height: 48px;
+  border: 1px solid var(--look-ink);
+  border-radius: 0;
+  background: none;
+  font-family: var(--look-face);
+  font-weight: 400;
+  font-size: 18px;
+  color: var(--look-ink);
+  text-decoration: none;
+}
+:root[data-look="leonardo"] .leo .pub-back__link:hover { background: none; color: var(--look-ours); border-color: var(--look-ours); }
+
+/* The head of the page. */
+:root[data-look="leonardo"] .leo-hero { margin: 6px 0 26px; }
+:root[data-look="leonardo"] .leo-hero__title {
+  margin: 0 0 10px;
+  font-family: var(--look-face);
+  font-weight: 400;
+  font-size: clamp(2rem, 9.2vw, 2.5rem);
+  line-height: 1.06;
+  letter-spacing: 0;
+  color: var(--look-ink);
+}
+:root[data-look="leonardo"] .leo-hero__fact {
+  max-width: none;
+  margin: 0;
+  font-family: var(--lv-reader);
+  font-size: 17px;
+  line-height: 1.56;
+  color: var(--look-prose);
+}
+
+/* The jump list: our words, italic, each line tall enough to tap. */
+:root[data-look="leonardo"] .leo-jump { margin: 0 0 30px; padding: 2px 0; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="leonardo"] .leo-jump__list { column-gap: 20px; }
+:root[data-look="leonardo"] .leo .leo-jump__link { min-height: 44px; min-width: 44px; font-family: var(--look-face); font-style: italic; font-size: 17px; color: var(--look-ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+:root[data-look="leonardo"] .leo .leo-jump__link:hover { color: var(--look-ink); }
+
+/* Our sections: the heading italic in the red, the text in the reading face. */
+:root[data-look="leonardo"] .leo-section { margin: 0 0 38px; }
+:root[data-look="leonardo"] .leo-h2 {
+  margin: 0 0 9px;
+  font-family: var(--look-face);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 27px;
+  line-height: 1.14;
+  letter-spacing: 0;
+  color: var(--look-ours);
+}
+:root[data-look="leonardo"] .leo-p {
+  max-width: none;
+  margin: 0 0 12px;
+  font-family: var(--lv-reader);
+  font-size: 16.5px;
+  line-height: 1.56;
+  color: var(--look-prose);
+}
+:root[data-look="leonardo"] .leo-p:last-child { margin-bottom: 0; }
+/* Links inside running text: the padding makes the target without moving a line. */
+:root[data-look="leonardo"] .leo .leo-p a { padding: 13px 0; color: var(--look-ink); }
+:root[data-look="leonardo"] .lvr-side { margin: 0 0 18px; }
+:root[data-look="leonardo"] .leo-q__framing { font-size: 16px; }
+
+/* His words: upright, the old face, the ink. Richter's number beside each, ours in the red. */
+:root[data-look="leonardo"] .leo-q__list { gap: 26px; }
+:root[data-look="leonardo"] .leo-quote { margin: 0; padding: 0; border: 0; }
+:root[data-look="leonardo"] .leo-quote__text {
+  max-width: none;
+  margin: 0;
+  font-family: var(--look-face);
+  font-style: normal;
+  font-size: 18px;
+  line-height: 1.36;
+  color: var(--look-ink);
+}
+:root[data-look="leonardo"] .leo-quote__text p { margin: 0 0 0.55em; }
+:root[data-look="leonardo"] .leo-quote__text p:last-child { margin-bottom: 0; }
+/* Richter's own heading in capitals stays his, upright in the ink; spaced, as no small capitals are faked. */
+:root[data-look="leonardo"] .leo-quote__head { margin: 0 0 2px; font-variant: normal; font-size: 14.5px; letter-spacing: 0.08em; color: var(--look-ink); }
+:root[data-look="leonardo"] .leo-quote__where {
+  margin: 5px 0 0;
+  font-family: var(--look-face);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--look-ours);
+}
+:root[data-look="leonardo"] .leo-quote__where cite { font-style: italic; color: var(--look-ours); }
+
+/* The lines he never wrote: the reading face and a thin rule, never set like his words. */
+:root[data-look="leonardo"] .leo .leo-myth { padding: 0 0 0 14px; border-left: 1px solid var(--look-rule); }
+:root[data-look="leonardo"] .leo .leo-myth__line { font-family: var(--lv-reader); font-size: 17px; line-height: 1.5; color: var(--look-ink); }
+:root[data-look="leonardo"] .leo .leo-myth__verdict { margin: 4px 0 0; font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="leonardo"] .leo .leo-myth__body { margin: 6px 0 0; font-size: 16px; }
+:root[data-look="leonardo"] .leo .leo-myth__src { margin: 0; font-family: var(--lv-reader); font-size: 15px; color: var(--look-prose); }
+:root[data-look="leonardo"] .leo .leo-myth__src a { color: var(--look-ink); text-underline-offset: 0.18em; }
+
+/* A picture with its record: what it is in the reading face, holder and credit in the red, as his sheet's label. */
+:root[data-look="leonardo"] .leo-art { margin: 18px 0 22px; }
+:root[data-look="leonardo"] .leo-art__img { border: 1px solid var(--look-faint); border-radius: 0; background: none; }
+:root[data-look="leonardo"] .leo-caption {
+  margin: 9px 0 0;
+  font-family: var(--look-face);
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.36;
+  color: var(--look-ours);
+}
+:root[data-look="leonardo"] .leo-caption__what { margin: 0 0 5px; font-family: var(--lv-reader); font-style: normal; font-size: 15px; line-height: 1.45; color: var(--look-prose); }
+:root[data-look="leonardo"] .leo-caption__credit { margin-top: 2px; }
+:root[data-look="leonardo"] .leo .leo-caption a { display: inline-block; padding: 12px 0; margin: -12px 0; color: var(--look-ours); }
+/* By night the printed plate of 1883 is dimmed, as on his Vitruvian pages. The photograph of the painting never is. */
+@media (prefers-color-scheme: dark) {
+  :root[data-look="leonardo"] .leo-art--sample .leo-art__img { filter: brightness(0.8); }
+}
+
+/* The notebooks' table: our labels in the red, the names in the old face, the cells in the reading face. */
+:root[data-look="leonardo"] .leo-table { margin: 4px 0 14px; font-family: var(--lv-reader); font-size: 15px; line-height: 1.45; color: var(--look-prose); }
+:root[data-look="leonardo"] .leo-table :is(th, td) { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--look-faint); }
+:root[data-look="leonardo"] .leo-table thead th { padding-top: 4px; border-bottom-color: var(--look-rule); font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="leonardo"] .leo-table tbody th { font-family: var(--look-face); font-weight: 400; font-size: 17px; line-height: 1.3; color: var(--look-ink); }
+/* On a phone each row is a card: one rule under the row, our labels in the red. */
+@media (max-width: 560px) {
+  :root[data-look="leonardo"] .leo-table tr { padding: 10px 0 11px; border-bottom: 1px solid var(--look-faint); }
+  :root[data-look="leonardo"] .leo-table tbody tr:first-child { border-top: 1px solid var(--look-rule); }
+  :root[data-look="leonardo"] .leo-table :is(th, td) { padding: 1px 0; border: 0; }
+  :root[data-look="leonardo"] .leo-table tbody th { padding-bottom: 3px; }
+  :root[data-look="leonardo"] .leo-table td[data-label]::before { font-family: var(--look-face); font-style: italic; font-size: 15px; color: var(--look-ours); }
+}
+:root[data-look="leonardo"] .leo .leo-nb__gap { font-family: var(--look-face); font-style: italic; font-size: 15px; line-height: 1.36; color: var(--look-ours); }
+
+/* The note of 1503: its Latin in the old face, our summary marked as ours by the red rule of his pages' notes. */
+:root[data-look="leonardo"] .leo .leo-ml__summary { margin: 18px 0 16px; padding: 0 0 0 13px; border-left: 1px solid var(--look-ours); border-radius: 0; background: none; }
+:root[data-look="leonardo"] .leo .leo-ours { margin: 0 0 2px; font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="leonardo"] .leo .leo-ml__summary .leo-p { margin: 0 0 10px; font-size: 16px; line-height: 1.52; color: var(--look-prose); }
+:root[data-look="leonardo"] .leo .leo-ml__summary .leo-p:last-child { margin-bottom: 0; }
+
+/* The record before 1550: the year in the margin, in the red like his page's fractions. */
+:root[data-look="leonardo"] .leo .leo-chain { max-width: none; margin: 4px 0 16px; gap: 0; }
+:root[data-look="leonardo"] .leo .leo-chain__item { grid-template-columns: 58px minmax(0, 1fr); column-gap: 10px; padding: 10px 0 11px; border-bottom: 1px solid var(--look-faint); }
+:root[data-look="leonardo"] .leo .leo-chain__item:first-child { border-top: 1px solid var(--look-rule); }
+:root[data-look="leonardo"] .leo .leo-chain__year { font-family: var(--look-face); font-style: italic; font-size: 21px; line-height: 1.15; color: var(--look-ours); }
+:root[data-look="leonardo"] .leo .leo-chain__kind { font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 15px; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="leonardo"] .leo .leo-chain__text { font-family: var(--lv-reader); font-size: 16px; line-height: 1.5; color: var(--look-prose); }
+
+/* The doors: the site's shared ones, in the page's inks (the rules of his Vitruvian pages). */
+:root[data-look="leonardo"] .leo .leo-doors { display: block; margin: 40px 0 0; }
+:root[data-look="leonardo"] .leo .leo-museum { margin: 0; padding: 16px 16px 18px; border: 1px solid var(--look-rule); border-radius: 0; background: none; }
+:root[data-look="leonardo"] .leo .leo-museum__eyebrow { margin: 0 0 4px; font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 15px; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="leonardo"] .leo .leo-museum__title { margin: 0 0 6px; font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 25px; line-height: 1.15; color: var(--look-ours); }
+:root[data-look="leonardo"] .leo .leo-museum__text { max-width: none; margin: 0 0 13px; font-family: var(--lv-reader); font-size: 16.5px; line-height: 1.5; color: var(--look-prose); }
+:root[data-look="leonardo"] .leo .leo-museum__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  max-width: 100%;
+  padding: 8px 18px;
+  border: 1px solid var(--look-ink);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-family: var(--look-face);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--look-ink);
+  text-decoration: none;
+  text-align: center;
+  white-space: normal;
+}
+:root[data-look="leonardo"] .leo .leo-museum__button:is(:hover, :focus-visible) { background: none; color: var(--look-ours); border-color: var(--look-ours); transform: none; }
+:root[data-look="leonardo"] .leo .leo-stories { margin: 26px 0 0; padding: 15px 0 16px; border-top: 1px solid var(--look-rule); border-bottom: 1px solid var(--look-rule); }
+:root[data-look="leonardo"] .leo .leo-stories__what { max-width: none; margin: 0 0 8px; font-family: var(--look-face); font-style: italic; font-size: 15.5px; line-height: 1.36; color: var(--look-ours); }
+:root[data-look="leonardo"] .leo .sp-door { margin: 0; padding: 0; border: 0; background: none; max-width: none; }
+:root[data-look="leonardo"] .leo .sp-door__title {
+  margin: 0 0 2px;
+  font-family: var(--look-face);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 25px;
+  line-height: 1.15;
+  letter-spacing: 0;
+  color: var(--look-ours);
+  text-align: left;
+}
+:root[data-look="leonardo"] .leo .sp-door__note { margin: 0 0 8px; font-family: var(--lv-reader); font-size: 16px; line-height: 1.5; color: var(--look-prose); text-align: left; }
+:root[data-look="leonardo"] .leo .sp-label { margin: 0 0 10px; font-family: var(--look-face); font-size: 15px; color: var(--look-ink); }
+:root[data-look="leonardo"] .leo .sp-label :is(summary, span, p) { font-size: 15px; }
+:root[data-look="leonardo"] .leo .sp-label summary { min-height: 44px; }
+:root[data-look="leonardo"] .leo .sp-label__brief, :root[data-look="leonardo"] .leo .sp-label__half { color: var(--look-ink); }
+:root[data-look="leonardo"] .leo .sp-label__half > span { color: var(--look-ink); }
+:root[data-look="leonardo"] .leo .sp-label__i { border-radius: 0; border: 1px solid var(--look-ink); color: var(--look-ink); font-style: normal; }
+:root[data-look="leonardo"] .leo .sp-plate { border: 1px solid var(--look-ink); border-radius: 0; background: none; box-shadow: none; min-height: 56px; color: var(--look-ink); }
+:root[data-look="leonardo"] .leo .sp-plate__now { font-family: var(--look-face); font-weight: 400; font-size: 20px; color: var(--look-ink); }
+:root[data-look="leonardo"] .leo .sp-plate__what { font-family: var(--look-face); font-style: italic; font-size: 15.5px; color: var(--look-ours); }
+:root[data-look="leonardo"] .leo .sp-disc, :root[data-look="leonardo"] .leo .sp-disc__core { background: none; box-shadow: none; border: 0; border-radius: 0; color: var(--look-ours); }
+:root[data-look="leonardo"] .leo .sp-disc svg { color: var(--look-ours); fill: currentColor; }
+:root[data-look="leonardo"] .leo .sp-textlink { font-family: var(--look-face); font-size: 16px; font-style: italic; color: var(--look-ours); min-height: 44px; }
+
+:root[data-look="leonardo"] .leo .leo-strip { margin: 24px 0 0; padding: 0; border: 0; }
+:root[data-look="leonardo"] .leo .leo-strip__title { margin: 0; font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="leonardo"] .leo .leo-strip__list { display: flex; flex-wrap: wrap; column-gap: 22px; row-gap: 0; margin: 0; padding: 0; list-style: none; }
+:root[data-look="leonardo"] .leo .leo-strip__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; font-family: var(--look-face); font-size: 18px; color: var(--look-ink); text-decoration: underline; }
+
+/* The sources, under a rule, as on his Vitruvian pages. */
+:root[data-look="leonardo"] .leo .leo-sources { max-width: none; margin: 26px 0 0; padding: 16px 0 0; border-top: 1px solid var(--look-rule); }
+:root[data-look="leonardo"] .leo .leo-sources__title { margin: 0 0 8px; font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 25px; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="leonardo"] .leo .leo-sources__list { max-width: none; margin: 0 0 12px; padding: 0 0 0 18px; gap: 0; font-family: var(--lv-reader); font-size: 15px; line-height: 1.5; color: var(--look-prose); }
+:root[data-look="leonardo"] .leo .leo-sources__list li { margin: 0 0 8px; }
+:root[data-look="leonardo"] .leo .leo-sources__list li::marker { color: var(--look-ours); }
+/* Inline, so the list mark stands at the link's first line; the padding makes the target without moving a line. */
+:root[data-look="leonardo"] .leo .leo-sources__list a { display: inline; padding: 12px 0; margin: 0; color: var(--look-ink); overflow-wrap: anywhere; }
+:root[data-look="leonardo"] .leo .leo-sources__note { display: block; font-size: 15px; color: var(--look-prose); }
+:root[data-look="leonardo"] .leo :is(.leo-sources__text, .leo-sources__cite) { max-width: none; margin: 0 0 12px; font-family: var(--lv-reader); font-size: 15px; line-height: 1.5; color: var(--look-prose); }
+:root[data-look="leonardo"] .leo .leo-sources__cite-label { display: block; margin: 0; font-family: var(--look-face); font-weight: 400; font-style: italic; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--look-ours); }
+:root[data-look="leonardo"] .leo .leo-sources__url { overflow-wrap: anywhere; color: inherit; }
+
+/* From 1100 px: two columns, our headings left, the text right; the pair centred on the page. */
+@media (min-width: 1100px) {
+  :root[data-look="leonardo"] .leo {
+    --lv-pad: 40px;
+    --lv-gap: clamp(28px, 3.4vw, 48px);
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 38rem);
+    column-gap: var(--lv-gap);
+    justify-content: center;
+    align-items: start;
+    max-width: 1400px;
+    padding-bottom: 72px;
+  }
+  :root[data-look="leonardo"] .leo > * { grid-column: 1 / -1; }
+  :root[data-look="leonardo"] .leo > .pub-breadcrumbs { padding-top: 14px; }
+  :root[data-look="leonardo"] .leo > .pub-breadcrumbs li:last-child { display: flex; }
+  :root[data-look="leonardo"] .leo > .pub-back--top { grid-column: 1; }
+  :root[data-look="leonardo"] .leo > :is(.leo-hero, .leo-section, .leo-sources, .lvr-next) { display: grid; grid-template-columns: subgrid; align-items: start; }
+  :root[data-look="leonardo"] .leo > :is(.leo-hero, .leo-section, .leo-sources, .lvr-next) > * { grid-column: 2; }
+  :root[data-look="leonardo"] .leo-hero { margin: 14px 0 34px; }
+  :root[data-look="leonardo"] .leo-hero > .leo-hero__title { grid-column: 1; font-size: 2.75rem; }
+  :root[data-look="leonardo"] .leo-hero__fact { padding-top: 6px; font-size: 17.5px; }
+  :root[data-look="leonardo"] .leo > .leo-jump { grid-column: 2; margin-bottom: 44px; }
+  :root[data-look="leonardo"] .leo-section { margin-bottom: 52px; }
+  :root[data-look="leonardo"] .leo-section > :is(.leo-h2, .lvr-side) { grid-column: 1; grid-row: 1 / span 8; }
+  :root[data-look="leonardo"] .leo-h2 { font-size: 30px; }
+  /* A group's heading and its line stay in view beside its passages. */
+  :root[data-look="leonardo"] .lvr-side { position: sticky; top: 88px; margin: 0; }
+  :root[data-look="leonardo"] .lvr-side .leo-q__framing { margin: 4px 0 0; }
+  :root[data-look="leonardo"] .leo-quote__text { font-size: 19px; line-height: 1.4; }
+  :root[data-look="leonardo"] .leo .leo-sources { margin-top: 34px; }
+  :root[data-look="leonardo"] .leo .leo-sources > .leo-sources__title { grid-column: 1; grid-row: 1 / span 4; }
+  :root[data-look="leonardo"] .leo > .pub-back--end { grid-column: 2; }
+  :root[data-look="leonardo"] .lvr-next { margin-top: 48px; }
+  :root[data-look="leonardo"] .lvr-next > .leo-doors { margin: 0; grid-row: 1; }
+  :root[data-look="leonardo"] .leo .lvr-next > .leo-strip { grid-column: 1; grid-row: 1; margin: 0; }
+  /* The Mona Lisa: the page's head left, the painting beside it. */
+  :root[data-look="leonardo"] .leo > .leo-hero--beside { display: block; grid-column: 1; }
+  :root[data-look="leonardo"] .leo-hero--beside .leo-hero__fact { padding-top: 0; }
+  :root[data-look="leonardo"] .leo > .leo-art--portrait { --leo-art-max: 26rem; grid-column: 2; margin: 14px 0 52px; }
+}

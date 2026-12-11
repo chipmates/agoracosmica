@@ -5,6 +5,7 @@
 // the record before 1550, legend against record, why it is famous. The
 // note's own picture is held, so the Latin stands as text.
 // English single page without a DE twin, so no hreflang block.
+// Set in his look (looks/leonardo/, components/textpage/vinci-reading.css).
 
 import Public from '../../../layouts/Public.astro';
 import PlayerHead from '../../../components/player/PlayerHead.astro';
@@ -17,6 +18,7 @@ import LeonardoDoors from '../../../components/leonardo/LeonardoDoors.astro';
 import LeonardoStrip from '../../../components/leonardo/LeonardoStrip.astro';
 import LeonardoSources from '../../../components/leonardo/LeonardoSources.astro';
 import '../../../components/leonardo/leonardo.css';
+import '../../../components/textpage/vinci-reading.css';
 import { articleSchema, breadcrumbSchema } from '../../../lib/schemas';
 import { canonicalUrl, SITE_URL } from '../../../lib/urls';
 import { LEONARDO_PATHS, vespucciNote } from '../../../data/texts/leonardo.mjs';
@@ -169,6 +171,7 @@ const sources = [
   stickyCta={false}
   reading={true}
   schemas={schemas}
+  look="leonardo"
 >
   {storyDock && <PlayerHead slot="head" />}
   {storyDock && <PlayerDock slot="dock" lang="en" portraits={false} />}
@@ -183,7 +186,7 @@ const sources = [
     />
     <BackLink at="top" href="/figures/leonardo-da-vinci/" label="Leonardo da Vinci" />
 
-    <header class="leo-hero">
+    <header class="leo-hero leo-hero--beside">
       <h1 class="leo-hero__title">{heading}</h1>
       <p class="leo-hero__fact">
         She was Lisa Gherardini, a woman of Florence married to the silk merchant
@@ -332,16 +335,17 @@ const sources = [
       </p>
     </section>
 
-    <LeonardoDoors
-      page="mona_lisa"
-      museumHref={MUSEUM_DOOR}
-      museumTitle="The painting in the museum"
-      museumText="The Museum of Ages has its own page on the Mona Lisa, and its da Vinci wing walks through Leonardo’s life in 3D."
-      museumButton="The Mona Lisa at the Museum of Ages"
-      stories={storyDock}
-    />
-
-    <LeonardoStrip current={PAGE_PATH} />
+    <div class="lvr-next">
+      <LeonardoDoors
+        page="mona_lisa"
+        museumHref={MUSEUM_DOOR}
+        museumTitle="The painting in the museum"
+        museumText="The Museum of Ages has its own page on the Mona Lisa, and its da Vinci wing walks through Leonardo’s life in 3D."
+        museumButton="The Mona Lisa at the Museum of Ages"
+        stories={storyDock}
+      />
+      <LeonardoStrip current={PAGE_PATH} />
+    </div>
 
     <LeonardoSources
       sources={sources}
