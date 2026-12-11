@@ -33,8 +33,8 @@ if (storyCount === 0) throw new Error(`TextPageStories: no stories for ${figureI
 const count = numberWord(storyCount, lang);
 const what =
   lang === 'de'
-    ? `Agora Cosmica erzählt ${life} auch in ${count} kurzen Geschichten, mit KI aus den Quellen geschrieben und von einer synthetischen Stimme gelesen.`
-    : `Agora Cosmica also tells ${life} in ${count} short stories, written with AI from the sources and read by a synthetic voice.`;
+    ? `Agora Cosmica erzählt ${life} auch in ${count} kurzen Geschichten aus den Quellen.`
+    : `Agora Cosmica also tells ${life} in ${count} short stories from the sources.`;
 ---
 <section class="tp-stories" data-leo-stories={door} aria-label={lang === 'de' ? 'Die Geschichten' : 'The stories'}>
   <p class="tp-stories__what">{what}</p>

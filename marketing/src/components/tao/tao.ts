@@ -151,7 +151,7 @@ export const TAO = {
   hide: 'Hide our notes',
   doorTie: 'The chapter ends at a gate. The stories of his life begin before dawn, with an axe.',
   endTie: (opening: string) =>
-    `The ox at the top of this page comes back in story 12, which begins “${opening}” The stories are written with AI from the sources and read by a synthetic voice.`,
+    `The ox at the top of this page comes back in story 12, which begins “${opening}” The stories are told from the sources.`,
   citeHead: 'Cite this page',
   cite: (url: string) =>
     `Laozi, by tradition. Tao Te Ching, in James Legge’s English (Oxford, 1891), with the Chinese of Project Gutenberg ebook 24039. Agora Cosmica, ${url}`,
@@ -175,7 +175,7 @@ export const QUOTES = {
 
 /** The door's line on the stories, the same on both pages. */
 export const doorWhat = (countWord: string, name: string) =>
-  `So begins story 1 of ${countWord} short stories of ${name}’s life, written with AI from the sources and the tradition and read by a synthetic voice.`;
+  `So begins story 1 of ${countWord} short stories of ${name}’s life, told from the sources and the tradition.`;
 
 /** The ways out at the end of both pages. */
 export const WAYS = {

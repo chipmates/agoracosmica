@@ -90,8 +90,8 @@ export const HIDE = 'Hide our notes';
 
 export const DOOR_HOOK = 'A boy by a water channel in Balkh, tired of the old words.';
 export const doorWhat = (n: number, count: string) =>
-  `So begins story ${n} of his life in ${count} short stories, written with AI from the sources and read by a synthetic voice.`;
-export const closeLine = (count: string) => `All ${count} stories of his life, written with AI from the sources and read by a synthetic voice`;
+  `So begins story ${n} of his life in ${count} short stories from the sources.`;
+export const closeLine = (count: string) => `All ${count} stories of his life, told from the sources`;
 export const MORE_HEAD = 'Read on';
 
 export const ABOUT_FIRST =

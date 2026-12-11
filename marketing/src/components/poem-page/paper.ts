@@ -411,7 +411,7 @@ export const WORDS = {
   figures: 'Figures',
   ways: (name: string) => `More by ${name}`,
   /** The house's sentence, with the tie to what was just read set into it. */
-  begins: (n: number, count: string, tie: string) => `So begins story ${n} of the life of ${tie}, told in ${count} short stories, written with AI from the sources and read by a synthetic voice.`,
+  begins: (n: number, count: string, tie: string) => `So begins story ${n} of the life of ${tie}, told in ${count} short stories from the sources.`,
   door: (n: number, minutes: string) => `story ${n}, ${minutes}`,
   listen: 'Listen',
   pause: 'Pause',
@@ -421,7 +421,7 @@ export const WORDS = {
   lines: (n: number) => `${n} lines`,
   printed: (year: number, died: number) => (year <= died ? `first printed ${year}, while she lived` : `first printed ${year}`),
   own: (title: string) => `${title}, on its own page`,
-  returnLine: (pron: string, count: string) => `${pron === 'her' ? 'Her' : 'His'} life in ${count} short stories, written with AI from the sources and read by a synthetic voice.`,
+  returnLine: (pron: string, count: string) => `${pron === 'her' ? 'Her' : 'His'} life in ${count} short stories from the sources.`,
   returnLink: 'To story 1, above',
   full: 'Open the sheet full size',
   page: (n: number) => `Page ${n}`,

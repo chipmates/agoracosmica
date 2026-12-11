@@ -140,7 +140,7 @@ const storyFile = getStoryFile('lovelace', 'en');
 const storyCount = (storyFile as { chapters: Array<{ segment: number }> }).chapters.filter((c) => c.segment > 0).length;
 const story1 = (storyFile as { chapters: Array<{ segment: number; opening: string }> }).chapters.find((c) => c.segment === 1);
 if (!story1 && STORIES_PRESENT) throw new Error('lovelace: no story 1');
-const doorWhat = `Agora Cosmica also tells Ada Lovelace’s life in ${numberWord(storyCount, lang)} short stories, written with AI from the sources and read by a synthetic voice.`;
+const doorWhat = `Agora Cosmica also tells Ada Lovelace’s life in ${numberWord(storyCount, lang)} short stories from the sources.`;
 const retelling = playerStrings(lang).retellingNote(true);
 
 const lovelace = {

@@ -143,11 +143,11 @@ export const CAVE_DE = {
 
 /** The door's line, the text pages' own sentence (components/textpage/TextPageStories.astro). */
 export const doorWhat = (life: string, countWord: string) =>
-  `Agora Cosmica also tells ${life} in ${countWord} short stories, written with AI from the sources and read by a synthetic voice.`;
+  `Agora Cosmica also tells ${life} in ${countWord} short stories from the sources.`;
 
 /** The same line in German, the German text pages' own sentence (components/textpage/TextPageStories.astro). */
 export const doorWhatDe = (life: string, countWord: string) =>
-  `Agora Cosmica erzählt ${life} auch in ${countWord} kurzen Geschichten, mit KI aus den Quellen geschrieben und von einer synthetischen Stimme gelesen.`;
+  `Agora Cosmica erzählt ${life} auch in ${countWord} kurzen Geschichten aus den Quellen.`;
 
 /** Typographic apostrophes between letters and double quotes, for prose the data holds with straight ones.
  *  The edition's own dashes and every other mark stay. */

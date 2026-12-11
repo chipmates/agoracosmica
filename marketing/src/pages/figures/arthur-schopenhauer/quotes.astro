@@ -200,7 +200,7 @@ const storyFirst = chapter1 ? sentenceOf(chapter1.opening) : null;
 if (story1.age !== DOOR.rests.age || storyFirst !== DOOR.rests.opens)
   throw new Error(`schopenhauer: story 1 changed (age ${story1.age}, opens "${storyFirst}"): the door's tie rests on both`);
 const storyCount = queue.entries.filter((e) => e.n > 0).length;
-const doorWhat = `Agora Cosmica also tells Schopenhauer’s life in ${numberWord(storyCount, lang)} short stories, written with AI from the sources and read by a synthetic voice.`;
+const doorWhat = `Agora Cosmica also tells Schopenhauer’s life in ${numberWord(storyCount, lang)} short stories from the sources.`;
 const doorNote = playerStrings(lang).retellingNote(!!queue.she);
 
 const schopenhauer = {

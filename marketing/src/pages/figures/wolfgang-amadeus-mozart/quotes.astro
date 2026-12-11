@@ -180,7 +180,7 @@ const sentenceOf = (opening: string) => {
 };
 const storyFirst = chapter1 ? sentenceOf(chapter1.opening) : null;
 const storyCount = queue.entries.filter((e) => e.n > 0).length;
-const doorWhat = `Agora Cosmica also tells Mozart’s life in ${numberWord(storyCount, lang)} short stories, written with AI from the sources and read by a synthetic voice. ${playerStrings(lang).retellingNote(true)}`;
+const doorWhat = `Agora Cosmica also tells Mozart’s life in ${numberWord(storyCount, lang)} short stories from the sources. ${playerStrings(lang).retellingNote(true)}`;
 
 const mozart = {
   '@type': 'Person',

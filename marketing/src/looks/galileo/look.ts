@@ -83,7 +83,7 @@ export const OATH_HOW = 'With each passage stands our plain English, not a publi
 export const MARK_NOTE = 'The rule under “si muova” and under “it moves” is ours. It marks the legend’s verb.';
 /** The door: {title} takes story 1's title from the door's own data. */
 export const DOOR_TIE = 'The legend belongs to 1633. The first of his twelve stories begins some sixty years earlier, in his father’s house:';
-export const DOOR_SOURCE = 'The first sentence of story 1, {title}, written with AI from the sources.';
+export const DOOR_SOURCE = 'The first sentence of story 1, {title}.';
 export const RETURN_BEGIN = 'Begin with story 1';
 
 /** The oath in ten passages: where each begins in the data's Italian, and our English for the seven the data does not

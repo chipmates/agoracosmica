@@ -208,7 +208,7 @@ const sentenceOf = (opening: string) => {
 };
 const storyFirst = chapter1 ? sentenceOf(chapter1.opening) : null;
 const storyCount = queue.entries.filter((e) => e.n > 0).length;
-const doorWhat = `Agora Cosmica also tells her life in ${numberWord(storyCount, lang)} short stories, written with AI from the sources and read by a synthetic voice. ${playerStrings(lang).retellingNote(!!queue.she)}`;
+const doorWhat = `Agora Cosmica also tells her life in ${numberWord(storyCount, lang)} short stories from the sources. ${playerStrings(lang).retellingNote(!!queue.she)}`;
 
 const WQ = 'https://en.wikiquote.org/wiki/Harriet_Tubman';
 const OBP = 'https://onlinebooks.library.upenn.edu/webbin/who/Bradford%2C%20Sarah%20H.%20%28Sarah%20Hopkins%29%2C%201818-1912';

@@ -114,7 +114,7 @@ export const HIDE = 'Hide our notes';
 
 /** The door after the first section. {age}, {year}, {place}, {count} and {title} come from the door's own data. */
 export const DOOR_TIE = 'The book begins when Zarathustra is thirty. The first of Nietzsche’s {count} stories begins when he is {age}, in {year}, in the {place}:';
-export const DOOR_SOURCE = 'The first sentence of story 1, {title}, written with AI from the sources.';
+export const DOOR_SOURCE = 'The first sentence of story 1, {title}.';
 
 /** Our one short reading, after the prologue's last line. The live page's own first lines stand above it. */
 export const READING_HEAD = 'The prologue, in short';
