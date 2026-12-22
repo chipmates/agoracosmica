@@ -409,16 +409,23 @@
 
 /* Netflix-style scroll arrows — tall edge strips with bare chevrons */
 .council-theme-row__arrow {
+  /* Grow the hit area inward without moving the caret or widening the gradient. */
+  --strip-width: 2.5rem;
+  --hit-padding: max(0px, 44px - var(--strip-width));
   display: flex;
   position: absolute;
   top: 0;
   bottom: 0;
   z-index: 2;
-  width: 2.5rem;
+  box-sizing: border-box;
+  width: var(--strip-width);
+  min-width: 44px;
   min-height: 44px;
   padding: 0;
   border: none;
   border-radius: 0;
+  background: transparent no-repeat;
+  background-origin: content-box;
   color: var(--cosmic-silver);
   cursor: pointer;
   align-items: center;
@@ -429,12 +436,14 @@
 
 .council-theme-row__arrow--left {
   left: 0;
-  background: linear-gradient(to right, color-mix(in srgb, var(--bg-primary) 85%, transparent), transparent);
+  padding-right: var(--hit-padding);
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--bg-primary) 85%, transparent), transparent);
 }
 
 .council-theme-row__arrow--right {
   right: 0;
-  background: linear-gradient(to left, color-mix(in srgb, var(--bg-primary) 85%, transparent), transparent);
+  padding-left: var(--hit-padding);
+  background-image: linear-gradient(to left, color-mix(in srgb, var(--bg-primary) 85%, transparent), transparent);
 }
 
 /* =============================================================================
@@ -1573,7 +1582,7 @@
   /* Desktop: arrows appear on row hover */
   .council-theme-row__arrow {
     opacity: 0;
-    width: 3rem;
+    --strip-width: 3rem;
   }
 
   .council-theme-row__scroll-container:hover .council-theme-row__arrow {
