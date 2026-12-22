@@ -1118,7 +1118,9 @@
     "recommended": "Recommended",
     "themeRow": {
       "seeAll": "See all {count}",
-      "showLess": "Show less"
+      "showLess": "Show less",
+      "scrollLeft": "Scroll left",
+      "scrollRight": "Scroll right"
     },
     "artwork": {
       "label": "Artwork",

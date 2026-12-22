@@ -175,7 +175,7 @@ const CouncilThemeRow: FC<CouncilThemeRowProps> = ({ theme, councils, onSelect }
         <button
           className="council-theme-row__arrow council-theme-row__arrow--left"
           onClick={() => scroll('left')}
-          aria-label="Scroll left"
+          aria-label={tString('cosmicCouncil.themeRow.scrollLeft', 'Scroll left')}
           tabIndex={-1}
         >
           <CaretLeft size={18} weight="bold" />
@@ -190,7 +190,7 @@ const CouncilThemeRow: FC<CouncilThemeRowProps> = ({ theme, councils, onSelect }
         <button
           className="council-theme-row__arrow council-theme-row__arrow--right"
           onClick={() => scroll('right')}
-          aria-label="Scroll right"
+          aria-label={tString('cosmicCouncil.themeRow.scrollRight', 'Scroll right')}
           tabIndex={-1}
         >
           <CaretRight size={18} weight="bold" />
